@@ -11025,6 +11025,16 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A ERICSSON SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Ericsson product.',
   },
+  'cc570862': {
+    slug: 'cc570862',
+    company: 'GetYourGuide',
+    vertical: 'banking',
+    page: {
+      file: 'cc570862.html',
+      title: 'Sell on GetYourGuide | Supplier Payouts',
+    },
+    disclaimer: 'NOT ACTUALLY A GETYOURGUIDE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real GetYourGuide product.',
+  },
 };
 
 function getOncallSkin(slug) {
