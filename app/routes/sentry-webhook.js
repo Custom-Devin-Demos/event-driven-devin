@@ -168,6 +168,7 @@ INSTANT_PATH_SLUGS.push('7c3e9a52');
 INSTANT_PATH_SLUGS.push('7137d615');
 INSTANT_PATH_SLUGS.push('ea983805');
 INSTANT_PATH_SLUGS.push('43e4e1fb');
+INSTANT_PATH_SLUGS.push('6f1c41ee');
 // Verticals where only one code path alerts directly: every term must appear in the culprit.
 const INSTANT_PATH_CULPRIT_SIGNATURES = [['86a0a4f9', 'buildactivation'], ['/api/86a0a4f9/savings-card'], ['4d820a2b'], ['nordstrom-gift-finder', 'reservationservice.reserve'], ['20c2fe38'], ['22ab3789'], ['verticals/2fbca1a9', 'reportlatencybreach']];
 
@@ -182,6 +183,7 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/7c3e9a52/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/7137d615/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/ea983805/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/02549888/');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/6f1c41ee/');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
