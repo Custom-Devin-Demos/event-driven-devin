@@ -116,8 +116,8 @@ describe('Altana product passport share', () => {
   test('flags the same passports regardless of selected SKU order', async () => {
     PARTNER_API_POLICY.latencyMs = [1, 3];
 
-    const firstSelection = await sharePassports({ audience: 'cbp', skus: [PRODUCTS[0].sku, PRODUCTS[1].sku] });
-    const reversedSelection = await sharePassports({ audience: 'cbp', skus: [PRODUCTS[1].sku, PRODUCTS[0].sku] });
+    const firstSelection = await sharePassports({ audience: 'cbp', skus: ['APX-BMS-12', 'APX-PC-58'] });
+    const reversedSelection = await sharePassports({ audience: 'cbp', skus: ['APX-PC-58', 'APX-BMS-12'] });
 
     expect(reversedSelection.partnerResults).toEqual(firstSelection.partnerResults);
   });
