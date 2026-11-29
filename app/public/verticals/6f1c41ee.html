@@ -343,6 +343,10 @@
           + '<td class="num">' + p.requests + '</td><td class="num">' + p.passports + '</td><td class="val">' + fmtMoney(p.value) + '</td>'
           + '</tr>';
       }).join('');
+      syncCheckAll();
+    }
+
+    function syncCheckAll() {
       var visible = $('rows').querySelectorAll('.row-cb');
       $('check-all').checked = visible.length > 0 && Array.from(visible).every(function (cb) { return cb.checked; });
     }
@@ -390,6 +394,7 @@
       if (!e.target.classList.contains('row-cb')) return;
       var sku = e.target.getAttribute('data-sku');
       state.selected = e.target.checked ? state.selected.concat(sku) : state.selected.filter(function (s) { return s !== sku; });
+      syncCheckAll();
       updateSelection();
     });
     $('check-all').addEventListener('change', function (e) {
