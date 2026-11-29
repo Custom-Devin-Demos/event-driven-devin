@@ -92,6 +92,8 @@
     .search svg, .filters svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
     .filters { border: 1px solid var(--line); border-radius: 5px; padding: 7px 11px; background: #fff; color: #52525b; display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
     .sel-note { margin-left: auto; align-self: center; color: var(--muted); font-size: 12px; }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll table { min-width: 930px; }
     table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
     thead th { background: #fafafa; text-align: left; font-size: 9.5px; font-weight: 600; color: #71717a; letter-spacing: .6px; text-transform: uppercase; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
     tbody td { padding: 13px 12px; border-bottom: 1px solid #f0f0f1; vertical-align: middle; font-size: 12px; color: #3f3f46; }
@@ -155,6 +157,12 @@
     .toast.show { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
     .toast strong { display: block; color: #fca5a5; margin-bottom: 2px; }
     @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } .tabs { overflow-x: auto; } }
+    @media (max-width: 760px) {
+      .side { display: none; }
+      .main { margin-left: 0; }
+      .head { flex-wrap: wrap; gap: 14px; padding: 18px 16px 0; }
+      .actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+    }
   </style>
 </head>
 <body>
@@ -191,7 +199,7 @@
           <button class="ghost"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export</button>
           <button class="ghost"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
           <button class="ghost"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6M17 14v6M14 17h6"/></svg>Invite</button>
-          <button class="share-btn" id="open-share"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share <span class="pill" id="share-count">1,290</span></button>
+          <button class="share-btn" id="open-share" disabled><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share <span class="pill" id="share-count">1,290</span></button>
         </div>
       </div>
 
@@ -247,10 +255,12 @@
           <span class="sel-note" id="sel-note"></span>
         </div>
 
-        <table>
-          <thead><tr><th style="width:34px"><input type="checkbox" class="cb" id="check-all" aria-label="Select all"></th><th>Ready</th><th>Product</th><th>HS Classification</th><th>Country of Origin</th><th>FTA</th><th>PGA</th><th>Section 232</th><th>Reqs</th><th>Pass</th><th>Value</th></tr></thead>
-          <tbody id="rows"></tbody>
-        </table>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:34px"><input type="checkbox" class="cb" id="check-all" aria-label="Select all"></th><th>Ready</th><th>Product</th><th>HS Classification</th><th>Country of Origin</th><th>FTA</th><th>PGA</th><th>Section 232</th><th>Reqs</th><th>Pass</th><th>Value</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>
@@ -278,7 +288,7 @@
         </div>
         <div class="field">
           <label for="note">Note (optional)</label>
-          <textarea id="note" maxlength="400" placeholder="Add context for your brokers and regulators..."></textarea>
+          <textarea id="note" maxlength="280" placeholder="Add context for your brokers and regulators..."></textarea>
         </div>
         <div class="loading" id="loading"><span class="spin"></span><span>Pre-validating passports with network partners…<br><span style="color:#5b6aa6">Each partner confirms origin, HS classification and supplier attestations.</span></span></div>
         <div class="results" id="results">
@@ -354,10 +364,14 @@
     }
 
     fetch('/api/6f1c41ee/workspace').then(function (r) { return r.json(); }).then(function (data) {
+      if (!data.workspace || !Array.isArray(data.products) || !Array.isArray(data.partners) || !Array.isArray(data.audiences)) {
+        throw new Error('Workspace could not be loaded.');
+      }
       state.workspace = data.workspace;
       state.products = data.products;
       state.partners = data.partners;
       state.audiences = data.audiences;
+      $('open-share').disabled = false;
       var ws = data.workspace;
       $('ws-name').textContent = ws.name;
       $('ws-sub').textContent = ws.products.toLocaleString() + ' products · ' + ws.suppliers + ' suppliers · Updated ' + ws.updated;
@@ -377,13 +391,26 @@
       updateSelection();
     });
     $('check-all').addEventListener('change', function (e) {
-      state.selected = e.target.checked ? state.products.map(function (p) { return p.sku; }) : [];
+      var visibleSkus = Array.from($('rows').querySelectorAll('.row-cb')).map(function (checkbox) {
+        return checkbox.getAttribute('data-sku');
+      });
+      if (e.target.checked) {
+        visibleSkus.forEach(function (sku) {
+          if (state.selected.indexOf(sku) === -1) state.selected.push(sku);
+        });
+      } else {
+        state.selected = state.selected.filter(function (sku) { return visibleSkus.indexOf(sku) === -1; });
+      }
       renderRows();
       updateSelection();
     });
     $('audience').addEventListener('change', renderChips);
 
-    function openShare() { $('results').classList.remove('show'); $('overlay').classList.add('show'); }
+    function openShare() {
+      if (!state.workspace) return;
+      $('results').classList.remove('show');
+      $('overlay').classList.add('show');
+    }
     function closeShare() { if (!$('share-submit').disabled) $('overlay').classList.remove('show'); }
     $('open-share').addEventListener('click', openShare);
     $('close-share').addEventListener('click', closeShare);
