@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add licenses | User Management | Infor OS Portal</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #15262e;
+        --muted: #4f5d64;
+        --dim: #75828a;
+        --purple: #460daf;
+        --purple-hover: #3a0b91;
+        --purple-soft: #f1ecfb;
+        --red: #ec0c0c;
+        --gray: #f2f3f4;
+        --gray-2: #f7f7f7;
+        --line: #dfe2e4;
+        --line-strong: #c6cbce;
+        --ok: #0d7a3f;
+        --ok-bg: #edf8f1;
+        --warn: #8a5a00;
+        --warn-bg: #fff6e0;
+        --err: #b40a0a;
+        --err-bg: #fdeeee;
+        --head: Montserrat, 'Montserrat Fallback', sans-serif;
+        --body: 'Source Sans 3', Helvetica, Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body { background: #fff; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; }
+      .wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+      h1, h2, h3 { font-family: var(--head); font-weight: 500; margin: 0; }
+
+      header { background: #fff; }
+      .utility { display: flex; justify-content: flex-end; gap: 28px; padding: 14px 0 0; font-size: 14px; }
+      .utility a { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+      .utility svg { width: 16px; height: 16px; }
+      .mainbar { display: flex; align-items: center; gap: 28px; min-height: 72px; }
+      .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; min-height: 44px; }
+      .mark { width: 36px; height: 36px; border-radius: 8px; background: var(--red); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 700; font-size: 22px; line-height: 1; }
+      .brand b { font-family: var(--head); font-weight: 700; font-size: 26px; color: var(--red); letter-spacing: -0.8px; }
+      .brand small { font-family: var(--head); font-size: 13px; font-weight: 500; color: var(--muted); border-left: 1px solid var(--line-strong); padding-left: 12px; }
+      .mainbar nav { display: flex; gap: 4px; }
+      .mainbar nav a { text-decoration: none; font-size: 15px; padding: 0 12px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 8px; }
+      .mainbar nav a:hover { background: var(--gray); }
+      .mainbar nav a.active { font-weight: 600; box-shadow: inset 0 -2px 0 var(--red); border-radius: 0; }
+      .right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+      .btn-outline { font-family: var(--head); font-size: 15px; font-weight: 600; text-decoration: none; color: var(--purple); border: 1px solid var(--purple); border-radius: 8px; padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center; background: #fff; }
+      .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-family: var(--head); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+
+      .hero { position: relative; margin: 8px 0 0; background: var(--gray-2); border-radius: 16px; overflow: hidden; }
+      .hero img { position: absolute; right: 0; top: 0; height: 100%; width: 46%; object-fit: cover; object-position: left center; opacity: 0.9; }
+      .hero .in { position: relative; padding: 40px 44px 36px; max-width: 760px; }
+      .eyebrow { font-family: var(--head); font-size: 13px; font-weight: 600; letter-spacing: 2.4px; text-transform: uppercase; color: var(--red); margin: 0 0 12px; }
+      .hero h1 { font-size: 40px; line-height: 1.2; }
+      .hero p { margin: 14px 0 0; color: var(--muted); font-size: 17px; max-width: 620px; }
+      .tenant { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 20px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+      .tenant b { font-family: var(--head); font-weight: 600; font-size: 13px; letter-spacing: 0.4px; }
+      .tenant .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; margin-right: 6px; }
+
+      .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 28px 0 0; overflow-x: auto; }
+      .tabs a { text-decoration: none; padding: 0 16px; min-height: 48px; display: inline-flex; align-items: center; font-size: 15px; color: var(--muted); white-space: nowrap; }
+      .tabs a.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -3px 0 var(--purple); }
+
+      main { padding: 28px 0 64px; }
+      .grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+      .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 32px; min-width: 0; }
+      .card.side { background: var(--gray); border-color: var(--gray); }
+      h2 { font-size: 28px; line-height: 1.25; }
+      .lead { margin: 6px 0 24px; color: var(--muted); }
+      label.lbl, .lbl { display: block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+      .field { margin: 0 0 22px; }
+      .hint { margin: 6px 0 0; color: var(--dim); font-size: 14px; }
+      select, input[type="number"] { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; min-height: 48px; padding: 0 14px; }
+      select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2315262e' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; background-color: var(--gray); }
+      select:focus, input:focus { outline: 2px solid var(--purple); outline-offset: 1px; }
+      select:disabled, input:disabled { opacity: 0.6; }
+      .row2 { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+      .types { display: flex; flex-wrap: wrap; gap: 8px; }
+      .types label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 14px; min-height: 48px; cursor: pointer; font-size: 15px; }
+      .types input { accent-color: var(--purple); width: 18px; height: 18px; margin: 0; }
+      .types label:has(input:checked) { border-color: var(--purple); background: var(--purple-soft); }
+
+      table { width: 100%; border-collapse: collapse; font-size: 15px; }
+      caption { text-align: left; font-weight: 600; font-size: 15px; padding-bottom: 8px; }
+      th { text-align: left; font-weight: 600; font-size: 13px; color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--line-strong); }
+      td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      td small { display: block; color: var(--dim); font-size: 13px; }
+      .tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+      .tag.wait { color: var(--warn); background: var(--warn-bg); }
+      .tag.done { color: var(--ok); background: var(--ok-bg); }
+
+      .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+      .btn { font-family: var(--head); font-size: 16px; font-weight: 600; border-radius: 8px; min-height: 48px; padding: 0 22px; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+      .btn-primary { background: var(--purple); color: #fff; border: 1px solid var(--purple); }
+      .btn-primary:hover { background: var(--purple-hover); }
+      .btn-primary:disabled { background: #8f78c9; border-color: #8f78c9; cursor: wait; }
+      .btn-primary:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .btn-ghost { background: #fff; color: var(--purple); border: 1px solid var(--purple); }
+      .btn-ghost:disabled { opacity: 0.5; cursor: default; }
+
+      .stopwatch { display: none; align-items: baseline; gap: 12px; margin: 20px 0 0; font-variant-numeric: tabular-nums; }
+      .stopwatch.on { display: flex; }
+      .stopwatch .sw-label { font-family: var(--head); font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--dim); }
+      .stopwatch .sw-value { font-family: var(--head); font-size: 28px; font-weight: 600; color: var(--ink); }
+      .stopwatch.done .sw-value { color: var(--purple); }
+
+      .result-box { display: none; margin-top: 16px; border-radius: 8px; padding: 14px 16px; font-size: 15px; border-left: 4px solid transparent; }
+      .result-box strong { display: block; font-weight: 700; margin-bottom: 2px; }
+      .result-box.pending { display: block; background: var(--gray); border-left-color: var(--purple); }
+      .result-box.success { display: block; background: var(--ok-bg); border-left-color: var(--ok); }
+      .result-box.warn { display: block; background: var(--warn-bg); border-left-color: var(--warn); }
+      .result-box.error { display: block; background: var(--err-bg); border-left-color: var(--err); color: var(--err); }
+
+      .side h3 { font-size: 20px; margin-bottom: 4px; }
+      .side .sub { color: var(--muted); font-size: 15px; margin: 0 0 18px; }
+      .meter { height: 10px; border-radius: 999px; background: #dcdfe1; overflow: hidden; margin: 6px 0 18px; }
+      .meter span { display: block; height: 100%; background: var(--purple); border-radius: 999px; transition: width .3s; }
+      .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #dcdfe1; font-size: 15px; }
+      .kv .v { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+      .kv.big .v { font-family: var(--head); font-size: 20px; }
+      .note { color: var(--muted); font-size: 14px; margin: 14px 0 0; }
+      .help { margin-top: 20px; background: #fff; border-radius: 12px; padding: 18px; font-size: 15px; }
+      .help b { display: block; font-family: var(--head); font-weight: 600; margin-bottom: 4px; }
+
+      footer { margin: 0 0 40px; }
+      footer .box { background: var(--gray); border-radius: 16px; padding: 36px 40px 28px; display: grid; grid-template-columns: 1fr auto; gap: 24px; }
+      footer .brand b { font-size: 30px; }
+      footer .links { display: grid; grid-template-columns: repeat(2, minmax(140px, auto)); gap: 4px 48px; font-size: 17px; }
+      footer .links a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+      footer .legal { grid-column: 1 / -1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--muted); padding-top: 18px; }
+      footer .legal span { display: inline-flex; gap: 20px; flex-wrap: wrap; }
+      footer .legal a { min-height: 44px; display: inline-flex; align-items: center; }
+
+      @media (max-width: 1100px) {
+        .grid { grid-template-columns: minmax(0, 1fr); }
+        .mainbar nav { display: none; }
+        .hero img { display: none; }
+      }
+      @media (max-width: 640px) {
+        .wrap { padding: 0 16px; }
+        .utility { display: none; }
+        .brand small { display: none; }
+        .btn-outline { display: none; }
+        .hero .in { padding: 28px 22px; }
+        .hero h1 { font-size: 28px; }
+        .card { padding: 22px 18px; }
+        h2 { font-size: 23px; }
+        .row2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+        .actions .btn { flex: 1 1 100%; justify-content: center; }
+        table thead { display: none; }
+        table, tbody, tr, td { display: block; width: 100%; }
+        caption { display: block; width: 100%; }
+        tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+        td { border: 0; padding: 2px 0; }
+        footer .box { grid-template-columns: minmax(0, 1fr); padding: 28px 22px; }
+        footer .links { gap: 0 24px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="utility" aria-label="Utility">
+          <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="2.5" y="2" width="11" height="12" rx="1.5"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/></svg>Documentation</a>
+          <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.4 6.2a1.7 1.7 0 1 1 2.3 1.6c-.5.2-.7.6-.7 1.1v.4M8 11.4v.1"/></svg>Infor Concierge</a>
+          <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="6" r="3"/><path d="M2.5 14c.8-2.6 3-4 5.5-4s4.7 1.4 5.5 4"/></svg>Customer Center</a>
+        </div>
+        <div class="mainbar">
+          <a class="brand" href="#" aria-label="Infor OS Portal home"><span class="mark" aria-hidden="true">i</span><b>infor</b><small>OS Portal</small></a>
+          <nav aria-label="Portal">
+            <a href="#">Home</a>
+            <a href="#">Applications</a>
+            <a class="active" href="#" aria-current="page">User Management</a>
+            <a href="#">Security</a>
+            <a href="#">Data Lake</a>
+            <a href="#">ION</a>
+          </nav>
+          <div class="right">
+            <a class="btn-outline" href="#">Contact Support</a>
+            <span class="avatar" aria-label="Signed in as Dana Whitfield">DW</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section class="hero">
+        <img src="https://dam.infor.com/api/public/content/3a4b79f99dd74223a8fc33e1ae375885?v=ee062284" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+        <div class="in">
+          <p class="eyebrow">User Management</p>
+          <h1>Licenses and subscriptions</h1>
+          <p>Add named-user licenses to a CloudSuite subscription and assign them to the people waiting for access. New users can sign in through Infor Ming.le as soon as the licenses are added.</p>
+          <div class="tenant"><span><span class="dot" aria-hidden="true"></span>Tenant <b>NORTHWIND_PRD</b></span><span>Region: US East</span><span>Infor OS 2026.11</span></div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="User Management">
+        <a href="#">Users</a>
+        <a href="#">Groups</a>
+        <a href="#">Security Roles</a>
+        <a class="on" href="#" aria-current="page">Licenses</a>
+        <a href="#">Identity Providers</a>
+        <a href="#">Audit Log</a>
+      </nav>
+    </div>
+
+    <main>
+      <div class="wrap grid">
+        <section class="card" aria-labelledby="addTitle">
+          <h2 id="addTitle">Add licenses</h2>
+          <p class="lead">Choose the application, how many named-user licenses to add, and the license type. Licenses are added to <b>NORTHWIND_PRD</b> and become available for assignment right away.</p>
+          <form id="provisionForm" novalidate>
+            <select id="planTier" hidden aria-hidden="true" tabindex="-1"><option value="enterprise" selected>Enterprise subscription</option></select>
+            <div class="field">
+              <label class="lbl" for="product">Application</label>
+              <select id="product">
+                <option value="cloudsuite_industrial">Infor CloudSuite Industrial (SyteLine)</option>
+                <option value="infor_m3">Infor M3</option>
+                <option value="infor_ln">Infor LN</option>
+                <option value="cloudsuite_fsm">CloudSuite Financials &amp; Supply Management</option>
+                <option value="infor_wms">Infor WMS</option>
+              </select>
+            </div>
+            <div class="row2">
+              <div class="field">
+                <label class="lbl" for="seats">Licenses to add</label>
+                <input id="seats" type="number" inputmode="numeric" min="1" max="250" step="1" value="12" aria-describedby="seatsHint" />
+                <p class="hint" id="seatsHint">1 to 250 per request.</p>
+              </div>
+              <fieldset class="field" style="border:0;margin:0 0 22px;padding:0;min-width:0">
+                <legend class="lbl">License type</legend>
+                <div class="types">
+                  <label><input type="radio" name="ltype" value="Full" checked />Full user</label>
+                  <label><input type="radio" name="ltype" value="Limited" />Limited user</label>
+                  <label><input type="radio" name="ltype" value="Self-service" />Self-service</label>
+                </div>
+              </fieldset>
+            </div>
+
+            <table aria-describedby="queueNote">
+              <caption>Users waiting for a license</caption>
+              <thead><tr><th>User</th><th>Security role</th><th>Status</th></tr></thead>
+              <tbody id="queue"></tbody>
+            </table>
+            <p class="hint" id="queueNote">Users requested by their managers in the last 7 days. They are assigned in order as licenses become available.</p>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="submitBtn">Add licenses</button>
+              <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+            </div>
+            <div class="stopwatch" id="submitTimer" role="timer" aria-live="off"><span class="sw-label">Processing time</span><span class="sw-value" id="submitTimerValue">0.0s</span></div>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <aside class="card side" aria-labelledby="subTitle">
+          <h3 id="subTitle">Subscription</h3>
+          <p class="sub" id="subName"></p>
+          <div class="kv"><span>Assigned</span><span class="v" id="sumUsed"></span></div>
+          <div class="meter" aria-hidden="true"><span id="sumMeter"></span></div>
+          <div class="kv"><span>Licensed today</span><span class="v" id="sumNow"></span></div>
+          <div class="kv"><span>Adding</span><span class="v" id="sumAdd"></span></div>
+          <div class="kv"><span>License type</span><span class="v" id="sumType"></span></div>
+          <div class="kv big"><span>Licensed after change</span><span class="v" id="sumAfter"></span></div>
+          <p class="note" id="sumNote"></p>
+          <div class="help"><b>Need more than 250?</b>Larger changes go through your Infor account team. Open a case in Infor Concierge and include your tenant ID.</div>
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="box">
+          <div>
+            <a class="brand" href="#" aria-label="Infor OS Portal home"><span class="mark" aria-hidden="true">i</span><b>infor</b></a>
+          </div>
+          <div class="links">
+            <a href="#">Industries</a><a href="#">Products</a>
+            <a href="#">Solutions</a><a href="#">Platform</a>
+            <a href="#">Services</a><a href="#">Partners</a>
+          </div>
+          <div class="legal"><span>Internal demo page</span><span><a href="#">Privacy</a><a href="#">Legal</a><a href="#">Cookie settings</a></span></div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      try { if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return; } catch (_) { return; }
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+
+    (function () {
+      var MAX = 250;
+      var APPS = {
+        cloudsuite_industrial: { name: 'Infor CloudSuite Industrial (SyteLine)', licensed: 180, used: 180 },
+        infor_m3: { name: 'Infor M3', licensed: 420, used: 412 },
+        infor_ln: { name: 'Infor LN', licensed: 260, used: 258 },
+        cloudsuite_fsm: { name: 'CloudSuite Financials & Supply Management', licensed: 95, used: 95 },
+        infor_wms: { name: 'Infor WMS', licensed: 140, used: 136 },
+      };
+      var QUEUE = [
+        { name: 'Marcus Lee', meta: 'Production planning \u00b7 Plant 2, Grand Rapids', role: 'Planner' },
+        { name: 'Ana Ribeiro', meta: 'Purchasing \u00b7 requested 2 days ago', role: 'Buyer' },
+        { name: 'Tom\u00e1s Ortega', meta: 'Shop floor \u00b7 requested 3 days ago', role: 'Production Supervisor' },
+        { name: 'Grace Okafor', meta: 'Finance \u00b7 requested 5 days ago', role: 'AP Clerk' },
+      ];
+      function getStore(key) { try { return localStorage.getItem(key) || ''; } catch (_) { return ''; } }
+
+      var form = document.getElementById('provisionForm');
+      var appSel = document.getElementById('product');
+      var seatsInput = document.getElementById('seats');
+      var button = document.getElementById('submitBtn');
+      var resetBtn = document.getElementById('resetBtn');
+      var result = document.getElementById('result');
+      var timer = document.getElementById('submitTimer');
+      var timerValue = document.getElementById('submitTimerValue');
+      var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="ltype"]'));
+      var timerHandle = null;
+      var pending = false;
+      var added = {};
+      var assignedThrough = {};
+
+      function licenseType() {
+        for (var i = 0; i < radios.length; i++) if (radios[i].checked) return radios[i].value;
+        return 'Full';
+      }
+      function count() {
+        var raw = (seatsInput.value || '').trim();
+        if (!/^\d+$/.test(raw)) return NaN;
+        return parseInt(raw, 10);
+      }
+      function fmt(n) { return n.toLocaleString('en-US'); }
+      function plural(n) { return fmt(n) + ' license' + (n === 1 ? '' : 's'); }
+
+      function renderQueue() {
+        var app = appSel.value;
+        var served = assignedThrough[app] || 0;
+        var body = document.getElementById('queue');
+        body.textContent = '';
+        QUEUE.forEach(function (u, i) {
+          var tr = document.createElement('tr');
+          var td1 = document.createElement('td');
+          var b = document.createElement('b'); b.textContent = u.name;
+          var sm = document.createElement('small'); sm.textContent = u.meta;
+          td1.appendChild(b); td1.appendChild(sm);
+          var td2 = document.createElement('td'); td2.textContent = u.role;
+          var td3 = document.createElement('td');
+          var tag = document.createElement('span');
+          var done = i < served;
+          tag.className = 'tag ' + (done ? 'done' : 'wait');
+          tag.textContent = done ? 'License assigned' : 'Awaiting license';
+          td3.appendChild(tag);
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+          body.appendChild(tr);
+        });
+      }
+
+      function sync() {
+        var app = APPS[appSel.value];
+        var n = count();
+        var licensed = app.licensed + (added[appSel.value] || 0);
+        var used = app.used + (assignedThrough[appSel.value] || 0);
+        document.getElementById('subName').textContent = app.name + ' \u00b7 Enterprise subscription';
+        document.getElementById('sumUsed').textContent = fmt(used) + ' of ' + fmt(licensed);
+        document.getElementById('sumMeter').style.width = Math.min(100, Math.round((used / licensed) * 100)) + '%';
+        document.getElementById('sumNow').textContent = fmt(licensed);
+        document.getElementById('sumAdd').textContent = isNaN(n) ? '\u2014' : '+' + fmt(n);
+        document.getElementById('sumType').textContent = licenseType() + ' user';
+        document.getElementById('sumAfter').textContent = isNaN(n) ? '\u2014' : fmt(licensed + n);
+        var free = licensed - used;
+        document.getElementById('sumNote').textContent = free <= 0
+          ? 'No licenses are available. Users waiting for access cannot sign in until licenses are added.'
+          : fmt(free) + ' license' + (free === 1 ? ' is' : 's are') + ' available for assignment.';
+        renderQueue();
+      }
+
+      function startTimer() {
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        timerValue.textContent = '0.0s';
+        timerHandle = setInterval(function () {
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+        }, 100);
+        return started;
+      }
+      function stopTimer(started) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+        timer.className = 'stopwatch on done';
+      }
+      function show(kind, title, body) {
+        result.className = 'result-box ' + kind;
+        result.textContent = '';
+        var s = document.createElement('strong');
+        s.textContent = title;
+        result.appendChild(s);
+        result.appendChild(document.createTextNode(body));
+      }
+      function clearResult() {
+        result.className = 'result-box';
+        result.textContent = '';
+        clearInterval(timerHandle);
+        timerHandle = null;
+        timer.className = 'stopwatch';
+        timerValue.textContent = '0.0s';
+      }
+      function setBusy(on) {
+        pending = on;
+        button.disabled = on;
+        resetBtn.disabled = on;
+        appSel.disabled = on;
+        seatsInput.disabled = on;
+        radios.forEach(function (r) { r.disabled = on; });
+        button.textContent = on ? 'Adding licenses\u2026' : 'Add licenses';
+      }
+
+      form.addEventListener('input', function () { if (pending) return; clearResult(); sync(); });
+      form.addEventListener('change', function () { if (pending) return; clearResult(); sync(); });
+      resetBtn.addEventListener('click', function () {
+        if (pending) return;
+        appSel.selectedIndex = 0;
+        seatsInput.value = '12';
+        radios[0].checked = true;
+        added = {};
+        assignedThrough = {};
+        clearResult();
+        sync();
+      });
+      sync();
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending) return;
+        var n = count();
+        if (isNaN(n) || n < 1 || n > MAX) {
+          show('error', 'Enter between 1 and ' + MAX + ' licenses.', ' For larger changes, open a case in Infor Concierge.');
+          seatsInput.focus();
+          return;
+        }
+        var key = appSel.value;
+        var app = APPS[key];
+        var type = licenseType();
+        setBusy(true);
+        show('pending', 'Adding ' + plural(n) + ' to ' + app.name + '\u2026', ' Updating the NORTHWIND_PRD subscription.');
+        var started = startTimer();
+        try {
+          var res = await fetch('/api/licenses/provision', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orgName: key,
+              planName: document.getElementById('planTier').value,
+              seats: n,
+              billingCycle: 'annual',
+              devinUserId: getStore('devinUserId'),
+              devinOrgId: getStore('devinOrgId'),
+              devinEmail: getStore('devinEmail'),
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          stopTimer(started);
+          if (!res.ok || !data || data.success !== true) {
+            show('error', 'We couldn\u2019t add the licenses right now.', ' Please try again in a few minutes. Your subscription and user assignments are unchanged.');
+          } else {
+            var got = typeof data.seatsAdded === 'number' ? data.seatsAdded : n;
+            added[key] = (added[key] || 0) + got;
+            var licensed = app.licensed + added[key];
+            var waiting = QUEUE.length - (assignedThrough[key] || 0);
+            var free = licensed - app.used - (assignedThrough[key] || 0);
+            var assignNow = Math.max(0, Math.min(waiting, free));
+            assignedThrough[key] = (assignedThrough[key] || 0) + assignNow;
+            setBusy(false);
+            sync();
+            var assignedCopy = assignNow > 0 ? ' ' + assignNow + ' waiting user' + (assignNow === 1 ? ' was' : 's were') + ' assigned a license and can sign in now.' : '';
+            show('success', plural(got) + ' (' + type + ' user) added to ' + app.name + '.', ' The subscription now has ' + fmt(licensed) + ' licenses.' + assignedCopy);
+            return;
+          }
+        } catch (_) {
+          stopTimer(started);
+          show('error', 'We couldn\u2019t add the licenses right now.', ' Please try again in a few minutes. Your subscription and user assignments are unchanged.');
+        }
+        setBusy(false);
+        sync();
+      });
+    })();
+    </script>
+    <script src="/session-cap-banner.js"></script>
+  </body>
+</html>

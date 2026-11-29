@@ -11035,6 +11035,32 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A GETYOURGUIDE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real GetYourGuide product.',
   },
+  '4f6fd1c1': {
+    slug: '4f6fd1c1',
+    company: 'Infor',
+    brandMark: 'i',
+    vertical: 'hightech',
+    oncallOnly: true,
+    page: { file: '4f6fd1c1.html', title: 'Add licenses | User Management | Infor OS Portal' },
+    theme: {
+      '--accent': '#460DAF',
+      '--ink': '#15262E',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#15262E',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Infor Concierge',
+    alertCard: {
+      title: 'p95 latency trending up \u2014 Infor OS Portal: Add licenses',
+      service: 'user-management-api',
+      team: 'infor-os-identity-oncall',
+      release: 'infor-os-portal@2026.11.3',
+      baseline: '~350ms (7-day p95, before infor-os-portal@2026.11.3)',
+      symptom: 'After infor-os-portal@2026.11.3, adding CloudSuite named-user licenses in User Management takes several seconds and gets slower with every request. Error rate is normal \u2014 licenses are eventually added.',
+      impact: 'Tenant administrators wait longer each time they add licenses; new users waiting for CloudSuite access cannot sign in to Infor Ming.le until the change completes, and some admins resubmit the request.',
+    },
+    disclaimer: 'NOT ACTUALLY A INFOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Infor product.',
+  },
 };
 
 function getOncallSkin(slug) {
