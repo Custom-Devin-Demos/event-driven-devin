@@ -113,6 +113,15 @@ describe('Altana product passport share', () => {
     expect(result.partnerResults[0].flagged).toBeLessThanOrEqual(skus.length);
   });
 
+  test('flags the same passports regardless of selected SKU order', async () => {
+    PARTNER_API_POLICY.latencyMs = [1, 3];
+
+    const firstSelection = await sharePassports({ audience: 'cbp', skus: [PRODUCTS[0].sku, PRODUCTS[1].sku] });
+    const reversedSelection = await sharePassports({ audience: 'cbp', skus: [PRODUCTS[1].sku, PRODUCTS[0].sku] });
+
+    expect(reversedSelection.partnerResults).toEqual(firstSelection.partnerResults);
+  });
+
   test('returns 200 and schedules a latency-budget alert with request context', async () => {
     PARTNER_API_POLICY.latencyMs = [8, 10];
     LATENCY_SLO.budgetMs = 1;

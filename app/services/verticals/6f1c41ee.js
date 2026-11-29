@@ -255,7 +255,7 @@ async function prevalidatePassport(partnerCode, request) {
   await new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
 
   const partner = NETWORK_PARTNERS.find((entry) => entry.code === partnerCode);
-  const skuScope = request.skus.length ? request.skus.join(',') : 'trade-ready';
+  const skuScope = request.skus.length ? [...request.skus].sort().join(',') : 'trade-ready';
   const hash = hashPassportInput(`${partnerCode}:${skuScope}`);
   const flagged = Math.min(request.passportsShared, hash % 4);
 
