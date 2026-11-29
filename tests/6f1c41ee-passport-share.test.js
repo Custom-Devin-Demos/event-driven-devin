@@ -153,6 +153,26 @@ describe('Altana product passport share', () => {
     }));
   });
 
+  test('normalizes non-string Devin identity values before scheduling a breach alert', async () => {
+    PARTNER_API_POLICY.latencyMs = [8, 10];
+    LATENCY_SLO.budgetMs = 1;
+
+    const { status, body } = await request('POST', '/api/6f1c41ee/passport-share', {
+      audience: 'cbp',
+      devinOrgId: { toString: 1 },
+    });
+    await tick();
+
+    expect(status).toBe(200);
+    expect(body.success).toBe(true);
+    expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
+    expect(createSessionAndAlert.mock.calls[0][0]).toMatchObject({
+      devinOrgId: '',
+      devinUserId: '',
+      devinEmail: '',
+    });
+  });
+
   test('alerts once per cooldown window for repeated breaches', async () => {
     PARTNER_API_POLICY.latencyMs = [8, 10];
     LATENCY_SLO.budgetMs = 1;

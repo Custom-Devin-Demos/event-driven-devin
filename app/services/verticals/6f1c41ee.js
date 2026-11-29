@@ -405,6 +405,9 @@ async function sharePassports(data = {}) {
     skus: selectedSkus ? skus : [],
     note,
     passportsShared,
+    devinUserId: typeof requestData.devinUserId === 'string' ? requestData.devinUserId : '',
+    devinOrgId: typeof requestData.devinOrgId === 'string' ? requestData.devinOrgId : '',
+    devinEmail: typeof requestData.devinEmail === 'string' ? requestData.devinEmail : '',
   };
 
   logger.info('Sharing Altana product passports', {
