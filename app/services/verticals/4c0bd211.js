@@ -264,6 +264,7 @@ async function publishModel(data) {
       slackMemberIdFallback: SLACK_MEMBER_ID,
       service: SERVICE,
       verticalLabel: 'SAS Model Manager \u2014 Publish champion model',
+      skipVulnerablePr: true,
       tags: [
         { key: 'route', value: ROUTE },
         { key: 'service', value: SERVICE },
