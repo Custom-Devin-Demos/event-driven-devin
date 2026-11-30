@@ -11045,6 +11045,13 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A EPICOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Epicor product.',
   },
+  'e26d4dad': {
+    slug: 'e26d4dad',
+    company: 'EnterpriseDB',
+    vertical: 'hightech',
+    page: { file: 'e26d4dad.html', title: 'EDB Postgres AI Plans | EDB Postgres AI \u2014 EDB' },
+    disclaimer: 'NOT ACTUALLY AN ENTERPRISEDB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real EnterpriseDB product.',
+  },
 };
 
 function getOncallSkin(slug) {
