@@ -11061,6 +11061,16 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A INFOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Infor product.',
   },
+  '017f2855': {
+    slug: '017f2855',
+    company: 'Epicor',
+    vertical: 'hightech',
+    page: {
+      file: '017f2855.html',
+      title: 'Kinetic ERP | Cloud Software for Discrete Manufacturing ERP | Epicor',
+    },
+    disclaimer: 'NOT ACTUALLY A EPICOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Epicor product.',
+  },
 };
 
 function getOncallSkin(slug) {
