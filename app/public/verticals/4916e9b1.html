@@ -512,6 +512,7 @@
       const seats = parseInt(document.getElementById('seats').value, 10) || 1;
       const moduleName = product.options[product.selectedIndex].text;
       const planName = plan.options[plan.selectedIndex].text;
+      const detectOnly = plan.value === 'starter';
       btn.disabled = true; btn.textContent = 'Remediating...';
       result.className = 'result-box'; result.innerHTML = '';
       try {
@@ -526,7 +527,9 @@
         } else {
           const count = data.seatsAdded || seats;
           result.className = 'result-box success';
-          result.innerHTML = '<div class="error-title">Remediation started</div><div>' + count + ' exposures from ' + moduleName + ' are in remediation (' + planName + ').</div>' +
+          result.innerHTML = (detectOnly
+            ? '<div class="error-title">Detections deployed</div><div>' + count + ' exposures from ' + moduleName + ' are now covered by compensating detections.</div>'
+            : '<div class="error-title">Remediation started</div><div>' + count + ' exposures from ' + moduleName + ' are in remediation (' + planName + ').</div>') +
             (data.withinLimit === false ? '<div>This is above the exposure limit for the ' + planName + ' boundary. Contact your Kai account team to change it.</div>' : '');
         }
       } catch (err) {
