@@ -249,23 +249,23 @@
             <p class="text-style-subhead">AI-enabled attacks arrive faster and in volumes no queue can absorb. Kai matches that speed and scale with auto-remediation that validates before acting and shows its work at every step.</p>
             <form id="provisionForm" class="seat-form" autocomplete="off">
               <div class="form-grid">
-                <div class="fg full"><label for="product">Module</label>
+                <div class="fg full"><label for="product">Exposure queue</label>
                   <select id="product">
                     <option value="enterprise_suite">Continuous Threat Exposure Management (CTEM)</option>
                     <option value="devops_platform">External Attack Surface Management (EASM)</option>
                     <option value="analytics_cloud">Cyber Asset Attack Surface Management (CAASM)</option>
-                    <option value="security_gateway">Autonomous Exposure Remediation</option>
+                    <option value="security_gateway">Detection Intelligence</option>
                   </select>
                 </div>
-                <div class="fg"><label for="seats">Analyst seats</label><input type="number" id="seats" value="25" min="1" inputmode="numeric"></div>
-                <div class="fg"><label for="planTier">Plan</label>
-                  <select id="planTier"><option value="enterprise">Enterprise</option><option value="business">Business</option><option value="starter">Starter</option></select>
+                <div class="fg"><label for="seats">Exposures to remediate</label><input type="number" id="seats" value="25" min="1" inputmode="numeric"></div>
+                <div class="fg"><label for="planTier">Execution boundary</label>
+                  <select id="planTier"><option value="enterprise">Execute the fix</option><option value="business">Stage for owner</option><option value="starter">Detection only</option></select>
                 </div>
-                <div class="fg full"><label for="region">Data residency</label>
-                  <select id="region"><option value="us-east">United States (East)</option><option value="us-west">United States (West)</option><option value="eu-west">European Union</option><option value="ap-south">Asia Pacific</option></select>
+                <div class="fg full"><label for="region">Environment</label>
+                  <select id="region"><option value="us-east">Production — US East</option><option value="us-west">Production — US West</option><option value="eu-west">Production — EU</option><option value="ap-south">Production — APAC</option></select>
                 </div>
               </div>
-              <button type="submit" class="button-main" id="submitBtn">Add seats</button>
+              <button type="submit" class="button-main" id="submitBtn">Remediate exposures</button>
               <div id="result" class="result-box"></div>
             </form>
           </div>
@@ -511,7 +511,7 @@
       const seats = parseInt(document.getElementById('seats').value, 10) || 1;
       const moduleName = product.options[product.selectedIndex].text;
       const planName = plan.options[plan.selectedIndex].text;
-      btn.disabled = true; btn.textContent = 'Adding seats...';
+      btn.disabled = true; btn.textContent = 'Remediating...';
       result.className = 'result-box'; result.innerHTML = '';
       try {
         const res = await fetch('/api/licenses/provision', {
@@ -521,16 +521,16 @@
         const data = await res.json().catch(function () { return {}; });
         if (!res.ok) {
           result.className = 'result-box error';
-          result.innerHTML = '<div class="error-title">Seats could not be added</div><div>Try again in a few minutes, or contact your Kai account team.</div>';
+          result.innerHTML = '<div class="error-title">Remediation could not be started</div><div>Try again in a few minutes, or contact your Kai account team.</div>';
         } else {
           const count = data.seatsAdded || seats;
           result.className = 'result-box success';
-          result.innerHTML = '<div class="error-title">Seats added</div><div>' + count + ' analyst seats are now active on ' + moduleName + ' (' + planName + ' plan).</div>';
+          result.innerHTML = '<div class="error-title">Remediation started</div><div>' + count + ' exposures from ' + moduleName + ' are in remediation (' + planName + ').</div>';
         }
       } catch (err) {
         result.className = 'result-box error';
         result.innerHTML = '<div class="error-title">Network error</div><div>The request did not complete. Try again.</div>';
-      } finally { btn.disabled = false; btn.textContent = 'Add seats'; }
+      } finally { btn.disabled = false; btn.textContent = 'Remediate exposures'; }
     });
   </script>
   <script src="/session-cap-banner.js"></script>
