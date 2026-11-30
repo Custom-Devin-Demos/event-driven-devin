@@ -11049,7 +11049,17 @@ const ONCALL_SKINS = {
     slug: 'e26d4dad',
     company: 'EnterpriseDB',
     vertical: 'hightech',
+    oncallOnly: true,
     page: { file: 'e26d4dad.html', title: 'EDB Postgres AI Plans | EDB Postgres AI \u2014 EDB' },
+    alertCard: {
+      title: 'p95 latency \u2014 EDB Postgres AI subscriptions: Add cores',
+      release: 'subscriptions-api@2026.11.6',
+      metricValue: '6.4s p95 on core additions, rising',
+      threshold: '> 1.5s',
+      baseline: '~350ms (7-day, before subscriptions-api@2026.11.6)',
+      symptom: 'Add cores requests on the EDB Postgres AI Plans page take ~6s to confirm, and each further request takes longer. Error rate remains normal.',
+      impact: 'Customers adding vCPU cores to Enterprise Postgres subscriptions wait 6+ seconds per request, and the wait keeps growing.',
+    },
     disclaimer: 'NOT ACTUALLY AN ENTERPRISEDB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real EnterpriseDB product.',
   },
 };
