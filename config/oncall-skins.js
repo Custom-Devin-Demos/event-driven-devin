@@ -11062,6 +11062,14 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY AN ENTERPRISEDB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real EnterpriseDB product.',
   },
+  '4916e9b1': {
+    slug: '4916e9b1',
+    company: 'Kai',
+    vertical: 'hightech',
+    oncallOnly: true,
+    page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
+    disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
+  },
 };
 
 function getOncallSkin(slug) {
