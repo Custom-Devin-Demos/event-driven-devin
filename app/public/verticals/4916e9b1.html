@@ -77,6 +77,7 @@
     .result-box.success { display: block; background: #ecfaf4; color: #0b5e41; } .result-box.error { display: block; background: #fdecf1; color: #8f1239; }
     .result-title { font-weight: 600; margin-bottom: 2px; }
     .topbar { display: none; }
+    .topbar .x { position: static; }
     @media (max-width: 991px) { .side { display: none; } main { padding: 24px 20px 48px; } .topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 20px; border-bottom: 1px solid var(--rule); } .topbar svg { width: 84px; height: 34px; } .cards { grid-template-columns: repeat(2, 1fr); } .head { flex-direction: column; align-items: flex-start; } .kpi { text-align: left; } .kpi:first-child { padding-left: 0; } }
     @media (max-width: 600px) { h1 { font-size: 32px; line-height: 40px; } .cards { grid-template-columns: 1fr; gap: 10px; } .opts { grid-template-columns: 1fr 1fr; } .modal { padding: 36px 16px 20px; } .modal h3 { font-size: 22px; line-height: 28px; padding: 0 28px; } .search { display: none; } }
   </style>
@@ -177,7 +178,7 @@
         <button type="button" class="opt" data-tier="business" data-label="Task assigned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 12h8M8 12l2-2M8 12l2 2"/></svg><b>Assign as a Task</b><small>Assign remediation of these findings to your team</small></button>
         <button type="button" class="opt sel" data-tier="enterprise" data-label="Patch prepared"><span class="rec">RECOMMENDED</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg><b>Prepare to Patch</b><small>Push patches to your remediation tools</small></button>
       </div>
-      <div class="sr">
+      <div class="sr" inert aria-hidden="true">
         <label for="product">Exposure</label>
         <select id="product"><option value="enterprise_suite">Enterprise</option><option value="devops_platform">Cloud</option><option value="analytics_cloud">Data</option><option value="security_gateway">Edge</option></select>
         <label for="seats">Findings</label><input type="number" id="seats" value="5" min="1">
@@ -205,12 +206,19 @@
       const modal = document.getElementById('remModal');
       const rows = Array.from(document.querySelectorAll('#rows tr'));
       const opts = Array.from(document.querySelectorAll('.opt'));
+      const app = document.querySelector('.app');
+      const topbar = document.querySelector('.topbar');
       let current = null;
       let choice = opts[3];
+      let busy = false;
+      let opener = null;
+      function closeModal() { modal.classList.remove('open'); app.inert = false; topbar.inert = false; if (opener) opener.focus(); }
       function pick(o) { opts.forEach(function (x) { x.classList.toggle('sel', x === o); }); choice = o; document.getElementById('planTier').value = o.dataset.tier; }
       opts.forEach(function (o) { o.addEventListener('click', function () { pick(o); }); });
       document.querySelectorAll('.rem-btn').forEach(function (b) {
         b.addEventListener('click', function () {
+          if (busy) return;
+          opener = b;
           current = rows[+b.dataset.i];
           document.getElementById('product').value = current.dataset.product;
           document.getElementById('region').value = current.dataset.region;
@@ -218,10 +226,14 @@
           document.getElementById('remTarget').textContent = current.dataset.host + ' \u00b7 ' + current.dataset.findings + ' findings';
           const r = document.getElementById('result'); r.className = 'result-box'; r.innerHTML = '';
           pick(opts[3]);
+          document.getElementById('submitBtn').disabled = false;
           modal.classList.add('open');
+          app.inert = true; topbar.inert = true;
+          opts[3].focus();
         });
       });
-      document.getElementById('closeModal').addEventListener('click', function () { modal.classList.remove('open'); });
+      document.getElementById('closeModal').addEventListener('click', closeModal);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
 
       document.getElementById('provisionForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -231,6 +243,8 @@
         const action = choice.dataset.label;
         const seats = parseInt(document.getElementById('seats').value, 10) || 1;
         const host = row ? row.dataset.host : 'asset';
+        let done = false;
+        busy = true;
         btn.disabled = true; btn.textContent = 'Working...';
         result.className = 'result-box'; result.innerHTML = '';
         if (row) row.querySelector('.st').textContent = 'In progress';
@@ -240,22 +254,26 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ orgName: document.getElementById('product').value, planName: document.getElementById('planTier').value, seats: seats, billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
           });
-          await res.json().catch(function () { return {}; });
+          const data = await res.json().catch(function () { return {}; });
           if (!res.ok) {
             result.className = 'result-box error';
             result.innerHTML = '<div class="result-title">Kai could not complete this action</div><div>Try again in a few minutes, or contact your Kai account team.</div>';
             if (row) { const st = row.querySelector('.st'); st.textContent = 'Failed'; st.className = 'st fail'; }
           } else {
             result.className = 'result-box success';
-            result.innerHTML = '<div class="result-title">' + action + '</div><div>' + seats + ' findings on ' + host + ' are being handled by Kai.</div>';
-            if (row) { const st = row.querySelector('.st'); st.textContent = action; st.className = 'st done'; row.querySelector('.rem-btn').disabled = true; }
+            const overLimit = data.withinLimit === false;
+            result.innerHTML = '<div class="result-title">' + action + '</div><div>' + seats + ' findings on ' + host + ' are being handled by Kai.</div>' +
+              (overLimit ? '<div>This is above the finding limit for ' + choice.querySelector('b').textContent + '. Contact your Kai account team to change it.</div>' : '');
+            if (row) { const st = row.querySelector('.st'); st.textContent = overLimit ? action + ' (over limit)' : action; st.className = 'st done'; if (!overLimit) row.querySelector('.rem-btn').disabled = true; }
+            done = true;
           }
         } catch (err) {
           result.className = 'result-box error';
           result.innerHTML = '<div class="result-title">Network error</div><div>The request did not complete. Try again.</div>';
           if (row) row.querySelector('.st').textContent = 'Open';
         } finally {
-          btn.disabled = false; btn.textContent = 'Continue';
+          busy = false;
+          btn.disabled = done; btn.textContent = 'Continue';
         }
       });
     })();
