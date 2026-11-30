@@ -157,7 +157,7 @@ function publishedName(model) {
 }
 
 function modelView(model, demoId) {
-  const pub = publishedFor(demoId)[model.id] || null;
+  const pub = (published.get(demoId || '') || SEED_PUBLISHED)[model.id] || null;
   return { ...model, projectName: PROJECTS[model.projectId].name, projectVersion: PROJECTS[model.projectId].version, defaultPublishedName: publishedName(model), published: pub };
 }
 

@@ -383,10 +383,10 @@
     } catch (e) { res = { status: 0, body: { error: 'Network error', code: 'NETWORK' } }; }
     const b = res.body;
     if (b.success) {
-      dialog.innerHTML = table('<span class="st-ok">&#10003; Published successfully</span>', `<p class="small" style="margin-top:12px">Module <code>${esc(b.module)}</code> is available in ${esc(b.destination)}. A publishing validation test was created on the Scoring tab.</p>`);
+      dialog.innerHTML = table('<span class="st-ok">&#10003; Published successfully</span>', `<p class="small" style="margin-top:12px">Module <code>${esc(b.module)}</code> is available in ${esc(b.destination)}.</p>`);
     } else {
       const sys = res.status >= 500;
-      dialog.innerHTML = table(`<span class="st-bad">&#10005; ${sys ? 'Failed to publish' : 'Not published'}</span>`, `<div class="errbox" role="alert"><b>${sys ? `The model could not be published to ${esc(d.label)}.` : esc(b.error)}</b>${sys ? `<br><code>${esc(b.errorClass || 'Error')}: ${esc(b.error)}</code><br><span class="small">Code ${esc(b.code)} &middot; Publish ID ${esc(b.publishId || '')}${REPORTS_OFF ? ' &middot; rehearsal, no alert sent' : ' &middot; the platform on-call team has been notified'}</span>` : ''}</div>`);
+      dialog.innerHTML = table(`<span class="st-bad">&#10005; ${sys ? 'Failed to publish' : 'Not published'}</span>`, `<div class="errbox" role="alert"><b>${sys ? `The model could not be published to ${esc(d.label)}.` : esc(b.error)}</b>${sys ? `<br><code>${esc(b.errorClass || 'Error')}: ${esc(b.error)}</code><br><span class="small">Code ${esc(b.code)} &middot; Publish ID ${esc(b.publishId || '')}${REPORTS_OFF ? ' &middot; rehearsal, no alert sent' : ' &middot; reported to the platform on-call team'}</span>` : ''}</div>`);
     }
     $('#pub-close').onclick = closeDialog;
     const { body } = await api(`/api/${SLUG}/workspace`);
@@ -406,6 +406,11 @@
     if (d.health) { state.health = d.health; return render(); }
     if (d.publishModel) return openPublish(d.publishModel);
     if ('publish' in d && state.selected.size === 1) return openPublish([...state.selected][0]);
+  });
+  main.addEventListener('input', (e) => {
+    if (!e.target.classList.contains('search')) return;
+    const q = e.target.value.trim().toLowerCase();
+    e.target.closest('.card').querySelectorAll('tbody tr').forEach((tr) => { tr.hidden = Boolean(q) && !tr.cells[1].textContent.toLowerCase().includes(q); });
   });
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeDialog(); });
 
