@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDB Postgres AI Plans | EDB Postgres AI — EDB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#28495a; --gold:#e7c568; --rule:#e8e8e6; --foot:#231f20; --teal:#429d9e;
+  --font:"Haas Grotesk Display Web","Inter Tight","Helvetica Neue",Helvetica,arial,sans-serif;
+  --display:"Haas Grotesk Display Web","Inter Tight","Helvetica Neue",Helvetica,arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);font-size:16px;line-height:24px;color:var(--ink);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+ul{list-style:none;margin:0;padding:0}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 15px}
+
+/* header */
+.site-header{display:flex;align-items:center;height:80px;padding:16px 24px;background:#fff;border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20}
+.site-header .hc{display:flex;align-items:center;width:100%;max-width:1392px;margin:0 auto}
+.brand{display:flex;align-items:center;width:169px;height:39px;flex:none}
+.brand svg{display:block;width:169px;height:39px}
+.vsep{width:1px;height:47px;background:var(--rule);margin:0 23px 0 32px}
+.mainnav{display:flex;height:44px;align-items:center}
+.mainnav a{display:flex;align-items:center;height:40px;padding:8px 12px;font-size:16px;font-weight:500;line-height:24px;border-radius:20px}
+.mainnav a:hover{background:#f2f4f5}
+.hright{margin-left:auto;display:flex;align-items:center;gap:6px}
+.iconbtn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;color:var(--ink)}
+.iconbtn svg{width:17px;height:17px}
+.btn-header{display:block;margin-left:12px;padding:6px 16px;font-size:14px;font-weight:600;line-height:20px;background:var(--gold);color:var(--ink)}
+.burger{display:none}
+
+/* billboard */
+.billboard{position:relative;padding:60px 0;overflow:hidden}
+.billboard-bg{position:absolute;inset:0;background:#2b5a68}
+.billboard-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.billboard-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0,#fff 44%,rgba(255,255,255,0) 53%)}
+.billboard .wrap{position:relative;display:flex;align-items:flex-start}
+.col-l{width:50%;padding-right:70px}
+.col-r{width:50%;display:flex;justify-content:flex-end}
+h1.comp-heading{font-family:var(--display);font-size:54px;font-weight:700;line-height:55.08px;margin:24px 0 50px}
+.p-lg{font-size:20px;font-weight:500;line-height:31.2px;letter-spacing:.32px}
+
+/* add cores form */
+.prov-card{width:100%;max-width:520px;background:#fff;border:1px solid var(--ink);padding:32px}
+.prov-card .eyebrow{font-size:16px;font-weight:500;line-height:26.56px;letter-spacing:1.44px;text-transform:uppercase;margin-bottom:8px}
+.prov-card h2{font-family:var(--display);font-size:32px;font-weight:700;line-height:34.56px;margin-bottom:24px}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:14px;font-weight:600;line-height:20px;margin-bottom:6px}
+.fg select,.fg input{width:100%;height:48px;padding:0 14px;font:500 16px/24px var(--font);color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:0;appearance:none;-webkit-appearance:none}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2328495a' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+.fg select:focus,.fg input:focus{outline:2px solid var(--gold);outline-offset:0}
+.frow{display:flex;gap:16px}.frow .fg{flex:1}.frow .fg:first-child{flex:0 0 150px}
+.btn-gold{display:inline-block;height:52px;padding:14px 40px;font:700 18px/22px var(--font);text-transform:uppercase;color:var(--ink);background:var(--gold);border:1px solid var(--gold);cursor:pointer}
+.btn-gold:disabled{opacity:.7;cursor:progress}
+.prov-card .btn-gold{width:100%;margin-top:8px}
+.fineprint{margin-top:14px;font-size:14px;line-height:20px}
+.result-box{display:none;margin-top:16px;padding:14px 16px;font-size:16px;line-height:24px;border:1px solid var(--ink)}
+.result-box.success{display:block;border-left:7px solid var(--gold)}
+.result-box.error{display:block;border-color:#a33;border-left:7px solid #a33;color:#7a1f1f}
+.result-box .error-title{font-weight:700}
+
+/* sections */
+.sec{padding:60px 0;border-top:1px solid var(--ink)}
+.count-spacer{position:relative;padding-left:80px}
+.count-number{position:absolute;left:0;top:4px;font-size:18px;font-weight:500;line-height:18px}
+.sec h2,.refs h2{font-family:var(--display);font-size:45px;font-weight:700;line-height:48.6px}
+.plans{display:flex;margin:64px -15px 0;border-bottom:1px solid var(--rule)}
+.plan{width:20%;display:flex;border-right:1px solid var(--rule)}
+.plan:last-child{border-right:0}
+.plan-d{display:flex;width:100%;padding:0 15px 30px}
+.plan-i{display:flex;flex-direction:column;width:100%;margin-top:30px;padding-top:20px;border-top:3px solid var(--ink)}
+.plan h3{font-family:var(--display);font-size:26px;font-weight:700;line-height:28.08px;margin-bottom:20px}
+.plan p{font-size:16px;font-weight:500;line-height:26.56px;letter-spacing:1.44px}
+.plan p a{font-weight:600;text-decoration:underline 2px var(--gold);text-underline-offset:4px}
+.plan-nav{display:none}
+
+.heavy{background:var(--ink);border-top:1px solid var(--ink);padding:60px 0;color:#fff}
+.heavy-i{max-width:70%}
+.heavy h3{font-family:var(--display);font-size:32px;font-weight:700;line-height:34.56px;margin-bottom:40px}
+.heavy p{font-size:16px;font-weight:700;line-height:26.56px;letter-spacing:1.44px}
+.btn-underline{display:inline-block;margin-top:15px;padding:15px 5px 15px 0;font-size:18px;font-weight:700;line-height:22px;border-bottom:7px solid var(--gold)}
+
+.refs{padding:60px 0}
+.refs h2{margin-bottom:30px}
+.ref-cards{display:flex;gap:60px}
+.ref{width:350px;border:1px solid var(--ink);padding:32px}
+.ref h3{font-family:var(--display);font-size:32px;font-weight:700;line-height:34.56px;margin-bottom:20px}
+.ref p{font-size:20px;font-weight:500;line-height:31.2px;letter-spacing:.32px;margin-bottom:40px}
+.ref p:last-child{margin-bottom:0}
+.ref p a{font-weight:600;text-decoration:underline 2px var(--gold);text-underline-offset:5px}
+.ref sup{font-size:12px}
+
+.calc{padding:60px 0;text-align:center;background:#c3ccd0 url("https://www.enterprisedb.com/sites/default/files/onecolcta/002-100.jpg") center/cover no-repeat}
+.calc h2{font-family:var(--display);font-size:45px;font-weight:700;line-height:48.6px;margin-bottom:15px}
+.calc h3{font-family:var(--display);font-size:32px;font-weight:500;line-height:34.56px;margin-bottom:20px}
+.calc .p-lg{margin-bottom:30px}
+
+/* footer */
+.site-footer{background:var(--foot);color:#fff;padding:50px 44px 24px 29px}
+.site-footer .fc{padding:0 15px}
+.flogo svg{display:block;width:300px;height:89px}
+.ftop{display:flex;justify-content:space-between;margin-top:18px}
+.fnav{display:flex}
+.fnav > li{width:172px;margin-right:42px}
+.fnav span{display:block;font-size:18px;font-weight:700;line-height:28px;margin-bottom:18px}
+.fnav li li{margin-bottom:12px}
+.fnav li li a{display:block;font-size:16px;line-height:18px}
+.fside{display:flex;flex-direction:column;align-items:flex-end}
+.social{display:flex;gap:20px;height:44px;align-items:center}
+.social svg{width:16px;height:18px;fill:#fff;display:block}
+.lang{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-weight:700;line-height:24px}
+.copy{display:flex;justify-content:center;flex-wrap:wrap;align-items:center;margin-top:64px;padding-bottom:40px}
+.copy li{padding:0 8px;margin-right:8px;line-height:16px;font-size:12px;border-left:1px solid #fff}
+.copy li:first-child{border-left:0;font-size:16px;line-height:24px}
+
+@media (max-width:991px){
+  .mainnav,.vsep,.btn-header,.hright .iconbtn.user{display:none}
+  .burger{display:flex;width:40px;height:40px;flex-direction:column;justify-content:center;gap:5px;padding:0 9px}
+  .burger i{display:block;height:2px;background:var(--ink)}
+  .site-header{height:64px;padding:8px 16px}
+  .site-header .hc{position:relative;justify-content:space-between}
+  .brand{position:absolute;left:50%;transform:translateX(-50%);width:119px;height:27px}
+  .brand svg{width:119px;height:27px}
+  .hright{margin-left:0}
+  .billboard{padding:40px 0}
+  .billboard .wrap{flex-direction:column}
+  .col-l,.col-r{width:100%;padding:0}
+  .billboard-bg{background:#fff}
+  .billboard-bg::after{display:none}
+  .billboard-bg img{display:none}
+  h1.comp-heading{font-size:36px;line-height:40px;margin:24px 0 50px}
+  .col-l .p-lg{margin-bottom:32px}
+  .prov-card{max-width:none;padding:24px}
+  .frow{flex-direction:column;gap:0}
+  .frow .fg:first-child{flex:none}
+  .sec,.heavy{padding:40px 0}
+  .count-spacer{padding-left:0}
+  .count-number{position:static;margin-bottom:30px;padding-top:4px}
+  .sec h2,.refs h2,.calc h2{font-size:32px;line-height:36px}
+  .plans{margin:64px 0 0;border-bottom:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .plans::-webkit-scrollbar{display:none}
+  .plan{flex:0 0 306px;width:306px;border-right:0;scroll-snap-align:start}
+  .plan-d{padding:0 20px 30px 0}
+  .plan-nav{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px;font-size:14px}
+  .plan-nav button{width:44px;height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);font-size:16px}
+  .heavy-i{max-width:none}
+  .refs{padding:32px 0}
+  .ref-cards{flex-direction:column;gap:32px}
+  .ref{width:100%}
+  .ref p{margin-bottom:15px}
+  .calc h3{font-size:32px;line-height:34.56px}
+  .site-footer{padding:44px 9px 24px}
+  .flogo{display:none}
+  .ftop{flex-direction:column;margin-top:0}
+  .fnav{flex-direction:column;padding-right:0}
+  .fnav > li{width:auto;margin:0 0 32px}
+  .fside{align-items:flex-start}
+  .copy{justify-content:flex-start;margin-top:24px;padding-bottom:88px}
+  .copy li{margin-bottom:8px}
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="hc">
+    <button class="burger iconbtn" type="button" aria-label="Menu" style="border:0;background:none"><i></i><i></i><i></i></button>
+    <a class="brand" href="#" aria-label="EDB Postgres AI home">
+      <svg viewBox="0 0 169 39" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4c4"/><stop offset=".55" stop-color="#429d9e"/><stop offset="1" stop-color="#2f6f9a"/></linearGradient></defs>
+        <g fill="none" stroke="url(#lg)" stroke-width="3.6">
+          <circle cx="20" cy="11.5" r="8.6"/><circle cx="10.6" cy="26.5" r="8.6"/><circle cx="29.4" cy="26.5" r="8.6"/>
+        </g>
+        <text x="50" y="16" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-size="9.5" font-weight="700" fill="#28495a">EDB</text>
+        <text x="49" y="33" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-size="17" font-weight="300" letter-spacing="1.3" fill="#707070">POSTGRES</text>
+        <text x="146" y="33" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-size="17" font-weight="300" font-style="italic" fill="#429d9e">AI</text>
+      </svg>
+    </a>
+    <span class="vsep"></span>
+    <nav class="mainnav" aria-label="Main">
+      <a href="#">System</a><a href="#">Solutions</a><a href="#">Sovereignty</a><a href="#">Partners</a><a href="#">Resources</a><a href="#">About</a>
+    </nav>
+    <div class="hright">
+      <a class="iconbtn" href="#" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l6 6"/></svg></a>
+      <a class="iconbtn user" href="#" aria-label="Sign In"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="5"/><path d="M3 23c1-5 5-8 9-8s8 3 9 8"/></svg></a>
+      <a class="btn-header" href="#">Contact Us</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="billboard">
+    <div class="billboard-bg"><img src="https://www.enterprisedb.com/sites/default/files/styles/homepage_hero_background_large/public/FullBlock/Background-ColorBlur01%402x.png.webp?itok=ycn67sO0" alt="" onerror="this.style.display='none'"></div>
+    <div class="wrap">
+      <div class="col-l">
+        <h1 class="comp-heading">EDB Postgres AI Plans</h1>
+        <div class="p-lg">Build your sovereign AI data system.</div>
+      </div>
+      <div class="col-r">
+        <div class="prov-card">
+          <div class="eyebrow">Your subscription</div>
+          <h2>Add vCPU cores to your plan</h2>
+          <form id="provisionForm">
+            <div class="fg"><label for="product">Capability</label>
+              <select id="product">
+                <option value="enterprise_suite">Hybrid Manager</option>
+                <option value="devops_platform">EDB Postgres AI Cloud Service</option>
+                <option value="analytics_cloud">Warehouse Analytics</option>
+                <option value="security_gateway">Distributed High Availability</option>
+              </select></div>
+            <div class="frow">
+              <div class="fg"><label for="seats">Additional vCPU cores</label><input type="number" id="seats" value="16" min="1" required></div>
+              <div class="fg"><label for="planTier">Plan</label>
+                <select id="planTier">
+                  <option value="enterprise">Enterprise Postgres Plus</option>
+                  <option value="business">Enterprise Postgres</option>
+                  <option value="starter">Open Source Support</option>
+                </select></div>
+            </div>
+            <div class="fg"><label for="region">Deployment region</label>
+              <select id="region">
+                <option value="us-east">US East</option>
+                <option value="us-west">US West</option>
+                <option value="eu-west">EU West</option>
+                <option value="ap-south">Asia Pacific South</option>
+              </select></div>
+            <button type="submit" class="btn-gold" id="submitBtn">Add Cores</button>
+          </form>
+          <div id="result" class="result-box" role="status"></div>
+          <p class="fineprint">Cores are added to your current subscription term. Production support: 24x7.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="count-spacer"><div class="count-number">01</div><h2>Which plan is right for you?</h2></div>
+      <div class="plans" id="plans" role="list">
+        <div class="plan" role="listitem"><div class="plan-d"><div class="plan-i"><h3>EDB Postgres AI Open Source Support</h3><p>FEATURED CAPABILITIES</p><p><a href="#">PostgreSQL</a> &nbsp;·&nbsp; <a href="#">CloudNativePG™</a> &nbsp;·&nbsp; <a href="#">WarehousePG</a> &nbsp;·&nbsp; <a href="#">ClickHouse</a></p></div></div></div>
+        <div class="plan" role="listitem"><div class="plan-d"><div class="plan-i"><h3>EDB Postgres AI Enterprise Postgres</h3><p>FEATURED CAPABILITIES</p><p><a href="#">Agentic Database</a> &nbsp;·&nbsp; <a href="#">Hybrid Manager</a> &nbsp;·&nbsp; <a href="#">OSS Library</a></p></div></div></div>
+        <div class="plan" role="listitem"><div class="plan-d"><div class="plan-i"><h3>EDB Postgres AI Enterprise Postgres Plus</h3><p>FEATURED CAPABILITIES</p><p><a href="#">Agentic Migrations</a> &nbsp;·&nbsp; <a href="#">Agent Factory</a> &nbsp;·&nbsp; <a href="#">Data and AI Governance</a></p></div></div></div>
+        <div class="plan" role="listitem"><div class="plan-d"><div class="plan-i"><h3>EDB Postgres AI Analytics</h3><p>FEATURED CAPABILTIES</p><p><a href="#">Converged Analytics</a> &nbsp;·&nbsp; <a href="#">Warehouse Analytics</a></p></div></div></div>
+        <div class="plan" role="listitem"><div class="plan-d"><div class="plan-i"><h3>EDB Postgres AI Distributed High Availability</h3><p>FEATURED CAPABILITIES</p><p><a href="#">Distributed HA</a></p></div></div></div>
+      </div>
+      <div class="plan-nav"><button type="button" aria-label="Previous" onclick="document.getElementById('plans').scrollBy({left:-306,behavior:'smooth'})">&#8249;</button><span>1 / 5</span><button type="button" aria-label="Next" onclick="document.getElementById('plans').scrollBy({left:306,behavior:'smooth'})">&#8250;</button></div>
+    </div>
+  </section>
+
+  <section class="heavy">
+    <div class="wrap"><div class="heavy-i">
+      <h3>EDB Postgres AI System</h3>
+      <p>Leverage the entire EDB Postgres AI system.</p>
+      <a href="#" class="btn-underline">Explore &raquo;</a>
+    </div></div>
+  </section>
+
+  <section class="refs">
+    <div class="wrap"><div class="count-spacer"><div class="count-number">02</div>
+      <h2>References</h2>
+      <div class="ref-cards">
+        <div class="ref"><h3>EDB Postgres AI</h3>
+          <p><a href="#">Supported EDB Software</a></p><p><a href="#">Supported EDB Software (Prior to June 2026)</a></p><p><a href="#">Self Managed Supported Open Source Software</a></p><p><a href="#">Self Managed SLO Support Terms</a></p><p><a href="#">EDB Product and Business Agreements</a></p></div>
+        <div class="ref"><h3>EDB Postgres AI Cloud Service</h3>
+          <p><a href="#">EDB Postgres AI Cloud Service Supported Software</a></p><p><a href="#">EDB Postgres AI Cloud Service SLA</a></p><p><sup>1</sup>Infrastructure unit includes instances, storage, IOPs, etc.</p></div>
+        <div class="ref"><h3>Support</h3>
+          <p><a href="#"><strong>Basic</strong></a>: 10x5 for development and test environments</p><p><a href="#"><strong>Production</strong></a><strong>:</strong> 24x7 support</p><p><a href="#"><strong>Premium</strong></a><strong>:</strong> 24x7 support with aggressive SLO</p></div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="calc">
+    <div class="wrap">
+      <h2>Oracle Migration Calculator</h2>
+      <h3>Discover how much you can save by migrating from Oracle to Postgres</h3>
+      <div class="p-lg">Estimate your savings by providing your estate details and picking a support plan.</div>
+      <a href="#" class="btn-gold">Try Our Calculator</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer"><div class="fc">
+  <div class="flogo"><svg viewBox="0 0 172 51" aria-hidden="true">
+    <defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd1cf"/><stop offset=".55" stop-color="#4fb0ae"/><stop offset="1" stop-color="#3a86b0"/></linearGradient></defs>
+    <g fill="none" stroke="url(#lg2)" stroke-width="4.6"><circle cx="25" cy="14.5" r="11"/><circle cx="13" cy="34" r="11"/><circle cx="37" cy="34" r="11"/></g>
+    <text x="60" y="20" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">EDB</text>
+    <text x="59" y="42" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-size="19" font-weight="300" letter-spacing=".6" fill="#fff">POSTGRES</text>
+    <text x="152" y="42" font-family="Inter Tight,Helvetica,Arial,sans-serif" font-size="20" font-weight="300" font-style="italic" fill="#e7c568">AI</text>
+  </svg></div>
+  <div class="ftop">
+    <ul class="fnav">
+      <li><span>System</span><ul><li><a href="#">EDB Postgres AI</a></li><li><a href="#">Core Database</a></li><li><a href="#">Analytics</a></li><li><a href="#">Agentic AI</a></li><li><a href="#">Deploy Anywhere</a></li></ul></li>
+      <li><span>Solutions</span><ul><li><a href="#">Blueprints</a></li><li><a href="#">Use Cases</a></li><li><a href="#">Technical Account Management</a></li><li><a href="#">Customer Support</a></li><li><a href="#">Sovereign Assurance</a></li><li><a href="#">Managed Experiences</a></li></ul></li>
+      <li><span>Technical Resources</span><ul><li><a href="#">Product Documentation</a></li><li><a href="#">EDB Software Downloads</a></li><li><a href="#">Support Portal</a></li><li><a href="#">Training</a></li><li><a href="#">Trust Center</a></li><li><a href="#">EDB Postgres AI Plans</a></li></ul></li>
+      <li><span>Learn &amp; Explore</span><ul><li><a href="#">Sovereignty</a></li><li><a href="#">Blog</a></li><li><a href="#">Customer Success Stories</a></li><li><a href="#">Events</a></li><li><a href="#">Webinars</a></li><li><a href="#">White Papers</a></li></ul></li>
+      <li><span>Company</span><ul><li><a href="#">About</a></li><li><a href="#">Press &amp; News</a></li><li><a href="#">Careers</a></li><li><a href="#">Strategic Alliances</a></li><li><a href="#">Contact Us</a></li></ul></li>
+    </ul>
+    <div class="fside">
+      <div class="social">
+        <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 16 18"><path d="M1 6h3v10H1zM2.5 1.5a1.7 1.7 0 110 3.4 1.7 1.7 0 010-3.4zM6 6h3v1.4C9.5 6.5 10.6 5.8 12 5.8c2.6 0 3 1.7 3 4V16h-3v-5.4c0-1.3 0-2.4-1.5-2.4S9 9.3 9 10.5V16H6z"/></svg></a>
+        <a href="#" aria-label="X"><svg viewBox="0 0 16 18"><path d="M1 2h4l3.4 4.7L12.5 2H15l-5.4 6.2L15.5 16h-4l-3.7-5L3.4 16H1l5.6-6.5z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 16 18"><path d="M15.6 5.6c-.2-.8-.8-1.4-1.6-1.6C12.6 3.6 8 3.6 8 3.6s-4.6 0-6 .4c-.8.2-1.4.8-1.6 1.6C0 7 0 9 0 9s0 2 .4 3.4c.2.8.8 1.4 1.6 1.6 1.4.4 6 .4 6 .4s4.6 0 6-.4c.8-.2 1.4-.8 1.6-1.6.4-1.4.4-3.4.4-3.4s0-2-.4-3.4zM6.4 11.6V6.4L10.6 9z"/></svg></a>
+        <a href="#" aria-label="Mastodon"><svg viewBox="0 0 16 18"><path d="M15.4 6.2c0-3.4-2.2-4.4-2.2-4.4C12 1.3 10 1 8 1S4 1.3 2.8 1.8c0 0-2.2 1-2.2 4.4 0 3.9-.2 8.6 3.7 9.6 1.4.4 2.6.4 3.6.4 1.8-.1 2.8-.6 2.8-.6l-.1-1.3s-1.3.4-2.7.3c-1.4 0-2.9-.1-3.1-1.9 2 .5 3.6.4 4.4.4 2.4-.3 4.5-1.8 4.8-3.1.3-1.4.4-3.8.4-3.8zM12.2 11h-2V6.9c0-1.8-2.3-1.9-2.3.2V9H6.1V7.1c0-2.1-2.3-2-2.3-.2V11H1.8V6.8c0-4.3 5.5-4.4 6.2-1.4.7-3 6.2-2.9 6.2 1.4z"/></svg></a>
+        <a href="#" aria-label="Bluesky"><svg viewBox="0 0 16 18"><path d="M3.5 3.5C5.3 4.9 7.3 7.7 8 9.2c.7-1.5 2.7-4.3 4.5-5.7 1.3-1 3.5-1.8 3.5.7 0 .5-.3 4.2-.5 4.8-.6 2.1-2.8 2.7-4.7 2.3 3.4.6 4.2 2.5 2.4 4.4-3.5 3.6-5-.9-5.4-2l-.1-.3-.1.3c-.4 1.1-1.9 5.6-5.4 2-1.8-1.9-1-3.8 2.4-4.4-1.9.4-4.1-.2-4.7-2.3C.3 8.4 0 4.7 0 4.2c0-2.5 2.2-1.7 3.5-.7z"/></svg></a>
+      </div>
+      <div class="lang"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><circle cx="8" cy="8" r="7"/><path d="M1 8h14M8 1c2 2 2.8 4.5 2.8 7S10 13 8 15M8 1C6 3 5.2 5.5 5.2 8S6 13 8 15"/></svg> English <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="#fff" stroke-width="1.6"><path d="M1 1l4 4 4-4"/></svg></div>
+    </div>
+  </div>
+  <ul class="copy">
+    <li>© 2026 EDB</li><li><a href="#">Legal Notices</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Marketing Preferences</a></li><li><a href="#">Cookie Preferences</a></li><li><a href="#">Your Privacy Choices</a></li>
+  </ul>
+</div></footer>
+
+<script>
+  (function () {
+    if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+    fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+      if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+      if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+    }).catch(function () {});
+  })();
+</script>
+<script>
+  document.getElementById('provisionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const plan = document.getElementById('planTier');
+    const planName = plan.options[plan.selectedIndex].text;
+    btn.disabled = true; btn.textContent = 'Adding cores...';
+    result.className = 'result-box';
+    try {
+      const res = await fetch('/api/licenses/provision', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orgName: document.getElementById('product').value, planName: plan.value, seats: parseInt(document.getElementById('seats').value), billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        result.className = 'result-box error';
+        result.innerHTML = '<div class="error-title">Cores could not be added</div><div>Try again, or open a case in the EDB Support Portal.</div>';
+      } else {
+        const count = data.seatsAdded || parseInt(document.getElementById('seats').value);
+        result.className = 'result-box success';
+        result.innerHTML = '<div class="error-title">Cores added</div><div>' + count + ' vCPU cores are now active on your EDB Postgres AI ' + planName + ' subscription.</div>';
+      }
+    } catch (err) {
+      result.className = 'result-box error';
+      result.innerHTML = '<div class="error-title">Network error</div><div>The request did not complete. Try again.</div>';
+    } finally { btn.disabled = false; btn.textContent = 'Add Cores'; }
+  });
+</script>
+<script src="/session-cap-banner.js"></script>
+</body>
+</html>
