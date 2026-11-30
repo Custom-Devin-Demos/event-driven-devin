@@ -212,7 +212,13 @@
       let choice = opts[3];
       let busy = false;
       let opener = null;
-      function closeModal() { modal.classList.remove('open'); app.inert = false; topbar.inert = false; if (opener) opener.focus(); }
+      function setInert(on) { app.inert = on; topbar.inert = on; const rib = document.getElementById('oncall-ribbon'); if (rib) rib.inert = on; }
+      function closeModal() {
+        modal.classList.remove('open'); setInert(false);
+        if (!opener) return;
+        if (!opener.disabled) { opener.focus(); return; }
+        const row = opener.closest('tr'); row.tabIndex = -1; row.focus();
+      }
       function pick(o) { opts.forEach(function (x) { x.classList.toggle('sel', x === o); }); choice = o; document.getElementById('planTier').value = o.dataset.tier; }
       opts.forEach(function (o) { o.addEventListener('click', function () { pick(o); }); });
       document.querySelectorAll('.rem-btn').forEach(function (b) {
@@ -228,7 +234,7 @@
           pick(opts[3]);
           document.getElementById('submitBtn').disabled = false;
           modal.classList.add('open');
-          app.inert = true; topbar.inert = true;
+          setInert(true);
           opts[3].focus();
         });
       });
@@ -241,6 +247,7 @@
         const result = document.getElementById('result');
         const row = current;
         const action = choice.dataset.label;
+        const boundary = choice.querySelector('b').textContent;
         const seats = parseInt(document.getElementById('seats').value, 10) || 1;
         const host = row ? row.dataset.host : 'asset';
         let done = false;
@@ -263,7 +270,7 @@
             result.className = 'result-box success';
             const overLimit = data.withinLimit === false;
             result.innerHTML = '<div class="result-title">' + action + '</div><div>' + seats + ' findings on ' + host + ' are being handled by Kai.</div>' +
-              (overLimit ? '<div>This is above the finding limit for ' + choice.querySelector('b').textContent + '. Contact your Kai account team to change it.</div>' : '');
+              (overLimit ? '<div>This is above the finding limit for ' + boundary + '. Contact your Kai account team to change it.</div>' : '');
             if (row) { const st = row.querySelector('.st'); st.textContent = overLimit ? action + ' (over limit)' : action; st.className = 'st done'; if (!overLimit) row.querySelector('.rem-btn').disabled = true; }
             done = true;
           }
