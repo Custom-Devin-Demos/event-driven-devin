@@ -169,6 +169,7 @@ INSTANT_PATH_SLUGS.push('7137d615');
 INSTANT_PATH_SLUGS.push('ea983805');
 INSTANT_PATH_SLUGS.push('43e4e1fb');
 INSTANT_PATH_SLUGS.push('6f1c41ee');
+INSTANT_PATH_SLUGS.push('4c0bd211');
 // Verticals where only one code path alerts directly: every term must appear in the culprit.
 const INSTANT_PATH_CULPRIT_SIGNATURES = [['86a0a4f9', 'buildactivation'], ['/api/86a0a4f9/savings-card'], ['4d820a2b'], ['nordstrom-gift-finder', 'reservationservice.reserve'], ['20c2fe38'], ['22ab3789'], ['verticals/2fbca1a9', 'reportlatencybreach']];
 
