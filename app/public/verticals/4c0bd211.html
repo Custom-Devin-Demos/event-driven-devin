@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAS Model Manager - Manage Models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #0378CD; --blue-d: #04599A; --link: #0766D1; --ink: #1B1D22; --ink-2: #4E5461; --muted: #6C7381;
+    --line: #D8DDE5; --grid: #E3E7ED; --canvas: #EEF1F5; --nav: #F6F8FA; --sel: #DCEBFA; --champ: #7D0F4E;
+    --pass: #17A45C; --fail: #C81E3C; --warn: #FFF3C4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Albert Sans', 'Segoe UI', Arial, sans-serif; font-size: 13px; color: var(--ink); background: var(--canvas); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  a { color: var(--ink); }
+  .banner { height: 32px; flex-shrink: 0; background: var(--blue); color: #fff; display: flex; align-items: center; padding: 0 14px; gap: 14px; }
+  .banner .grid9 { width: 14px; height: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-right: 18px; }
+  .banner .grid9 i { background: #fff; border-radius: 1px; }
+  .banner .title { font-weight: 700; font-size: 13px; }
+  .banner .title span { font-weight: 400; opacity: .9; }
+  .banner .right { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .banner svg { width: 15px; height: 15px; }
+  .avatar { width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--blue); font-weight: 700; font-size: 11px; display: grid; place-items: center; }
+  .shell { flex: 1; display: flex; min-height: 0; }
+  .nav { width: 138px; flex-shrink: 0; background: var(--nav); border-right: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; }
+  .nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 16px; text-align: left; border-left: 3px solid transparent; }
+  .nav button svg { width: 15px; height: 15px; color: var(--ink-2); }
+  .nav button:hover { background: #E9EEF4; }
+  .nav button.active { background: var(--sel); border-left-color: var(--blue); color: var(--blue-d); }
+  .nav button.active svg { color: var(--blue); }
+  .nav .disc { margin-top: auto; padding: 12px 14px; font-size: 10px; line-height: 1.4; color: var(--muted); }
+  .main { flex: 1; overflow: auto; padding: 10px 14px 16px; min-width: 0; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .phead { display: flex; align-items: center; gap: 10px; min-height: 34px; margin-bottom: 6px; }
+  .phead h1 { font-size: 15px; font-weight: 700; }
+  .phead .proj { font-size: 12px; color: var(--muted); }
+  .phead .tools { margin-left: auto; display: flex; gap: 14px; align-items: center; color: var(--ink-2); font-size: 12px; }
+  .phead .tools svg { width: 14px; height: 14px; }
+  .crumb { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 6px; border-radius: 3px; margin-bottom: 2px; }
+  .crumb:hover { background: #E2E7EE; }
+  .btn { border: 1px solid #8A93A3; border-radius: 3px; background: #fff; padding: 4px 12px; font-size: 12px; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: #EEF4FB; border-color: var(--blue); }
+  .btn:disabled { color: #A3AAB6; border-color: #CCD2DB; cursor: default; }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover:not(:disabled) { background: var(--blue-d); }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(20,30,50,.12); }
+  .tiles { display: grid; gap: 10px; }
+  .tile { padding: 14px 12px; }
+  .tile h3 { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .big { font-size: 34px; font-weight: 700; color: var(--blue-d); line-height: 1; margin-bottom: 8px; }
+  .bar { height: 7px; border-radius: 4px; background: #D5DAE2; flex: 1; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--blue); }
+  .small { font-size: 12px; color: var(--ink-2); }
+  .legend { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; }
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+  .toolbar .search { border: 1px solid #8A93A3; border-radius: 2px; padding: 4px 8px; width: 170px; font-size: 12px; background: #fff; }
+  .toolbar .sp { margin-left: auto; }
+  .toolbar select { border: 1px solid #8A93A3; border-radius: 2px; padding: 3px 6px; background: #fff; font-size: 12px; }
+  table.grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.grid th { text-align: left; font-weight: 700; padding: 8px 10px; border-bottom: 1px solid #AEB6C3; border-right: 1px solid var(--grid); white-space: nowrap; }
+  table.grid td { padding: 7px 10px; border-bottom: 1px solid var(--grid); border-right: 1px solid var(--grid); height: 34px; vertical-align: middle; }
+  table.grid tr.sel td { background: var(--sel); }
+  table.grid tbody tr:hover td { background: #F1F6FC; }
+  table.grid tr.sel:hover td { background: var(--sel); }
+  table.grid th:first-child, table.grid td:first-child { width: 30px; }
+  .lnk { text-decoration: underline; cursor: pointer; color: var(--ink); background: none; border: 0; padding: 0; text-align: left; font: inherit; }
+  .lnk:hover { color: var(--link); }
+  .role { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: var(--champ); color: #fff; }
+  .role.chal { background: #fff; color: var(--champ); border: 1.5px solid var(--champ); }
+  .role svg { width: 11px; height: 11px; }
+  .tag { display: inline-block; background: #D9E3EE; border-radius: 9px; padding: 1px 8px; font-size: 11px; color: #2B3A4D; margin-right: 4px; }
+  .who { display: inline-flex; align-items: center; gap: 6px; }
+  .who i { width: 16px; height: 16px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 9.5px; font-weight: 700; font-style: normal; display: grid; place-items: center; }
+  .pubst { color: var(--pass); font-weight: 600; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 12px; }
+  .tabs button { padding: 8px 11px; font-size: 12.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button.active { color: var(--blue-d); border-bottom-color: var(--blue); }
+  .empty { text-align: center; color: var(--ink-2); padding: 46px 20px; font-size: 12.5px; }
+  .empty b { display: block; color: var(--ink); margin-bottom: 4px; }
+  .empty svg { width: 34px; height: 34px; color: #9AA3B2; margin-bottom: 10px; }
+  .mc { display: grid; grid-template-columns: 170px 1fr 250px; gap: 0; min-height: 520px; }
+  .mc .side { border-right: 1px solid var(--line); padding: 14px 10px; }
+  .mc .side a { display: block; padding: 7px 12px; text-decoration: none; cursor: pointer; }
+  .mc .side a.active { color: var(--blue-d); border-right: 2px solid var(--blue); margin-right: -11px; }
+  .mc .side .lbl { color: var(--muted); font-size: 11.5px; margin: 14px 12px 4px; }
+  .mc .side .chip { margin-left: 12px; }
+  .mc .body { padding: 14px 18px; min-width: 0; }
+  .mc .body h2 { font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mc .body h2 small { font-size: 11px; color: var(--ink-2); font-weight: 400; }
+  .health { display: flex; align-items: center; gap: 10px; margin-top: 14px; border-bottom: 1px solid var(--line); }
+  .health h3 { font-size: 14px; font-weight: 500; }
+  .caution { background: var(--warn); border-radius: 3px; padding: 1px 7px; font-size: 11.5px; }
+  .caution.ok { background: #DDF3E6; }
+  .seg { margin-left: auto; display: flex; }
+  .seg button { padding: 7px 10px; font-size: 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .seg button.active { color: var(--blue-d); border-bottom-color: var(--blue); }
+  .gauges { display: grid; grid-template-columns: repeat(3, 1fr); padding: 14px 0 8px; text-align: center; }
+  .gauges .g h4 { font-weight: 500; font-size: 13px; margin-bottom: 8px; }
+  .gauges .g small { display: block; margin-top: 4px; color: var(--ink-2); font-size: 11px; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .fact { border: 1px solid var(--line); border-radius: 4px; padding: 10px; box-shadow: 0 1px 2px rgba(20,30,50,.08); min-height: 86px; display: flex; flex-direction: column; }
+  .fact span { font-size: 12px; }
+  .fact b { margin-top: auto; font-size: 18px; font-weight: 600; color: var(--link); }
+  .fact b.yes { color: #15803D; } .fact b.no { color: var(--fail); }
+  .mc .right { padding: 14px 14px 14px 4px; font-size: 12px; }
+  .mc .right .mod { color: var(--muted); font-size: 11px; }
+  .mc .right .mod b { display: block; color: var(--link); font-weight: 400; font-size: 12px; margin-bottom: 12px; }
+  .mc .right h4 { font-size: 12.5px; font-weight: 600; margin: 8px 0 4px; }
+  .iv { background: #1E88E5; color: #fff; font-weight: 600; font-size: 11px; padding: 4px 8px; margin-bottom: 2px; }
+  .section { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
+  .section h3 { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .section p { color: var(--ink-2); line-height: 1.5; }
+  .kv { display: grid; grid-template-columns: 190px 1fr; gap: 7px 12px; padding: 16px 18px; font-size: 12.5px; }
+  .kv span { color: var(--muted); }
+  .files { padding: 12px 18px; columns: 2; font-size: 12.5px; line-height: 2; }
+  .overlay { position: fixed; inset: 0; background: rgba(60,66,78,.45); display: none; align-items: center; justify-content: center; z-index: 40; }
+  .overlay.open { display: flex; }
+  .dialog { background: #fff; width: 380px; border-radius: 3px; box-shadow: 0 10px 40px rgba(0,0,0,.3); padding: 20px 22px 16px; }
+  .dialog.wide { width: 620px; }
+  .dialog h2 { font-size: 14px; font-weight: 700; margin-bottom: 16px; }
+  .dialog label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 4px; }
+  .dialog select, .dialog input[type=text] { width: 100%; border: 1px solid #8A93A3; border-radius: 2px; padding: 5px 7px; font-size: 12.5px; background: #fff; }
+  .dialog .hint { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; }
+  .dialog .items { font-size: 11.5px; font-weight: 700; letter-spacing: .02em; border-bottom: 1px solid var(--line); padding: 14px 0 5px; margin-bottom: 10px; }
+  .dialog .item { padding-left: 10px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .dialog .item b { font-size: 12.5px; }
+  .dialog .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+  .toggle { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12.5px; }
+  .toggle i { width: 26px; height: 13px; border-radius: 7px; border: 1px solid #5B6373; position: relative; display: inline-block; }
+  .toggle i::after { content: ''; position: absolute; left: 1px; top: 1px; width: 9px; height: 9px; border-radius: 50%; background: #1B1D22; }
+  .spin { width: 13px; height: 13px; border: 2px solid #C9D2DE; border-top-color: var(--blue); border-radius: 50%; display: inline-block; animation: sp .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .st-ok { color: #15803D; font-weight: 600; } .st-bad { color: var(--fail); font-weight: 600; }
+  .errbox { margin-top: 12px; border: 1px solid #E7B4BD; background: #FCEEF0; border-left: 4px solid var(--fail); padding: 10px 12px; font-size: 12px; line-height: 1.5; }
+  .errbox code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; word-break: break-word; }
+  .home { display: grid; grid-template-columns: 1fr 300px; gap: 12px; }
+  .home .hero { background: var(--blue); color: #fff; padding: 22px 20px 40px; margin: -10px -14px 0; }
+  .home .hero h1 { font-size: 20px; font-weight: 600; } .home .hero p { opacity: .9; margin-top: 4px; }
+  .list a { display: block; padding: 6px 0; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="grid9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="title">SAS<sup>&reg;</sup> Model Manager <span>- Manage Models</span></div>
+  <div class="right">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.2 1.5H2.8L4 11Z"/><path d="M6.5 14h3"/></svg>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.8 6a2.2 2.2 0 1 1 3.3 1.9c-.7.4-1.1.9-1.1 1.8"/><circle cx="8" cy="12.3" r=".5" fill="currentColor"/></svg>
+    <div class="avatar" id="avatar">D</div>
+  </div>
+</div>
+<div class="shell">
+  <nav class="nav" id="nav">
+    <button data-nav="home"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 7.5 8 2.5l5.5 5V13.5h-11Z"/><path d="M6.5 13.5v-4h3v4"/></svg>Home</button>
+    <button data-nav="models"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="3.5" r="1.5"/><circle cx="3.5" cy="12" r="1.5"/><circle cx="12.5" cy="12" r="1.5"/><path d="M8 5v3M8 8l-4 2.6M8 8l4 2.6"/></svg>Models</button>
+    <button data-nav="projects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="8" height="8"/><path d="M5.5 13.5h8v-8"/></svg>Projects</button>
+    <button data-nav="deployments"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="5" cy="5" r="2.5"/><circle cx="11" cy="11" r="2.5"/><path d="M7 7l2 2"/></svg>Deployments</button>
+    <button data-nav="tasks"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="3" width="10" height="11"/><path d="M6 2v2M10 2v2M5.5 8h5M5.5 11h5"/></svg>Tasks</button>
+    <div class="disc">Internal demo with synthetic data. Not affiliated with or endorsed by SAS Institute Inc.</div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<div class="overlay" id="overlay"><div class="dialog" id="dialog"></div></div>
+
+<script>
+(() => {
+  const SLUG = '4c0bd211';
+  const qs = new URLSearchParams(location.search);
+  const REPORTS_OFF = qs.get('reports') === 'off';
+  if (!localStorage.getItem('devinOrgId')) localStorage.setItem('devinOrgId', '');
+  if (!localStorage.getItem('devinUserId')) localStorage.setItem('devinUserId', '');
+  let demoId = localStorage.getItem('sasmm:demo');
+  if (!demoId) { demoId = 'sasmm-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('sasmm:demo', demoId); }
+  const api = (url, opts = {}) => fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'x-demo-id': demoId, ...(opts.headers || {}) } })
+    .then(async (r) => ({ status: r.status, body: await r.json() }));
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtDate = (iso) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const COLORS = ['#1E88E5', '#7D0F4E', '#F2A900', '#17A45C', '#8E6BBF'];
+  const ICON = {
+    champ: '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="1.5" width="8" height="9" rx="1"/><path d="M4.5 4h3v2.2l-1.5 1.3-1.5-1.3Z" fill="currentColor"/></svg>',
+    pie: '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="17" cy="17" r="12"/><path d="M17 5v12l10 6M17 17 7 23"/></svg>',
+    back: '<svg viewBox="0 0 10 10" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 1.5 3 5l3.5 3.5"/></svg>',
+  };
+  const state = { ws: null, view: 'projects', projectId: null, modelId: null, ptab: 'Models', mtab: 'Model Card', selected: new Set(), health: 'Training' };
+  const main = $('#main');
+
+  const role = (m) => m.role === 'champion' ? `<span class="role" title="Champion">${ICON.champ}</span>` : m.role === 'challenger' ? `<span class="role chal" title="Challenger">${ICON.champ}</span>` : '';
+  const who = (n) => `<span class="who"><i>${esc(n[0])}</i>${esc(n)}</span>`;
+  const tags = (t) => (t || []).map((x) => `<span class="tag">${esc(x)}</span>`).join('');
+  const dest = (id) => state.ws.destinations.find((d) => d.id === id);
+  const model = (id) => state.ws.models.find((m) => m.id === id);
+  const project = (id) => state.ws.projects.find((p) => p.id === id);
+
+  function donut(groups, total, label) {
+    let off = 0; const C = 2 * Math.PI * 38;
+    const arcs = groups.map(([, n], i) => { const len = (n / total) * C; const a = `<circle cx="50" cy="50" r="38" fill="none" stroke="${COLORS[i % 5]}" stroke-width="7" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 50 50)"/>`; off += len; return a; }).join('');
+    return `<div style="display:flex;align-items:center;justify-content:center;gap:26px"><svg viewBox="0 0 100 100" width="104" height="104">${arcs}<text x="50" y="50" text-anchor="middle" font-size="13" font-weight="600">${total}</text><text x="50" y="62" text-anchor="middle" font-size="7" fill="#6C7381">${label}</text></svg>
+      <div class="legend">${groups.map(([k, n], i) => `<span><i style="background:${COLORS[i % 5]}"></i>${esc(k)} (${n})</span>`).join('')}</div></div>`;
+  }
+  function hbars(groups) {
+    const max = Math.max(...groups.map((g) => g[1]), 1);
+    return groups.map(([k, n]) => `<div style="display:grid;grid-template-columns:88px 1fr 14px;gap:6px;align-items:center;margin:5px 0;font-size:11px;color:#4E5461"><span style="text-align:right">${esc(k)}</span><div style="background:#1E88E5;height:18px;width:${(n / max) * 100}%"></div><span>${n}</span></div>`).join('');
+  }
+  const count = (arr, f) => Object.entries(arr.reduce((a, x) => { const k = f(x); if (k) a[k] = (a[k] || 0) + 1; return a; }, {}));
+  function gauge(pass, title, sub) {
+    const c = pass ? 'var(--pass)' : 'var(--fail)';
+    return `<div class="g"><h4>${title} <span style="color:#6C7381;font-size:11px">&#9432;</span></h4><svg viewBox="0 0 100 100" width="92" height="92"><circle cx="50" cy="50" r="42" fill="none" stroke="${c}" stroke-width="7"/><text x="50" y="58" text-anchor="middle" font-size="24" fill="${c}">${pass ? 'Pass' : 'Fail'}</text></svg><small>${sub}</small></div>`;
+  }
+
+  function modelRows(models, withProject) {
+    return models.map((m) => `<tr class="${state.selected.has(m.id) ? 'sel' : ''}" data-row="${m.id}">
+      <td><input type="checkbox" data-check="${m.id}" ${state.selected.has(m.id) ? 'checked' : ''} aria-label="Select ${esc(m.name)}"></td>
+      <td><button class="lnk" data-open-model="${m.id}">${esc(m.name)}</button></td><td style="text-align:center">${role(m)}</td>
+      ${withProject ? `<td><button class="lnk" data-open-project="${m.projectId}">${esc(m.projectName)}, ${esc(m.projectVersion)}</button></td>` : ''}
+      <td>${esc(project(m.projectId).modelFunction)}</td>
+      ${withProject ? '' : `<td>${esc(m.projectVersion)}</td><td>${esc(m.scoreCodeType)}</td><td>${esc(m.algorithm)}</td>`}
+      <td>${m.published ? `<span class="pubst">Published</span>` : ''}</td>
+      <td>${who(m.modifiedBy)}</td><td>${fmtDate(m.dateModified)}</td><td>${tags(m.tags)}</td></tr>`).join('');
+  }
+
+  const views = {
+    home() {
+      const ws = state.ws;
+      return `<div class="home"><div><div class="hero"><h1>Manage Models</h1><p>Register, validate, publish and monitor models with SAS Model Manager</p></div>
+        <div class="card" style="margin-top:-24px;position:relative"><div class="toolbar"><b>RECENT ITEMS</b></div>
+        <table class="grid"><thead><tr><th></th><th>Name</th><th>Type</th><th>Date Modified</th></tr></thead><tbody>
+        ${ws.projects.map((p) => `<tr><td></td><td><button class="lnk" data-open-project="${p.id}">${esc(p.name)}</button></td><td>Project</td><td>${fmtDate(p.dateModified)}</td></tr>`).join('')}
+        ${ws.models.slice(0, 3).map((m) => `<tr><td></td><td><button class="lnk" data-open-model="${m.id}">${esc(m.name)}</button></td><td>Model</td><td>${fmtDate(m.dateModified)}</td></tr>`).join('')}
+        </tbody></table></div></div>
+        <div class="card tile list" style="align-self:start"><h3>STAY CONNECTED</h3><div class="small" style="margin-bottom:10px">Join a SAS community</div><h3>HOW TO</h3>
+        <a>Creating a Model Nutrition Label: Model Cards for SAS Model Studio Models</a><a>Scoring ONNX Models with SAS Micro Analytic Service</a><a>Running SAS Scoring Runtime Containers</a>
+        <h3 style="margin-top:12px">LEARN MORE</h3><a>Overview of SAS Model Manager</a><a>SAS Model Manager: User's Guide</a></div></div>`;
+    },
+    models() {
+      const ws = state.ws; const pub = ws.models.filter((m) => m.published);
+      const pct = Math.round((pub.length / ws.models.length) * 100);
+      const byDest = count(pub, (m) => dest(m.published.destination).label.split(' (')[0]);
+      return `<div class="phead"><h1>Models</h1><div class="tools"><span>&lsaquo; Hide tiles</span><span>Opened items</span></div></div>
+        <div style="display:grid;grid-template-columns:172px 1fr;gap:8px;align-items:start">
+        <div class="tiles"><div class="card tile"><div class="big">${ws.models.length}</div><h3>Total Number of Models</h3><div style="display:flex;gap:8px;align-items:center"><div class="bar"><i style="width:${pct}%"></i></div><span class="small">${pct}%</span></div><div class="small" style="margin-top:6px">${pub.length} Published Models</div></div>
+        <div class="card tile"><h3>Models per Score Code Type</h3>${hbars(count(ws.models, (m) => m.scoreCodeType))}</div>
+        <div class="card tile"><h3>Models per Destination</h3>${byDest.length ? hbars(byDest) : `<div class="empty" style="padding:16px 0">${ICON.pie}<div>No models have been published.</div></div>`}</div></div>
+        <div class="card"><div class="toolbar"><input class="search" placeholder="Search name" id="q"><span class="small">Advanced search</span><span class="sp"></span><button class="btn" disabled>Add models &#9662;</button><button class="btn" data-publish ${state.selected.size === 1 ? '' : 'disabled'}>Publish</button></div>
+        <table class="grid"><thead><tr><th></th><th>Name &uarr;</th><th>Role</th><th>Project (Version)</th><th>Model Function</th><th>Published Status</th><th>Modified By</th><th>Date Modified</th><th>Tags</th></tr></thead><tbody id="rows">${modelRows(ws.models, true)}</tbody></table></div></div>`;
+    },
+    projects() {
+      const ws = state.ws; const withPub = ws.projects.filter((p) => p.publishedCount).length;
+      const pct = Math.round((withPub / ws.projects.length) * 100);
+      return `<div class="phead"><h1>Projects</h1><div class="tools"><span>&#94; Hide tiles</span><span>Opened items</span></div></div>
+        <div class="tiles" style="grid-template-columns:1fr 1.45fr 1.45fr;margin-bottom:10px">
+        <div class="card tile"><div class="big">${ws.projects.length}</div><h3>Total Number of Projects</h3><div style="display:flex;gap:8px;align-items:center;margin-top:34px"><div class="bar"><i style="width:${pct}%"></i></div><span class="small">${pct}%</span></div><div class="small" style="margin-top:6px">${withPub} Projects with Published Models</div></div>
+        <div class="card tile"><h3 style="text-align:center">Projects per Operational Status</h3>${donut(count(ws.projects, (p) => p.operationalStatus), ws.projects.length, 'Projects')}</div>
+        <div class="card tile"><h3 style="text-align:center">Projects per Model Function</h3>${donut(count(ws.projects, (p) => p.modelFunction), ws.projects.length, 'Projects')}</div></div>
+        <div class="card"><div class="toolbar"><input class="search" placeholder="Search name"><span class="small">Advanced search</span><span class="sp"></span><button class="btn" disabled>New project</button></div>
+        <table class="grid"><thead><tr><th></th><th>Name &uarr;</th><th>Published Status</th><th>Model Function</th><th>Operational Status</th><th>Modified By</th><th>Date Modified</th><th>Tags</th></tr></thead><tbody>
+        ${ws.projects.map((p) => `<tr><td><input type="checkbox" aria-label="Select ${esc(p.name)}"></td><td><button class="lnk" data-open-project="${p.id}">${esc(p.name)}</button></td><td>${p.publishedCount ? '<span class="pubst">Published</span>' : ''}</td><td>${esc(p.modelFunction)}</td><td>${esc(p.operationalStatus)}</td><td>${who(p.modifiedBy)}</td><td>${fmtDate(p.dateModified)}</td><td>${tags(p.tags)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    },
+    project() {
+      const p = project(state.projectId); const models = state.ws.models.filter((m) => m.projectId === p.id);
+      const tabs = ['Models', 'Variables', 'Properties', 'Files', 'Scoring', 'Performance', 'Workflow', 'History'];
+      let body;
+      if (state.ptab === 'Models') {
+        body = `<div class="toolbar"><input class="search" placeholder="Filter name"><span class="small">Version:</span><select><option>${esc(p.version)}</option></select><span class="sp"></span><button class="btn" disabled>Add models &#9662;</button><button class="btn" disabled>Compare</button><button class="btn" data-publish ${state.selected.size === 1 ? '' : 'disabled'}>Publish</button></div>
+          <table class="grid"><thead><tr><th></th><th>Name</th><th>Role</th><th>Model Function</th><th>Project Version</th><th>Score Code Type</th><th>Algorithm</th><th>Published Status</th><th>Modified By</th><th>Date Modified</th><th>Tags</th></tr></thead><tbody>${modelRows(models, false)}</tbody></table>`;
+      } else if (state.ptab === 'Properties') {
+        body = `<div class="kv"><span>Name:</span><b>${esc(p.name)}</b><span>Description:</span><div>${esc(p.description)}</div><span>Model function:</span><div>${esc(p.modelFunction)}</div><span>Operational status:</span><div>${esc(p.operationalStatus)}</div><span>Target variable:</span><div>${esc(p.targetVariable)}</div><span>Target level:</span><div>${esc(p.targetLevel)}</div><span>Target event value:</span><div>${esc(p.eventValue)}</div><span>Location:</span><div>/Model Repositories/DMRepository/${esc(p.name)}</div></div>`;
+      } else if (state.ptab === 'History') {
+        body = `<table class="grid"><thead><tr><th></th><th>Activity</th><th>User</th><th>Date</th></tr></thead><tbody>${models.map((m) => `<tr><td></td><td>Model "${esc(m.name)}" (${esc(m.version)}) was registered</td><td>${who(m.modifiedBy)}</td><td>${fmtDate(m.dateModified)}</td></tr>`).join('')}</tbody></table>`;
+      } else {
+        body = `<div class="empty">${ICON.pie}<b>No items to display.</b>${state.ptab} for this project version appear here.</div>`;
+      }
+      return `<button class="crumb" data-nav="projects">${ICON.back} Projects</button>
+        <div class="phead"><h1>${esc(p.name)}</h1><div class="tools"><span>Opened items (1)</span></div></div>
+        <div class="card"><div class="tabs">${tabs.map((t) => `<button class="${t === state.ptab ? 'active' : ''}" data-ptab="${t}">${t}</button>`).join('')}</div>${body}<div style="height:160px"></div></div>`;
+    },
+    model() {
+      const m = model(state.modelId); const t = m.training;
+      const tabs = ['Model Card', 'Files', 'Variables', 'Properties', 'Versions'];
+      const gen = Math.abs(t.misclassification - t.trainMisclassification);
+      const caution = !t.fairness.pass || !m.limitationsDocumented;
+      let body;
+      if (state.mtab === 'Model Card') {
+        const healthBody = state.health === 'Training'
+          ? `<div class="gauges">${gauge(t.misclassification < 0.15, 'Accuracy', 'MCE ' + t.misclassification.toFixed(4))}${gauge(gen < 0.02, 'Generalizability', 'MCE Difference ' + gen.toFixed(4))}${gauge(t.fairness.pass, 'Fairness', esc(t.fairness.variable))}</div>`
+          : `<div class="empty" id="perf-monitoring-empty">${ICON.pie}<b>No performance monitoring results are shown for this model.</b>Run a performance definition on the Performance tab of the project to monitor accuracy, fairness and model drift.</div>`;
+        body = `<div class="mc"><div class="side"><a class="active">Overview</a><a>Model Usage</a><a>Data Summary</a><a>Model Summary</a><a>Model Audit</a>
+            <div class="lbl">Tags:</div><div class="chip">${tags(m.tags)}</div><div class="lbl">Modeler:</div><div class="chip"><span class="tag">${esc(m.modeler)}</span></div><div class="lbl">Responsible party:</div><div class="chip"><span class="tag">${esc(m.responsibleParty)}</span></div></div>
+          <div class="body"><h2>${esc(m.name)} <small>Version ${esc(m.version)}</small> ${role(m)}</h2><p class="small" style="margin-top:6px">${esc(m.description)}</p>
+            <div class="health"><h3>Model Health</h3><span class="caution ${caution ? '' : 'ok'}">${caution ? '&#9888; Caution' : '&#10003; Healthy'}</span><div class="seg"><button class="${state.health === 'Training' ? 'active' : ''}" data-health="Training">Training</button><button class="${state.health !== 'Training' ? 'active' : ''}" data-health="Performance Monitoring">Performance Monitoring</button></div></div>
+            ${healthBody}
+            <div class="facts"><div class="fact"><span>Published status:</span><b id="pub-status">${m.published ? 'Published' : 'Not published'}</b></div><div class="fact"><span>Limitations documented:</span><b class="${m.limitationsDocumented ? 'yes' : 'no'}">${m.limitationsDocumented ? 'Yes' : 'No'}</b></div><div class="fact"><span>Fairness assessment available:</span><b class="yes">Yes</b></div><div class="fact"><span>Programming language:</span><b>${esc(m.language)}</b></div></div>
+            <div class="section"><h3>Model Usage</h3><p><b>Intended usage:</b> ${esc(m.description)} Scores are consumed by ${m.projectId === 'card-fraud' ? 'the card authorization service through SAS Micro Analytic Service' : 'downstream decision flows in SAS Intelligent Decisioning'}.</p>
+            ${m.published ? `<p style="margin-top:6px"><b>Latest published:</b> ${esc(m.published.publishedName)} &rarr; ${esc(dest(m.published.destination).label)} on ${fmtDate(m.published.publishedAt)} by ${esc(m.published.publishedBy)}</p>` : ''}</div>
+            <div class="section"><h3>Model Summary</h3><p>KS (Youden): ${t.ks == null ? 'n/a' : t.ks.toFixed(4)} &nbsp;&middot;&nbsp; Area under ROC: ${t.auc == null ? 'n/a' : t.auc.toFixed(4)} &nbsp;&middot;&nbsp; Misclassification (validation): ${t.misclassification.toFixed(4)}</p></div></div>
+          <div class="right"><div class="mod">Model modified:<b>${fmtDate(m.dateModified)}</b></div><h4>Influential Variables &#9432;</h4><div class="small" style="margin-bottom:6px">The most influential variables ranked by relative impact:</div>
+            ${m.influentialVariables.map((v, i) => `<div class="iv" style="opacity:${1 - i * 0.14}">${esc(v)}</div>`).join('')}
+            <h4 style="margin-top:14px">Fairness Variables &#9432;</h4><div>${tags(m.fairnessVariables)}</div>
+            <h4 style="margin-top:14px">Key Model Properties</h4><div class="small" style="line-height:1.9">Score Code Type<br><b style="color:var(--link);font-size:13px">${esc(m.scoreCodeType)}</b><br>Algorithm<br><b style="color:var(--link);font-size:13px">${esc(m.algorithm)}</b><br>Development Tool<br><b style="color:var(--link);font-size:13px">${esc(m.tool)}</b></div></div></div>`;
+      } else if (state.mtab === 'Files') {
+        body = `<div class="files">${m.files.map((f) => `<div>&#128196; ${esc(f)}</div>`).join('')}</div>`;
+      } else if (state.mtab === 'Properties') {
+        body = `<div class="kv"><span>Location:</span><div>/Model Repositories/DMRepository/${esc(m.projectName)}/${esc(m.projectVersion)}</div><span>Project name:</span><div>${esc(m.projectName)}</div><span>Function:</span><div>${esc(project(m.projectId).modelFunction)}</div><span>Score code type:</span><div>${esc(m.scoreCodeType)}</div><span>Algorithm:</span><div>${esc(m.algorithm)}</div><span>Tool:</span><div>${esc(m.tool)}</div><span>Target variable:</span><div>${esc(project(m.projectId).targetVariable)}</div><span>Modeler:</span><div>${esc(m.modeler)}</div></div>`;
+      } else if (state.mtab === 'Variables') {
+        body = `<table class="grid"><thead><tr><th></th><th>Name</th><th>Role</th><th>Type</th><th>Level</th></tr></thead><tbody>${m.influentialVariables.map((v) => `<tr><td></td><td>${esc(v)}</td><td>Input</td><td>Decimal</td><td>Interval</td></tr>`).join('')}<tr><td></td><td>P_${esc(project(m.projectId).targetVariable)}1</td><td>Output</td><td>Decimal</td><td>Interval</td></tr></tbody></table>`;
+      } else {
+        body = `<table class="grid"><thead><tr><th></th><th>Version</th><th>Modified By</th><th>Date Modified</th></tr></thead><tbody><tr><td></td><td>${esc(m.version)} (displayed)</td><td>${who(m.modifiedBy)}</td><td>${fmtDate(m.dateModified)}</td></tr></tbody></table>`;
+      }
+      return `<button class="crumb" data-nav="models">${ICON.back} Models</button>
+        <div class="phead"><h1>${esc(m.name)} (${esc(m.version)})</h1><span class="proj">Project: <button class="lnk" data-open-project="${m.projectId}">${esc(m.projectName)} (${esc(m.projectVersion.split(' (')[0])})</button></span><div class="tools"><button class="btn" data-publish-model="${m.id}">Publish</button><span>Opened items (1)</span></div></div>
+        <div class="card"><div class="tabs">${tabs.map((x) => `<button class="${x === state.mtab ? 'active' : ''}" data-mtab="${x}">${x}</button>`).join('')}</div>${body}</div>`;
+    },
+    deployments() {
+      const pub = state.ws.models.filter((m) => m.published);
+      return `<div class="phead"><h1>Deployments</h1></div><div class="card">${pub.length ? `<table class="grid"><thead><tr><th></th><th>Published Name</th><th>Model Name (Version)</th><th>Project</th><th>Target Destination</th><th>Execution</th><th>Date Published</th><th>Published By</th></tr></thead><tbody>
+        ${pub.map((m) => `<tr><td></td><td>${esc(m.published.publishedName)}</td><td><button class="lnk" data-open-model="${m.id}">${esc(m.name)} (${esc(m.version)})</button></td><td>${esc(m.projectName)}</td><td>${esc(dest(m.published.destination).label)}</td><td>${esc(dest(m.published.destination).execution)}</td><td>${fmtDate(m.published.publishedAt)}</td><td>${who(m.published.publishedBy)}</td></tr>`).join('')}
+        </tbody></table><div style="height:200px"></div>` : `<div class="empty">${ICON.pie}<b>No deployments are available.</b>After you have published models from a project, this page will be populated.</div>`}</div>`;
+    },
+    tasks() {
+      return `<div class="phead"><h1>Tasks</h1></div><div class="card"><table class="grid"><thead><tr><th></th><th>Task Name</th><th>Workflow</th><th>Project</th><th>Status</th><th>Due</th></tr></thead><tbody>
+        <tr><td></td><td>Approve champion model</td><td>Model approval and publishing</td><td><button class="lnk" data-open-project="card-fraud">Card Fraud Detection</button></td><td>Approved</td><td>Nov 27, 2026</td></tr>
+        <tr><td></td><td>Publish champion model</td><td>Model approval and publishing</td><td><button class="lnk" data-open-project="card-fraud">Card Fraud Detection</button></td><td><b>Ready to start</b></td><td>Nov 30, 2026</td></tr>
+        <tr><td></td><td>Review fairness assessment</td><td>Trustworthy AI life cycle</td><td><button class="lnk" data-open-project="home-equity">Home Equity Analysis</button></td><td>In progress</td><td>Dec 4, 2026</td></tr>
+        </tbody></table><div style="height:240px"></div></div>`;
+    },
+  };
+
+  function render() {
+    main.innerHTML = views[state.view]();
+    main.querySelectorAll('.view').forEach((v) => v.classList.add('active'));
+    const navKey = state.view === 'project' ? 'projects' : state.view === 'model' ? 'models' : state.view;
+    document.querySelectorAll('#nav button').forEach((b) => b.classList.toggle('active', b.dataset.nav === navKey));
+  }
+  function go(view, patch = {}) { Object.assign(state, patch, { view }); state.selected = new Set(); render(); main.scrollTop = 0; }
+  async function load() {
+    const { body } = await api(`/api/${SLUG}/workspace`);
+    state.ws = body; $('#avatar').textContent = body.user.initial; $('#avatar').title = `${body.user.name} · ${body.user.role}`;
+    render();
+  }
+
+  // ---- Publish Models dialog ----
+  const overlay = $('#overlay'); const dialog = $('#dialog');
+  const closeDialog = () => overlay.classList.remove('open');
+  function openPublish(id) {
+    const m = model(id);
+    dialog.className = 'dialog';
+    dialog.innerHTML = `<h2>Publish Models</h2>
+      <label for="pub-dest">Destination:</label><div style="display:flex;gap:10px;align-items:center"><select id="pub-dest">${state.ws.destinations.map((d) => `<option value="${d.id}">${esc(d.label)}</option>`).join('')}</select><a class="small" style="text-decoration:underline">Details</a></div>
+      <label for="pub-tags">Tags:</label><input type="text" id="pub-tags"><div class="hint">Press Enter after each tag.</div>
+      <div class="items">ITEMS TO PUBLISH</div>
+      <div class="item"><b>${esc(m.name)} (${esc(m.version)})</b>
+        <label>Model version to publish:</label><select style="width:60%"><option>${esc(m.version)}${m.role ? ` (${m.role})` : ''}</option></select>
+        <label for="pub-name">Published name:</label><input type="text" id="pub-name" value="${esc(m.defaultPublishedName)}">
+        <div class="toggle"><i></i>Replace item with the same name</div></div>
+      <div class="foot"><button class="btn primary" id="pub-go">Publish</button><button class="btn" id="pub-cancel">Cancel</button></div>`;
+    overlay.classList.add('open');
+    $('#pub-cancel').onclick = closeDialog;
+    $('#pub-go').onclick = () => publish(m, $('#pub-dest').value, $('#pub-name').value);
+  }
+  async function publish(m, destinationId, publishedName) {
+    const d = dest(destinationId);
+    const table = (status, extra = '') => `<h2>Publishing Results</h2><table class="grid"><thead><tr><th></th><th>Published Name</th><th>Destination</th><th>Status</th></tr></thead><tbody><tr><td></td><td>${esc(publishedName)}</td><td>${esc(d.label)}</td><td id="pub-result">${status}</td></tr></tbody></table>${extra}<div class="foot"><button class="btn" id="pub-close">Close</button></div>`;
+    dialog.className = 'dialog wide';
+    dialog.innerHTML = table('<span class="spin"></span>Publishing…');
+    $('#pub-close').onclick = closeDialog;
+    let res;
+    try {
+      res = await api(`/api/${SLUG}/models/${m.id}/publish`, { method: 'POST', body: JSON.stringify({
+        destinationId, publishedName, reports: REPORTS_OFF ? 'off' : undefined,
+        devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '',
+      }) });
+    } catch (e) { res = { status: 0, body: { error: 'Network error', code: 'NETWORK' } }; }
+    const b = res.body;
+    if (b.success) {
+      dialog.innerHTML = table('<span class="st-ok">&#10003; Published successfully</span>', `<p class="small" style="margin-top:12px">Module <code>${esc(b.module)}</code> is available in ${esc(b.destination)}. A publishing validation test was created on the Scoring tab.</p>`);
+    } else {
+      const sys = res.status >= 500;
+      dialog.innerHTML = table(`<span class="st-bad">&#10005; ${sys ? 'Failed to publish' : 'Not published'}</span>`, `<div class="errbox" role="alert"><b>${sys ? `The model could not be published to ${esc(d.label)}.` : esc(b.error)}</b>${sys ? `<br><code>${esc(b.errorClass || 'Error')}: ${esc(b.error)}</code><br><span class="small">Code ${esc(b.code)} &middot; Publish ID ${esc(b.publishId || '')}${REPORTS_OFF ? ' &middot; rehearsal, no alert sent' : ' &middot; the platform on-call team has been notified'}</span>` : ''}</div>`);
+    }
+    $('#pub-close').onclick = closeDialog;
+    const { body } = await api(`/api/${SLUG}/workspace`);
+    state.ws = body; render();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-nav],[data-open-project],[data-open-model],[data-ptab],[data-mtab],[data-health],[data-publish],[data-publish-model],[data-check]');
+    if (!t || t.disabled) return;
+    const d = t.dataset;
+    if (d.check) { if (t.checked) state.selected.add(d.check); else state.selected.delete(d.check); render(); return; }
+    if (d.nav) return go(d.nav);
+    if (d.openProject) return go('project', { projectId: d.openProject, ptab: 'Models' });
+    if (d.openModel) return go('model', { modelId: d.openModel, mtab: 'Model Card', health: 'Training' });
+    if (d.ptab) { state.ptab = d.ptab; return render(); }
+    if (d.mtab) { state.mtab = d.mtab; return render(); }
+    if (d.health) { state.health = d.health; return render(); }
+    if (d.publishModel) return openPublish(d.publishModel);
+    if ('publish' in d && state.selected.size === 1) return openPublish([...state.selected][0]);
+  });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeDialog(); });
+
+  async function reset() {
+    await api(`/api/${SLUG}/publishing/reset`, { method: 'POST' });
+    location.href = location.pathname + (REPORTS_OFF ? '?reports=off' : '');
+  }
+  document.addEventListener('keydown', (e) => { if (e.altKey && e.code === 'KeyR') { e.preventDefault(); reset(); } if (e.key === 'Escape') closeDialog(); });
+  if (qs.get('reset') === '1') reset(); else load();
+})();
+</script>
+</body>
+</html>
