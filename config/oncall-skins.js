@@ -11066,6 +11066,7 @@ const ONCALL_SKINS = {
     slug: '7188d0ae',
     company: 'Kai',
     vertical: 'hightech',
+    oncallOnly: true,
     page: { file: '7188d0ae.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
