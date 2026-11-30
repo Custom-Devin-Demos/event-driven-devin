@@ -410,7 +410,12 @@
   main.addEventListener('input', (e) => {
     if (!e.target.classList.contains('search')) return;
     const q = e.target.value.trim().toLowerCase();
-    e.target.closest('.card').querySelectorAll('tbody tr').forEach((tr) => { tr.hidden = Boolean(q) && !tr.cells[1].textContent.toLowerCase().includes(q); });
+    e.target.closest('.card').querySelectorAll('tbody tr').forEach((tr) => { tr.hidden = Boolean(q) && !tr.cells[1].textContent.toLowerCase().includes(q);
+      const box = tr.hidden && tr.querySelector('[data-check]:checked');
+      if (box) { box.checked = false; state.selected.delete(box.dataset.check); tr.classList.remove('sel'); }
+    });
+    const pub = main.querySelector('[data-publish]');
+    if (pub) pub.disabled = state.selected.size !== 1;
   });
   overlay.addEventListener('click', (e) => { if (e.target === overlay) closeDialog(); });
 

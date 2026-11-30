@@ -204,7 +204,7 @@ async function publishModel(data) {
   const destination = DESTINATIONS[data.destinationId];
   const requestId = data.requestId || uuidv4();
   const publishId = `PUB-${uuidv4().slice(0, 8).toUpperCase()}`;
-  const name = (typeof data.publishedName === 'string' && data.publishedName.trim()) || publishedName(model);
+  const name = (typeof data.publishedName === 'string' && data.publishedName.trim().slice(0, 100)) || publishedName(model);
 
   logger.info('Publishing model to destination', {
     publishId, requestId, modelId: model.id, scoreCodeType: model.scoreCodeType, destination: destination.id, service: SERVICE, route: ROUTE,
