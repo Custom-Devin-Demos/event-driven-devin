@@ -11152,7 +11152,7 @@ const ONCALL_SKINS = {
     theme: { '--accent': '#004972', '--ink': '#1F2A33', '--surface': '#ffffff', '--chrome-bg': '#003450', '--chrome-text': '#ffffff' },
     supportCenter: 'Netsmart Support',
     alertCard: {
-      title: 'Claim submission latency above threshold',
+      title: 'Claim submission 5xx rate above threshold',
       release: 'claims-portal@2026.11.4',
       symptom: 'Professional claim submissions hang for several seconds and then time out.',
       impact: 'Billing staff cannot release claims to the clearinghouse.',
