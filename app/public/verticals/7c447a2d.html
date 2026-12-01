@@ -194,8 +194,9 @@
       var paid = false;
       var handle = null;
       function payer() { return P.payers.filter(function (a) { return a.id === fromSel.value; })[0]; }
-      function feeFor(a) { return Math.max(a * 0.001, 2.5); }
-      function cents(v) { return Math.round(parseFloat(v) * 100) / 100; }
+      function feeFor(a) { return Number(Math.max(a * 0.001, 2.5).toFixed(2)); }
+      function totalFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)); }
+      function cents(v) { var n = parseFloat(v); return Number.isFinite(n) ? Number(Math.round(n + 'e2') + 'e-2') : NaN; }
       function lock(on) { form.querySelectorAll('input, select').forEach(function (el) { el.disabled = on; }); document.querySelectorAll('.qty button').forEach(function (el) { el.disabled = on; }); }
       function renderPayers() {
         var keep = fromSel.value || P.payers[0].id;
@@ -210,7 +211,7 @@
         var fee = ok ? feeFor(a) : 0;
         document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
         document.getElementById('rvFee').textContent = ok ? usd.format(fee) : '—';
-        document.getElementById('rvTotal').textContent = ok ? usd.format(a + fee) : '—';
+        document.getElementById('rvTotal').textContent = ok ? usd.format(totalFor(a)) : '—';
       }
       function clearStale() {
         if (pending) return;
@@ -228,8 +229,9 @@
         var a = cents(amountInput.value);
         var from = payer();
         if (!Number.isFinite(a) || a < 1) { hint.className = 'hint err'; hint.textContent = P.minCopy; return; }
+        if (Number.isFinite(a)) amountInput.value = a.toFixed(2);
         var fee = feeFor(a);
-        if (a + fee > from.balance) { hint.className = 'hint err'; hint.textContent = P.balanceCopy; return; }
+        if (totalFor(a) > from.balance) { hint.className = 'hint err'; hint.textContent = P.balanceCopy; return; }
         pending = true;
         btn.disabled = true;
         lock(true);
@@ -257,7 +259,7 @@
           var data = await res.json().catch(function () { return null; });
           if (!res.ok || !data || !data.receipt) throw new Error('payment failed');
           var debited = Number(data.debitAmount);
-          if (!Number.isFinite(debited)) debited = a + fee;
+          if (!Number.isFinite(debited)) debited = totalFor(a);
           if (!data.duplicate) from.balance = Number((from.balance - debited).toFixed(2));
           renderPayers();
           result.className = 'result-box success';
