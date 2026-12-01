@@ -10327,6 +10327,20 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY AN INSIGHT GLOBAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Insight Global product.',
   },
+  'a4524523': {
+    slug: 'a4524523',
+    company: 'CBRE',
+    vertical: 'insurance',
+    page: { file: 'a4524523.html', title: 'New opportunity | Opportunities | CBRE CRM' },
+    alertCard: {
+      title: '5xx rate \u2014 CRM opportunity save (POST /api/oncall/insurance/claim)',
+      team: 'crm-platform-oncall',
+      release: 'crm-opportunities@1.0.3',
+      symptom: 'Saving a new opportunity in the CRM hangs ~8s and then fails with 504 Gateway Timeout. Upstream latency on the save path is elevated.',
+      impact: 'Brokers cannot log new client requirements; every save times out after a long hang, the opportunity is not created and the deal team never sees it in the pipeline.',
+    },
+    disclaimer: 'NOT ACTUALLY A CBRE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real CBRE product.',
+  },
   '1ea2f9b8': {
     slug: '1ea2f9b8',
     company: 'OneSource Virtual',
