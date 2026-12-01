@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  'c84d9a74': {
+    slug: 'c84d9a74',
+    company: 'GE Vernova',
+    brandMark: 'GV',
+    vertical: 'hightech',
+    page: { file: 'c84d9a74.html', title: 'Software Licenses | GE Vernova' },
+    theme: { '--accent': '#005E60', '--ink': '#212121', '--surface': '#ffffff', '--chrome-bg': '#0B2B2C', '--chrome-text': '#ffffff' },
+    supportCenter: 'GE Vernova Software Support',
+    alertCard: {
+      title: 'License activation latency above threshold',
+      service: 'entitlements-api',
+      symptom: 'Named-user license activations take several seconds, and each further request takes longer.',
+      impact: 'Customers adding operator licenses wait longer with every activation.',
+    },
+    disclaimer: 'NOT ACTUALLY A GE VERNOVA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real GE Vernova product.',
+  },
 };
 
 function getOncallSkin(slug) {
