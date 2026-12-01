@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Change Plan | Disney+</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #0063E5;
+      --ink: #0E1430;
+      --surface: #FFFFFF;
+      --chrome-bg: #040714;
+      --chrome-text: #FFFFFF;
+      --teal: #02E7F5;
+      --muted: #CACACA;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: #F9F9F9; font: 16px/1.5 'Figtree', 'Avenir-Roman', sans-serif; background: radial-gradient(1200px 600px at 80% -10%, #1A3A8F 0%, rgba(26, 58, 143, 0) 60%), linear-gradient(180deg, #0A1238 0%, var(--chrome-bg) 520px); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .promo { background: linear-gradient(90deg, #0B3B8C, #02A7C2); color: #fff; text-align: center; font-weight: 700; font-size: 14px; padding: 9px 16px; }
+    header { max-width: 1240px; margin: auto; padding: 0 36px; min-height: 72px; display: flex; align-items: center; gap: 28px; }
+    .mark { display: inline-flex; align-items: baseline; gap: 2px; min-height: 44px; align-items: center; font-weight: 800; font-size: 30px; letter-spacing: -.04em; font-style: italic; }
+    .mark sup { color: var(--teal); font-size: 24px; font-style: normal; }
+    header nav { display: flex; gap: 26px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    header nav a { min-height: 44px; display: inline-flex; align-items: center; color: #E6E6E6; }
+    header nav a:hover { color: #fff; box-shadow: inset 0 -2px 0 #fff; }
+    .profile { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #02E7F5, #0063E5); display: grid; place-items: center; font-weight: 800; }
+    main { max-width: 1240px; margin: auto; padding: 32px 36px 72px; }
+    .crumb { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.01em; }
+    .sub { margin: 0 0 30px; color: var(--muted); max-width: 680px; }
+    .current { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; padding: 18px 22px; margin-bottom: 26px; }
+    .current b { font-size: 18px; }
+    .current span { color: var(--muted); font-size: 14px; }
+    .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; border: 0; padding: 0; margin: 0 0 26px; }
+    .plans legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .plan { position: relative; display: block; cursor: pointer; background: var(--surface); color: var(--ink); border-radius: 14px; padding: 22px 22px 20px; border: 3px solid transparent; transition: transform .15s; }
+    .plan:hover { transform: translateY(-2px); }
+    .plan input { position: absolute; opacity: 0; }
+    .plan:has(input:checked) { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(2, 231, 245, .25); }
+    .plan:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+    .plan .tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: #0E1430; border-radius: 999px; padding: 4px 10px; margin-bottom: 12px; }
+    .plan h2 { margin: 0 0 4px; font-size: 21px; font-weight: 800; }
+    .plan .price { font-size: 28px; font-weight: 800; margin: 8px 0 12px; }
+    .plan .price small { font-size: 14px; font-weight: 600; color: #4D5571; }
+    .plan ul { margin: 0; padding-left: 18px; font-size: 14px; color: #39405C; }
+    .plan li { margin-bottom: 4px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+    .btn { min-height: 52px; padding: 0 40px; border: 0; border-radius: 1000px; background: #F9F9F9; color: #040714; font-size: 16px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+    .btn:hover { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .fine { color: var(--muted); font-size: 13px; max-width: 520px; margin: 0; }
+    .stopwatch { display: none; align-items: baseline; gap: 10px; margin-top: 18px; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font-size: 26px; font-weight: 800; }
+    .stopwatch.done .sw-value { color: var(--teal); }
+    .result-box { display: none; margin-top: 16px; max-width: 760px; padding: 16px 18px; border-radius: 12px; background: var(--surface); color: var(--ink); border-left: 5px solid var(--teal); }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { border-left-color: #E5484D; }
+    footer { border-top: 1px solid rgba(255, 255, 255, .12); }
+    .foot { max-width: 1240px; margin: auto; padding: 28px 36px 44px; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 13px; color: var(--muted); }
+    .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 900px) { .plans { grid-template-columns: 1fr; } header nav { display: none; } }
+    @media (max-width: 560px) { header, main, .foot { padding-left: 16px; padding-right: 16px; } .btn { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="promo">Black Friday: Save on Disney+ and Hulu!</div>
+  <header>
+    <a class="mark" href="#plan" aria-label="Disney+ home">D<sup>+</sup></a>
+    <nav aria-label="Main">
+      <a href="#plan">Home</a>
+      <a href="#plan">Search</a>
+      <a href="#plan">Watchlist</a>
+      <a href="#plan">Movies</a>
+      <a href="#plan">Series</a>
+    </nav>
+    <span class="profile" aria-label="Profile">M</span>
+  </header>
+  <main id="plan">
+    <p class="crumb">Account &rsaquo; Subscription</p>
+    <h1>Change your plan</h1>
+    <p class="sub">Pick the plan that works for your household. Your new plan starts right away, and the price difference for the rest of this billing period is added to your next bill.</p>
+    <div class="current">
+      <div><span>Current plan</span><br><b id="currentLabel">Disney+ Basic (With Ads)</b></div>
+      <span>Billed monthly &bull; Next bill Dec 15</span>
+    </div>
+    <form id="upgradeForm" novalidate>
+      <input type="hidden" id="currentPlan" value="BASIC-12">
+      <input type="hidden" id="newPlan" value="PLUS-24">
+      <fieldset class="plans">
+        <legend>Choose a plan</legend>
+        <label class="plan"><input type="radio" name="plan" value="PLUS-24" data-name="Disney+ Premium (No Ads)" checked>
+          <span class="tag">Most popular</span>
+          <h2>Disney+ Premium</h2><div>No Ads</div>
+          <div class="price">$18.99<small>/month</small></div>
+          <ul><li>Watch on 4 screens at once</li><li>Up to 4K UHD &amp; Dolby Atmos</li><li>Download on 10 devices</li></ul>
+        </label>
+        <label class="plan"><input type="radio" name="plan" value="ULTRA-36" data-name="Disney+, Hulu Bundle Premium">
+          <span class="tag">Bundle</span>
+          <h2>Disney+, Hulu Bundle</h2><div>Premium &bull; No Ads</div>
+          <div class="price">$26.99<small>/month</small></div>
+          <ul><li>Disney+ and Hulu, no ads</li><li>Downloads on both apps</li><li>New from Disney+ and Hulu</li></ul>
+        </label>
+        <label class="plan"><input type="radio" name="plan" value="UNLIMITED-24" data-name="Disney+, Hulu, HBO Max Bundle Premium">
+          <span class="tag">Best value</span>
+          <h2>Disney+, Hulu, HBO Max</h2><div>Premium &bull; No Ads</div>
+          <div class="price">$32.99<small>/month</small></div>
+          <ul><li>Three streaming services</li><li>Up to 4K UHD where available</li><li>One bill, one login for Disney+</li></ul>
+        </label>
+      </fieldset>
+      <div class="actions">
+        <button type="submit" class="btn" id="submitBtn">Switch Plan</button>
+        <p class="fine">By selecting Switch Plan, you agree your new plan renews monthly until you cancel. Prices are before tax.</p>
+      </div>
+      <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Updating subscription</span><span class="sw-value" id="timerValue">0.0s</span></div>
+      <div id="result" class="result-box" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+  <footer><div class="foot">
+    <a href="https://www.disneyplus.com/legal/privacy-policy">Privacy Policy</a>
+    <a href="https://www.disneyplus.com/legal/subscriber-agreement">Subscriber Agreement</a>
+    <a href="https://help.disneyplus.com/">Help</a>
+    <a href="https://www.disneyplus.com/">Supported Devices</a>
+  </div></footer>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('upgradeForm');
+      var currentInput = document.getElementById('currentPlan');
+      var newPlanInput = document.getElementById('newPlan');
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var label = btn.textContent;
+      var pending = false;
+      var handle = null;
+      function selected() { return form.querySelector('input[name="plan"]:checked'); }
+      function clearStale() { if (pending) return; result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
+      form.addEventListener('change', function () { newPlanInput.value = selected().value; clearStale(); });
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending) return;
+        var choice = selected();
+        newPlanInput.value = choice.value;
+        pending = true;
+        btn.disabled = true;
+        btn.textContent = 'Updating…';
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/telco/upgrade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              accountId: 'CUST-3001',
+              currentPlanCode: currentInput.value,
+              targetPlanCode: newPlanInput.value,
+              billingDay: 15,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.success) throw new Error('plan change failed');
+          result.className = 'result-box success';
+          result.textContent = 'You\u2019re all set. Your plan is now ' + choice.dataset.name + ', effective ' + data.effectiveDate + '. Confirmation ' + String(data.upgradeId).slice(0, 8).toUpperCase() + '.';
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = 'We couldn\u2019t change your plan right now. Please try again in a few minutes.';
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
