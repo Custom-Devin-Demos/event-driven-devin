@@ -310,6 +310,7 @@ function raiseIncident(error, { household, reference, data }) {
       verticalLabel: 'Cetera AdviceWorks — Advisor Portfolio',
       promptAppendix: buildRemediationDirective(issue),
       customer: SLUG,
+      skipVulnerablePr: true,
       tags: [
         { key: 'route', value: ROUTE },
         { key: 'service', value: SERVICE },
