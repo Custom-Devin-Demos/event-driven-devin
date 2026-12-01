@@ -217,7 +217,9 @@
       });
       document.getElementById('search').addEventListener('input', function (e) { renderBook(e.target.value); });
 
-      fetch('/api/' + slug + '/book').then(function (res) { return res.json(); }).then(function (book) {
+      function loadBook() {
+      document.getElementById('portfolio').innerHTML = '<div class="loading">Loading portfolio…</div>';
+      fetch('/api/' + slug + '/book').then(function (res) { if (!res.ok) throw new Error('book ' + res.status); return res.json(); }).then(function (book) {
         households = book.households;
         document.getElementById('advisor-name').textContent = book.advisor.name;
         document.getElementById('book-office').textContent = book.advisor.office + ' · ' + households.length + ' households';
@@ -225,7 +227,16 @@
         document.getElementById('conversion-text').textContent = ' ' + c.households + ' households from ' + c.name + ' were converted into AdviceWorks over the weekend. Converted clients are tagged in your book.';
         document.getElementById('conversion-banner').hidden = false;
         select(params.get('household') || households[0].id);
+      }).catch(function () {
+        document.getElementById('portfolio').innerHTML =
+          '<div class="error" role="alert"><div class="icon">!</div><div>' +
+          '<h3>We couldn\u2019t load your book of business</h3>' +
+          '<p>Try again in a moment.</p>' +
+          '<button type="button" id="retry">Try again</button></div></div>';
+        document.getElementById('retry').addEventListener('click', loadBook);
       });
+      }
+      loadBook();
     })();
   </script>
 </body>
