@@ -643,9 +643,11 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ orgName: product.value, planName: tier.value, seats: parseInt(document.getElementById('seats').value, 10), billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(function () { return {}; });
         if (!res.ok) {
-          showResult('error', 'Version not published', data.error || 'Something went wrong. Please try again.');
+          showResult('error', 'Version not published', res.status === 504
+            ? 'Publishing timed out. Version #' + publishedVersion + ' is still live. Try again in a few minutes.'
+            : (data.error || 'Something went wrong. Please try again.'));
         } else {
           publishedVersion += 1;
           showResult('success', 'Version #' + publishedVersion + ' published', 'Q3 2026 Renewal Forecast is live for everyone with App access. Cached query results older than ' + staleLabel + ' rerun on open. Request ' + data.licenseId + '.');
