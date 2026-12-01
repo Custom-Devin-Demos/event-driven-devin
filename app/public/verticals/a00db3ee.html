@@ -152,11 +152,12 @@
       var handle = null;
       function selected() { return form.querySelector('input[name="plan"]:checked'); }
       function clearStale() { if (pending) return; result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
-      form.addEventListener('change', function () { newPlanInput.value = selected().value; clearStale(); });
+      form.addEventListener('change', function () { newPlanInput.value = selected().value; if (!pending) btn.disabled = false; clearStale(); });
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         if (pending) return;
         var choice = selected();
+        if (!choice) return;
         newPlanInput.value = choice.value;
         pending = true;
         btn.disabled = true;
@@ -188,8 +189,8 @@
           document.getElementById('currentLabel').textContent = choice.dataset.name;
           document.getElementById('currentMeta').textContent = 'Changed ' + data.effectiveDate;
           form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.disabled = r.value === choice.value; });
-          var next = form.querySelector('input[name="plan"]:not(:disabled)');
-          if (next) { next.checked = true; newPlanInput.value = next.value; }
+          form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.checked = false; });
+          newPlanInput.value = '';
         } catch (_) {
           result.className = 'result-box error';
           result.textContent = 'We couldn\u2019t change your plan right now. Please try again in a few minutes.';
@@ -199,7 +200,7 @@
           timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
           timer.className = 'stopwatch on done';
           pending = false;
-          btn.disabled = false;
+          btn.disabled = !selected();
           btn.textContent = label;
         }
       });
