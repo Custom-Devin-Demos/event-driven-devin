@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  '7c447a2d': {
+    slug: '7c447a2d',
+    company: 'Taco Bell',
+    brandMark: 'T',
+    vertical: 'banking',
+    page: { file: '7c447a2d.html', title: 'Checkout | Taco Bell' },
+    theme: { '--accent': '#501098', '--ink': '#1A1A1A', '--surface': '#ffffff', '--chrome-bg': '#3A0C70', '--chrome-text': '#ffffff' },
+    supportCenter: 'Taco Bell Guest Services',
+    alertCard: {
+      title: 'Checkout payment p95 latency above threshold',
+      service: 'order-payments-api',
+      symptom: 'Place Order takes ~9s to confirm payment.',
+      impact: 'Guests placing pickup orders wait 9+ seconds at checkout.',
+    },
+    disclaimer: 'NOT ACTUALLY A YUM! BRANDS OR TACO BELL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Yum! Brands product.',
+  },
 };
 
 function getOncallSkin(slug) {
