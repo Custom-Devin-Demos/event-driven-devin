@@ -23,6 +23,10 @@ jest.mock('../app/telemetry/sentry', () => ({
   Sentry: { captureException: jest.fn() },
 }));
 
+delete process.env.SLACK_CHANNEL_ID_D9B0B2A0;
+delete process.env.SLACK_CHANNEL_ID_B25C3F24;
+delete process.env.ALERT_COOLDOWN_MS_D9B0B2A0;
+
 const express = require('express');
 const http = require('http');
 const { createSessionAndAlert } = require('../app/services/devin-session');
