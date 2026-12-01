@@ -385,6 +385,11 @@
         });
       }
 
+      function pdpKey() {
+        var m = (window.location.hash || '').match(/^#\/s\/(\d+)/);
+        return [m ? m[1] : '', pdp.product && pdp.product.id, pdp.color && pdp.color.id, pdp.sizeType, pdp.size, el('pdp-qty').value].join('|');
+      }
+
       function resetAddButton() {
         if (pdp.busy) return;
         var btn = el('add-btn');
@@ -414,6 +419,7 @@
         var id = identity();
         var headers = { 'Content-Type': 'application/json' };
         if (reportsOff) headers['X-Demo-Alerts'] = 'off';
+        var requestKey = pdpKey();
         var payload = {
           bagId: bag.id, productId: pdp.product.id, color: pdp.color.id, sizeType: pdp.sizeType, size: pdp.size,
           quantity: el('pdp-qty').value, devinUserId: id.devinUserId, devinOrgId: id.devinOrgId, devinEmail: id.devinEmail
@@ -427,6 +433,8 @@
             bag.lines.push(data.line);
             saveBag();
             renderBagCount();
+            if (window.location.hash === '#/bag') renderBagPage();
+            if (pdpKey() !== requestKey) { resetAddButton(); return; }
             btn.className = 'add-btn in-bag';
             btn.disabled = false;
             btn.innerHTML = '&#128717;&#xFE0E; In Your Bag';
@@ -453,6 +461,7 @@
         el('related-grid').innerHTML = ['7716611', '7713420', '7612044'].map(function (rid) { return cardHtml(findProduct(rid), 0); }).join('');
         bindCards(el('related-grid'));
         el('added-modal').classList.add('show');
+        el('modal-close').focus();
       }
       function closeModal() { el('added-modal').classList.remove('show'); }
 
@@ -490,6 +499,7 @@
         if (el('add-btn').classList.contains('in-bag')) { window.location.hash = '#/bag'; return; }
         addToBag();
       });
+      el('pdp-qty').addEventListener('change', resetAddButton);
       el('modal-close').addEventListener('click', closeModal);
       el('added-modal').addEventListener('click', function (e) { if (e.target === el('added-modal')) closeModal(); });
       el('view-bag-link').addEventListener('click', closeModal);
