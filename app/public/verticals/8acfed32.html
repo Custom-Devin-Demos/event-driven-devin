@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Submit Claim | Netsmart</title>
+  <style>
+    :root {
+      --accent: #004972;
+      --ink: #1F2A33;
+      --surface: #FFFFFF;
+      --chrome-bg: #003450;
+      --chrome-text: #FFFFFF;
+      --green: #7AB800;
+      --sky: #00A3E0;
+      --line: #D7E0E6;
+      --muted: #5A6872;
+      --page: #F3F6F8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    header { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .bar { max-width: 1240px; margin: auto; padding: 0 28px; min-height: 80px; display: flex; align-items: center; gap: 32px; }
+    .mark { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -.02em; }
+    .mark svg { width: 34px; height: 34px; }
+    .bar nav { display: flex; gap: 24px; font-size: 15px; font-weight: 500; }
+    .bar nav a { min-height: 44px; display: inline-flex; align-items: center; }
+    .bar .btn-out { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 24px; border-radius: 50px; border: 2px solid var(--accent); color: var(--accent); font-weight: 700; font-size: 15px; }
+    .hero { background: linear-gradient(115deg, var(--chrome-bg) 0%, #00628F 55%, #3E9C35 100%); color: var(--chrome-text); }
+    .hero-in { max-width: 1240px; margin: auto; padding: 38px 28px 46px; }
+    .hero small { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+    .hero h1 { margin: 6px 0 6px; font-size: clamp(28px, 3.8vw, 42px); font-weight: 300; line-height: 1.15; }
+    .hero h1 b { font-weight: 700; }
+    .hero p { margin: 0; max-width: 720px; opacity: .95; }
+    main { max-width: 1240px; margin: auto; padding: 32px 28px 64px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .client { background: var(--surface); border-radius: 8px; border-top: 5px solid var(--green); box-shadow: 0 2px 10px rgba(0, 52, 80, .08); padding: 22px; }
+    .client h2 { margin: 0 0 2px; font-size: 19px; color: var(--accent); }
+    .client .id { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .client dl { margin: 0; font-size: 14px; }
+    .client dt { color: var(--muted); margin-top: 10px; }
+    .client dd { margin: 0; font-weight: 600; }
+    .panel { background: var(--surface); border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 52, 80, .08); padding: 28px; }
+    .panel h2 { margin: 0 0 4px; font-size: 24px; color: var(--accent); font-weight: 700; }
+    .panel > p { margin: 0 0 22px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .field { margin-bottom: 18px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+    .field select, .field input, .field textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #A7B6C0; border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 16px; }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .field select:focus, .field input:focus, .field textarea:focus, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--sky) 50%, transparent); outline-offset: 2px; border-color: var(--accent); }
+    .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .hint.err { color: #B42318; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 4px; }
+    .btn { min-height: 50px; padding: 0 34px; border: 0; border-radius: 50px; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; cursor: pointer; }
+    .btn:hover { background: var(--chrome-bg); }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .stopwatch { display: none; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stopwatch.done .sw-value { color: var(--green); }
+    .result-box { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 6px; background: #EEF7E3; border-left: 4px solid var(--green); }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { background: #FDEEEC; border-left-color: #B42318; }
+    footer { background: var(--chrome-bg); color: var(--chrome-text); }
+    .foot { max-width: 1240px; margin: auto; padding: 30px 28px 40px; display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 14px; }
+    .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } .bar nav { display: none; } }
+    @media (max-width: 600px) {
+      .bar, .hero-in, main, .foot { padding-left: 16px; padding-right: 16px; }
+      .bar .btn-out { padding: 0 16px; }
+      .grid { grid-template-columns: 1fr; }
+      .panel { padding: 20px 16px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="mark" href="#claim" aria-label="Netsmart home"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#004972" stroke-width="3"/><path d="M10 23 V11 L24 23 V11" fill="none" stroke="#7AB800" stroke-width="3" stroke-linejoin="round"/></svg>netsmart</a>
+    <nav aria-label="Main">
+      <a href="#claim">Communities</a>
+      <a href="#claim">Solutions and Services</a>
+      <a href="#claim">Resources</a>
+      <a href="#claim">Company</a>
+    </nav>
+    <a class="btn-out" href="https://www.ntst.com/support">Support</a>
+  </div></header>
+  <section class="hero"><div class="hero-in">
+    <small>myAvatar &rsaquo; Revenue Cycle</small>
+    <h1>Submit a <b>claim</b></h1>
+    <p>Send a professional claim for completed services to the client's payer. Claims are checked against the payer's rules before they're released to the clearinghouse.</p>
+  </div></section>
+  <main id="claim">
+    <aside class="client" aria-labelledby="clientName">
+      <h2 id="clientName">Jordan Ellis</h2>
+      <p class="id">Client ID 004821 &bull; Riverbend Community Services</p>
+      <dl>
+        <dt>Program</dt><dd>Outpatient Behavioral Health</dd>
+        <dt>Rendering clinician</dt><dd>M. Okafor, LCSW</dd>
+        <dt>Service dates</dt><dd>Nov 3 &ndash; Nov 24</dd>
+        <dt>Episode</dt><dd>Open, episode 2</dd>
+      </dl>
+    </aside>
+    <section class="panel" aria-labelledby="claimTitle">
+      <h2 id="claimTitle">Claim details</h2>
+      <p>Review the payer and service line, then submit.</p>
+      <form id="claimForm" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="policyId">Payer coverage</label>
+            <select id="policyId">
+              <option value="POL-5003">State Medicaid MCO &middot; primary</option>
+              <option value="POL-5002">Commercial PPO &middot; secondary</option>
+              <option value="POL-5001">County behavioral health grant</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="claimType">Claim form</label>
+            <select id="claimType">
+              <option value="medical">Professional (837P)</option>
+              <option value="liability">Institutional (837I)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="amount">Billed amount (USD)</label>
+            <input id="amount" type="number" inputmode="decimal" min="1" step="0.01" value="1240.00">
+            <p class="hint" id="amountHint">Total charges for the selected service dates.</p>
+          </div>
+          <div class="field">
+            <label for="svc">Service code</label>
+            <select id="svc">
+              <option>90837 &middot; Psychotherapy, 60 min (x4)</option>
+              <option>90834 &middot; Psychotherapy, 45 min (x4)</option>
+              <option>H0031 &middot; Mental health assessment</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="description">Claim note</label>
+            <textarea id="description">Weekly individual therapy, November services. Prior authorization on file.</textarea>
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn" id="submitBtn">Submit Claim</button>
+          <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Submitting</span><span class="sw-value" id="timerValue">0.0s</span></div>
+        </div>
+        <div id="result" class="result-box" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+  <footer><div class="foot">
+    <a href="https://www.ntst.com/privacy-policy">Privacy Policy</a>
+    <a href="https://www.ntst.com/terms-of-use">Terms of Use</a>
+    <a href="https://www.ntst.com/support">Support</a>
+    <a href="https://www.ntst.com/company">Company</a>
+  </div></footer>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('claimForm');
+      var amount = document.getElementById('amount');
+      var hint = document.getElementById('amountHint');
+      var hintText = hint.textContent;
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var label = btn.textContent;
+      var pending = false;
+      var handle = null;
+      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      function clearStale(e) { if (pending || (e && e.target.id === 'svc')) return; result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; hint.className = 'hint'; hint.textContent = hintText; }
+      form.addEventListener('input', clearStale);
+      form.addEventListener('change', clearStale);
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending) return;
+        var a = parseFloat(amount.value);
+        if (!Number.isFinite(a) || a < 1) { hint.className = 'hint err'; hint.textContent = 'Enter a billed amount of at least $1.00.'; amount.focus(); return; }
+        pending = true;
+        btn.disabled = true;
+        btn.textContent = 'Submitting…';
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/insurance/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              policyId: document.getElementById('policyId').value,
+              claimType: document.getElementById('claimType').value,
+              amount: parseFloat(document.getElementById('amount').value),
+              description: document.getElementById('description').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.success) throw new Error('claim failed');
+          result.className = 'result-box success';
+          result.textContent = 'Claim ' + String(data.claimId).slice(0, 8).toUpperCase() + ' for ' + usd.format(data.claimAmount) + ' passed payer edits and was released to the clearinghouse.';
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = 'We couldn\u2019t submit this claim right now. Please try again in a few minutes.';
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
