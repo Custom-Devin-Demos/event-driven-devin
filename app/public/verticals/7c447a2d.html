@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Taco Bell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Roboto+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #501098;
+      --ink: #1A1A1A;
+      --surface: #FFFFFF;
+      --chrome-bg: #3A0C70;
+      --chrome-text: #FFFFFF;
+      --line: #E2DDE8;
+      --muted: #5E5868;
+      --page: #F5F3F8;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 'Roboto Condensed', Interstate, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .alert { background: var(--accent); color: #fff; }
+    .alert-row { max-width: 1280px; margin: auto; padding: 10px 28px; font-size: 14px; }
+    .alert-row b { display: block; font-family: 'Archivo Black', sans-serif; font-weight: 400; font-size: 16px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .bar { max-width: 1280px; margin: auto; padding: 0 28px; min-height: 72px; display: flex; align-items: center; gap: 30px; }
+    .mark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 20px 'Archivo Black', sans-serif; letter-spacing: -.01em; text-transform: uppercase; }
+    .mark svg { width: 30px; height: 30px; }
+    .bar nav { display: flex; gap: 24px; font-weight: 700; font-size: 16px; }
+    .bar nav a { min-height: 44px; display: inline-flex; align-items: center; }
+    .bar .order { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 2px; background: var(--accent); color: #fff; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 14px; }
+    main { max-width: 1180px; margin: auto; padding: 30px 28px 64px; }
+    h1 { margin: 0 0 6px; font: 400 clamp(30px, 4.4vw, 46px)/1.05 'Archivo Black', sans-serif; text-transform: uppercase; }
+    .pickup { margin: 0 0 24px; color: var(--muted); }
+    .pickup b { color: var(--ink); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+    .card { background: var(--surface); border-radius: 4px; box-shadow: 0 1px 3px rgba(58, 12, 112, .12); padding: 24px; }
+    .card h2 { margin: 0 0 14px; font: 400 20px 'Archivo Black', sans-serif; text-transform: uppercase; }
+    .item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .item:last-child { border-bottom: 0; }
+    .thumb { width: 64px; height: 64px; border-radius: 4px; background: radial-gradient(circle at 40% 40%, #F5C04A 0 30%, #D98A2B 31% 55%, #EDE6F5 56%); }
+    .thumb.drink { background: linear-gradient(180deg, #EDE6F5 0 18%, #2FB6E8 18% 100%); }
+    .thumb.chips { background: radial-gradient(circle at 50% 60%, #F4D03F 0 35%, #EDE6F5 36%); }
+    .item h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .item p { margin: 0; color: var(--muted); font-size: 14px; }
+    .qty { display: flex; align-items: center; gap: 6px; }
+    .qty button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); font-size: 20px; font-weight: 700; color: var(--accent); cursor: pointer; }
+    .qty output { min-width: 22px; text-align: center; font-weight: 700; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 5px; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+    .field select, .field input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #A79FB3; border-radius: 2px; background: var(--surface); color: var(--ink); font-size: 16px; }
+    .field select:focus, .field input:focus, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
+    .hint { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+    .hint.err { color: #B42318; }
+    .review { margin: 6px 0 18px; }
+    .review div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .review div:last-child { border-bottom: 0; font-weight: 700; font-size: 18px; }
+    .review dt { color: var(--muted); }
+    .review div:last-child dt { color: var(--ink); }
+    .review dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .btn { width: 100%; min-height: 52px; border: 0; border-radius: 2px; background: var(--accent); color: #fff; font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+    .btn:hover { background: var(--chrome-bg); }
+    .btn:disabled { opacity: .75; cursor: wait; }
+    .stopwatch { display: none; justify-content: center; align-items: baseline; gap: 10px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font: 400 26px 'Archivo Black', sans-serif; }
+    .stopwatch.done .sw-value { color: var(--accent); }
+    .result-box { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 2px; background: #F1EAFB; border-left: 4px solid var(--accent); }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { background: #FDEEEC; border-left-color: #B42318; }
+    footer { background: var(--chrome-bg); color: var(--chrome-text); }
+    .foot { max-width: 1280px; margin: auto; padding: 30px 28px 40px; display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 14px; }
+    .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .bar nav { display: none; } }
+    @media (max-width: 560px) { .alert-row, .bar, main, .foot { padding-left: 16px; padding-right: 16px; } .card { padding: 18px 14px; } .item { grid-template-columns: 48px minmax(0, 1fr); } .thumb { width: 48px; height: 48px; } .qty { grid-column: 2; } }
+  </style>
+</head>
+<body>
+  <div class="alert"><div class="alert-row"><b>Delivery Is Here!</b>Your cravings, now available for online delivery.</div></div>
+  <header><div class="bar">
+    <a class="mark" href="#checkout" aria-label="Taco Bell home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 3 C8 9 5 15 5 21 C9 18 12 18 15 21 C18 18 21 18 25 21 C25 15 22 9 15 3 Z" fill="#501098"/></svg>Taco Bell</a>
+    <nav aria-label="Main"><a href="#checkout">Menu</a><a href="#checkout">Rewards</a><a href="#checkout">Gift Cards</a><a href="#checkout">Purpose</a></nav>
+    <a class="order" href="#checkout">Start Your Order</a>
+  </div></header>
+  <main id="checkout">
+    <h1>Checkout</h1>
+    <p class="pickup">Pickup at <b>Taco Bell, 1801 Mission St</b> &bull; Ready in about 10 min</p>
+    <div class="grid">
+      <section class="card" aria-labelledby="bagTitle">
+        <h2 id="bagTitle">Your bag</h2>
+        <div class="item" data-price="5.79"><div class="thumb" aria-hidden="true"></div><div><h3>Quesarito</h3><p>Seasoned beef &bull; $5.79</p></div><div class="qty"><button type="button" data-d="-1" aria-label="Remove one Quesarito">&minus;</button><output>2</output><button type="button" data-d="1" aria-label="Add one Quesarito">+</button></div></div>
+        <div class="item" data-price="2.79"><div class="thumb chips" aria-hidden="true"></div><div><h3>Chips and Nacho Cheese Sauce</h3><p>$2.79</p></div><div class="qty"><button type="button" data-d="-1" aria-label="Remove one Chips and Nacho Cheese Sauce">&minus;</button><output>1</output><button type="button" data-d="1" aria-label="Add one Chips and Nacho Cheese Sauce">+</button></div></div>
+        <div class="item" data-price="3.19"><div class="thumb drink" aria-hidden="true"></div><div><h3>Baja Blast Freeze</h3><p>Regular &bull; $3.19</p></div><div class="qty"><button type="button" data-d="-1" aria-label="Remove one Baja Blast Freeze">&minus;</button><output>1</output><button type="button" data-d="1" aria-label="Add one Baja Blast Freeze">+</button></div></div>
+      </section>
+      <section class="card" aria-labelledby="payTitle">
+        <h2 id="payTitle">Payment</h2>
+        <form id="transferForm" novalidate>
+          <div class="field">
+            <label for="fromAccount">Pay with</label>
+            <select id="fromAccount"></select>
+          </div>
+          <div class="field">
+            <label for="toAccount">Restaurant</label>
+            <select id="toAccount"></select>
+          </div>
+          <div class="field">
+            <label for="amount">Subtotal (USD)</label>
+            <input type="number" id="amount" readonly step="0.01" min="1" value="17.56">
+            <p class="hint" id="amountHint">Updates when you change your bag.</p>
+          </div>
+          <select id="accountTier" hidden aria-hidden="true" tabindex="-1"><option value="standard">Standard</option></select>
+          <dl class="review" aria-label="Order total">
+            <div><dt>Subtotal</dt><dd id="rvAmount">&mdash;</dd></div>
+            <div><dt>Service fee</dt><dd id="rvFee">&mdash;</dd></div>
+            <div><dt>Total</dt><dd id="rvTotal">&mdash;</dd></div>
+          </dl>
+          <button type="submit" class="btn" id="submitBtn">Place Order</button>
+          <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Placing order</span><span class="sw-value" id="timerValue">0.0s</span></div>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <footer><div class="foot">
+    <a href="https://www.tacobell.com/legal/privacy">Privacy Policy</a>
+    <a href="https://www.tacobell.com/legal/terms-of-use">Terms of Use</a>
+    <a href="https://www.tacobell.com/contact-us">Contact Us</a>
+    <a href="https://www.tacobell.com/nutrition/info">Nutrition</a>
+  </div></footer>
+  <script>
+    (function () {
+      var locked = false;
+      document.querySelectorAll('.qty button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (locked || document.getElementById('submitBtn').disabled) return;
+          var out = b.parentNode.querySelector('output');
+          out.textContent = Math.max(0, Math.min(9, Number(out.textContent) + Number(b.dataset.d)));
+          document.getElementById('transferForm').dispatchEvent(new Event('change'));
+        });
+      });
+      window.PAGE = {
+        payers: [
+          { id: 'ACCT-1001', name: 'Visa ending 1188', balance: 320.00 },
+          { id: 'ACCT-1003', name: 'Taco Bell Gift Card ending 7731', balance: 25.00 },
+        ],
+        payee: { id: 'ACCT-1004', name: 'Taco Bell, 1801 Mission St' },
+        syncAmount: function () {
+          var total = 0;
+          document.querySelectorAll('.item').forEach(function (it) { total += Number(it.dataset.price) * Number(it.querySelector('output').textContent); });
+          document.getElementById('amount').value = total.toFixed(2);
+        },
+        minCopy: 'Add at least one item to your bag.',
+        balanceCopy: 'This card can\u2019t cover your order total. Choose another way to pay.',
+        busy: 'Placing order…',
+        oneShot: true,
+        doneLabel: 'Order placed',
+        onPaid: function () { locked = true; },
+        success: function (amt, debited, receipt) {
+          return 'Order placed. You paid ' + debited + '. We\u2019ll have it ready for pickup at 1801 Mission St in about 10 minutes. Order ' + receipt + '.';
+        },
+        error: 'We couldn\u2019t place your order right now. Please try again in a few minutes.',
+      };
+    })();
+  </script>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var P = window.PAGE;
+      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      var form = document.getElementById('transferForm');
+      var fromSel = document.getElementById('fromAccount');
+      var toSel = document.getElementById('toAccount');
+      var amountInput = document.getElementById('amount');
+      var hint = document.getElementById('amountHint');
+      var hintText = hint.textContent;
+      var btn = document.getElementById('submitBtn');
+      var label = btn.textContent;
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var pending = false;
+      var paid = false;
+      var handle = null;
+      function payer() { return P.payers.filter(function (a) { return a.id === fromSel.value; })[0]; }
+      function feeFor(a) { return Number(Math.max(a * 0.001, 2.5).toFixed(2)); }
+      function totalFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)); }
+      function cents(v) { var n = parseFloat(v); return Number.isFinite(n) ? Number(Math.round(n + 'e2') + 'e-2') : NaN; }
+      function lock(on) { form.querySelectorAll('input, select').forEach(function (el) { el.disabled = on; }); document.querySelectorAll('.qty button').forEach(function (el) { el.disabled = on; }); }
+      function renderPayers() {
+        var keep = fromSel.value || P.payers[0].id;
+        fromSel.innerHTML = P.payers.map(function (a) { return '<option value="' + a.id + '">' + a.name + ' · ' + usd.format(a.balance) + ' available</option>'; }).join('');
+        fromSel.value = keep;
+      }
+      toSel.innerHTML = '<option value="' + P.payee.id + '">' + P.payee.name + '</option>';
+      function renderReview() {
+        if (P.syncAmount) P.syncAmount();
+        var a = cents(amountInput.value);
+        var ok = Number.isFinite(a) && a >= 1;
+        var fee = ok ? feeFor(a) : 0;
+        document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
+        document.getElementById('rvFee').textContent = ok ? usd.format(fee) : '—';
+        document.getElementById('rvTotal').textContent = ok ? usd.format(totalFor(a)) : '—';
+      }
+      function clearStale() {
+        if (pending) return;
+        if (!paid) { result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
+        hint.className = 'hint'; hint.textContent = hintText;
+      }
+      form.addEventListener('input', function () { clearStale(); renderReview(); });
+      form.addEventListener('change', function () { clearStale(); renderReview(); });
+      renderPayers();
+      renderReview();
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending || paid) return;
+        if (P.syncAmount) P.syncAmount();
+        var a = cents(amountInput.value);
+        var from = payer();
+        if (!Number.isFinite(a) || a < 1) { hint.className = 'hint err'; hint.textContent = P.minCopy; return; }
+        if (Number.isFinite(a)) amountInput.value = a.toFixed(2);
+        var fee = feeFor(a);
+        if (totalFor(a) > from.balance) { hint.className = 'hint err'; hint.textContent = P.balanceCopy; return; }
+        pending = true;
+        btn.disabled = true;
+        lock(true);
+        btn.textContent = P.busy;
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var snap = P.snapshot ? P.snapshot() : null;
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromSel.value,
+              toAccount: toSel.value,
+              amount: cents(amountInput.value),
+              accountTier: document.getElementById('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.receipt) throw new Error('payment failed');
+          var debited = Number(data.debitAmount);
+          if (!Number.isFinite(debited)) debited = totalFor(a);
+          if (!data.duplicate) from.balance = Number((from.balance - debited).toFixed(2));
+          renderPayers();
+          result.className = 'result-box success';
+          result.textContent = P.success(usd.format(Number(data.receipt.amount)), usd.format(debited), data.receipt.receiptId, from.name, snap);
+          if (P.oneShot) { paid = true; btn.textContent = P.doneLabel; btn.disabled = true; }
+          if (P.onPaid) P.onPaid();
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = P.error;
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          lock(paid);
+          if (!paid) { btn.disabled = false; btn.textContent = label; }
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
