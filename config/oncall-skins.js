@@ -11159,6 +11159,23 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A DISNEY+ SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Disney product.',
   },
+  '984a8a95': {
+    slug: '984a8a95',
+    company: 'Ally Bank',
+    brandMark: 'a',
+    vertical: 'banking',
+    oncallOnly: true,
+    page: { file: '984a8a95.html', title: 'Transfers | Ally Bank' },
+    theme: { '--accent': '#852EF2', '--ink': '#2A2A2A', '--surface': '#ffffff', '--chrome-bg': '#1C0A33', '--chrome-text': '#ffffff' },
+    supportCenter: 'Ally Bank Support',
+    alertCard: {
+      title: 'Transfer submit p95 latency above threshold',
+      release: 'transfers-web@2026.11.4',
+      symptom: 'Internal account-to-account transfers take ~9s to confirm.',
+      impact: 'Customers moving money between their own accounts wait 9+ seconds per transfer.',
+    },
+    disclaimer: 'NOT ACTUALLY AN ALLY BANK SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Ally Bank product.',
+  },
   'c7fa1cb1': {
     slug: 'c7fa1cb1',
     company: 'NMI',
