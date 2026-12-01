@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Members &amp; Seats | Pinecone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #002BFF;
+      --ink: #1C1917;
+      --surface: #FFFFFF;
+      --chrome-bg: #0D0D12;
+      --chrome-text: #FFFFFF;
+      --page: #FBFBFC;
+      --line: #E4E4E7;
+      --muted: #6B6B76;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 'Inter Tight', gtPlanar, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .side { border-right: 1px solid var(--line); background: var(--surface); padding: 18px 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 8px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+    .brand svg { width: 26px; height: 26px; }
+    .org { margin: 14px 0 18px; border: 1px solid var(--line); padding: 10px 12px; font-size: 13px; }
+    .org b { display: block; font-size: 14px; }
+    .side nav a { display: flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 14px; color: #3F3F46; }
+    .side nav a.on { background: #EEF1FF; color: var(--accent); font-weight: 600; }
+    .side .sect { margin: 18px 10px 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .top { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 0 32px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .top .crumb { font-size: 14px; color: var(--muted); }
+    .top .crumb b { color: var(--ink); font-weight: 600; }
+    .top .links { margin-left: auto; display: flex; gap: 18px; font-size: 14px; }
+    .top .links a { min-height: 44px; display: inline-flex; align-items: center; }
+    main { padding: 36px 32px 64px; max-width: 1100px; }
+    h1 { margin: 0 0 6px; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; }
+    .lede { margin: 0 0 30px; color: var(--muted); max-width: 640px; font-size: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--surface); margin-bottom: 28px; }
+    .stats div { padding: 18px 20px; border-right: 1px solid var(--line); }
+    .stats div:last-child { border-right: 0; }
+    .stats span { display: block; font: 12px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .stats b { font-size: 28px; font-weight: 600; letter-spacing: -.02em; }
+    .card { background: var(--surface); border: 1px solid var(--line); padding: 28px; }
+    .card h2 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+    .card > p { margin: 0 0 22px; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+    .field select, .field input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #D4D4D8; border-radius: 0; background: var(--surface); color: var(--ink); font-size: 15px; }
+    .field select:focus, .field input:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+    .hint.err { color: #C4320A; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .btn { min-height: 46px; padding: 0 22px; border: 0; border-radius: 0; background: var(--accent); color: #fff; font-weight: 600; font-size: 15px; cursor: pointer; }
+    .btn:hover { background: #0021C7; }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .ghost { min-height: 46px; display: inline-flex; align-items: center; padding: 0 18px; border: 1px solid var(--line); font-weight: 600; }
+    .stopwatch { display: none; align-items: baseline; gap: 10px; margin-left: auto; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font: 12px 'JetBrains Mono', monospace; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font: 500 22px 'JetBrains Mono', monospace; }
+    .stopwatch.done .sw-value { color: var(--accent); }
+    .result-box { display: none; margin-top: 18px; padding: 14px 16px; border: 1px solid #C7D0FF; background: #F2F4FF; }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { border-color: #F5C2B0; background: #FFF4EF; }
+    table { width: 100%; border-collapse: collapse; margin-top: 28px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    th { font: 500 12px 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 8px; border: 1px solid var(--line); font-size: 12px; }
+    footer { padding: 24px 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 0 20px; }
+    footer a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .side { display: none; } }
+    @media (max-width: 600px) {
+      .top, main, footer { padding-left: 16px; padding-right: 16px; }
+      .top .links { display: none; }
+      h1 { font-size: 34px; }
+      .grid2, .stats { grid-template-columns: 1fr; }
+      .stats div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .btn, .ghost { width: 100%; justify-content: center; }
+      .stopwatch { margin-left: 0; }
+      .tbl { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="#members" aria-label="Pinecone console home"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 L22 9 L13 24 L4 9 Z" fill="none" stroke="#1C1917" stroke-width="2"/><path d="M13 2 V24 M4 9 H22" stroke="#002BFF" stroke-width="2"/></svg>Pinecone</a>
+      <div class="org"><b>Northwind Search</b>Enterprise plan</div>
+      <nav aria-label="Project">
+        <div class="sect">Project</div>
+        <a href="#members">Database</a>
+        <a href="#members">Assistant</a>
+        <a href="#members">API keys</a>
+        <div class="sect">Organization</div>
+        <a href="#members">Projects</a>
+        <a href="#members" class="on">Members</a>
+        <a href="#members">Billing</a>
+        <a href="#members">Usage</a>
+      </nav>
+    </aside>
+    <div>
+      <div class="top">
+        <span class="crumb">Organization settings / <b>Members</b></span>
+        <nav class="links" aria-label="Help"><a href="https://docs.pinecone.io/">Docs</a><a href="https://www.pinecone.io/pricing/">Pricing</a><a href="https://www.pinecone.io/contact/">Contact</a></nav>
+      </div>
+      <main id="members">
+        <h1>Members &amp; seats</h1>
+        <p class="lede">Add seats so more people can work in your projects. New seats are available as soon as they're provisioned and are billed on your annual Enterprise commitment.</p>
+        <div class="stats">
+          <div><span>Seats in use</span><b>42 / 48</b></div>
+          <div><span>Pending invites</span><b>5</b></div>
+          <div><span>Plan</span><b>Enterprise</b></div>
+        </div>
+        <section class="card" aria-labelledby="addTitle">
+          <h2 id="addTitle">Add seats</h2>
+          <p>Choose the project the new members will join first. They can be added to other projects later.</p>
+          <form id="provisionForm" novalidate>
+            <select id="planTier" hidden aria-hidden="true" tabindex="-1"><option value="enterprise" selected>Enterprise</option></select>
+            <div class="grid2">
+              <div class="field">
+                <label for="product">Project</label>
+                <select id="product">
+                  <option value="enterprise_suite">production-search</option>
+                  <option value="analytics_cloud">rag-assistant</option>
+                  <option value="devops_platform">recs-staging</option>
+                  <option value="security_gateway">eval-sandbox</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="seats">Seats to add</label>
+                <input id="seats" type="number" inputmode="numeric" min="1" max="250" step="1" value="12">
+                <p class="hint" id="seatsHint">1 to 250 per request.</p>
+              </div>
+            </div>
+            <div class="row">
+              <button type="submit" class="btn" id="submitBtn">Add seats</button>
+              <a class="ghost" href="https://www.pinecone.io/contact/">Talk to sales</a>
+              <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Provisioning</span><span class="sw-value" id="timerValue">0.0s</span></div>
+            </div>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+        <div class="tbl"><table>
+          <thead><tr><th>Member</th><th>Role</th><th>Projects</th></tr></thead>
+          <tbody>
+            <tr><td>ana.r@northwind.example</td><td><span class="pill">Owner</span></td><td>4</td></tr>
+            <tr><td>dev.k@northwind.example</td><td><span class="pill">User</span></td><td>2</td></tr>
+            <tr><td>li.m@northwind.example</td><td><span class="pill">Billing admin</span></td><td>1</td></tr>
+          </tbody>
+        </table></div>
+      </main>
+      <footer><a href="https://www.pinecone.io/security/">Security</a><a href="https://www.pinecone.io/privacy/">Privacy</a><a href="https://status.pinecone.io/">Status</a></footer>
+    </div>
+  </div>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('provisionForm');
+      var product = document.getElementById('product');
+      var seats = document.getElementById('seats');
+      var hint = document.getElementById('seatsHint');
+      var hintText = hint.textContent;
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var label = btn.textContent;
+      var pending = false;
+      var handle = null;
+      function clearStale() { if (pending) return; result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; hint.className = 'hint'; hint.textContent = hintText; }
+      form.addEventListener('input', clearStale);
+      form.addEventListener('change', clearStale);
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending) return;
+        var n = Number(seats.value);
+        if (!Number.isInteger(n) || n < 1 || n > 250) { hint.className = 'hint err'; hint.textContent = 'Enter a whole number from 1 to 250.'; seats.focus(); return; }
+        var productName = product.options[product.selectedIndex].text;
+        pending = true;
+        btn.disabled = true;
+        btn.textContent = 'Provisioning…';
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/licenses/provision', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              orgName: product.value,
+              planName: document.getElementById('planTier').value,
+              seats: n,
+              billingCycle: 'annual',
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.success) throw new Error('provisioning failed');
+          result.className = 'result-box success';
+          result.textContent = data.seatsAdded + ' seats were added. New members can now be invited to ' + productName + '.';
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = 'We couldn\u2019t add the seats right now. Please try again in a few minutes.';
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

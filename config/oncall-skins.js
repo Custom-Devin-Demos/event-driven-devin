@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  '8be167b9': {
+    slug: '8be167b9',
+    company: 'Pinecone',
+    brandMark: 'P',
+    vertical: 'hightech',
+    page: { file: '8be167b9.html', title: 'Members & Seats | Pinecone' },
+    theme: { '--accent': '#002BFF', '--ink': '#1C1917', '--surface': '#ffffff', '--chrome-bg': '#0D0D12', '--chrome-text': '#ffffff' },
+    supportCenter: 'Pinecone Support',
+    alertCard: {
+      title: 'Seat provisioning latency above threshold',
+      service: 'org-seats-api',
+      symptom: 'Add seats requests on the Members page take several seconds, and each further request takes longer.',
+      impact: 'Organization owners adding seats wait longer with every request.',
+    },
+    disclaimer: 'NOT ACTUALLY A PINECONE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Pinecone product.',
+  },
 };
 
 function getOncallSkin(slug) {
