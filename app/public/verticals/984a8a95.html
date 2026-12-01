@@ -198,7 +198,9 @@
       var pending = false;
       var handle = null;
       function byId(id) { return ACCOUNTS.filter(function (a) { return a.id === id; })[0]; }
-      function feeFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)) - a; }
+      function feeFor(a) { return Math.max(a * 0.001, 2.5); }
+      function cents(v) { return Math.round(parseFloat(v) * 100) / 100; }
+      function lock(on) { form.querySelectorAll('input, select').forEach(function (el) { el.disabled = on; }); document.querySelectorAll('.qty button').forEach(function (el) { el.disabled = on; }); }
       function renderAccounts() {
         var from = fromSel.value || ACCOUNTS[0].id;
         var to = toSel.value;
@@ -212,7 +214,7 @@
         }).join('');
       }
       function renderReview() {
-        var a = parseFloat(amountInput.value);
+        var a = cents(amountInput.value);
         var ok = Number.isFinite(a) && a >= 1;
         var fee = ok ? feeFor(a) : 0;
         document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
@@ -228,7 +230,7 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         if (pending) return;
-        var a = parseFloat(amountInput.value);
+        var a = cents(amountInput.value);
         var from = byId(fromSel.value);
         var to = byId(toSel.value);
         if (!Number.isFinite(a) || a < 1) { hint.className = 'err'; hint.textContent = 'Enter an amount of at least $1.00.'; amountInput.focus(); return; }
@@ -236,6 +238,7 @@
         if (a + fee > from.balance) { hint.className = 'err'; hint.textContent = 'This transfer plus the fee is more than the available balance in ' + from.name + '.'; amountInput.focus(); return; }
         pending = true;
         btn.disabled = true;
+        lock(true);
         btn.textContent = 'Submitting…';
         result.className = 'result-box';
         result.textContent = '';
@@ -249,7 +252,7 @@
             body: JSON.stringify({
               fromAccount: from.id,
               toAccount: to.id,
-              amount: parseFloat(amountInput.value),
+              amount: cents(amountInput.value),
               accountTier: document.getElementById('accountTier').value,
               devinUserId: localStorage.getItem('devinUserId') || '',
               devinOrgId: localStorage.getItem('devinOrgId') || '',
@@ -276,6 +279,7 @@
           timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
           timer.className = 'stopwatch on done';
           pending = false;
+          lock(false);
           btn.disabled = false;
           btn.textContent = 'Submit Transfer';
         }
