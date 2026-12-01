@@ -102,6 +102,7 @@ describe('Nordstrom Cyber Sale Add to Bag (568ac329)', () => {
     expect(nuptse.brand).toBe('The North Face');
     expect(nuptse.sizeTypes).toEqual({ 'Little Kid': ['XS'], 'Big Kid': ['S', 'M', 'L', 'XL'] });
     expect(nuptse.soldOut).toContain('Big Kid:XL');
+    expect(nuptse.colors[0].image).toBe('/verticals/assets/568ac329/north-face-hooded-down-jacket-blue.jpg');
     expect(nuptse.priceCents).toBe(18200);
     expect(nuptse.originalPriceCents).toBe(26000);
     expect(latency.p95BudgetMs).toBe(800);

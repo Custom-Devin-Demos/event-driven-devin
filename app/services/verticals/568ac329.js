@@ -64,8 +64,10 @@ const PRODUCTS = [
     cyberDeal: true,
     art: 'nuptse',
     colors: [
+      {
+        id: 'cave-blue', label: 'Cave Blue', swatch: '#2b3796', accent: '#2b3796', image: `/verticals/assets/${SLUG}/north-face-hooded-down-jacket-blue.jpg`,
+      },
       { id: 'tnf-black', label: 'Tnf Black Tnf Black R', swatch: '#1b1b1d', accent: '#1b1b1d' },
-      { id: 'optic-blue', label: 'Optic Blue Tnf Black R', swatch: '#2f6fe0', accent: '#1b1b1d' },
       { id: 'summit-navy', label: 'Summit Navy R', swatch: '#1f2a4a', accent: '#1f2a4a' },
     ],
     sizeTypes: {

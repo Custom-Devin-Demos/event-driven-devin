@@ -52,6 +52,7 @@
   .card { cursor: pointer; }
   .tile { background: var(--tile); aspect-ratio: 3 / 4.4; position: relative; display: grid; place-items: center; overflow: hidden; }
   .tile svg { width: 82%; height: 82%; }
+  .tile img, .main-img img, .thumbs img, .opt.colors img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
   .tile .pop { position: absolute; left: 6px; bottom: 6px; font-size: 11px; font-weight: 700; }
   .card:hover .tile { filter: brightness(.97); }
   .swatches { display: flex; gap: 8px; margin: 10px 0 8px; min-height: 20px; }
@@ -296,6 +297,7 @@
       }
       function productArt(product, color) {
         var c = color || product.colors[0];
+        if (c.image) return '<img src="' + c.image + '" alt="' + esc(product.brand + ' ' + product.name + ' in ' + c.label) + '">';
         return art(product.art, c.swatch, c.accent);
       }
 
@@ -330,7 +332,7 @@
         var order = ['7612044', '7701318', '7690271', '7529532', '7528531', '7655902'];
         el('deal-grid').innerHTML = order.map(function (id) {
           var p = findProduct(id);
-          return p ? cardHtml(p, id === '7529532' ? 1 : 0) : '';
+          return p ? cardHtml(p, 0) : '';
         }).join('');
         bindCards(el('deal-grid'));
       }
@@ -362,7 +364,7 @@
         el('main-img').innerHTML = productArt(p, pdp.color);
         el('pdp-color-label').textContent = pdp.color.label;
         el('pdp-colors').innerHTML = p.colors.map(function (c) {
-          return '<button type="button" class="' + (c.id === pdp.color.id ? 'on' : '') + '" data-color="' + c.id + '" aria-label="' + esc(c.label) + '">' + art(p.art, c.swatch, c.accent) + '</button>';
+          return '<button type="button" class="' + (c.id === pdp.color.id ? 'on' : '') + '" data-color="' + c.id + '" aria-label="' + esc(c.label) + '">' + productArt(p, c) + '</button>';
         }).join('');
         el('pdp-type-label').textContent = pdp.sizeType;
         el('pdp-types').innerHTML = Object.keys(p.sizeTypes).map(function (t) {
