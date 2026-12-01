@@ -11388,6 +11388,39 @@ const ONCALL_SKINS = {
     supportCenter: 'Aviva Customer Service',
     disclaimer: 'NOT ACTUALLY AN AVIVA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Aviva product.',
   },
+  '29d9e69a': {
+    slug: '29d9e69a',
+    company: 'Realtor.com',
+    brandMark: 'r',
+    vertical: 'banking',
+    oncallOnly: true,
+    failAfterHang: true,
+    alertDestination: 'slack',
+    // In-person tours (standard) go through the agent-availability screen that
+    // degrades; video-chat tours (premium) skip it and confirm instantly.
+    triggerWhen: { accountTier: 'standard' },
+    page: { file: '29d9e69a.html', title: '4218 Ridgeview Ln, Austin, TX 78731 | Realtor.com\u00ae' },
+    theme: {
+      '--accent': '#D92228',
+      '--ink': '#1A1816',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#3F3B36',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Realtor.com Customer Care',
+    alertCard: {
+      title: '5xx rate \u2014 Listing detail page: Schedule tour',
+      service: 'tour-scheduling-api',
+      release: 'ldp-tours@2026.12.1',
+      team: 'buyer-leads-oncall',
+      metricValue: '504 on ~100% of in-person tour requests',
+      threshold: '> 2% error rate',
+      baseline: '<0.1% (7-day, before ldp-tours@2026.12.1)',
+      symptom: 'In-person Schedule tour requests on listing detail pages hang ~9s after the buyer selects Request this time, then fail with a gateway timeout. The lead is never routed to the listing agent. Video-chat tour requests are unaffected.',
+      impact: 'Home shoppers cannot request in-person tours; every request waits about 9 seconds and fails, so buyer leads are lost before they reach agents.',
+    },
+    disclaimer: 'NOT ACTUALLY A REALTOR.COM SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Realtor.com product.',
+  },
 };
 
 function getOncallSkin(slug) {
