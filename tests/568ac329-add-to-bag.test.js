@@ -159,10 +159,11 @@ describe('Nordstrom Cyber Sale Add to Bag (568ac329)', () => {
     expect(isInstantPathEvent({
       issueTitle: alert.issueTitle, errorType: alert.errorType, culprit: 'processImmediate(node:internal/timers)', tags: [],
     })).toBe(true);
+    expect(alert.skipVulnerablePr).toBe(true);
     expect(alert.promptAppendix).toContain('!nordstrom_add_to_bag_latency');
     expect(alert.promptAppendix).toContain('GTM-9');
     expect(alert.promptAppendix).toContain(service.LINEAR_STATE_IN_REVIEW_ID);
-    expect(postLinearIssueLink).toHaveBeenCalledWith('123.456', issue, undefined);
+    expect(postLinearIssueLink).toHaveBeenCalledWith('123.456', issue, getCustomerConfig(SLUG).slackChannelId || undefined);
     expect(addLinearComment).toHaveBeenCalledWith(expect.objectContaining({ issueId: 'issue-1' }));
 
     await service.addToBag({ productId: NUPTSE, sizeType: 'Big Kid', size: 'L', devinOrgId: 'org-1' });
