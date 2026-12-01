@@ -11,9 +11,8 @@ const { postLinearIssueLink } = require('../slack');
 const SLUG = 'd9b0b2a0';
 const SERVICE = `customer-${SLUG}-adviceworks-portfolio`;
 const ROUTE = `/api/${SLUG}/portfolio`;
-const ALERT_COOLDOWN_MS = process.env.ALERT_COOLDOWN_MS_D9B0B2A0 !== undefined
-  ? Number(process.env.ALERT_COOLDOWN_MS_D9B0B2A0) || 0
-  : 5 * 60 * 1000;
+const CONFIGURED_COOLDOWN_MS = Number.parseInt(process.env.ALERT_COOLDOWN_MS_D9B0B2A0 ?? '', 10);
+const ALERT_COOLDOWN_MS = CONFIGURED_COOLDOWN_MS >= 0 ? CONFIGURED_COOLDOWN_MS : 5 * 60 * 1000;
 const LINEAR_TEAM_ID = process.env.LINEAR_TEAM_ID_D9B0B2A0
   || process.env.LINEAR_TEAM_ID_B25C3F24
   || '3c9f0e1e-54da-442d-8949-a62489060822';
