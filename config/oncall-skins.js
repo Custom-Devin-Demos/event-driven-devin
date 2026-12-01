@@ -11142,6 +11142,23 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  'e754b5e2': {
+    slug: 'e754b5e2',
+    company: 'HBO Max',
+    brandMark: 'M',
+    vertical: 'telco',
+    oncallOnly: true,
+    page: { file: 'e754b5e2.html', title: 'Change Plan | HBO Max' },
+    theme: { '--accent': '#6B3FE0', '--ink': '#120C1D', '--surface': '#ffffff', '--chrome-bg': '#120C1D', '--chrome-text': '#ffffff' },
+    supportCenter: 'HBO Max Help Center',
+    alertCard: {
+      title: 'Subscription plan change p95 latency above threshold',
+      release: 'subscriptions-web@2026.11.4',
+      symptom: 'Plan changes on the Subscription page take ~9s to confirm.',
+      impact: 'Subscribers moving to an ad-free plan wait 9+ seconds before the change is confirmed.',
+    },
+    disclaimer: 'NOT ACTUALLY A WARNER BROS. SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Warner Bros. Discovery product.',
+  },
   '4cab7e4b': {
     slug: '4cab7e4b',
     company: 'Realtor.com',
