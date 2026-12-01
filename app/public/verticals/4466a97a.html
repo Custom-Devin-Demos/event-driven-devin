@@ -87,7 +87,7 @@
     <p>Upgrade to EA Play Pro for unlimited access to the latest EA titles, premium editions, and exclusive member rewards.</p>
   </div></section>
   <main id="plan">
-    <div class="current"><div><span>Current membership</span><br><b>EA Play &middot; Monthly</b></div><span>$5.99/month &bull; Renews Dec 15 &bull; EA app on PC</span></div>
+    <div class="current"><div><span>Current membership</span><br><b id="currentLabel">EA Play &middot; Monthly</b></div><span id="currentMeta">$5.99/month &bull; Renews Dec 15 &bull; EA app on PC</span></div>
     <h2>Choose your upgrade</h2>
     <form id="upgradeForm" novalidate>
       <input type="hidden" id="currentPlan" value="BASIC-12">
@@ -174,6 +174,12 @@
           if (!res.ok || !data || !data.success) throw new Error('plan change failed');
           result.className = 'result-box success';
           result.textContent = 'You\u2019re all set. Your membership is now ' + choice.dataset.name + ', effective ' + data.effectiveDate + '. Confirmation ' + String(data.upgradeId).slice(0, 8).toUpperCase() + '.';
+          currentInput.value = choice.value;
+          document.getElementById('currentLabel').textContent = choice.dataset.name;
+          document.getElementById('currentMeta').textContent = 'Changed ' + data.effectiveDate;
+          form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.disabled = r.value === choice.value; });
+          var next = form.querySelector('input[name="plan"]:not(:disabled)');
+          if (next) { next.checked = true; newPlanInput.value = next.value; }
         } catch (_) {
           result.className = 'result-box error';
           result.textContent = 'We couldn\u2019t upgrade your membership right now. Please try again in a few minutes.';
