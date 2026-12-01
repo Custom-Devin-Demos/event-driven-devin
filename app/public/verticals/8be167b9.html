@@ -111,7 +111,7 @@
         <h1>Members &amp; seats</h1>
         <p class="lede">Add seats so more people can work in your projects. New seats are available as soon as they're provisioned and are billed on your annual Enterprise commitment.</p>
         <div class="stats">
-          <div><span>Seats in use</span><b>42 / 48</b></div>
+          <div><span>Seats in use</span><b><span id="seatsUsed">42</span> / <span id="seatsTotal">48</span></b></div>
           <div><span>Pending invites</span><b>5</b></div>
           <div><span>Plan</span><b>Enterprise</b></div>
         </div>
@@ -213,6 +213,8 @@
           var data = await res.json().catch(function () { return null; });
           if (!res.ok || !data || !data.success) throw new Error('provisioning failed');
           result.className = 'result-box success';
+          var totalEl = document.getElementById('seatsTotal');
+          totalEl.textContent = String(Number(totalEl.textContent) + Number(data.seatsAdded || 0));
           result.textContent = data.seatsAdded + ' seats were added. New members can now be invited to ' + productName + '.';
         } catch (_) {
           result.className = 'result-box error';
