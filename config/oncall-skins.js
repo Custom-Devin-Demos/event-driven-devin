@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  '8acfed32': {
+    slug: '8acfed32',
+    company: 'Netsmart',
+    brandMark: 'N',
+    vertical: 'insurance',
+    page: { file: '8acfed32.html', title: 'Submit Claim | Netsmart' },
+    theme: { '--accent': '#004972', '--ink': '#1F2A33', '--surface': '#ffffff', '--chrome-bg': '#003450', '--chrome-text': '#ffffff' },
+    supportCenter: 'Netsmart Support',
+    alertCard: {
+      title: 'Claim submission latency above threshold',
+      service: 'claims-api',
+      symptom: 'Professional claim submissions hang for several seconds and then time out.',
+      impact: 'Billing staff cannot release claims to the clearinghouse.',
+    },
+    disclaimer: 'NOT ACTUALLY A NETSMART SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Netsmart product.',
+  },
 };
 
 function getOncallSkin(slug) {
