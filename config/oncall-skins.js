@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  'e68cdc35': {
+    slug: 'e68cdc35',
+    company: 'Riot Games',
+    brandMark: 'R',
+    vertical: 'banking',
+    page: { file: 'e68cdc35.html', title: 'Purchase RP | League of Legends' },
+    theme: { '--accent': '#C8AA6E', '--ink': '#010A13', '--surface': '#ffffff', '--chrome-bg': '#0A1428', '--chrome-text': '#ffffff' },
+    supportCenter: 'Riot Games Player Support',
+    alertCard: {
+      title: 'Store purchase p95 latency above threshold',
+      service: 'store-payments-api',
+      symptom: 'RP bundle purchases take ~9s to complete.',
+      impact: 'Players buying RP wait 9+ seconds at checkout before the RP is delivered.',
+    },
+    disclaimer: 'NOT ACTUALLY A RIOT GAMES SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Riot Games product.',
+  },
 };
 
 function getOncallSkin(slug) {

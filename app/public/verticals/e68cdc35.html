@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase RP | League of Legends</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #C8AA6E;
+      --ink: #010A13;
+      --surface: #FFFFFF;
+      --chrome-bg: #0A1428;
+      --chrome-text: #F0E6D2;
+      --gold-dk: #785A28;
+      --blue: #0AC8B9;
+      --panel: #091428;
+      --edge: #463714;
+      --muted: #A09B8C;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(900px 500px at 50% -10%, #1E2328 0%, var(--ink) 70%); color: var(--chrome-text); font: 16px/1.5 'Source Sans 3', Spiegel, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .riotbar { background: #111; border-bottom: 1px solid #222; }
+    .riotbar-row { max-width: 1320px; margin: auto; padding: 0 24px; min-height: 56px; display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #CDCDCD; }
+    .fist { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #fff; font-weight: 800; letter-spacing: .04em; }
+    .fist i { width: 28px; height: 28px; background: #D13639; clip-path: polygon(10% 0, 100% 15%, 90% 100%, 0 85%); display: grid; place-items: center; font-style: normal; font-size: 13px; }
+    .riotbar-row nav { display: flex; gap: 22px; }
+    .riotbar-row nav a { min-height: 44px; display: inline-flex; align-items: center; }
+    .riotbar-row .play { margin-left: auto; min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; background: #0BC6E3; color: #111; border-radius: 4px; }
+    .hero { text-align: center; padding: 44px 24px 26px; }
+    .hero small { color: var(--accent); font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: 13px; }
+    .hero h1 { margin: 6px 0 8px; font: 800 clamp(34px, 5vw, 58px)/1.05 'Cinzel', serif; text-transform: uppercase; color: #F0E6D2; letter-spacing: .02em; }
+    .hero p { margin: 0 auto; max-width: 620px; color: var(--muted); }
+    main { max-width: 1120px; margin: auto; padding: 18px 24px 72px; }
+    .wrap { border: 2px solid var(--gold-dk); background: linear-gradient(180deg, rgba(9, 20, 40, .96), rgba(1, 10, 19, .96)); padding: 28px; }
+    .bundles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; border: 0; padding: 0; margin: 0 0 26px; }
+    .bundles legend { margin-bottom: 14px; font: 700 18px 'Cinzel', serif; text-transform: uppercase; color: var(--accent); }
+    .bundle { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 20px 12px 16px; cursor: pointer; background: #010A13; border: 1px solid var(--edge); text-align: center; }
+    .bundle input { position: absolute; opacity: 0; }
+    .bundle:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 18px rgba(200, 170, 110, .25); }
+    .bundle:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .coin { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; font: 800 13px 'Cinzel', serif; color: var(--accent); background: radial-gradient(circle, #1E2328, #010A13); }
+    .bundle b { font-size: 22px; color: #F0E6D2; }
+    .bundle .bonus { font-size: 13px; color: var(--blue); min-height: 20px; }
+    .bundle .cost { font-weight: 700; color: var(--muted); }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+    .field select, .field input { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--gold-dk); border-radius: 0; background: #010A13; color: #F0E6D2; font-size: 16px; }
+    .field select:focus, .field input:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .hint.err { color: #FF6B6B; }
+    .review { margin: 0 0 18px; border-top: 1px solid var(--edge); }
+    .review div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--edge); }
+    .review dt { color: var(--muted); }
+    .review dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .btn { width: 100%; min-height: 54px; border: 2px solid var(--accent); background: linear-gradient(180deg, #1E2328, #0A1428); color: #F0E6D2; font: 700 17px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+    .btn:hover { background: linear-gradient(180deg, #2A3036, #13233F); color: #fff; }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .stopwatch { display: none; justify-content: center; align-items: baseline; gap: 10px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font: 800 28px 'Cinzel', serif; color: #F0E6D2; }
+    .stopwatch.done .sw-value { color: var(--accent); }
+    .result-box { display: none; margin-top: 14px; padding: 14px 16px; background: var(--surface); color: var(--ink); border-left: 4px solid var(--accent); }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { border-left-color: #D13639; }
+    footer { border-top: 1px solid #222; background: #111; }
+    .foot { max-width: 1320px; margin: auto; padding: 26px 24px 40px; display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 13px; color: #CDCDCD; }
+    .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 900px) { .bundles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols { grid-template-columns: 1fr; } .riotbar-row nav { display: none; } }
+    @media (max-width: 560px) { .riotbar-row, main, .foot { padding-left: 12px; padding-right: 12px; } .wrap { padding: 18px 14px; } }
+  </style>
+</head>
+<body>
+  <div class="riotbar"><div class="riotbar-row">
+    <a class="fist" href="#store" aria-label="Riot Games home"><i aria-hidden="true">R</i>RIOT GAMES</a>
+    <nav aria-label="Main"><a href="#store">Game</a><a href="#store">Champions</a><a href="#store">News</a><a href="#store">Patch Notes</a><a href="#store">Support</a></nav>
+    <a class="play" href="#store">Play for free</a>
+  </div></div>
+  <section class="hero">
+    <small>League of Legends Store</small>
+    <h1>Purchase RP</h1>
+    <p>Riot Points unlock champions, skins, and the Battle Pass. RP is added to <strong>Ashen Fox#NA1</strong> as soon as your payment goes through.</p>
+  </section>
+  <main id="store">
+    <form id="transferForm" class="wrap" novalidate>
+      <fieldset class="bundles">
+        <legend>Select an RP bundle</legend>
+        <label class="bundle"><input type="radio" name="bundle" value="4.99" data-rp="575"><span class="coin" aria-hidden="true">RP</span><b>575</b><span class="bonus"></span><span class="cost">$4.99</span></label>
+        <label class="bundle"><input type="radio" name="bundle" value="10.99" data-rp="1380" checked><span class="coin" aria-hidden="true">RP</span><b>1,380</b><span class="bonus">+ 105 bonus</span><span class="cost">$10.99</span></label>
+        <label class="bundle"><input type="radio" name="bundle" value="21.99" data-rp="2800"><span class="coin" aria-hidden="true">RP</span><b>2,800</b><span class="bonus">+ 250 bonus</span><span class="cost">$21.99</span></label>
+        <label class="bundle"><input type="radio" name="bundle" value="49.99" data-rp="7000"><span class="coin" aria-hidden="true">RP</span><b>7,000</b><span class="bonus">+ 700 bonus</span><span class="cost">$49.99</span></label>
+      </fieldset>
+      <div class="cols">
+        <div>
+          <div class="field">
+            <label for="fromAccount">Payment method</label>
+            <select id="fromAccount"></select>
+          </div>
+          <div class="field">
+            <label for="toAccount">Deliver to</label>
+            <select id="toAccount"></select>
+          </div>
+          <div class="field">
+            <label for="amount">Price (USD)</label>
+            <input type="number" id="amount" readonly value="10.99" step="0.01" min="1">
+            <p class="hint" id="amountHint">Set by the bundle you select.</p>
+          </div>
+          <select id="accountTier" hidden aria-hidden="true" tabindex="-1"><option value="standard">Standard</option></select>
+        </div>
+        <div>
+          <dl class="review" aria-label="Order summary">
+            <div><dt>Bundle</dt><dd id="rvBundle">1,380 RP</dd></div>
+            <div><dt>Price</dt><dd id="rvAmount">&mdash;</dd></div>
+            <div><dt>Processing fee</dt><dd id="rvFee">&mdash;</dd></div>
+            <div><dt>Total</dt><dd id="rvTotal">&mdash;</dd></div>
+          </dl>
+          <button type="submit" class="btn" id="submitBtn">Purchase</button>
+          <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Processing</span><span class="sw-value" id="timerValue">0.0s</span></div>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </form>
+  </main>
+  <footer><div class="foot">
+    <a href="https://www.riotgames.com/en/privacy-notice">Privacy Notice</a>
+    <a href="https://www.riotgames.com/en/terms-of-service">Terms of Service</a>
+    <a href="https://support-leagueoflegends.riotgames.com/">Support</a>
+    <a href="https://www.leagueoflegends.com/">League of Legends</a>
+  </div></footer>
+  <script>
+    window.PAGE = {
+      payers: [
+        { id: 'ACCT-1001', name: 'Visa ending 4242', balance: 640.00 },
+        { id: 'ACCT-1002', name: 'PayPal (ashen.fox@example.com)', balance: 215.40 },
+      ],
+      payee: { id: 'ACCT-1004', name: 'Ashen Fox#NA1 (North America)' },
+      syncAmount: function () {
+        var b = document.querySelector('input[name="bundle"]:checked');
+        document.getElementById('amount').value = b.value;
+        var rp = Number(b.dataset.rp);
+        document.getElementById('rvBundle').textContent = rp.toLocaleString('en-US') + ' RP';
+      },
+      minCopy: 'Select an RP bundle.',
+      balanceCopy: 'This payment method can\u2019t cover the total. Choose another payment method.',
+      busy: 'Processing…',
+      success: function (amt, debited, receipt) {
+        var rp = Number(document.querySelector('input[name="bundle"]:checked').dataset.rp).toLocaleString('en-US');
+        return 'Purchase complete. ' + rp + ' RP has been added to Ashen Fox#NA1. You were charged ' + debited + '. Order ' + receipt + '.';
+      },
+      error: 'We couldn\u2019t complete your purchase right now. Please try again in a few minutes.',
+    };
+  </script>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var P = window.PAGE;
+      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      var form = document.getElementById('transferForm');
+      var fromSel = document.getElementById('fromAccount');
+      var toSel = document.getElementById('toAccount');
+      var amountInput = document.getElementById('amount');
+      var hint = document.getElementById('amountHint');
+      var hintText = hint.textContent;
+      var btn = document.getElementById('submitBtn');
+      var label = btn.textContent;
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var pending = false;
+      var paid = false;
+      var handle = null;
+      function payer() { return P.payers.filter(function (a) { return a.id === fromSel.value; })[0]; }
+      function feeFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)) - a; }
+      function renderPayers() {
+        var keep = fromSel.value || P.payers[0].id;
+        fromSel.innerHTML = P.payers.map(function (a) { return '<option value="' + a.id + '">' + a.name + ' · ' + usd.format(a.balance) + ' available</option>'; }).join('');
+        fromSel.value = keep;
+      }
+      toSel.innerHTML = '<option value="' + P.payee.id + '">' + P.payee.name + '</option>';
+      function renderReview() {
+        if (P.syncAmount) P.syncAmount();
+        var a = parseFloat(amountInput.value);
+        var ok = Number.isFinite(a) && a >= 1;
+        var fee = ok ? feeFor(a) : 0;
+        document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
+        document.getElementById('rvFee').textContent = ok ? usd.format(fee) : '—';
+        document.getElementById('rvTotal').textContent = ok ? usd.format(a + fee) : '—';
+      }
+      function clearStale() {
+        if (pending) return;
+        if (!paid) { result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
+        hint.className = 'hint'; hint.textContent = hintText;
+      }
+      form.addEventListener('input', function () { clearStale(); renderReview(); });
+      form.addEventListener('change', function () { clearStale(); renderReview(); });
+      renderPayers();
+      renderReview();
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending || paid) return;
+        if (P.syncAmount) P.syncAmount();
+        var a = parseFloat(amountInput.value);
+        var from = payer();
+        if (!Number.isFinite(a) || a < 1) { hint.className = 'hint err'; hint.textContent = P.minCopy; return; }
+        var fee = feeFor(a);
+        if (a + fee > from.balance) { hint.className = 'hint err'; hint.textContent = P.balanceCopy; return; }
+        pending = true;
+        btn.disabled = true;
+        btn.textContent = P.busy;
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromSel.value,
+              toAccount: toSel.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: document.getElementById('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.receipt) throw new Error('payment failed');
+          var debited = Number(data.debitAmount);
+          if (!Number.isFinite(debited)) debited = a + fee;
+          from.balance = Number((from.balance - debited).toFixed(2));
+          renderPayers();
+          result.className = 'result-box success';
+          result.textContent = P.success(usd.format(Number(data.receipt.amount)), usd.format(debited), data.receipt.receiptId, from.name);
+          if (P.oneShot) { paid = true; btn.textContent = P.doneLabel; btn.disabled = true; }
+          if (P.onPaid) P.onPaid();
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = P.error;
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          if (!paid) { btn.disabled = false; btn.textContent = label; }
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
