@@ -11142,6 +11142,23 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  'a00db3ee': {
+    slug: 'a00db3ee',
+    company: 'Disney+',
+    brandMark: 'D',
+    vertical: 'telco',
+    oncallOnly: true,
+    page: { file: 'a00db3ee.html', title: 'Change Plan | Disney+' },
+    theme: { '--accent': '#0063E5', '--ink': '#0E1430', '--surface': '#ffffff', '--chrome-bg': '#040714', '--chrome-text': '#ffffff' },
+    supportCenter: 'Disney+ Help Center',
+    alertCard: {
+      title: 'Subscription plan change p95 latency above threshold',
+      release: 'subscriptions-web@2026.11.4',
+      symptom: 'Plan switches on the account Subscription page take ~9s to confirm.',
+      impact: 'Subscribers switching or bundling plans wait 9+ seconds before the change is confirmed.',
+    },
+    disclaimer: 'NOT ACTUALLY A DISNEY+ SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Disney product.',
+  },
   '984a8a95': {
     slug: '984a8a95',
     company: 'Ally Bank',
