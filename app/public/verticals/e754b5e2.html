@@ -78,7 +78,7 @@
     <a class="back" href="#plan">&lsaquo; Subscription</a>
     <h1>Change plan</h1>
     <p class="sub">Your new plan starts today. You'll be charged the prorated difference now, and your billing date stays the same.</p>
-    <div class="current">Current plan: <b>Basic With Ads</b> &bull; $10.99/month &bull; renews Dec 15</div>
+    <div class="current">Current plan: <b id="currentLabel">Basic With Ads</b> <span id="currentMeta">&bull; $10.99/month &bull; renews Dec 15</span></div>
     <form id="upgradeForm" novalidate>
       <input type="hidden" id="currentPlan" value="BASIC-12">
       <input type="hidden" id="newPlan" value="PLUS-24">
@@ -165,6 +165,12 @@
           if (!res.ok || !data || !data.success) throw new Error('plan change failed');
           result.className = 'result-box success';
           result.textContent = 'You\u2019re all set. Your plan is now ' + choice.dataset.name + ', effective ' + data.effectiveDate + '. Confirmation ' + String(data.upgradeId).slice(0, 8).toUpperCase() + '.';
+          currentInput.value = choice.value;
+          document.getElementById('currentLabel').textContent = choice.dataset.name;
+          document.getElementById('currentMeta').textContent = 'Changed ' + data.effectiveDate;
+          form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.disabled = r.value === choice.value; });
+          var next = form.querySelector('input[name="plan"]:not(:disabled)');
+          if (next) { next.checked = true; newPlanInput.value = next.value; }
         } catch (_) {
           result.className = 'result-box error';
           result.textContent = 'We couldn\u2019t change your plan right now. Please try again in a few minutes.';
