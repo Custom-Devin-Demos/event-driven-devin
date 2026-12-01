@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pay Rent | Realtor.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #D92228;
+      --ink: #333333;
+      --surface: #FFFFFF;
+      --chrome-bg: #1B1B1B;
+      --chrome-text: #FFFFFF;
+      --line: #E1E1E1;
+      --muted: #6C6C6C;
+      --page: #F7F7F7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.55 'Poppins', 'Galano Grotesque Alt', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    header { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .bar { max-width: 1280px; margin: auto; padding: 0 24px; min-height: 68px; display: flex; align-items: center; gap: 28px; }
+    .mark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 22px; color: var(--accent); letter-spacing: -.02em; }
+    .mark svg { width: 30px; height: 30px; }
+    .mark span { color: var(--ink); font-weight: 500; }
+    .bar nav { display: flex; gap: 24px; font-weight: 500; font-size: 15px; }
+    .bar nav a { min-height: 44px; display: inline-flex; align-items: center; }
+    .bar nav a.on { color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+    .bar .acct { margin-left: auto; display: flex; align-items: center; gap: 10px; font-weight: 500; }
+    .bar .acct i { width: 36px; height: 36px; border-radius: 50%; background: #F2F2F2; display: grid; place-items: center; font-style: normal; font-weight: 600; }
+    main { max-width: 1080px; margin: auto; padding: 30px 24px 64px; }
+    .crumb { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+    h1 { margin: 0 0 22px; font-size: clamp(26px, 3.4vw, 36px); font-weight: 700; color: #000; letter-spacing: -.01em; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr); gap: 22px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
+    .card h2 { margin: 0 0 4px; font-size: 20px; font-weight: 600; color: #000; }
+    .card > p { margin: 0 0 20px; color: var(--muted); }
+    .due { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 12px; background: #FDF1F1; margin-bottom: 20px; }
+    .due span { color: var(--muted); font-size: 13px; }
+    .due b { font-size: 26px; color: #000; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
+    .field select, .field input { width: 100%; min-height: 50px; padding: 10px 14px; border: 1px solid #BDBDBD; border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 16px; }
+    .field select:focus, .field input:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .hint.err { color: var(--accent); }
+    .review { margin: 4px 0 20px; }
+    .review div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed var(--line); }
+    .review dt { color: var(--muted); }
+    .review dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .btn { width: 100%; min-height: 50px; border: 0; border-radius: 24px; background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; cursor: pointer; }
+    .btn:hover { background: #B81C21; }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .stopwatch { display: none; justify-content: center; align-items: baseline; gap: 10px; margin-top: 14px; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font-size: 26px; font-weight: 700; color: #000; }
+    .stopwatch.done .sw-value { color: var(--accent); }
+    .result-box { display: none; margin-top: 14px; padding: 14px 16px; border-radius: 10px; background: #EEF8F1; border-left: 4px solid #1F8A4C; }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { background: #FDF1F1; border-left-color: var(--accent); }
+    .home { overflow: hidden; padding: 0; }
+    .home .ph { height: 150px; background: linear-gradient(135deg, #C9D6DF 0%, #8FA3B1 100%); position: relative; }
+    .home .ph::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 120px; height: 90px; transform: translateX(-50%); background: #F7F7F7; clip-path: polygon(50% 0, 100% 40%, 100% 100%, 0 100%, 0 40%); opacity: .85; }
+    .home .in { padding: 20px 22px; }
+    .home h3 { margin: 0 0 2px; font-size: 17px; color: #000; }
+    .home p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .home dl { margin: 0; font-size: 14px; }
+    .home dl div { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+    .home dt { color: var(--muted); }
+    .home dd { margin: 0; font-weight: 600; }
+    footer { background: var(--chrome-bg); color: var(--chrome-text); }
+    .foot { max-width: 1280px; margin: auto; padding: 30px 24px 40px; display: flex; flex-wrap: wrap; gap: 0 24px; font-size: 13px; }
+    .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .bar nav { display: none; } }
+    @media (max-width: 560px) { .bar, main, .foot { padding-left: 16px; padding-right: 16px; } .card { padding: 20px 16px; } .bar .acct span { display: none; } }
+  </style>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="mark" href="#pay" aria-label="Realtor.com home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 14 L15 4 L27 14 V27 H3 Z" fill="#D92228"/><path d="M11 27 V18 H19 V27" fill="#fff"/></svg>realtor<span>.com</span></a>
+    <nav aria-label="Main"><a href="#pay">Buy</a><a href="#pay">Sell</a><a href="#pay" class="on">Rent</a><a href="#pay">Mortgage</a><a href="#pay">Find Realtors</a></nav>
+    <div class="acct"><span>My Home</span><i aria-hidden="true">D</i></div>
+  </div></header>
+  <main id="pay">
+    <p class="crumb">Rentals &rsaquo; My rental &rsaquo; Payments</p>
+    <h1>Pay rent</h1>
+    <div class="grid">
+      <section class="card" aria-labelledby="payTitle">
+        <h2 id="payTitle">December rent</h2>
+        <p>Payments made before 5 PM ET are sent to your landlord the same business day.</p>
+        <div class="due"><div><span>Amount due Dec 1</span><br><b>$2,150.00</b></div><span>Unit 4B</span></div>
+        <form id="transferForm" novalidate>
+          <div class="field">
+            <label for="fromAccount">Pay from</label>
+            <select id="fromAccount"></select>
+          </div>
+          <div class="field">
+            <label for="toAccount">Pay to</label>
+            <select id="toAccount"></select>
+          </div>
+          <div class="field">
+            <label for="amount">Payment amount</label>
+            <input type="number" id="amount" inputmode="decimal" min="1" step="0.01" value="2150.00">
+            <p class="hint" id="amountHint">You can pay the full amount or part of it.</p>
+          </div>
+          <select id="accountTier" hidden aria-hidden="true" tabindex="-1"><option value="standard">Standard</option></select>
+          <dl class="review" aria-label="Payment summary">
+            <div><dt>Rent payment</dt><dd id="rvAmount">&mdash;</dd></div>
+            <div><dt>Bank transfer fee</dt><dd id="rvFee">&mdash;</dd></div>
+            <div><dt>Total</dt><dd id="rvTotal">&mdash;</dd></div>
+          </dl>
+          <button type="submit" class="btn" id="submitBtn">Pay Rent</button>
+          <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Sending payment</span><span class="sw-value" id="timerValue">0.0s</span></div>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+      <aside class="card home" aria-labelledby="homeTitle">
+        <div class="ph" aria-hidden="true"></div>
+        <div class="in">
+          <h3 id="homeTitle">Maple Court Apartments</h3>
+          <p>2280 Linden Ave, Unit 4B &bull; Oakland, CA</p>
+          <dl>
+            <div><dt>Lease</dt><dd>Through Aug 31</dd></div>
+            <div><dt>Monthly rent</dt><dd>$2,150.00</dd></div>
+            <div><dt>Autopay</dt><dd>Off</dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer><div class="foot">
+    <a href="https://www.realtor.com/about/">About us</a>
+    <a href="https://www.realtor.com/privacy-notice/">Privacy</a>
+    <a href="https://www.realtor.com/terms-of-service/">Terms</a>
+    <a href="https://www.realtor.com/contact/">Contact</a>
+  </div></footer>
+  <script>
+    window.PAGE = {
+      payers: [
+        { id: 'ACCT-1001', name: 'Checking ending 6610', balance: 4812.37 },
+        { id: 'ACCT-1002', name: 'Savings ending 2087', balance: 9340.00 },
+      ],
+      payee: { id: 'ACCT-1004', name: 'Maple Court Apartments (landlord)' },
+      minCopy: 'Enter a payment of at least $1.00.',
+      balanceCopy: 'This payment plus the fee is more than the available balance. Choose another account or lower the amount.',
+      busy: 'Sending payment…',
+      oneShot: true,
+      doneLabel: 'Payment sent',
+      success: function (amt, debited, receipt, fromName) {
+        return 'Payment sent. ' + amt + ' is on its way to Maple Court Apartments, and ' + debited + ' including the fee was taken from ' + fromName + '. Confirmation ' + receipt + '.';
+      },
+      error: 'We couldn\u2019t send your rent payment right now. Please try again in a few minutes.',
+    };
+  </script>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var P = window.PAGE;
+      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      var form = document.getElementById('transferForm');
+      var fromSel = document.getElementById('fromAccount');
+      var toSel = document.getElementById('toAccount');
+      var amountInput = document.getElementById('amount');
+      var hint = document.getElementById('amountHint');
+      var hintText = hint.textContent;
+      var btn = document.getElementById('submitBtn');
+      var label = btn.textContent;
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var pending = false;
+      var paid = false;
+      var handle = null;
+      function payer() { return P.payers.filter(function (a) { return a.id === fromSel.value; })[0]; }
+      function feeFor(a) { return Number(Math.max(a * 0.001, 2.5).toFixed(2)); }
+      function totalFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)); }
+      function cents(v) { var n = parseFloat(v); return Number.isFinite(n) ? Number(Math.round(n + 'e2') + 'e-2') : NaN; }
+      function lock(on) { form.querySelectorAll('input, select').forEach(function (el) { el.disabled = on; }); document.querySelectorAll('.qty button').forEach(function (el) { el.disabled = on; }); }
+      function renderPayers() {
+        var keep = fromSel.value || P.payers[0].id;
+        fromSel.innerHTML = P.payers.map(function (a) { return '<option value="' + a.id + '">' + a.name + ' · ' + usd.format(a.balance) + ' available</option>'; }).join('');
+        fromSel.value = keep;
+      }
+      toSel.innerHTML = '<option value="' + P.payee.id + '">' + P.payee.name + '</option>';
+      function renderReview() {
+        if (P.syncAmount) P.syncAmount();
+        var a = cents(amountInput.value);
+        var ok = Number.isFinite(a) && a >= 1;
+        var fee = ok ? feeFor(a) : 0;
+        document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
+        document.getElementById('rvFee').textContent = ok ? usd.format(fee) : '—';
+        document.getElementById('rvTotal').textContent = ok ? usd.format(totalFor(a)) : '—';
+      }
+      function clearStale() {
+        if (pending) return;
+        if (!paid) { result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
+        hint.className = 'hint'; hint.textContent = hintText;
+      }
+      form.addEventListener('input', function () { clearStale(); renderReview(); });
+      form.addEventListener('change', function () { clearStale(); renderReview(); });
+      renderPayers();
+      renderReview();
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending || paid) return;
+        if (P.syncAmount) P.syncAmount();
+        var a = cents(amountInput.value);
+        var from = payer();
+        if (!Number.isFinite(a) || a < 1) { hint.className = 'hint err'; hint.textContent = P.minCopy; return; }
+        if (Number.isFinite(a)) amountInput.value = a.toFixed(2);
+        var fee = feeFor(a);
+        if (totalFor(a) > from.balance) { hint.className = 'hint err'; hint.textContent = P.balanceCopy; return; }
+        pending = true;
+        btn.disabled = true;
+        lock(true);
+        btn.textContent = P.busy;
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var snap = P.snapshot ? P.snapshot() : null;
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromSel.value,
+              toAccount: toSel.value,
+              amount: cents(amountInput.value),
+              accountTier: document.getElementById('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.receipt) throw new Error('payment failed');
+          var debited = Number(data.debitAmount);
+          if (!Number.isFinite(debited)) debited = totalFor(a);
+          if (!data.duplicate) from.balance = Number((from.balance - debited).toFixed(2));
+          renderPayers();
+          result.className = 'result-box success';
+          result.textContent = P.success(usd.format(Number(data.receipt.amount)), usd.format(debited), data.receipt.receiptId, from.name, snap);
+          if (P.oneShot) { paid = true; btn.textContent = P.doneLabel; btn.disabled = true; }
+          if (P.onPaid) P.onPaid();
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = P.error;
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          lock(paid);
+          if (!paid) { btn.disabled = false; btn.textContent = label; }
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
