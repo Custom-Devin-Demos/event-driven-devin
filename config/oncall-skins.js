@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  '984a8a95': {
+    slug: '984a8a95',
+    company: 'Ally Bank',
+    brandMark: 'a',
+    vertical: 'banking',
+    page: { file: '984a8a95.html', title: 'Transfers | Ally Bank' },
+    theme: { '--accent': '#852EF2', '--ink': '#2A2A2A', '--surface': '#ffffff', '--chrome-bg': '#1C0A33', '--chrome-text': '#ffffff' },
+    supportCenter: 'Ally Bank Support',
+    alertCard: {
+      title: 'Transfer submit p95 latency above threshold',
+      service: 'transfers-api',
+      symptom: 'Internal account-to-account transfers take ~9s to confirm. Error rate remains normal until the hold window expires.',
+      impact: 'Customers moving money between their own accounts wait 9+ seconds per transfer.',
+    },
+    disclaimer: 'NOT ACTUALLY AN ALLY BANK SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Ally Bank product.',
+  },
 };
 
 function getOncallSkin(slug) {

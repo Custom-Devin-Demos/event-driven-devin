@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transfers | Ally Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #852EF2;
+      --ink: #2A2A2A;
+      --surface: #FFFFFF;
+      --chrome-bg: #1C0A33;
+      --chrome-text: #FFFFFF;
+      --plum: #4A1A79;
+      --line: #D9D3E3;
+      --muted: #5C5566;
+      --page: #F4F2F7;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 'Plus Jakarta Sans', arial, helvetica, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .util { background: var(--surface); }
+    .util-row { max-width: 1180px; margin: auto; padding: 0 28px; min-height: 60px; display: flex; align-items: center; gap: 24px; }
+    .logo { font-size: 34px; font-weight: 800; letter-spacing: -.06em; color: var(--chrome-bg); line-height: 1; min-height: 44px; display: inline-flex; align-items: center; }
+    .util-links { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 500; }
+    .util-links a { min-height: 44px; display: inline-flex; align-items: center; }
+    .util-links .logout { color: var(--accent); font-weight: 700; font-size: 15px; }
+    .tabs { background: var(--surface); border-top: 1px solid #ECE8F1; border-bottom: 1px solid var(--line); }
+    .tabs-row { max-width: 1180px; margin: auto; padding: 0 28px; display: flex; gap: 30px; overflow-x: auto; }
+    .tabs a { min-height: 48px; display: inline-flex; align-items: center; font-weight: 600; font-size: 14.5px; white-space: nowrap; color: #3B3446; }
+    .tabs a.on { box-shadow: inset 0 -3px 0 var(--accent); color: var(--chrome-bg); }
+    .hero { background: var(--chrome-bg); color: var(--chrome-text); }
+    .hero-row { max-width: 1180px; margin: auto; padding: 34px 28px 74px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: flex-end; }
+    .hero .eyebrow { margin: 0 0 6px; font-size: 15px; color: #D9CCF0; }
+    .hero h1 { margin: 0; font-size: clamp(32px, 4.6vw, 52px); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+    .hero .phone { font-size: 13.5px; color: #D9CCF0; }
+    main { max-width: 1180px; margin: -48px auto 0; padding: 0 28px 64px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+    .panel { background: var(--surface); border-radius: 24px; box-shadow: 0 6px 24px rgba(28, 10, 51, .12); padding: 32px; }
+    .panel h2 { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+    .panel .lede { margin: 0 0 24px; color: var(--muted); }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; margin-bottom: 7px; font-weight: 700; font-size: 14px; }
+    .field select, .field input { width: 100%; min-height: 50px; padding: 11px 14px; border: 1px solid #9C93A8; border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 16px; }
+    .field select:focus, .field input:focus, button:focus-visible, a:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; border-color: var(--accent); }
+    .field small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+    .field .err { color: #B3261E; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .review { margin: 6px 0 22px; border-top: 1px solid var(--line); }
+    .review div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .review dt { color: var(--muted); }
+    .review dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+    .btn { min-height: 48px; padding: 0 30px; border: 0; border-radius: 24px; background: var(--accent); color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: var(--plum); }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .stopwatch { display: none; align-items: baseline; gap: 8px; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font-size: 24px; font-weight: 800; }
+    .stopwatch.done .sw-value { color: var(--accent); }
+    .result-box { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: #F3ECFE; border-left: 4px solid var(--accent); }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { background: #FCEDEC; border-left-color: #B3261E; }
+    .acct-list { list-style: none; margin: 0; padding: 0; }
+    .acct-list li { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .acct-list li:last-child { border-bottom: 0; }
+    .acct-list .nm { font-weight: 700; }
+    .acct-list .no { font-size: 12.5px; color: var(--muted); }
+    .acct-list .bal { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .note { margin-top: 20px; background: #EFE7FB; border-radius: 18px; padding: 22px; }
+    .note h3 { margin: 0 0 6px; font-size: 16px; }
+    .note p { margin: 0; font-size: 13.5px; color: #3B3446; }
+    footer { background: var(--chrome-bg); color: var(--chrome-text); }
+    .foot { max-width: 1180px; margin: auto; padding: 36px 28px 48px; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 0 26px; font-size: 14px; }
+    .foot-links a { min-height: 44px; display: inline-flex; align-items: center; }
+    .foot p { margin: 14px 0 0; font-size: 12px; color: #CFC3E3; max-width: 820px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) {
+      .util-row, .tabs-row, .hero-row, main, .foot { padding-left: 16px; padding-right: 16px; }
+      .util-links a:not(.logout) { display: none; }
+      .panel { padding: 22px 18px; border-radius: 18px; }
+      .two { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="util"><div class="util-row">
+    <a class="logo" href="#transfer" aria-label="Ally Bank home">ally</a>
+    <nav class="util-links" aria-label="Utility">
+      <a href="https://www.ally.com/about/">About Us</a>
+      <a href="https://www.ally.com/contact-us/">Contact Us</a>
+      <a href="https://www.ally.com/help/">Help</a>
+      <a class="logout" href="https://www.ally.com/">Log Out</a>
+    </nav>
+  </div></div>
+  <nav class="tabs" aria-label="Main"><div class="tabs-row">
+    <a href="#accounts">Snapshot</a>
+    <a href="#transfer" class="on">Transfers</a>
+    <a href="#transfer">Bill Pay</a>
+    <a href="#transfer">Zelle</a>
+    <a href="#accounts">Savings Buckets</a>
+  </div></nav>
+  <section class="hero"><div class="hero-row">
+    <div>
+      <p class="eyebrow">Move money</p>
+      <h1>Transfer between your accounts.</h1>
+    </div>
+    <span class="phone">Ally Bank: 1-877-247-2559 &bull; Open 24/7</span>
+  </div></section>
+  <main>
+    <section class="panel" id="transfer" aria-labelledby="xferTitle">
+      <h2 id="xferTitle">Make a transfer</h2>
+      <p class="lede">Transfers between your Ally Bank accounts submitted before 7 PM ET on a business day post the same day.</p>
+      <form id="transferForm" novalidate>
+        <div class="two">
+          <div class="field">
+            <label for="fromAccount">From</label>
+            <select id="fromAccount"></select>
+          </div>
+          <div class="field">
+            <label for="toAccount">To</label>
+            <select id="toAccount"></select>
+          </div>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input type="number" id="amount" min="1" step="0.01" value="1500" inputmode="decimal">
+            <small id="amountHint">Minimum $1.00.</small>
+          </div>
+          <div class="field">
+            <label for="accountTier">Frequency</label>
+            <select id="accountTier"><option value="standard">One time, today</option></select>
+          </div>
+        </div>
+        <dl class="review" aria-label="Transfer review">
+          <div><dt>Transfer amount</dt><dd id="rvAmount">&mdash;</dd></div>
+          <div><dt>Transfer fee</dt><dd id="rvFee">&mdash;</dd></div>
+          <div><dt>Total from account</dt><dd id="rvTotal">&mdash;</dd></div>
+        </dl>
+        <button type="submit" class="btn" id="submitBtn">Submit Transfer</button>
+        <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Processing time</span><span class="sw-value" id="timerValue">0.0s</span></div>
+        <div id="result" class="result-box" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+    <aside>
+      <section class="panel" id="accounts" aria-labelledby="acctTitle">
+        <h2 id="acctTitle">Your accounts</h2>
+        <ul class="acct-list" id="acctList"></ul>
+      </section>
+      <div class="note">
+        <h3>Savings buckets and boosters</h3>
+        <p>Money you move into Online Savings is added to your buckets in the order you've set. Your 3.20% APY applies on all balance tiers.</p>
+      </div>
+    </aside>
+  </main>
+  <footer><div class="foot">
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://www.ally.com/about/">Our Company</a>
+      <a href="https://www.ally.com/careers/">Careers</a>
+      <a href="https://www.ally.com/security/">Security</a>
+      <a href="https://www.ally.com/privacy/">Privacy</a>
+      <a href="https://www.ally.com/legal/">Legal</a>
+    </nav>
+    <p>Sample online banking experience. Accounts, balances, and transfers on this page are example data.</p>
+  </div></footer>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var ACCOUNTS = [
+        { id: 'ACCT-1001', name: 'Spending Account', no: '••4417', balance: 8214.32 },
+        { id: 'ACCT-1002', name: 'Online Savings Account', no: '••9032', balance: 24860.11 },
+        { id: 'ACCT-1003', name: 'Money Market Account', no: '••1170', balance: 5402.75 },
+      ];
+      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      var form = document.getElementById('transferForm');
+      var fromSel = document.getElementById('fromAccount');
+      var toSel = document.getElementById('toAccount');
+      var amountInput = document.getElementById('amount');
+      var hint = document.getElementById('amountHint');
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var pending = false;
+      var handle = null;
+      function byId(id) { return ACCOUNTS.filter(function (a) { return a.id === id; })[0]; }
+      function feeFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)) - a; }
+      function renderAccounts() {
+        var from = fromSel.value || ACCOUNTS[0].id;
+        var to = toSel.value;
+        fromSel.innerHTML = ACCOUNTS.map(function (a) { return '<option value="' + a.id + '">' + a.name + ' ' + a.no + ' · ' + usd.format(a.balance) + '</option>'; }).join('');
+        fromSel.value = from;
+        var targets = ACCOUNTS.filter(function (a) { return a.id !== fromSel.value; });
+        toSel.innerHTML = targets.map(function (a) { return '<option value="' + a.id + '">' + a.name + ' ' + a.no + '</option>'; }).join('');
+        if (targets.some(function (a) { return a.id === to; })) toSel.value = to;
+        document.getElementById('acctList').innerHTML = ACCOUNTS.map(function (a) {
+          return '<li><span><span class="nm">' + a.name + '</span><br><span class="no">' + a.no + '</span></span><span class="bal">' + usd.format(a.balance) + '</span></li>';
+        }).join('');
+      }
+      function renderReview() {
+        var a = parseFloat(amountInput.value);
+        var ok = Number.isFinite(a) && a >= 1;
+        var fee = ok ? feeFor(a) : 0;
+        document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
+        document.getElementById('rvFee').textContent = ok ? usd.format(fee) : '—';
+        document.getElementById('rvTotal').textContent = ok ? usd.format(a + fee) : '—';
+      }
+      function resetTimer() { clearInterval(handle); handle = null; timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
+      function clearStale() { if (pending) return; result.className = 'result-box'; result.textContent = ''; resetTimer(); hint.className = ''; hint.textContent = 'Minimum $1.00.'; }
+      form.addEventListener('input', function () { clearStale(); renderReview(); });
+      form.addEventListener('change', function (e) { if (e.target === fromSel) renderAccounts(); clearStale(); renderReview(); });
+      renderAccounts();
+      renderReview();
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending) return;
+        var a = parseFloat(amountInput.value);
+        var from = byId(fromSel.value);
+        var to = byId(toSel.value);
+        if (!Number.isFinite(a) || a < 1) { hint.className = 'err'; hint.textContent = 'Enter an amount of at least $1.00.'; amountInput.focus(); return; }
+        var fee = feeFor(a);
+        if (a + fee > from.balance) { hint.className = 'err'; hint.textContent = 'This transfer plus the fee is more than the available balance in ' + from.name + '.'; amountInput.focus(); return; }
+        pending = true;
+        btn.disabled = true;
+        btn.textContent = 'Submitting…';
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: from.id,
+              toAccount: to.id,
+              amount: parseFloat(amountInput.value),
+              accountTier: document.getElementById('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.receipt) throw new Error('transfer failed');
+          var debited = Number(data.debitAmount);
+          var credited = Number(data.receipt.amount);
+          from.balance = Number((from.balance - (Number.isFinite(debited) ? debited : a + fee)).toFixed(2));
+          to.balance = Number((to.balance + (Number.isFinite(credited) ? credited : a)).toFixed(2));
+          renderAccounts();
+          result.className = 'result-box success';
+          result.textContent = 'Your transfer of ' + usd.format(credited) + ' to ' + to.name + ' ' + to.no + ' is complete. ' + usd.format(debited) + ' was taken from ' + from.name + ' including the transfer fee. Confirmation number ' + data.receipt.receiptId + '.';
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = 'We couldn\u2019t complete your transfer right now. Please try again in a few minutes.';
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          btn.disabled = false;
+          btn.textContent = 'Submit Transfer';
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
