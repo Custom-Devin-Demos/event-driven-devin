@@ -11358,6 +11358,33 @@ const ONCALL_SKINS = {
     page: { file: 'd28fade7.html', title: '#1 Global Sales Enablement Platform | Seismic' },
     disclaimer: 'NOT ACTUALLY A SEISMIC SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Seismic product.',
   },
+  '8345eeb3': {
+    slug: '8345eeb3',
+    company: 'Aviva',
+    brandMark: 'A',
+    vertical: 'insurance',
+    oncallOnly: true,
+    teamsAlerts: true,
+    teamsWebhookEnv: 'ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI',
+    alertDestination: 'teams',
+    page: { file: '8345eeb3.html', title: 'Make a car insurance claim | Aviva' },
+    theme: {
+      '--accent': '#FFD900',
+      '--ink': '#191919',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#191D64',
+      '--chrome-text': '#FFFFFF',
+    },
+    alertCard: {
+      title: '5xx rate \u2014 Make a car insurance claim: Submit claim',
+      release: 'claims-web@2026.12.1',
+      team: 'motor-claims-digital-oncall',
+      symptom: 'Car insurance claim submissions hang ~8s after the policyholder selects Submit claim and then fail with 504 Gateway Timeout. No claim reference is issued.',
+      impact: 'Policyholders cannot make car or home claims online; every submission waits about 8 seconds and then fails, and customers call the claims line instead.',
+    },
+    supportCenter: 'Aviva Customer Service',
+    disclaimer: 'NOT ACTUALLY AN AVIVA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Aviva product.',
+  },
 };
 
 function getOncallSkin(slug) {
