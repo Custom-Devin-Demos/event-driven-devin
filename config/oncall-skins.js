@@ -11328,6 +11328,15 @@ const ONCALL_SKINS = {
     page: { file: 'c7fa1cb1.html', title: 'Integration Checklist | NMI Integration Portal' },
     disclaimer: 'NOT ACTUALLY AN NMI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real NMI product.',
   },
+  '4905d69b': {
+    slug: '4905d69b',
+    company: 'WRITER',
+    vertical: 'hightech',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    page: { file: '4905d69b.html', title: 'WRITER plans' },
+    disclaimer: 'NOT ACTUALLY A WRITER SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real WRITER product.',
+  },
 };
 
 function getOncallSkin(slug) {
