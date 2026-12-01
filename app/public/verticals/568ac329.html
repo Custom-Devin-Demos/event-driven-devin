@@ -464,6 +464,7 @@
         el('modal-close').focus();
       }
       function closeModal() { el('added-modal').classList.remove('show'); }
+      function dismissModal() { closeModal(); el('add-btn').focus(); }
 
       function bagCount() { return bag.lines.reduce(function (n, l) { return n + Number(l.quantity || 1); }, 0); }
       function renderBagCount() { el('bag-count').textContent = String(bagCount()); }
@@ -500,8 +501,8 @@
         addToBag();
       });
       el('pdp-qty').addEventListener('change', resetAddButton);
-      el('modal-close').addEventListener('click', closeModal);
-      el('added-modal').addEventListener('click', function (e) { if (e.target === el('added-modal')) closeModal(); });
+      el('modal-close').addEventListener('click', dismissModal);
+      el('added-modal').addEventListener('click', function (e) { if (e.target === el('added-modal')) dismissModal(); });
       el('view-bag-link').addEventListener('click', closeModal);
       window.addEventListener('hashchange', route);
 
