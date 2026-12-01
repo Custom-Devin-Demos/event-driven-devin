@@ -11142,6 +11142,22 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  '4466a97a': {
+    slug: '4466a97a',
+    company: 'EA',
+    brandMark: 'EA',
+    vertical: 'telco',
+    page: { file: '4466a97a.html', title: 'Manage Membership | EA Play' },
+    theme: { '--accent': '#FF4747', '--ink': '#0D1042', '--surface': '#ffffff', '--chrome-bg': '#050A24', '--chrome-text': '#ffffff' },
+    supportCenter: 'EA Help',
+    alertCard: {
+      title: 'Membership upgrade p95 latency above threshold',
+      service: 'memberships-api',
+      symptom: 'Membership upgrades take ~9s to confirm.',
+      impact: 'Members upgrading their membership wait 9+ seconds before it is confirmed.',
+    },
+    disclaimer: 'NOT ACTUALLY AN EA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Electronic Arts product.',
+  },
 };
 
 function getOncallSkin(slug) {
