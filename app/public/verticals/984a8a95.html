@@ -260,8 +260,10 @@
           if (!res.ok || !data || !data.receipt) throw new Error('transfer failed');
           var debited = Number(data.debitAmount);
           var credited = Number(data.receipt.amount);
+          if (!data.duplicate) {
           from.balance = Number((from.balance - (Number.isFinite(debited) ? debited : a + fee)).toFixed(2));
           to.balance = Number((to.balance + (Number.isFinite(credited) ? credited : a)).toFixed(2));
+          }
           renderAccounts();
           result.className = 'result-box success';
           result.textContent = 'Your transfer of ' + usd.format(credited) + ' to ' + to.name + ' ' + to.no + ' is complete. ' + usd.format(debited) + ' was taken from ' + from.name + ' including the transfer fee. Confirmation number ' + data.receipt.receiptId + '.';
