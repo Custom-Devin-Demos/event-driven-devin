@@ -10313,12 +10313,19 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY AN EBAY SITE — internal demo only, not affiliated with, endorsed by, or a real eBay product.',
   },
-  '69c7244a': {
-    slug: '69c7244a',
+  '0fb032a9': {
+    slug: '0fb032a9',
     company: 'Insight Global',
     vertical: 'insurance',
-    page: { file: '69c7244a.html', title: 'Our Consultants | Insight Global' },
-    disclaimer: 'NOT ACTUALLY AN INSIGHT GLOBAL SITE — internal demo only, not affiliated with, endorsed by, or a real Insight Global product.',
+    page: { file: '0fb032a9.html', title: 'New job order | Job Orders | Insight Global CRM' },
+    alertCard: {
+      title: '5xx rate \u2014 CRM job order save (POST /api/oncall/insurance/claim)',
+      team: 'crm-platform-oncall',
+      release: 'crm-job-orders@1.0.3',
+      symptom: 'Saving a new job order in the CRM hangs ~8s and then fails with 504 Gateway Timeout. Upstream latency on the save path is elevated.',
+      impact: 'Account managers cannot open new job orders; every save times out after a long hang, the order is not created and recruiters never see the requirement.',
+    },
+    disclaimer: 'NOT ACTUALLY AN INSIGHT GLOBAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Insight Global product.',
   },
   '1ea2f9b8': {
     slug: '1ea2f9b8',
