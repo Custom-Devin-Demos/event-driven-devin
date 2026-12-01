@@ -11337,6 +11337,13 @@ const ONCALL_SKINS = {
     page: { file: '4905d69b.html', title: 'WRITER plans' },
     disclaimer: 'NOT ACTUALLY A WRITER SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real WRITER product.',
   },
+  'd28fade7': {
+    slug: 'd28fade7',
+    company: 'Seismic',
+    vertical: 'hightech',
+    page: { file: 'd28fade7.html', title: '#1 Global Sales Enablement Platform | Seismic' },
+    disclaimer: 'NOT ACTUALLY A SEISMIC SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Seismic product.',
+  },
 };
 
 function getOncallSkin(slug) {
