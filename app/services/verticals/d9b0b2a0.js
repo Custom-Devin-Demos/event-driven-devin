@@ -218,7 +218,7 @@ const REMEDIATION_DIRECTIVE = [
   '- Do not drop positions, hide columns, or catch and swallow the error.',
   `- Add regression coverage in \`tests/${SLUG}-adviceworks-portfolio.test.js\` (missing basis, a converted household with full basis, a native household).`,
   '',
-  'Open a pull request against `main` with the fix and before/after screenshots of the Delgado Household portfolio.',
+  'Open a pull request against `main` with the fix and before/after screenshots of the Delgado Household portfolio. Reproduce locally or with `?reports=off` (sends `X-Demo-Alerts: off`) so your screenshots do not file another incident.',
 ].join('\n');
 
 function buildRemediationDirective(issue) {
