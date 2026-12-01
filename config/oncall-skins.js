@@ -8746,6 +8746,7 @@ const ONCALL_SKINS = {
     brandMark: 'S',
     vertical: 'insurance',
     oncallOnly: true,
+    alertDestination: 'slack',
     page: { file: '3d45a49a.html', title: 'Make a car insurance claim | Suncorp Insurance' },
     theme: {
       '--accent': '#FFCD05',
