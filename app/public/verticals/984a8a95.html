@@ -198,8 +198,9 @@
       var pending = false;
       var handle = null;
       function byId(id) { return ACCOUNTS.filter(function (a) { return a.id === id; })[0]; }
-      function feeFor(a) { return Math.max(a * 0.001, 2.5); }
-      function cents(v) { return Math.round(parseFloat(v) * 100) / 100; }
+      function feeFor(a) { return Number(Math.max(a * 0.001, 2.5).toFixed(2)); }
+      function totalFor(a) { return Number((a + Math.max(a * 0.001, 2.5)).toFixed(2)); }
+      function cents(v) { var n = parseFloat(v); return Number.isFinite(n) ? Number(Math.round(n + 'e2') + 'e-2') : NaN; }
       function lock(on) { form.querySelectorAll('input, select').forEach(function (el) { el.disabled = on; }); document.querySelectorAll('.qty button').forEach(function (el) { el.disabled = on; }); }
       function renderAccounts() {
         var from = fromSel.value || ACCOUNTS[0].id;
@@ -219,7 +220,7 @@
         var fee = ok ? feeFor(a) : 0;
         document.getElementById('rvAmount').textContent = ok ? usd.format(a) : '—';
         document.getElementById('rvFee').textContent = ok ? usd.format(fee) : '—';
-        document.getElementById('rvTotal').textContent = ok ? usd.format(a + fee) : '—';
+        document.getElementById('rvTotal').textContent = ok ? usd.format(totalFor(a)) : '—';
       }
       function resetTimer() { clearInterval(handle); handle = null; timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; }
       function clearStale() { if (pending) return; result.className = 'result-box'; result.textContent = ''; resetTimer(); hint.className = ''; hint.textContent = 'Minimum $1.00.'; }
@@ -234,8 +235,9 @@
         var from = byId(fromSel.value);
         var to = byId(toSel.value);
         if (!Number.isFinite(a) || a < 1) { hint.className = 'err'; hint.textContent = 'Enter an amount of at least $1.00.'; amountInput.focus(); return; }
+        if (Number.isFinite(a)) amountInput.value = a.toFixed(2);
         var fee = feeFor(a);
-        if (a + fee > from.balance) { hint.className = 'err'; hint.textContent = 'This transfer plus the fee is more than the available balance in ' + from.name + '.'; amountInput.focus(); return; }
+        if (totalFor(a) > from.balance) { hint.className = 'err'; hint.textContent = 'This transfer plus the fee is more than the available balance in ' + from.name + '.'; amountInput.focus(); return; }
         pending = true;
         btn.disabled = true;
         lock(true);
@@ -264,7 +266,7 @@
           var debited = Number(data.debitAmount);
           var credited = Number(data.receipt.amount);
           if (!data.duplicate) {
-          from.balance = Number((from.balance - (Number.isFinite(debited) ? debited : a + fee)).toFixed(2));
+          from.balance = Number((from.balance - (Number.isFinite(debited) ? debited : totalFor(a))).toFixed(2));
           to.balance = Number((to.balance + (Number.isFinite(credited) ? credited : a)).toFixed(2));
           }
           renderAccounts();
