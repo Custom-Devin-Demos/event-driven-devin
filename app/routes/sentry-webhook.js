@@ -190,8 +190,8 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/568ac329/');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
-    && (alertData.issueTitle.startsWith('LatencyBudgetExceeded')
-      || alertData.errorType === 'LatencyBudgetExceeded')
+    && (/^\w*LatencyBudgetExceeded\b/.test(alertData.issueTitle)
+      || /LatencyBudgetExceeded$/.test(alertData.errorType || ''))
     && LATENCY_DIRECT_ALERT_ROUTES.some((route) => alertData.issueTitle.includes(route));
   if (isDirectAlertError) return true;
 

@@ -156,6 +156,9 @@ describe('Nordstrom Cyber Sale Add to Bag (568ac329)', () => {
     expect(alert.customer).toBe(SLUG);
     expect(alert.errorType).toBe('AddToBagLatencyBudgetExceeded');
     expect(isInstantPathEvent({ culprit: alert.culprit, tags: [] })).toBe(true);
+    expect(isInstantPathEvent({
+      issueTitle: alert.issueTitle, errorType: alert.errorType, culprit: 'processImmediate(node:internal/timers)', tags: [],
+    })).toBe(true);
     expect(alert.promptAppendix).toContain('!nordstrom_add_to_bag_latency');
     expect(alert.promptAppendix).toContain('GTM-9');
     expect(alert.promptAppendix).toContain(service.LINEAR_STATE_IN_REVIEW_ID);
