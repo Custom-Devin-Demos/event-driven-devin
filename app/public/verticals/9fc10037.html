@@ -377,7 +377,7 @@
         <span class="dk-cap"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5H3.5a2.5 2.5 0 0 1-.3-5A3.5 3.5 0 0 1 10 5a2.5 2.5 0 0 1 .5 5.5H10M7 12.5V7.5M5.2 9.2 7 7.4l1.8 1.8"/></svg>Publish version</span>
         <button type="button" class="dk-x" id="closePublish" aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="m2.5 2.5 7 7M9.5 2.5l-7 7"/></svg></button>
       </div>
-      <form id="claimForm" style="display:contents">
+      <form id="provisionForm" style="display:contents">
         <div class="dk-body">
           <div class="dk-sec-h"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>Project info</div>
           <div class="dk-row"><span class="k">Status</span><span class="v">In Progress</span></div>
@@ -388,19 +388,19 @@
           <div class="dk-sec-h" style="margin-top:18px"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg>Published app run settings</div>
           <div class="dk-set">
             <div class="t">Use SQL caching in published app <span class="dk-tg"></span></div>
-            <div class="s"><label for="staleAfter">Rerun query if results are older than:</label></div>
-            <span class="dk-pill"><select id="staleAfter">
-              <option>15 minutes</option>
-              <option selected>60 minutes</option>
-              <option>24 hours</option>
+            <div class="s"><label for="planTier">Rerun query if results are older than:</label></div>
+            <span class="dk-pill"><select id="planTier">
+              <option value="enterprise">15 minutes</option>
+              <option value="business" selected>60 minutes</option>
+              <option value="starter">24 hours</option>
             </select><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M2 10l.5-2.5L8 2l2 2-5.5 5.5z"/></svg></span>
           </div>
           <div class="dk-set">
             <div class="t">Default data</div>
-            <div class="s"><label for="defaultData">When a user <b>opens</b> the published app,</label></div>
-            <span class="dk-pill"><select id="defaultData">
-              <option>Show results from a previous run</option>
-              <option>Run the app</option>
+            <div class="s"><label for="region">When a user <b>opens</b> the published app,</label></div>
+            <span class="dk-pill"><select id="region">
+              <option value="us-east">Show results from a previous run</option>
+              <option value="us-west">Run the app</option>
             </select><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M2 10l.5-2.5L8 2l2 2-5.5 5.5z"/></svg></span>
           </div>
           <div class="dk-set">
@@ -410,14 +410,13 @@
           </div>
           <div class="dk-adv">Show advanced options <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5 6 7.5 9 4.5"/></svg></div>
           <div hidden>
-            <select id="policyId"><option value="POL-5001">Q3 2026 Renewal Forecast</option></select>
-            <select id="claimType"><option value="collision">Publish version</option></select>
-            <input type="number" id="amount" value="2500" min="1">
+            <select id="product"><option value="q3_renewal_forecast">Q3 2026 Renewal Forecast</option></select>
+            <input type="number" id="seats" value="10" min="1" max="250">
           </div>
         </div>
         <div class="dk-foot">
           <div class="dk-foot-h"><span class="dk-cap">Version details</span><a href="#" class="dk-link"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"><circle cx="3.5" cy="3.5" r="1.6"/><circle cx="10.5" cy="10.5" r="1.6"/><path d="M3.5 5.1V12M10.5 8.9V4.5c0-.8-.6-1.4-1.4-1.4H6.5"/></svg>View Notebook diff</a></div>
-          <textarea class="dk-ta" id="description" aria-label="What changed?" placeholder="What changed?">Added AE churn-risk breakdown for Q3 renewals</textarea>
+          <textarea class="dk-ta" id="versionNote" aria-label="What changed?" placeholder="What changed?">Added AE churn-risk breakdown for Q3 renewals</textarea>
           <div class="dk-rep"><span class="k">Replacing</span><span class="mut">(No description)<br><b>#9</b>2 hrs ago</span><a href="#">View live</a></div>
           <div class="dk-acts">
             <button type="button" class="dk-cancel" id="cancelPublish">Cancel</button>
@@ -630,25 +629,28 @@
       var d = document.createElement('div'); d.className = 'r-detail'; d.textContent = detail;
       result.appendChild(t); result.appendChild(d);
     }
-    document.getElementById('claimForm').addEventListener('submit', async (e) => {
+    document.getElementById('provisionForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
       const result = document.getElementById('result');
+      const product = document.getElementById('product');
+      const tier = document.getElementById('planTier');
+      const staleLabel = tier.options[tier.selectedIndex].text;
       btn.disabled = true; btn.textContent = 'Publishing...';
       result.className = 'result-box';
       try {
-        const res = await fetch('/api/insurance/claim', {
+        const res = await fetch('/api/licenses/provision', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ policyId: document.getElementById('policyId').value, claimType: document.getElementById('claimType').value, amount: parseFloat(document.getElementById('amount').value), description: document.getElementById('description').value, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+          body: JSON.stringify({ orgName: product.value, planName: tier.value, seats: parseInt(document.getElementById('seats').value, 10), billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
         });
         const data = await res.json().catch(function () { return {}; });
-        if (res.status === 504) {
-          showResult('error', 'Version not published', 'Publishing timed out. Version #' + publishedVersion + ' is still live. Try again in a few minutes.');
-        } else if (!res.ok) {
-          showResult('error', 'Version not published', data.error || 'Something went wrong. Please try again.');
+        if (!res.ok) {
+          showResult('error', 'Version not published', res.status === 504
+            ? 'Publishing timed out. Version #' + publishedVersion + ' is still live. Try again in a few minutes.'
+            : (data.error || 'Something went wrong. Please try again.'));
         } else {
           publishedVersion += 1;
-          showResult('success', 'Version #' + publishedVersion + ' published', 'Q3 2026 Renewal Forecast is live for everyone with App access.' + (data.claimId ? ' Request ' + data.claimId + '.' : ''));
+          showResult('success', 'Version #' + publishedVersion + ' published', 'Q3 2026 Renewal Forecast is live for everyone with App access. Cached query results older than ' + staleLabel + ' rerun on open. Request ' + data.licenseId + '.');
           ['appMeta', 'previewMeta'].forEach(function (id) { var m = document.getElementById(id); if (m) m.textContent = 'Published just now by you'; });
         }
       } catch (err) {
