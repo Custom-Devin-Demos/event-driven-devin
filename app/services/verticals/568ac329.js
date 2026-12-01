@@ -393,6 +393,7 @@ function reportLatencyBreach(context) {
         release: process.env.SENTRY_RELEASE || `${SERVICE}@1.0.0`,
         environment: process.env.DD_ENV || 'prod',
         triggeredRule: '',
+        skipVulnerablePr: true,
       });
     } catch (err) {
       logger.error('Failed to alert and start Devin for Nordstrom Add to Bag latency', { error: err.message, requestId });
