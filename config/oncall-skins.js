@@ -11159,6 +11159,13 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A WARNER BROS. SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Warner Bros. Discovery product.',
   },
+  'c7fa1cb1': {
+    slug: 'c7fa1cb1',
+    company: 'NMI',
+    vertical: 'banking',
+    page: { file: 'c7fa1cb1.html', title: 'Integration Checklist | NMI Integration Portal' },
+    disclaimer: 'NOT ACTUALLY AN NMI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real NMI product.',
+  },
 };
 
 function getOncallSkin(slug) {
