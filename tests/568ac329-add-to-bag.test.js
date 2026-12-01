@@ -188,7 +188,7 @@ describe('Nordstrom Cyber Sale Add to Bag (568ac329)', () => {
     test('GET catalog and POST bag items', async () => {
       const catalog = await call('GET', `/api/${SLUG}/catalog`);
       expect(catalog.status).toBe(200);
-      expect(catalog.body.products.length).toBe(6);
+      expect(catalog.body.products.length).toBe(7);
 
       const added = await call('POST', `/api/${SLUG}/bag/items`, { productId: NUPTSE, sizeType: 'Big Kid', size: 'S' }, { 'X-Demo-Alerts': 'off' });
       expect(added.status).toBe(200);
