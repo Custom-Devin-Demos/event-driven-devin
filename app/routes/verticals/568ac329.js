@@ -3,6 +3,10 @@ const { getCatalog, addToBag } = require('../../services/verticals/568ac329');
 
 const router = express.Router();
 
+function optionalString(value) {
+  return typeof value === 'string' ? value : undefined;
+}
+
 function alertsEnabled(req) {
   if (String(req.headers['x-demo-alerts'] || '').toLowerCase() === 'off') return false;
   return !(req.headers['x-synthetic'] && process.env.NODE_ENV !== 'production');
@@ -22,9 +26,9 @@ router.post('/api/568ac329/bag/items', async (req, res) => {
       sizeType: body.sizeType,
       size: body.size,
       quantity: body.quantity,
-      devinUserId: body.devinUserId,
-      devinOrgId: body.devinOrgId,
-      devinEmail: body.devinEmail,
+      devinUserId: optionalString(body.devinUserId),
+      devinOrgId: optionalString(body.devinOrgId),
+      devinEmail: optionalString(body.devinEmail),
     }, { alerts: alertsEnabled(req) });
     return res.json(result);
   } catch (error) {
