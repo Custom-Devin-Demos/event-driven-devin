@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make a car insurance claim | Suncorp Insurance</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #008c80;
+      --teal-dark: #004346;
+      --teal-mid: #4dafa6;
+      --teal-wash: #e5f3f2;
+      --yellow: #ffcd05;
+      --ink: #000000;
+      --ink-2: #333333;
+      --muted: #656363;
+      --line: #d9d9d9;
+      --panel: #f7f6f6;
+      --ok-wash: #e5f3f2;
+      --warn-wash: #fff8d6;
+      --body: "Outfit", "GT Walsheim", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--body); font-size: 17px; line-height: 1.5; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font-family: inherit; }
+    .wrap { width: min(1110px, 100% - 48px); margin: 0 auto; }
+
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 16px; }
+    .logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--teal-dark); font-weight: 700; font-size: 26px; letter-spacing: .02em; line-height: 1; }
+    .logo svg { width: 30px; height: 30px; flex: none; }
+    .top .tools { display: flex; align-items: center; gap: 22px; font-size: 16px; }
+    .top .tools a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    .top .tools svg { width: 20px; height: 20px; }
+
+    .nav { background: var(--teal-dark); color: #fff; }
+    .nav .wrap { display: flex; align-items: stretch; min-height: 52px; }
+    .nav .links { display: flex; }
+    .nav .links a { display: flex; align-items: center; padding: 0 16px; font-size: 16px; font-weight: 500; }
+    .nav .links a.on { background: var(--teal); }
+    .nav .acct { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 6px 20px; border-radius: 23px; font-weight: 700; font-size: 16px; background: var(--yellow); color: #000; }
+    .menu-btn { display: none; background: none; border: 1px solid #fff; color: #fff; border-radius: 23px; min-height: 44px; padding: 0 18px; font-weight: 700; font-size: 15px; margin-left: auto; align-self: center; }
+
+    .crumbs { font-size: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .crumbs a { color: var(--teal); }
+    .crumbs span { color: var(--muted); margin: 0 8px; }
+
+    .hero { background: linear-gradient(120deg, #1dbfae 0%, var(--teal) 45%, var(--teal-dark) 100%); color: #fff; border-bottom: 6px solid var(--yellow); }
+    .hero .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 36px 0 40px; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(30px, 3.6vw, 42px); font-weight: 700; line-height: 1.15; }
+    .hero p { margin: 0; font-size: 18px; max-width: 600px; }
+    .signed { text-align: right; font-size: 15px; line-height: 1.35; flex: none; }
+    .signed strong { display: block; font-size: 19px; }
+
+    .steps { border-bottom: 1px solid var(--line); background: #fff; }
+    .steps ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .steps li { display: flex; align-items: center; gap: 10px; padding: 16px 0; font-size: 15px; color: var(--muted); }
+    .steps li b { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--teal); color: var(--teal); font-size: 14px; }
+    .steps li.on { color: var(--ink); font-weight: 700; }
+    .steps li.on b, .steps li.done b { background: var(--teal); color: #fff; }
+
+    main { padding: 40px 0 24px; background: var(--panel); }
+    .intro { font-weight: 700; font-size: clamp(26px, 3vw, 32px); line-height: 1.25; margin: 0 0 8px; color: var(--teal-dark); }
+    .lede { margin: 0 0 28px; color: var(--ink-2); max-width: 760px; }
+    .lede a { color: var(--teal); text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); gap: 28px; align-items: start; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+    .card-head { padding: 26px 28px 0; }
+    .card-head h3 { margin: 0 0 4px; font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--teal-dark); }
+    .card-head p { margin: 0; font-size: 15px; color: var(--muted); }
+    form { padding: 20px 28px 28px; }
+    .form-group { margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    label.f { display: block; font-weight: 700; font-size: 16px; margin-bottom: 6px; }
+    .hint { font-size: 14px; color: var(--muted); margin-top: 4px; }
+    select, input[type="text"], input[type="number"], input[type="date"] { width: 100%; min-height: 48px; padding: 10px 14px; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #8a8a8a; border-radius: 4px; }
+    select:focus, input:focus { outline: 3px solid var(--yellow); outline-offset: 1px; border-color: var(--teal-dark); }
+    .money { position: relative; }
+    .money span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; }
+    .money input { padding-left: 30px; }
+    .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--ink-2); margin: 6px 0 22px; min-height: 44px; }
+    .consent input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--teal); }
+    .submit { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; min-width: 220px; padding: 14px 32px; border: 0; border-radius: 26px; background: var(--yellow); color: #000; font-size: 17px; font-weight: 700; cursor: pointer; }
+    .submit:hover { background: #f2c200; }
+    .submit:focus-visible { outline: 3px solid var(--teal-dark); outline-offset: 3px; }
+    .submit:disabled { cursor: progress; opacity: .92; }
+    .spinner { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .25); border-top-color: #000; animation: spin .8s linear infinite; }
+    .submit.loading .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 14px; font-size: 14px; color: var(--muted); }
+    #result { margin: 0 28px 28px; border-radius: 8px; }
+    #result:empty { display: none; }
+    #result.success { background: var(--ok-wash); border: 1px solid var(--teal-mid); padding: 18px 20px; }
+    #result.error { background: var(--warn-wash); border: 1px solid #e6c34a; padding: 18px 20px; }
+    #result .title { font-weight: 700; font-size: 18px; margin-bottom: 4px; }
+    #result .detail { color: var(--ink-2); }
+    #result .timing { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    #result code { font-family: inherit; font-weight: 700; letter-spacing: .04em; }
+
+    .aside { display: grid; gap: 20px; }
+    .panel { padding: 22px 24px; }
+    .panel h4 { margin: 0 0 12px; font-size: 20px; font-weight: 700; color: var(--teal-dark); }
+    .panel ul { list-style: none; margin: 0; padding: 0; }
+    .panel li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+    .panel li:first-child { border-top: 0; }
+    .panel li span:last-child { text-align: right; font-weight: 500; }
+    .panel p { margin: 0 0 10px; font-size: 15px; color: var(--ink-2); }
+    .panel .call { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; color: var(--teal); font-size: 18px; }
+    .panel.tip { background: var(--teal-wash); border-color: #bfe0dd; }
+
+    footer { background: var(--teal-dark); color: #fff; border-top: 6px solid var(--yellow); }
+    footer .wrap { padding: 32px 0 24px; }
+    footer .brand { font-size: 22px; font-weight: 700; padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.3); margin-bottom: 20px; }
+    footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    footer h5 { margin: 0 0 10px; font-size: 17px; }
+    footer ul { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 2; }
+    footer .ack { font-size: 14px; margin: 24px 0 0; max-width: 820px; }
+    .legal { background: #fff; color: var(--ink-2); font-size: 13px; }
+    .legal .wrap { padding: 16px 0 24px; }
+    .legal nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; }
+    .legal nav a { color: var(--teal); text-decoration: underline; }
+    .legal .demo { display: block; margin-top: 10px; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .nav .links, .nav .acct { display: none; }
+      .menu-btn { display: inline-flex; align-items: center; }
+      .grid { grid-template-columns: 1fr; }
+      .hero .wrap { flex-direction: column; align-items: flex-start; }
+      .signed { text-align: left; }
+      footer .cols { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .top .tools .hide-sm { display: none; }
+      .steps ol { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      form, .card-head { padding-left: 18px; padding-right: 18px; }
+      #result { margin: 0 18px 18px; }
+      .submit { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#" aria-label="Suncorp home">
+        SUNCORP
+        <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill="none" stroke="#ffcd05" stroke-width="6"/></svg>
+      </a>
+      <div class="tools">
+        <a href="#" class="hide-sm"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2"/></svg>Search</a>
+        <a href="#">Log out</a>
+      </div>
+    </div>
+  </header>
+  <nav class="nav" aria-label="My Suncorp Account">
+    <div class="wrap">
+      <div class="links">
+        <a href="#">My policies</a>
+        <a href="#" class="on">Claims</a>
+        <a href="#">Payments &amp; renewals</a>
+        <a href="#">Policy documents</a>
+        <a href="#">My details</a>
+      </div>
+      <div class="acct"><span class="pill">My Suncorp Account</span></div>
+      <button class="menu-btn" type="button">Menu</button>
+    </div>
+  </nav>
+  <div class="crumbs"><div class="wrap"><a href="#">My Suncorp Account</a><span>&rsaquo;</span><a href="#">Claims</a><span>&rsaquo;</span>Make a car insurance claim</div></div>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Make a car insurance claim</h1>
+        <p>Lodge your claim online in a few minutes. We'll give you a claim number straight away and let you know what happens next.</p>
+      </div>
+      <div class="signed">Logged in as<strong>Alice Chen</strong>Suncorp Insurance customer</div>
+    </div>
+  </section>
+
+  <section class="steps" aria-label="Claim progress">
+    <div class="wrap">
+      <ol>
+        <li class="done"><b>1</b>Your policy</li>
+        <li class="on"><b>2</b>What happened</li>
+        <li><b>3</b>Other parties</li>
+        <li><b>4</b>Claim number</li>
+      </ol>
+    </div>
+  </section>
+
+  <main id="claim">
+    <div class="wrap">
+      <h2 class="intro">Tell us what happened</h2>
+      <p class="lede">If anyone is injured, call 000 first. If your car can't be driven, we can arrange <a href="#">towing</a> once your claim is lodged.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Claim details</h3>
+            <p>Car insurance &middot; Comprehensive</p>
+          </div>
+          <form id="claimForm" novalidate>
+            <div class="form-group">
+              <label class="f" for="policyId">Which car is this claim for?</label>
+              <select id="policyId">
+                <option value="POL-5001" data-car="2021 Toyota Corolla Ascent Sport" data-rego="QLD 482 KTB" data-excess="500" selected>Toyota Corolla &middot; QLD 482 KTB</option>
+                <option value="POL-5004" data-car="2023 Mazda CX-5 Maxx" data-rego="QLD 117 MZD" data-excess="250">Mazda CX-5 &middot; QLD 117 MZD</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f" for="claimType">What happened?</label>
+                <select id="claimType">
+                  <option value="collision" selected>Collision with another vehicle</option>
+                  <option value="liability">Damage to someone else's property</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="f" for="incidentDate">When did it happen?</label>
+                <input type="date" id="incidentDate" value="2026-11-28">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="f" for="location">Where did it happen?</label>
+                <input type="text" id="location" value="Queen St, Brisbane City QLD" autocomplete="off">
+              </div>
+              <div class="form-group">
+                <label class="f" for="amount" id="amountLabel">Estimated repair cost</label>
+                <div class="money"><span aria-hidden="true">$</span><input type="number" id="amount" value="2500" min="1" step="0.01" inputmode="decimal"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="f" for="description" id="descriptionLabel">Damage to your car</label>
+              <input type="text" id="description" value="Rear-ended at the lights; rear bumper and tailgate damaged" maxlength="200">
+              <div class="hint" id="descriptionHint">Briefly describe the damage. You can add photos after you lodge.</div>
+            </div>
+            <div id="formError" class="hint" role="alert" style="color:#b3261e;font-weight:500"></div>
+            <label class="consent"><input type="checkbox" id="attest" checked>The information I've provided is true and correct to the best of my knowledge.</label>
+            <button type="submit" class="submit" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span class="label">Submit claim</span></button>
+            <div class="meta"><span>Takes about 5 minutes</span><span>Claim number issued on submit</span></div>
+          </form>
+          <div id="result" role="status" aria-live="polite"></div>
+        </div>
+        <aside class="aside">
+          <div class="card panel">
+            <h4>Your policy</h4>
+            <ul>
+              <li><span>Car</span><span id="sumCar"></span></li>
+              <li><span>Registration</span><span id="sumRego"></span></li>
+              <li><span>Cover</span><span>Comprehensive</span></li>
+              <li><span>Basic excess</span><span id="sumExcess"></span></li>
+            </ul>
+          </div>
+          <div class="card panel tip">
+            <h4>What happens next</h4>
+            <p>We'll confirm your claim number, then a claims consultant will contact you within one business day to arrange an assessment at a Suncorp-approved repairer.</p>
+          </div>
+          <div class="card panel">
+            <h4>Prefer to talk to us?</h4>
+            <p>Our claims team is available 24/7.</p>
+            <a class="call" href="#">13 25 24</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="brand">Suncorp</div>
+      <div class="cols">
+        <div><h5>Products</h5><ul><li>Home Insurance</li><li>Car Insurance</li><li>Landlord Insurance</li><li>Boat Insurance</li></ul></div>
+        <div><h5>My Policy</h5><ul><li>My Suncorp Account</li><li>Claims</li><li>Payments &amp; renewals</li><li>Policy documents</li></ul></div>
+        <div><h5>Help &amp; Resources</h5><ul><li>Contact us</li><li>Help Centre &amp; FAQs</li><li>Financial hardship support</li><li>Extreme weather help</li></ul></div>
+        <div><h5>About</h5><ul><li>About Suncorp</li><li>Careers</li><li>News &amp; media releases</li></ul></div>
+      </div>
+      <p class="ack">Suncorp acknowledges the Traditional Custodians of the lands on which we work, live, and conduct business across Australia.</p>
+    </div>
+  </footer>
+  <div class="legal">
+    <div class="wrap">
+      <nav aria-label="Legal"><a href="#">Legal information</a><a href="#">Privacy Policy</a><a href="#">Online Terms</a><a href="#">Accessibility</a><a href="#">Sitemap</a></nav>
+      <span>&copy; 2026 Suncorp</span>
+      <span class="demo">NOT ACTUALLY A SUNCORP SITE — internal demo only, not affiliated with, endorsed by, or a real Suncorp product. Fictional customer, vehicle and claim data.</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    function esc(v) {
+      return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function aud(n) {
+      return '$' + Number(n).toLocaleString('en-AU', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+    var policySelect = document.getElementById('policyId');
+    function syncPolicy() {
+      var opt = policySelect.options[policySelect.selectedIndex];
+      document.getElementById('sumCar').textContent = opt.dataset.car;
+      document.getElementById('sumRego').textContent = opt.dataset.rego;
+      document.getElementById('sumExcess').textContent = aud(opt.dataset.excess);
+    }
+    policySelect.addEventListener('change', syncPolicy);
+    syncPolicy();
+
+    var CLAIM_COPY = {
+      collision: { description: 'Damage to your car', amount: 'Estimated repair cost', hint: 'Briefly describe the damage. You can add photos after you lodge.', missing: 'the damage to your car' },
+      liability: { description: 'What was damaged', amount: 'Estimated cost of the damage', hint: 'Describe the property that was damaged and who owns it.', missing: 'what was damaged' }
+    };
+    var claimTypeSelect = document.getElementById('claimType');
+    function syncClaimType() {
+      var copy = CLAIM_COPY[claimTypeSelect.value] || CLAIM_COPY.collision;
+      document.getElementById('descriptionLabel').textContent = copy.description;
+      document.getElementById('amountLabel').textContent = copy.amount;
+      document.getElementById('descriptionHint').textContent = copy.hint;
+    }
+    claimTypeSelect.addEventListener('change', syncClaimType);
+
+    document.getElementById('claimForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var btn = document.getElementById('submitBtn');
+      var label = btn.querySelector('.label');
+      var result = document.getElementById('result');
+      var formError = document.getElementById('formError');
+      var copy = CLAIM_COPY[claimTypeSelect.value] || CLAIM_COPY.collision;
+      var amount = parseFloat(document.getElementById('amount').value);
+      var description = document.getElementById('description').value.trim();
+      formError.textContent = '';
+      if (!(amount > 0)) { formError.textContent = 'Enter the ' + copy.amount.toLowerCase() + '.'; return; }
+      if (!description) { formError.textContent = 'Tell us about ' + copy.missing + '.'; return; }
+      if (!document.getElementById('attest').checked) { formError.textContent = 'Please confirm the information is true and correct.'; return; }
+
+      var started = Date.now();
+      var ticker = setInterval(function () {
+        label.textContent = 'Submitting your claim\u2026 ' + ((Date.now() - started) / 1000).toFixed(1) + ' s';
+      }, 100);
+      btn.disabled = true;
+      btn.classList.add('loading');
+      label.textContent = 'Submitting your claim\u2026';
+      result.className = '';
+      result.innerHTML = '';
+      try {
+        var response = await fetch('/api/insurance/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            policyId: policySelect.value,
+            claimType: claimTypeSelect.value,
+            amount: parseFloat(document.getElementById('amount').value),
+            description: description,
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || ''
+          })
+        });
+        var data = await response.json().catch(function () { return {}; });
+        var elapsed = ((Date.now() - started) / 1000).toFixed(1);
+        if (response.ok && data.success) {
+          result.className = 'success';
+          result.innerHTML = '<div class="title">Your claim has been lodged</div>'
+            + '<div class="detail">Your claim number is <code>SUN-' + esc(String(data.claimId || '').slice(0, 8).toUpperCase()) + '</code>. '
+            + 'Your excess is ' + esc(aud(data.deductible)) + '. A claims consultant will contact you within one business day.</div>'
+            + '<div class="timing">Submitted in ' + elapsed + ' s</div>';
+        } else {
+          result.className = 'error';
+          result.innerHTML = '<div class="title">We couldn\u2019t submit your claim</div>'
+            + '<div class="detail">We couldn\u2019t submit your claim right now. Please try again in a few minutes, or call us on 13 25 24.</div>'
+            + '<div class="timing">Waited ' + elapsed + ' s</div>';
+        }
+      } catch (err) {
+        result.className = 'error';
+        result.innerHTML = '<div class="title">We couldn\u2019t submit your claim</div><div class="detail">Please check your connection and try again in a few minutes.</div>';
+      } finally {
+        clearInterval(ticker);
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        label.textContent = 'Submit claim';
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
