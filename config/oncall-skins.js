@@ -11142,6 +11142,23 @@ const ONCALL_SKINS = {
     page: { file: '4916e9b1.html', title: 'Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction' },
     disclaimer: 'NOT ACTUALLY A KAI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kai product.',
   },
+  '4cab7e4b': {
+    slug: '4cab7e4b',
+    company: 'Realtor.com',
+    brandMark: 'r',
+    vertical: 'banking',
+    oncallOnly: true,
+    page: { file: '4cab7e4b.html', title: 'Pay Rent | Realtor.com' },
+    theme: { '--accent': '#D92228', '--ink': '#333333', '--surface': '#ffffff', '--chrome-bg': '#1B1B1B', '--chrome-text': '#ffffff' },
+    supportCenter: 'Realtor.com Support',
+    alertCard: {
+      title: 'Rent payment submit p95 latency above threshold',
+      release: 'rent-pay-web@2026.11.4',
+      symptom: 'Rent payments take ~9s to confirm.',
+      impact: 'Renters paying online wait 9+ seconds before the payment is confirmed.',
+    },
+    disclaimer: 'NOT ACTUALLY A REALTOR.COM SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Realtor.com product.',
+  },
   '8be167b9': {
     slug: '8be167b9',
     company: 'Pinecone',
