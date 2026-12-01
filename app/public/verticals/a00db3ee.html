@@ -89,7 +89,7 @@
     <p class="sub">Pick the plan that works for your household. Your new plan starts right away, and the price difference for the rest of this billing period is added to your next bill.</p>
     <div class="current">
       <div><span>Current plan</span><br><b id="currentLabel">Disney+ Basic (With Ads)</b></div>
-      <span>Billed monthly &bull; Next bill Dec 15</span>
+      <span id="currentMeta">Billed monthly &bull; Next bill Dec 15</span>
     </div>
     <form id="upgradeForm" novalidate>
       <input type="hidden" id="currentPlan" value="BASIC-12">
@@ -184,6 +184,12 @@
           if (!res.ok || !data || !data.success) throw new Error('plan change failed');
           result.className = 'result-box success';
           result.textContent = 'You\u2019re all set. Your plan is now ' + choice.dataset.name + ', effective ' + data.effectiveDate + '. Confirmation ' + String(data.upgradeId).slice(0, 8).toUpperCase() + '.';
+          currentInput.value = choice.value;
+          document.getElementById('currentLabel').textContent = choice.dataset.name;
+          document.getElementById('currentMeta').textContent = 'Changed ' + data.effectiveDate;
+          form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.disabled = r.value === choice.value; });
+          var next = form.querySelector('input[name="plan"]:not(:disabled)');
+          if (next) { next.checked = true; newPlanInput.value = next.value; }
         } catch (_) {
           result.className = 'result-box error';
           result.textContent = 'We couldn\u2019t change your plan right now. Please try again in a few minutes.';
