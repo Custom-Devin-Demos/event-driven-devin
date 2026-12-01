@@ -228,6 +228,7 @@
         timer.className = 'stopwatch on';
         handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
         try {
+          var snap = P.snapshot ? P.snapshot() : null;
           var res = await fetch('/api/banking/transfer', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -245,10 +246,10 @@
           if (!res.ok || !data || !data.receipt) throw new Error('payment failed');
           var debited = Number(data.debitAmount);
           if (!Number.isFinite(debited)) debited = a + fee;
-          from.balance = Number((from.balance - debited).toFixed(2));
+          if (!data.duplicate) from.balance = Number((from.balance - debited).toFixed(2));
           renderPayers();
           result.className = 'result-box success';
-          result.textContent = P.success(usd.format(Number(data.receipt.amount)), usd.format(debited), data.receipt.receiptId, from.name);
+          result.textContent = P.success(usd.format(Number(data.receipt.amount)), usd.format(debited), data.receipt.receiptId, from.name, snap);
           if (P.oneShot) { paid = true; btn.textContent = P.doneLabel; btn.disabled = true; }
           if (P.onPaid) P.onPaid();
         } catch (_) {
