@@ -207,6 +207,26 @@ describe('responderBot paging', () => {
     expect(sendDevinSessionMessage.mock.calls[0][2].orgId).toBeUndefined();
   });
 
+  test.each([
+    ['skin config', { mode: 'channel' }, undefined],
+    ['ONCALL_RESPONDER_BOT_MODE', {}, 'channel'],
+  ])('channel mode via %s posts the card only: no page, no fallback session', async (_label, extra, envMode) => {
+    const saved = process.env.ONCALL_RESPONDER_BOT_MODE;
+    if (envMode) process.env.ONCALL_RESPONDER_BOT_MODE = envMode;
+    try {
+      const custom = { ...skin, devinSession: { ...skin.devinSession, responderBot: { ...skin.devinSession.responderBot, ...extra } } };
+      const result = await postOncallAlert('banking', { skin: custom, destination: 'slack' });
+      expect(result.ok).toBe(true);
+      expect(postMessage).toHaveBeenCalledTimes(1);
+      expect(postMessage.mock.calls[0][1]).toBe(CHANNEL);
+      expect(sendDevinSessionMessage).not.toHaveBeenCalled();
+      expect(createDevinSession).not.toHaveBeenCalled();
+    } finally {
+      if (saved === undefined) delete process.env.ONCALL_RESPONDER_BOT_MODE;
+      else process.env.ONCALL_RESPONDER_BOT_MODE = saved;
+    }
+  });
+
   test('a Bot without a url is ignored, so repeats cannot page it again', async () => {
     const custom = { ...skin, slug: 'b43670fd', devinSession: { ...skin.devinSession, responderBot: { id: BOT_ID } } };
     await postOncallAlert('banking', { skin: custom, destination: 'slack' });

@@ -1913,7 +1913,8 @@ function resolveAlertCard(scenario, skin) {
 const RESPONDER_BOT_ID_RE = /^bot-[0-9a-f]{32}$/;
 
 /**
- * Bot a skin pages when its alert fires (devinSession.responderBot = { id, url, intro, orgId? }).
+ * Bot a skin pages when its alert fires (devinSession.responderBot = { id, url, intro, orgId?, mode? }).
+ * mode 'channel' (or ONCALL_RESPONDER_BOT_MODE=channel) posts the card only and logs the page text.
  * The Bot gets the investigation prompt, Slack thread included, as a message, in the
  * Bot's own org (orgId, else DEVIN_ORG_ID), never the caller's. url is required: it is
  * the incident link repeats join.
@@ -2133,6 +2134,14 @@ async function triggerSkinDevinSession(
   const prompt = buildOncallSessionPrompt(scenario, skin, runRef, { channel, threadTs, onCallMemberId });
   const identity = resolveSessionIdentity(requester, config);
   const apiKey = config.apiKey || process.env.DEVIN_ONCALL_SERVICE_KEY;
+  // Card-only mode: the Bot is paged by hand (e.g. from a presenter's session) with the logged page text.
+  if (bot && (bot.mode === 'channel' || process.env.ONCALL_RESPONDER_BOT_MODE === 'channel')) {
+    release();
+    logger.info('On-Call skin responder Bot in channel mode — alert card posted, Bot not paged', {
+      skin: skin.slug, botId: bot.id, channel, threadTs, pageText: bot.intro ? `${bot.intro}\n\n${prompt}` : prompt,
+    });
+    return null;
+  }
   if (bot) {
     try {
       const paged = await sendDevinSessionMessage(bot.id, bot.intro ? `${bot.intro}\n\n${prompt}` : prompt, { apiKey, orgId: bot.orgId });
