@@ -89,6 +89,7 @@
   .login input { width: 100%; padding: 14px; border-radius: 12px; border: 0; background: #fff; color: var(--ink); font-size: 16px; }
   .login .btn { background: var(--teal); margin-top: 22px; }
   .login .link { color: #9fd8d7; font-size: 13px; margin-top: 16px; text-align: center; width: 100%; }
+  .foot.note { margin: 0; padding: 5px 0; background: var(--paper); }
   .login .foot { color: #9fb3cf; margin-top: auto; padding-top: 16px; }
   .login .err { color: #ffc9c4; font-size: 13px; margin-top: 10px; min-height: 16px; }
   .sms { position: absolute; top: 52px; left: 12px; right: 12px; background: rgba(245,247,250,.97); color: var(--ink); border-radius: 18px; padding: 12px 14px; font-size: 13px; z-index: 35; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
@@ -226,7 +227,6 @@ const SCREENS = {
           <button class="tile" data-action="checkin"><span>✓</span><div><b>Pré check-in</b><br><small>Disponível 48 h antes</small></div></button>
         </div>
         ${booked}
-        <div class="foot">Réplica fictícia · dados inventados</div>
       </div>`;
   },
   agendar() {
@@ -297,7 +297,7 @@ function render() {
   const view = SCREENS[STATE.screen]();
   if (!STATE.signedIn) { $app.innerHTML = view; return; }
   const active = NAV_OF[STATE.screen] || STATE.screen;
-  $app.innerHTML = `${view}<nav class="nav">${NAV.map(([k, i, l]) => `<button data-go="${k}" class="${k === active ? 'on' : ''}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+  $app.innerHTML = `${view}<div class="foot note">Réplica fictícia · dados inventados</div><nav class="nav">${NAV.map(([k, i, l]) => `<button data-go="${k}" class="${k === active ? 'on' : ''}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
 }
 
 function go(screen) {
@@ -316,7 +316,8 @@ async function loadSlots(dayId) {
   const request = { exam: STATE.exam, unit: STATE.unit };
   const slots = await fetchSlots(request.exam.id, request.unit.id, dayId);
   if (STATE.screen !== 'agendar' || STATE.day !== dayId || STATE.exam !== request.exam || STATE.unit !== request.unit) return;
-  STATE.slots = slots;
+  const taken = new Set(STATE.bookings.map((b) => b.at));
+  STATE.slots = slots.filter((slot) => !taken.has(`${dayId} ${slot.time}`));
   STATE.loading = false;
   render();
 }
