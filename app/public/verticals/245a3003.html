@@ -134,6 +134,9 @@
   .btn-primary { background: var(--brand); color: #fff; }
   .btn-primary:disabled { opacity: .45; cursor: default; }
   .btn-ghost { color: var(--brand-text); background: transparent; }
+  .btn-outline { color: var(--brand-text); background: var(--surface); border: 1.5px solid var(--brand-text); }
+  .btn-icon { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn-icon svg { width: 18px; height: 18px; }
   .btn + .btn { margin-top: 8px; }
   .actions-bottom { padding: 16px; }
 
@@ -249,6 +252,7 @@ const TEXTS = {
     authorizing: 'Autorizando com biometria…',
     sentTitle: 'Pix enviado!', sentTo: 'para {name}', receiptTitle: 'Comprovante', txId: 'ID da transação', dateTime: 'Data e hora',
     payer: 'Pagador', payee: 'Recebedor', backHome: 'Voltar ao início', seeInStatement: 'Ver no extrato',
+    shareReceipt: 'Compartilhar comprovante', receiptCopied: 'Comprovante copiado para compartilhar', receiptShareTitle: 'Comprovante Pix',
     receiveTitle: 'Receber Pix', receiveSub: 'Mostre o QR Code ou compartilhe sua chave', copyKey: 'Copiar chave', keyCopied: 'Chave copiada',
     receiptsTitle: 'Comprovantes', noReceipts: 'Nenhum comprovante ainda',
     cardsTitle: 'Cartões', creditCard: 'Crédito', currentInvoice: 'Fatura atual', limitAvailable: 'Limite disponível',
@@ -308,6 +312,7 @@ const ICONS = {
   qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>',
   paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/>',
   receipt: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
@@ -574,7 +579,8 @@ const SCREENS = {
         <div class="kv"><span>${esc(t('txId'))}</span><b class="receipt-id">${esc(r.txId)}</b></div>
       </div></section>
       <div class="actions-bottom receipt-actions">
-        <button class="btn btn-primary" data-go="inicio">${esc(t('backHome'))}</button>
+        <button class="btn btn-primary btn-icon" data-action="share-receipt" data-id="${r.id}" data-testid="share-receipt">${icon('share')}${esc(t('shareReceipt'))}</button>
+        <button class="btn btn-outline" data-go="inicio">${esc(t('backHome'))}</button>
         <button class="btn btn-ghost" data-go="extrato">${esc(t('seeInStatement'))}</button>
       </div>`;
   },
@@ -713,6 +719,34 @@ function sendPix() {
   }, 1100);
 }
 
+function receiptText(r) {
+  return [
+    `${t('receiptShareTitle')} · ${t('sentTitle')}`,
+    `${t('value')}: ${money(r.amount)}`,
+    `${t('payee')}: ${r.name} (${r.bank})`,
+    `${t('key')}: ${r.key}`,
+    `${t('payer')}: ${CUSTOMER.fullName}`,
+    `${t('dateTime')}: ${r.when}`,
+    r.message ? `${t('description')}: ${r.message}` : '',
+    `${t('txId')}: ${r.txId}`,
+  ].filter(Boolean).join('\n');
+}
+
+function shareReceipt(id) {
+  const r = STATE.receipts.find((x) => x.id === id);
+  if (!r) return;
+  const text = receiptText(r);
+  const copy = () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    toast(t('receiptCopied'));
+  };
+  if (navigator.share) {
+    navigator.share({ title: t('receiptShareTitle'), text }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });
+  } else {
+    copy();
+  }
+}
+
 function onClick(e) {
   const el = e.target.closest('[data-go],[data-action],[data-toast]');
   if (!el) return;
@@ -739,6 +773,7 @@ function onClick(e) {
     case 'amount-continue': if (d.amount && !amountBlock(d.amount)) { d.step = 3; render(); } break;
     case 'confirm-pix': sendPix(); break;
     case 'open-receipt': STATE.openReceipt = el.dataset.id; go('comprovante'); break;
+    case 'share-receipt': shareReceipt(el.dataset.id); break;
     case 'copy-key':
       if (navigator.clipboard) navigator.clipboard.writeText(CUSTOMER.pixKey).catch(() => {});
       toast(t('keyCopied')); break;

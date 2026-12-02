@@ -6,9 +6,13 @@ const path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '../app/public/verticals/245a3003.html'), 'utf8');
 
 describe('banking app replica', () => {
-  test('keeps the planted defect: the Pix receipt has no share action', () => {
+  test('the Pix receipt offers a Compartilhar comprovante action', () => {
     expect(html).toContain('data-testid="pix-receipt"');
-    expect(html).not.toMatch(/compartilhar comprovante/i);
+    expect(html).toContain("shareReceipt: 'Compartilhar comprovante'");
+    const receipt = html.match(/\n  comprovante\(\) \{[\s\S]*?\n  \},\n/)[0];
+    expect(receipt).toContain('data-action="share-receipt"');
+    expect(receipt).toContain("t('shareReceipt')");
+    expect(html).toContain("case 'share-receipt': shareReceipt(el.dataset.id); break;");
   });
 
   test('links the BIA shortcut and supports the five-iPhone view', () => {
