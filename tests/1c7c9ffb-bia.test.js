@@ -200,6 +200,9 @@ describe('Ensinar uma nova habilidade', () => {
       expect(res.body.request).toMatchObject({ state: 'pr-opened', prUrl: 'https://github.com/COG-GTM/event-driven-devin/pull/1' });
       expect(axios.get.mock.calls[0][0]).toContain('/organizations/org-test/sessions/devin-bia1');
       expect((await request('GET', '/api/1c7c9ffb/skill-requests/nope')).status).toBe(404);
+      const other = await request('POST', '/api/1c7c9ffb/skill-requests', { request: 'Somar gastos por categoria no mês' });
+      axios.get.mockResolvedValueOnce({ data: { status: 'error' } });
+      expect((await request('GET', `/api/1c7c9ffb/skill-requests/${other.body.request.id}`)).body.request.state).toBe('failed');
     } finally {
       delete process.env.DEVIN_SERVICE_KEY_1C7C9FFB;
       delete process.env.DEVIN_ORG_ID_1C7C9FFB;

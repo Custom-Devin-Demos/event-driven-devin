@@ -471,7 +471,7 @@ function findPrUrl(data) {
 }
 
 async function refreshRequest(record) {
-  if (!record.sessionId || record.prUrl || record.state === 'finished') return;
+  if (!record.sessionId || record.prUrl) return;
   if (record.checkedAt && Date.now() - record.checkedAt < 5000) return;
   record.checkedAt = Date.now();
   const config = getCustomerConfig(SLUG);
@@ -486,8 +486,12 @@ async function refreshRequest(record) {
     if (pr) {
       record.prUrl = pr;
       record.state = 'pr-opened';
-    } else if (/exit|finished|stopped|suspended|error/i.test(String(r.data.status || ''))) {
+    } else if (/error|fail/i.test(String(r.data.status || ''))) {
+      record.state = 'failed';
+    } else if (/exit|finished|stopped|suspended/i.test(String(r.data.status || ''))) {
       record.state = 'finished';
+    } else {
+      record.state = 'working';
     }
   } catch (error) {
     logger.warn('BIA skill request refresh failed', { id: record.id, status: error.response?.status });
