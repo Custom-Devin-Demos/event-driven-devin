@@ -288,7 +288,13 @@ function storeLiveHtml(leader, rec, html) {
   writeAtomic(liveHtmlFile(leader.slug), html);
   rec.state = 'pronto';
   rec.publishedAt = Date.now();
-  saveState({ strict: true });
+  try {
+    saveState({ strict: true });
+  } catch (error) {
+    try { fs.unlinkSync(liveHtmlFile(leader.slug)); } catch { /* already gone */ }
+    rec.state = 'falhou';
+    throw error;
+  }
   logger.info('Ideias app published', { leader: leader.slug, buildId: rec.buildId, bytes: Buffer.byteLength(html) });
 }
 
