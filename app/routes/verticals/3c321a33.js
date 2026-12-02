@@ -16,7 +16,7 @@ const {
 
 const router = express.Router();
 const PUBLIC = path.join(__dirname, '..', '..', 'public');
-const ASSETS = path.join(PUBLIC, '3c321a33');
+const ASSETS = path.join(PUBLIC, 'verticals', '3c321a33-assets');
 const PAGE = path.join(PUBLIC, 'verticals', '3c321a33.html');
 const ONE_YEAR = 'public, max-age=31536000, immutable';
 const TYPES = {
