@@ -230,7 +230,7 @@ const TEXTS = {
     myKeys: 'Minhas chaves', pixLimit: 'Limite Pix diurno', pixLimitSub: 'R$ {used} usados de R$ {total}',
     sendTitle: 'Enviar Pix', whoTo: 'Para quem você quer enviar?', keyLabel: 'Chave Pix (CPF, celular, e-mail ou aleatória)',
     keyPlaceholder: 'Digite a chave', continue: 'Continuar', favorites: 'Favoritos',
-    howMuch: 'Quanto você quer enviar?', available: 'Saldo disponível: {value}', insufficient: 'Saldo insuficiente',
+    howMuch: 'Quanto você quer enviar?', available: 'Saldo disponível: {value}', insufficient: 'Saldo insuficiente', overLimit: 'Acima do limite Pix disponível',
     review: 'Confira os dados', to: 'Para', institution: 'Instituição', key: 'Chave', value: 'Valor', when: 'Quando', now: 'Agora',
     from: 'De', description: 'Mensagem (opcional)', descPlaceholder: 'Ex.: almoço de sábado', confirm: 'Confirmar Pix',
     authorizing: 'Autorizando com biometria…',
@@ -482,12 +482,13 @@ const SCREENS = {
         <div class="actions-bottom"><button class="btn btn-primary" data-action="key-continue">${esc(t('continue'))}</button></div>`;
     }
     if (d.step === 2) {
-      const over = d.amount > STATE.balance;
+      const block = amountBlock(d.amount);
+      const over = !!block;
       return `${pageHead(t('sendTitle'), 'pix')}${steps}
         <section class="section" style="text-align:center"><div class="section-title" style="justify-content:center">${esc(t('howMuch'))}</div>
           <div style="font-size:13px;color:var(--muted)">${esc(t('to'))} <b style="color:var(--text)">${esc(d.name)}</b></div>
           <input id="pix-amount" class="field amount-input" inputmode="decimal" value="${d.amount ? num(d.amount) : ''}" placeholder="R$ 0,00" style="width:100%">
-          <div class="hint" style="${over ? 'color:var(--brand)' : ''}">${over ? esc(t('insufficient')) : esc(t('available', { value: money(STATE.balance) }))}</div>
+          <div class="hint" style="${over ? 'color:var(--brand)' : ''}">${over ? esc(t(block)) : esc(t('available', { value: money(STATE.balance) }))}</div>
           <div class="chips">${[20, 50, 100, 250].map((v) => `<button class="chip ${d.amount === v ? 'on' : ''}" data-action="quick-amount" data-v="${v}">${money(v)}</button>`).join('')}</div>
         </section>
         <div class="actions-bottom"><button class="btn btn-primary" data-action="amount-continue" ${!d.amount || over ? 'disabled' : ''}>${esc(t('continue'))}</button></div>`;
@@ -620,8 +621,17 @@ function render() {
     : `<button class="tab ${active === tab ? 'on' : ''}" data-go="${tab}" data-tab="${tab}">${icon(tab)}${esc(t(`tab_${tab}`))}</button>`).join('');
 }
 
+function amountBlock(amount) {
+  if (amount > STATE.balance) return 'insufficient';
+  if (amount > STATE.pixLimit.total - STATE.pixLimit.used) return 'overLimit';
+  return null;
+}
+
 function parseAmount(s) {
-  const clean = String(s).replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
+  const raw = String(s).replace(/[^\d,.]/g, '');
+  const clean = raw.includes(',') || !/\.\d{1,2}$/.test(raw)
+    ? raw.replace(/\./g, '').replace(',', '.')
+    : raw.replace(/\.(?=.*\.)/g, '');
   const v = Math.round(parseFloat(clean) * 100) / 100;
   return Number.isFinite(v) && v > 0 ? v : 0;
 }
@@ -674,7 +684,7 @@ function onClick(e) {
       render(); break;
     }
     case 'quick-amount': d.amount = +el.dataset.v; render(); break;
-    case 'amount-continue': d.step = 3; render(); break;
+    case 'amount-continue': if (d.amount && !amountBlock(d.amount)) { d.step = 3; render(); } break;
     case 'confirm-pix': sendPix(); break;
     case 'open-receipt': STATE.openReceipt = el.dataset.id; go('comprovante'); break;
     case 'copy-key':
@@ -690,10 +700,10 @@ function onInput(e) {
   if (e.target.id === 'pix-amount' && STATE.draft) {
     STATE.draft.amount = parseAmount(e.target.value);
     const btn = document.querySelector('[data-action="amount-continue"]');
-    const over = STATE.draft.amount > STATE.balance;
-    if (btn) btn.disabled = !STATE.draft.amount || over;
+    const block = amountBlock(STATE.draft.amount);
+    if (btn) btn.disabled = !STATE.draft.amount || !!block;
     const hint = document.querySelector('.hint');
-    if (hint) { hint.textContent = over ? t('insufficient') : t('available', { value: money(STATE.balance) }); hint.style.color = over ? 'var(--brand)' : ''; }
+    if (hint) { hint.textContent = block ? t(block) : t('available', { value: money(STATE.balance) }); hint.style.color = block ? 'var(--brand)' : ''; }
   }
 }
 
