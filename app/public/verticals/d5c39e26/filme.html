@@ -47,8 +47,9 @@ const initials = (n) => n.split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2
     const filme = (f && f.filme) || {};
     if (filme.titulo) document.getElementById('titulo').textContent = filme.titulo;
     const override = new URLSearchParams(location.search).get('src');
-    const src = override && /^\/(?![\/\\])/.test(override) ? override : filme.videoUrl;
-    if (src && /^(https:\/\/|\/(?![\/\\]))/.test(src)) {
+    const sameOrigin = (u) => { try { return new URL(u, location.href).origin === location.origin; } catch (_) { return false; } };
+    const src = override && sameOrigin(override) ? new URL(override, location.href).href : filme.videoUrl;
+    if (src && (/^https:\/\//.test(src) || sameOrigin(src))) {
       const v = document.getElementById('video');
       v.onerror = () => { v.hidden = true; document.getElementById('ph').hidden = false; };
       v.src = src;
