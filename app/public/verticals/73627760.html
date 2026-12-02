@@ -159,9 +159,11 @@ const TREATMENT = { protocol: 'Acompanhamento oncológico', doctor: 'Dra. Marina
 
 const CONSULT = { title: 'Consulta · Oncologia clínica', at: '2026-12-09 10:00', when: '09/12/2026 às 10:00 · Bela Vista' };
 
-const STATE = { screen: 'login', signedIn: false, smsCode: null, exam: null, unit: null, day: null, slots: null, loading: false, slot: null, booking: null };
+const STATE = { screen: 'login', signedIn: false, smsCode: null, exam: null, unit: null, day: null, slots: null, loading: false, slot: null, booking: null, bookings: [] };
 
 const $app = document.getElementById('app');
+
+const digits = (v) => v.replace(/\D/g, '');
 
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -206,14 +208,16 @@ const SCREENS = {
       </div>`;
   },
   inicio() {
-    const examFirst = STATE.booking && STATE.booking.at < CONSULT.at;
+    const first = STATE.bookings.slice().sort((a, b) => a.at.localeCompare(b.at))[0];
+    const examFirst = first && first.at < CONSULT.at;
+    const booked = STATE.bookings.length ? `<div class="sec">Exames agendados</div><div class="card" data-testid="booked-exams">${STATE.bookings.map((b) => `<div class="row"><div><b>${b.exam}</b><small>${b.when} · ${b.unit}</small></div><span class="pill">Agendado</span></div>`).join('')}</div>` : '';
     return `
       <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>Olá, ${PATIENT.firstName}</h1><p>${PATIENT.record}</p></div>
       <div class="body">
         <div class="card next" data-testid="next-appointment">
           <div class="tag">Próximo compromisso</div>
-          <h2>${examFirst ? STATE.booking.exam : CONSULT.title}</h2>
-          <p>${examFirst ? `${STATE.booking.when} · ${STATE.booking.unit}` : CONSULT.when}</p>
+          <h2>${examFirst ? first.exam : CONSULT.title}</h2>
+          <p>${examFirst ? `${first.when} · ${first.unit}` : CONSULT.when}</p>
         </div>
         <div class="grid4">
           <button class="tile" data-go="agendar" data-testid="tile-agendar"><span>▣</span><div><b>Agendar exame</b><br><small>Imagem e laboratório</small></div></button>
@@ -221,6 +225,7 @@ const SCREENS = {
           <button class="tile" data-go="tratamento"><span>✚</span><div><b>Meu tratamento</b><br><small>Ciclo ${TREATMENT.cycle} de ${TREATMENT.cycles}</small></div></button>
           <button class="tile" data-action="checkin"><span>✓</span><div><b>Pré check-in</b><br><small>Disponível 48 h antes</small></div></button>
         </div>
+        ${booked}
         <div class="foot">Réplica fictícia · dados inventados</div>
       </div>`;
   },
@@ -310,7 +315,7 @@ async function loadSlots(dayId) {
   render();
   const request = { exam: STATE.exam, unit: STATE.unit };
   const slots = await fetchSlots(request.exam.id, request.unit.id, dayId);
-  if (STATE.day !== dayId || STATE.exam !== request.exam || STATE.unit !== request.unit) return;
+  if (STATE.screen !== 'agendar' || STATE.day !== dayId || STATE.exam !== request.exam || STATE.unit !== request.unit) return;
   STATE.slots = slots;
   STATE.loading = false;
   render();
@@ -326,6 +331,7 @@ function confirmBooking() {
     room: `${STATE.slot.equipamento.sala} · ${STATE.slot.equipamento.andar}`,
     prep: STATE.exam.prep,
   };
+  STATE.bookings.push(STATE.booking);
   go('agendado');
 }
 
@@ -335,7 +341,7 @@ document.addEventListener('click', (e) => {
   if (el.dataset.go) return go(el.dataset.go);
   switch (el.dataset.action) {
     case 'login':
-      if (document.getElementById('cpf').value.trim() !== PATIENT.cpf || document.getElementById('senha').value !== DEMO_PASSWORD) { document.getElementById('loginErr').textContent = 'CPF ou senha inválidos.'; break; }
+      if (digits(document.getElementById('cpf').value) !== digits(PATIENT.cpf) || document.getElementById('senha').value !== DEMO_PASSWORD) { document.getElementById('loginErr').textContent = 'CPF ou senha inválidos.'; break; }
       sendSms(); go('sms'); break;
     case 'verify-sms':
       if (document.getElementById('codigo').value.trim() !== STATE.smsCode) { document.getElementById('loginErr').textContent = 'Código incorreto. Confira o SMS.'; break; }
