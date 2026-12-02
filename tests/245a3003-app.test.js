@@ -21,6 +21,20 @@ describe('banking app replica', () => {
     const themes = new Function(`${html.match(/const THEMES = \{[\s\S]*?\n\};\n/)[0]}; return THEMES;`)();
     expect(Object.keys(themes.dark).sort()).toEqual(Object.keys(themes.light).sort());
     expect(themes.dark['color-scheme']).toBe('dark');
+  const lum = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  for (const theme of [themes.light, themes.dark]) {
+    for (const bg of ['--bg', '--surface', '--surface-2', '--brand-soft']) {
+      expect(contrast(theme['--brand-text'], theme[bg])).toBeGreaterThanOrEqual(4.5);
+    }
+  }
     expect(html).toContain("theme: 'dark'");
     expect(html).toContain('data-action="toggle-theme"');
     expect(html).toContain("params.get('theme')");
