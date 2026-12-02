@@ -20,7 +20,7 @@ const APP_CSP = [
   "form-action 'none'",
   "base-uri 'none'",
   "frame-ancestors 'self'",
-  'sandbox allow-scripts allow-modals allow-popups',
+  'sandbox allow-scripts allow-modals',
 ].join('; ');
 
 function sendError(res, error, fallbackCode) {
