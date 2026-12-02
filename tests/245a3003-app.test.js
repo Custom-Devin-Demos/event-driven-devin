@@ -53,6 +53,20 @@ describe('banking app replica', () => {
     r = run({});
     r.share('r1');
     expect(r.toasts).toEqual(['falhou']);
+
+    const afterShare = [];
+    const clipboard = { writeText: (txt) => { afterShare.push(txt); return Promise.resolve(); } };
+    r = run({ share: () => Promise.reject(Object.assign(new Error('cancel'), { name: 'AbortError' })), clipboard });
+    r.share('r1');
+    await new Promise((res) => setTimeout(res, 0));
+    expect(afterShare).toHaveLength(0);
+    expect(r.toasts).toEqual([]);
+
+    r = run({ share: () => Promise.reject(Object.assign(new Error('blocked'), { name: 'NotAllowedError' })), clipboard });
+    r.share('r1');
+    await new Promise((res) => setTimeout(res, 0));
+    expect(afterShare[0]).toContain('E1DEMO');
+    expect(r.toasts).toEqual(['copiado']);
   });
 
   test('links the BIA shortcut and supports the five-iPhone view', () => {
