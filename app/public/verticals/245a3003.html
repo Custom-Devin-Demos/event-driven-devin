@@ -623,11 +623,13 @@ function render() {
 
 function amountBlock(amount) {
   if (amount > STATE.balance) return 'insufficient';
-  if (amount > STATE.pixLimit.total - STATE.pixLimit.used) return 'overLimit';
+  const cents = (v) => Math.round(v * 100);
+  if (cents(amount) > cents(STATE.pixLimit.total) - cents(STATE.pixLimit.used)) return 'overLimit';
   return null;
 }
 
 function parseAmount(s) {
+  if (String(s).includes('-')) return 0;
   const raw = String(s).replace(/[^\d,.]/g, '');
   const clean = raw.includes(',') || !/\.\d{1,2}$/.test(raw)
     ? raw.replace(/\./g, '').replace(',', '.')

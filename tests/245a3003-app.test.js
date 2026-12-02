@@ -24,6 +24,7 @@ describe('banking app replica', () => {
     expect(parseAmount('1.234,56')).toBe(1234.56);
     expect(parseAmount('1.234')).toBe(1234);
     expect(parseAmount('abc')).toBe(0);
+    expect(parseAmount('- R$ 23,50')).toBe(0);
   });
 
   test('blocks amounts above the balance or the remaining Pix limit', () => {
@@ -32,5 +33,6 @@ describe('banking app replica', () => {
     expect(check(100)).toBeNull();
     expect(check(4700)).toBe('overLimit');
     expect(check(9000)).toBe('insufficient');
+    expect(amountBlock({ balance: 8000, pixLimit: { total: 5000, used: 512.19 } })(4487.81)).toBeNull();
   });
 });
