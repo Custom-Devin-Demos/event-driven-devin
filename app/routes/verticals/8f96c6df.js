@@ -10,9 +10,8 @@ router.get('/api/8f96c6df/snapshot', (_req, res) => {
 });
 
 router.post('/api/8f96c6df/build-requests', async (req, res) => {
-  const body = req.body || {};
   try {
-    const request = await createBuildRequest({ name: typeof body.name === 'string' ? body.name.slice(0, 80) : '' });
+    const request = await createBuildRequest();
     res.json({ success: true, request });
   } catch (error) {
     res.status(error.statusCode || 500).json({

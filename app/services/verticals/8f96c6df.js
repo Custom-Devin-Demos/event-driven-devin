@@ -8,6 +8,7 @@ const SLUG = '8f96c6df';
 const APP_SLUG = '245a3003';
 const REPO = 'COG-GTM/event-driven-devin';
 const DAY_MS = 24 * 60 * 60 * 1000;
+const REFRESH_MIN_MS = 10 * 1000;
 
 const SOURCES = ['App Store', 'Google Play', 'Reclame Aqui'];
 const THEMES = ['Bug', 'UX', 'Nova funcionalidade', 'Desempenho', 'Texto'];
@@ -90,11 +91,11 @@ function getSnapshot() {
   return { ...SNAPSHOT, themes, topTheme: themes[0].type, sources: SOURCES, themeTypes: THEMES };
 }
 
-function buildReviewsPrompt(name) {
+function buildReviewsPrompt() {
   return [
     '# App de celular do banco (replica de demonstração) — construir o que os clientes reclamaram',
     '',
-    `A board member${name ? ` (${name})` : ''} wants the next change in the retail banking app replica served at https://devindemos.com/bradesco/celular to come straight from yesterday's customer feedback.`,
+    'A board member wants the next change in the retail banking app replica served at https://devindemos.com/bradesco/celular to come straight from yesterday\'s customer feedback.',
     '',
     '## 1. Research public reviews',
     `- Search the web for recent public reviews and complaints about the Bradesco retail banking mobile app (iOS and Android). Cover at least: ${SOURCES.join(', ')}. Prefer the most recent ones (last 24 h first, then the last weeks if there are too few).`,
@@ -104,7 +105,8 @@ function buildReviewsPrompt(name) {
     '- Known baseline: after a Pix, the receipt screen has no "Compartilhar comprovante" action. If the reviews support it, this is a valid pick; if another fixable complaint clearly ranks higher, build that instead.',
     '',
     '## 2. Build it',
-    `- Only edit \`app/public/verticals/${APP_SLUG}.html\` (the app replica) and add or update \`tests/${APP_SLUG}-app.test.js\`. Do not touch other demos, shared registry files or infrastructure.`,
+    `- Only edit \`app/public/verticals/${APP_SLUG}.html\` (the app replica) and \`tests/${APP_SLUG}-app.test.js\`. Do not touch other demos, shared registry files or infrastructure.`,
+    `- \`tests/${APP_SLUG}-app.test.js\` asserts the planted baseline (no share action on the receipt). If you fix that complaint, replace that assertion with tests for the new behaviour.`,
     '- The page is organised as APP_CONFIG, THEMES, TEXTS (pt-BR and other locales) and SCREENS (one render function per screen). Keep that structure, add every new string to TEXTS, keep the red/magenta look and the original "b" mark, and keep all data fictional.',
     '- The change must be visible and demoable in under 30 seconds on /bradesco/celular and on /bradesco/5-iphones.',
     '',
@@ -122,6 +124,10 @@ function buildReviewsPrompt(name) {
 async function startSession(record, prompt, title) {
   const config = getCustomerConfig(SLUG);
   record.orgId = config.devinOrgId;
+  if (!config.apiKey) {
+    record.state = 'not-configured';
+    return;
+  }
   try {
     const session = await createDevinSession(prompt, {
       apiKey: config.apiKey,
@@ -131,7 +137,7 @@ async function startSession(record, prompt, title) {
       repos: [REPO],
     });
     if (!session) {
-      record.state = 'not-configured';
+      record.state = 'failed';
     } else {
       record.sessionId = session.sessionId;
       record.sessionUrl = session.url;
@@ -146,7 +152,6 @@ async function startSession(record, prompt, title) {
 function publicRequest(r) {
   return {
     id: r.id,
-    name: r.name,
     createdAt: new Date(r.createdAt).toISOString(),
     state: r.state,
     devinStatus: r.devinStatus || null,
@@ -155,14 +160,14 @@ function publicRequest(r) {
   };
 }
 
-async function createBuildRequest({ name } = {}, now = Date.now()) {
+async function createBuildRequest(now = Date.now()) {
   assertUnderCap(now);
   const id = crypto.randomBytes(6).toString('hex');
   const record = {
-    id, name: String(name || '').slice(0, 80), createdAt: now, sessionId: null, sessionUrl: null, state: 'queued',
+    id, createdAt: now, sessionId: null, sessionUrl: null, state: 'queued',
   };
   requests.set(id, record);
-  await startSession(record, buildReviewsPrompt(record.name), 'App do celular: construir a partir da voz do cliente');
+  await startSession(record, buildReviewsPrompt(), 'App do celular: construir a partir da voz do cliente');
   logger.info('Voice build request received', { id, state: record.state, sessionId: record.sessionId });
   return publicRequest(record);
 }
@@ -179,6 +184,8 @@ function findPrUrl(data) {
 
 async function refreshRequest(record) {
   if (!record.sessionId || record.prUrl) return;
+  if (record.refreshedAt && Date.now() - record.refreshedAt < REFRESH_MIN_MS) return;
+  record.refreshedAt = Date.now();
   const config = getCustomerConfig(SLUG);
   const orgId = record.orgId || config.devinOrgId || process.env.DEVIN_ORG_ID;
   if (!config.apiKey || !orgId) return;
