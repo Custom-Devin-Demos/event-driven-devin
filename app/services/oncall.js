@@ -1913,12 +1913,14 @@ function resolveAlertCard(scenario, skin) {
 const RESPONDER_BOT_ID_RE = /^bot-[0-9a-f]{32}$/;
 
 /**
- * Bot a skin pages when its alert fires (devinSession.responderBot = { id, url, intro }).
- * The Bot gets the investigation prompt, Slack thread included, as a message.
+ * Bot a skin pages when its alert fires (devinSession.responderBot = { id, url, intro, orgId? }).
+ * The Bot gets the investigation prompt, Slack thread included, as a message, in the
+ * Bot's own org (orgId, else DEVIN_ORG_ID), never the caller's. url is required: it is
+ * the incident link repeats join.
  */
 function skinResponderBot(skin) {
   const bot = skin && skin.devinSession && skin.devinSession.responderBot;
-  return isPlainObject(bot) && RESPONDER_BOT_ID_RE.test(bot.id || '') ? bot : null;
+  return isPlainObject(bot) && RESPONDER_BOT_ID_RE.test(bot.id || '') && typeof bot.url === 'string' && bot.url ? bot : null;
 }
 
 function responderNotes(skin) {
@@ -2133,8 +2135,8 @@ async function triggerSkinDevinSession(
   const apiKey = config.apiKey || process.env.DEVIN_ONCALL_SERVICE_KEY;
   if (bot) {
     try {
-      const paged = await sendDevinSessionMessage(bot.id, bot.intro ? `${bot.intro}\n\n${prompt}` : prompt, { apiKey, orgId: identity.orgId });
-      if (paged) session = { sessionId: bot.id, url: paged.url || bot.url || null, bot: true };
+      const paged = await sendDevinSessionMessage(bot.id, bot.intro ? `${bot.intro}\n\n${prompt}` : prompt, { apiKey, orgId: bot.orgId });
+      if (paged) session = { sessionId: bot.id, url: bot.url, bot: true };
     } catch (error) {
       logger.error('On-Call skin responder Bot page failed', { skin: skin.slug, error: error.message });
     }

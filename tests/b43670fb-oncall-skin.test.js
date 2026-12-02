@@ -143,7 +143,7 @@ describe('responderBot paging', () => {
     expect(message.startsWith(skin.devinSession.responderBot.intro)).toBe(true);
     expect(message).toContain(`*Slack Thread:* channel=${CHANNEL} thread_ts=1700000000.000100`);
     expect(message).toContain('BEFORE on a local run');
-    expect(opts).toMatchObject({ apiKey: 'cog_test' });
+    expect(opts).toEqual({ apiKey: 'cog_test', orgId: undefined });
     expect(createDevinSession).not.toHaveBeenCalled();
 
     const reply = postThreadReply.mock.calls.find((call) => String(call[3]).includes(BOT_URL));
@@ -181,6 +181,17 @@ describe('responderBot paging', () => {
     expect(sendDevinSessionMessage).not.toHaveBeenCalled();
     expect(createDevinSession).not.toHaveBeenCalled();
     expect(JSON.stringify(postMessage.mock.calls[0])).toContain('Requisitos da investigação');
+  });
+
+  test('pages the Bot in its own org, not the caller-supplied one', async () => {
+    await postOncallAlert('banking', { skin, destination: skin.alertDestination, devinOrgId: 'org-caller', devinUserId: 'user-caller' });
+    expect(sendDevinSessionMessage.mock.calls[0][2].orgId).toBeUndefined();
+  });
+
+  test('a Bot without a url is ignored, so repeats cannot page it again', async () => {
+    const custom = { ...skin, slug: 'b43670fd', devinSession: { ...skin.devinSession, responderBot: { id: BOT_ID } } };
+    await postOncallAlert('banking', { skin: custom, destination: 'slack' });
+    expect(sendDevinSessionMessage).not.toHaveBeenCalled();
   });
 
   test('auto skins without a responderBot still start a plain session', async () => {
