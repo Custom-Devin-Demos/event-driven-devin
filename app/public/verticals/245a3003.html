@@ -79,6 +79,26 @@
 
   .card { background: var(--surface); border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px var(--shadow); }
   .card + .card { margin-top: 10px; }
+  .savings-head, .savings-values, .savings-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .savings-head h3 { font-size: 16px; }
+  .savings-badge { border-radius: 99px; padding: 5px 10px; background: var(--brand-soft); color: var(--brand-text); font-size: 12px; font-weight: 700; }
+  .savings-card > .btn { margin-top: 14px; min-height: 44px; }
+  .savings-card .btn-primary { background: #CC092F; }
+  .savings-card > .btn:disabled { opacity: .5; cursor: default; }
+  [data-theme="light"] .savings-card { background: var(--surface-2); }
+  .savings-values { margin-top: 14px; align-items: baseline; flex-wrap: wrap; }
+  .savings-values strong { font-size: 20px; }
+  .savings-values span, .savings-status { font-size: 12px; color: var(--muted); }
+  .savings-progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 10px 0 8px; }
+  .savings-progress i { display: block; height: 100%; background: var(--brand); border-radius: inherit; }
+  .savings-status b { color: var(--text); }
+  .savings-complete { color: var(--success); font-size: 14px; font-weight: 700; }
+  [data-theme="light"] .savings-complete { color: #0B7650; }
+  .savings-form { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+  .savings-form .field { margin-bottom: 8px; }
+  .savings-form p { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  .savings-form .savings-error { color: var(--brand-text); min-height: 16px; }
+  .savings-card button:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 3px; }
   .bia-card { display: flex; align-items: center; gap: 12px; background: linear-gradient(120deg, #2A0611, #6E0820); color: #fff; }
   .bia-card .bia-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, var(--brand), var(--brand-2)); display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
   .bia-card b { display: block; font-size: 15px; }
@@ -260,6 +280,11 @@ const TEXTS = {
     virtualCard: 'Cartão virtual', virtualCardSub: 'Para compras online', adjustLimit: 'Ajustar limite', payInvoice: 'Pagar fatura', cardPurchases: 'Compras recentes',
     statementTitle: 'Extrato', f_all: 'Tudo', f_in: 'Entradas', f_out: 'Saídas', f_pix: 'Pix',
     today: 'Hoje', yesterday: 'Ontem', pixSentTo: 'Pix enviado · {name}', pixReceivedFrom: 'Pix recebido · {name}',
+    savingsTitle: 'Metas de economia', savingsSave: 'Guardar', savingsTarget: 'de {value}', savingsSaved: 'guardados',
+    savingsRemaining: 'Faltam {value} para sua viagem', savingsComplete: 'Meta concluída!', savingsAmount: 'Quanto você quer guardar?',
+    savingsConfirm: 'Confirmar', savingsCancel: 'Cancelar', savingsInvalid: 'Informe um valor maior que zero, com até 2 casas decimais.',
+    savingsTooMuch: 'Informe até {value} para concluir sua meta.', savingsAboveTarget: 'O valor ultrapassa o que falta para concluir a meta.', savingsAdded: 'Valor guardado na meta!',
+    savingsDemo: 'Simulação com dados fictícios. Os valores são reiniciados ao recarregar.', savingsTransaction: 'Valor guardado · {name}',
   },
 };
 
@@ -292,6 +317,9 @@ const STATE = {
   draft: null,
   filter: 'all',
 };
+
+// This goal follows the other demo data: kept only for this page session.
+const SAVINGS = { name: 'Viagem', target: 5000, saved: 3250, editing: false, amountInput: '' };
 
 const ICONS = {
   pix: '<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M8.6 12 12 8.6 15.4 12 12 15.4z"/>',
@@ -459,6 +487,84 @@ function txRow(tx) {
   return `<div class="row-item"><div class="row-ic">${icon(ic)}</div><div class="row-main"><b>${esc(tx.title)}</b><span>${esc(tx.sub)}</span></div><div class="amount ${tx.amount > 0 ? 'in' : ''}">${tx.amount > 0 ? '+ ' : '- '}${money(Math.abs(tx.amount))}</div></div>`;
 }
 
+function savingsPercent() {
+  // Do not announce completion early by rounding 99.99% up to 100%.
+  return Math.min(100, Math.floor(SAVINGS.saved * 100 / SAVINGS.target));
+}
+
+function savingsAmount(raw) {
+  const value = String(raw).trim().replace(/^R\$\s*/, '');
+  if (!/^(?:\d+(?:[,.]\d{1,2})?|[1-9]\d{0,2}(?:\.\d{3})+(?:,\d{1,2})?)$/.test(value)) return 0;
+  return parseAmount(value);
+}
+
+function savingsBlock(amount) {
+  const cents = (v) => Math.round(v * 100);
+  if (!Number.isFinite(amount) || cents(amount) <= 0) return t('savingsInvalid');
+  if (cents(amount) > cents(STATE.balance)) return t('insufficient');
+  const remaining = cents(SAVINGS.target) - cents(SAVINGS.saved);
+  if (cents(amount) > remaining) return STATE.hideBalance ? t('savingsAboveTarget') : t('savingsTooMuch', { value: money(remaining / 100) });
+  return '';
+}
+
+function savingsCard() {
+  const pct = savingsPercent();
+  const complete = SAVINGS.saved >= SAVINGS.target;
+  const shown = (value) => STATE.hideBalance ? '••••' : money(value);
+  return `<section class="section" aria-labelledby="savings-title" data-testid="savings-goal">
+    <div class="section-title" id="savings-title">${esc(t('savingsTitle'))}</div>
+    <div class="card savings-card">
+      <div class="savings-head"><h3>${esc(SAVINGS.name)}</h3><span class="savings-badge">${pct}%</span></div>
+      <div class="savings-values"><strong>${shown(SAVINGS.saved)} <small style="font-size:12px;font-weight:400;color:var(--muted)">${esc(t('savingsSaved'))}</small></strong><span>${esc(t('savingsTarget', { value: shown(SAVINGS.target) }))}</span></div>
+      <div class="savings-progress" role="progressbar" aria-label="${esc(SAVINGS.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+      <div class="savings-status">${complete ? `<span class="savings-complete">${esc(t('savingsComplete'))}</span>` : `<span>${esc(t('savingsRemaining', { value: shown(Math.round((SAVINGS.target - SAVINGS.saved) * 100) / 100) }))}</span>`}</div>
+      <button class="btn btn-primary" data-action="savings-open" aria-expanded="${SAVINGS.editing}" aria-controls="savings-form" ${complete ? 'disabled' : ''}>${esc(t('savingsSave'))}</button>
+      ${SAVINGS.editing && !complete ? `<form id="savings-form" class="savings-form" novalidate>
+        <label class="field" for="savings-amount"><span>${esc(t('savingsAmount'))}</span><input id="savings-amount" name="amount" inputmode="decimal" autocomplete="off" value="${esc(SAVINGS.amountInput)}" placeholder="R$ 0,00" aria-describedby="savings-available savings-error" required></label>
+        <p id="savings-available">${esc(t('available', { value: shown(STATE.balance) }))}</p>
+        <p id="savings-error" class="savings-error" aria-live="polite"></p>
+        <button class="btn btn-primary" type="submit">${esc(t('savingsConfirm'))}</button>
+        <button class="btn btn-ghost" type="button" data-action="savings-cancel">${esc(t('savingsCancel'))}</button>
+      </form>` : ''}
+      <p style="font-size:11px;color:var(--muted);margin-top:12px">${esc(t('savingsDemo'))}</p>
+    </div>
+  </section>`;
+}
+
+function renderSavings() {
+  document.querySelector('[data-testid="savings-goal"]').outerHTML = savingsCard();
+}
+
+function onSavingsInput(event) {
+  if (event.target.id === 'savings-amount') SAVINGS.amountInput = event.target.value;
+}
+
+function saveToGoal(event) {
+  if (event.target.id !== 'savings-form') return;
+  event.preventDefault();
+  if (!SAVINGS.editing) return;
+  const input = document.getElementById('savings-amount');
+  const amount = savingsAmount(input.value);
+  const error = savingsBlock(amount);
+  if (error) {
+    document.getElementById('savings-error').textContent = error;
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+    return;
+  }
+  SAVINGS.saved = (Math.round(SAVINGS.saved * 100) + Math.round(amount * 100)) / 100;
+  STATE.balance = (Math.round(STATE.balance * 100) - Math.round(amount * 100)) / 100;
+  STATE.tx.unshift({ id: `savings-${Date.now()}`, day: 0, title: t('savingsTransaction', { name: SAVINGS.name }), sub: t('savingsTitle'), amount: -amount, kind: 'savings' });
+  SAVINGS.editing = false;
+  SAVINGS.amountInput = '';
+  const scrollTop = document.getElementById('screen').scrollTop;
+  render();
+  document.getElementById('screen').scrollTop = scrollTop;
+  document.getElementById('savings-title').setAttribute('tabindex', '-1');
+  document.getElementById('savings-title').focus({ preventScroll: true });
+  toast(t(SAVINGS.saved >= SAVINGS.target ? 'savingsComplete' : 'savingsAdded'));
+}
+
 const SCREENS = {
   inicio() {
     const shortcutTarget = { pix: 'pix', cartoes: 'cartoes', extrato: 'extrato', transferir: 'pix-enviar' };
@@ -474,6 +580,7 @@ const SCREENS = {
         <div class="balance-value" id="balance">${STATE.hideBalance ? t('hidden') : money(STATE.balance)}</div>
         <div class="balance-sub"><span>${esc(t('limit'))} <b>${STATE.hideBalance ? '••••' : money(STATE.accountLimit)}</b></span><span>${esc(t('invest'))} <b>${STATE.hideBalance ? '••••' : money(STATE.investments)}</b></span></div>
       </section>
+      ${savingsCard()}
       <section class="section">
         <div class="section-title">${esc(t('shortcuts'))}</div>
         <div class="shortcuts">${APP_CONFIG.homeShortcuts.map((s) => s === 'bia'
@@ -760,6 +867,8 @@ function onClick(e) {
   }
   const d = STATE.draft;
   switch (el.dataset.action) {
+    case 'savings-open': SAVINGS.editing = true; renderSavings(); document.getElementById('savings-amount').focus(); break;
+    case 'savings-cancel': SAVINGS.editing = false; SAVINGS.amountInput = ''; renderSavings(); document.querySelector('[data-action="savings-open"]').focus(); break;
     case 'toggle-theme': toggleTheme(); break;
     case 'toggle-balance': STATE.hideBalance = !STATE.hideBalance; render(); break;
     case 'pick-fav': { const f = STATE.favorites[+el.dataset.i]; Object.assign(d, { key: f.key, name: f.name, bank: f.bank, step: 2 }); render(); break; }
@@ -808,6 +917,8 @@ function renderApp() {
     </div>`;
   document.getElementById('app').addEventListener('click', onClick);
   document.getElementById('app').addEventListener('input', onInput);
+  document.getElementById('app').addEventListener('submit', saveToGoal);
+  document.getElementById('app').addEventListener('input', onSavingsInput);
   window.addEventListener('hashchange', render);
   render();
 }
