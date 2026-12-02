@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const logger = require('../telemetry/logger');
 const { ownerRotation, postMessage, postThreadReply, lookupSlackUserByEmail } = require('./slack');
 const { buildTeamsAlertCard, isTeamsWebhookUrl, postTeamsCard } = require('./teams');
-const { createDevinSession } = require('./devin-api');
+const { createDevinSession, sendDevinSessionMessage } = require('./devin-api');
 const { declareDatadogIncident } = require('./datadog-incidents');
 const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { scheduleVulnerablePR } = require('./sonar-pr-trigger');
@@ -1558,7 +1558,8 @@ const SPLUNK_URL = () => process.env.ONCALL_SPLUNK_URL || `${DEMO_BASE_URL()}/on
 
 /**
  * Card, thread-reply and session-prompt copy. A skin opts into Spanish with
- * locale: 'es' or Japanese with locale: 'ja'; every other skin stays English.
+ * locale: 'es', Brazilian Portuguese with locale: 'pt' or Japanese with
+ * locale: 'ja'; every other skin stays English.
  */
 const ONCALL_STRINGS = {
   en: {
@@ -1630,6 +1631,41 @@ const ONCALL_STRINGS = {
       + `(1) en cuanto confirmes la causa raíz, publica ${mention} + la causa raíz en ≤3 líneas; `
       + `(2) en cuanto el PR con la corrección esté abierto, publica ${mention} + el link del PR + una línea sobre cómo lo verificaste. `,
     promptLanguage: '*Idioma:* responde en español — mensajes en el hilo de Slack, título y descripción del PR, y resumen final.',
+  },
+  pt: {
+    triggered: 'Disparado',
+    service: 'Serviço',
+    endpoint: 'Endpoint',
+    metricValue: 'Valor da métrica',
+    threshold: 'Limite',
+    baseline: 'Linha de base',
+    release: 'Versão',
+    events: 'Eventos',
+    first: 'Primeiro',
+    last: 'Último',
+    owner: 'Responsável',
+    onCall: 'Plantão',
+    incidentRef: 'Ref. do incidente',
+    triggeredBy: 'Disparado por',
+    monitorQuery: 'Consulta do monitor',
+    affectedPage: 'Página afetada',
+    openAffectedPage: 'Abrir página afetada',
+    viewDatadog: 'Ver no Datadog',
+    submittedFrom: 'Enviado de',
+    investigatingText: (url) => `Devin está investigando: ${url}`,
+    investigatingBlock: (url) => `:mag: *Devin está investigando este alerta* — <${url}|Ver sessão>`,
+    sessionTitle: (monitor) => `[Plantão] ${monitor}`,
+    promptIntro: (service) => `Um monitor do Datadog está disparando em ${service}. Investigue e abra um PR com a correção.`,
+    monitor: 'Monitor',
+    query: 'Consulta',
+    symptom: 'Sintoma',
+    impact: 'Impacto',
+    metricLine: (s) => `${s.metricValue} (limite ${s.threshold}, linha de base ${s.baseline})`,
+    reproduce: (url, repo) => `Reproduza o sintoma de ${url} localmente e diagnostique a partir do repositório e da telemetria: ${repo}`,
+    notify: (mention) => 'Avisos de progresso para o plantão: responda duas vezes na thread do alerta no Slack acima — '
+      + `(1) assim que confirmar a causa raiz, publique ${mention} + a causa raiz em ≤3 linhas; `
+      + `(2) assim que o PR com a correção estiver aberto, publique ${mention} + o link do PR + uma linha sobre como verificou. `,
+    promptLanguage: '*Idioma:* responda em português do Brasil — mensagens na thread do Slack, título e descrição do PR e resumo final.',
   },
   ja: {
     triggered: '発報',
@@ -1874,9 +1910,23 @@ function resolveAlertCard(scenario, skin) {
  * Triage notes for responder-triaged skins (devinSession.promptAppendix without
  * auto): the channel responder only sees the card, so the notes ride on it.
  */
+const RESPONDER_BOT_ID_RE = /^bot-[0-9a-f]{32}$/;
+
+/**
+ * Bot a skin pages when its alert fires (devinSession.responderBot = { id, url, intro, orgId?, mode? }).
+ * mode 'channel' (or ONCALL_RESPONDER_BOT_MODE=channel) posts the card only and logs the page text.
+ * The Bot gets the investigation prompt, Slack thread included, as a message, in the
+ * Bot's own org (orgId, else DEVIN_ORG_ID), never the caller's. url is required: it is
+ * the incident link repeats join.
+ */
+function skinResponderBot(skin) {
+  const bot = skin && skin.devinSession && skin.devinSession.responderBot;
+  return isPlainObject(bot) && RESPONDER_BOT_ID_RE.test(bot.id || '') && typeof bot.url === 'string' && bot.url ? bot : null;
+}
+
 function responderNotes(skin) {
   const config = skin && skin.devinSession;
-  if (!config || config.auto || typeof config.promptAppendix !== 'string') return null;
+  if (!config || config.auto || skinResponderBot(skin) || typeof config.promptAppendix !== 'string') return null;
   return config.promptAppendix.trim() || null;
 }
 
@@ -2068,7 +2118,8 @@ async function triggerSkinDevinSession(
   { token, channel, threadTs, runRef, requester, onCallMemberId },
 ) {
   const config = skin.devinSession;
-  if (!config || !config.auto) return null;
+  const bot = skinResponderBot(skin);
+  if (!config || (!config.auto && !bot)) return null;
 
   const cap = canCreateSession();
   if (!cap.allowed) {
@@ -2080,10 +2131,30 @@ async function triggerSkinDevinSession(
   const release = reserveSession();
   const repo = skinRepo(skin);
   let session = null;
+  const prompt = buildOncallSessionPrompt(scenario, skin, runRef, { channel, threadTs, onCallMemberId });
+  const identity = resolveSessionIdentity(requester, config);
+  const apiKey = config.apiKey || process.env.DEVIN_ONCALL_SERVICE_KEY;
+  // Card-only mode: the Bot is paged by hand (e.g. from a presenter's session) with the logged page text.
+  if (bot && (bot.mode === 'channel' || process.env.ONCALL_RESPONDER_BOT_MODE === 'channel')) {
+    release();
+    logger.info('On-Call skin responder Bot in channel mode — alert card posted, Bot not paged', {
+      skin: skin.slug, botId: bot.id, channel, threadTs, pageText: bot.intro ? `${bot.intro}\n\n${prompt}` : prompt,
+    });
+    return null;
+  }
+  if (bot) {
+    try {
+      const paged = await sendDevinSessionMessage(bot.id, bot.intro ? `${bot.intro}\n\n${prompt}` : prompt, { apiKey, orgId: bot.orgId });
+      if (paged) session = { sessionId: bot.id, url: bot.url, bot: true };
+    } catch (error) {
+      logger.error('On-Call skin responder Bot page failed', { skin: skin.slug, error: error.message });
+    }
+    if (!session) logger.warn('On-Call skin responder Bot page failed — starting a Devin session instead', { skin: skin.slug, botId: bot.id });
+  }
   try {
-    session = await createDevinSession(buildOncallSessionPrompt(scenario, skin, runRef, { channel, threadTs, onCallMemberId }), {
-      ...resolveSessionIdentity(requester, config),
-      apiKey: config.apiKey || process.env.DEVIN_ONCALL_SERVICE_KEY,
+    if (!session) session = await createDevinSession(prompt, {
+      ...identity,
+      apiKey,
       title: oncallStrings(skin, scenario).sessionTitle(resolveAlertCard(scenario, skin).monitor),
       ...(repo ? { repos: [repo.name] } : {}),
     });
@@ -2102,7 +2173,7 @@ async function triggerSkinDevinSession(
     sessionId: session.sessionId,
   });
 
-  if (!threadTs) return session;
+  if (!threadTs || !session.url) return session;
 
   try {
     const t = oncallStrings(skin, scenario);

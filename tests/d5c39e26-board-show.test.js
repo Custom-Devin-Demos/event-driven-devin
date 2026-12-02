@@ -90,6 +90,16 @@ describe('static assets', () => {
 });
 
 describe('pages and mini-apps', () => {
+  test('the presenter hub lives at /bradesco/apresentador and every back link points there', () => {
+    expect(require('../config/customers/d5c39e26').aliases).toEqual(['bradesco/apresentador']);
+    const dir = path.join(__dirname, '../app/public/verticals');
+    for (const file of ['d5c39e26.html', 'd5c39e26/cockpit.html', 'd5c39e26/ideias.html', 'd5c39e26/filme.html']) {
+      const html = fs.readFileSync(path.join(dir, file), 'utf8');
+      expect(html).not.toContain('href="/bradesco"');
+      expect(html).toContain('href="/bradesco/apresentador"');
+    }
+  });
+
   test.each(['/bradesco/cockpit', '/bradesco/ideias', '/bradesco/filme', '/d5c39e26/ideias'])('%s serves HTML', async (p) => {
     const res = await request('GET', p, { raw: true });
     expect(res.status).toBe(200);
