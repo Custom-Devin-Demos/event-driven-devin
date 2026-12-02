@@ -276,7 +276,9 @@
             app.answers[group.getAttribute('data-q')] = btn.getAttribute('data-id');
             Array.prototype.forEach.call(group.querySelectorAll('.opt'), function (b) { b.classList.toggle('on', b === btn); });
             if (page.next) { updateNext(); return; }
-            setTimeout(function () { loadStep(nextStepAfter(page.step)); }, 250);
+            var seq = app.loadSeq;
+            clearTimeout(app.advanceTimer);
+            app.advanceTimer = setTimeout(function () { if (seq === app.loadSeq) loadStep(nextStepAfter(page.step)); }, 250);
           });
         });
         if (el('state-select')) el('state-select').addEventListener('change', function (e) { app.answers.state = e.target.value || undefined; updateNext(); });

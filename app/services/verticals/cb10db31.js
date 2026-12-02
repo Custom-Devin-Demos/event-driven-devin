@@ -419,7 +419,7 @@ function submitApplication(data = {}) {
   const email = String(contact.email || '').trim();
   const phone = String(contact.phone || '').replace(/\D/g, '');
   if (!firstName || !lastName) throw httpError('ValidationError', 'Please enter your first and last name.', 'NAME_REQUIRED', 400);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw httpError('ValidationError', 'Please enter a valid email address.', 'EMAIL_INVALID', 400);
+  if (email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) throw httpError('ValidationError', 'Please enter a valid email address.', 'EMAIL_INVALID', 400);
   if (phone.length !== 10) throw httpError('ValidationError', 'Please enter a 10-digit phone number.', 'PHONE_INVALID', 400);
   const answers = normalizeAnswers(data.answers);
   return {
