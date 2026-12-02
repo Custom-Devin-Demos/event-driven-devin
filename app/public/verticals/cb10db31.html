@@ -111,8 +111,8 @@
       <div class="head-row">
         <a class="logo" href="#/"><b>UNION</b><span>HOME</span><span class="m">MORTGAGE</span></a>
         <nav class="main">
-          <a data-goal="buy">BUY A HOME</a>
-          <a data-goal="refinance">REFINANCE</a>
+          <a href="#/apply" data-goal="buy">BUY A HOME</a>
+          <a href="#/apply" data-goal="refinance">REFINANCE</a>
           <a>FIND A LOAN OFFICER</a>
           <a class="caret">PRODUCTS</a>
           <a class="caret">RESOURCES</a>
@@ -125,14 +125,14 @@
       <div>
         <h1>Don't Stress Out About a Down Payment</h1>
         <p>Our Union Home Mortgage 1% Down Payment Program is designed to get first-time homebuyers into a home. You put as little as 1% down and Union Home will kick-in another 2%.<sup>&dagger;</sup> Start your home ownership journey today!</p>
-        <a class="outline-btn" id="learn-more" data-goal="buy">LEARN MORE</a>
+        <a href="#/apply" class="outline-btn" id="learn-more" data-goal="buy">LEARN MORE</a>
       </div>
       <div class="hero-img"><img src="/verticals/assets/cb10db31/hero-first-time-buyer.jpg" alt="Smiling first-time homebuyer sitting on a purple velvet sofa"></div>
     </section>
     <section class="cards">
-      <div class="card buy"><h3><svg><use href="#i-house"/></svg>BUY A HOME</h3><a class="go" id="cta-buy" data-goal="buy">GET STARTED</a></div>
-      <div class="card refi"><h3><svg><use href="#i-trend"/></svg>REFINANCE</h3><a class="go" data-goal="refinance">SAVE MONEY</a></div>
-      <div class="card equity"><h3><svg><use href="#i-moneybag"/></svg>HOME EQUITY</h3><a class="go" data-goal="cash-out">GET CASH</a></div>
+      <div class="card buy"><h3><svg><use href="#i-house"/></svg>BUY A HOME</h3><a href="#/apply" class="go" id="cta-buy" data-goal="buy">GET STARTED</a></div>
+      <div class="card refi"><h3><svg><use href="#i-trend"/></svg>REFINANCE</h3><a href="#/apply" class="go" data-goal="refinance">SAVE MONEY</a></div>
+      <div class="card equity"><h3><svg><use href="#i-moneybag"/></svg>HOME EQUITY</h3><a href="#/apply" class="go" data-goal="cash-out">GET CASH</a></div>
     </section>
     <p class="disclaimer">&dagger; Program availability, terms and eligibility are illustrative for this demonstration. Not a commitment to lend. Equal Housing Opportunity.</p>
     <footer class="site">&copy; Union Home Mortgage Corp. &middot; Demo replica for illustration only</footer>
@@ -256,7 +256,7 @@
             }).join('') + '</select>';
           }
           if (q.type === 'contact') {
-            if (page.programs && page.programs.eligible.length) {
+            if (page.programs && page.programs.eligible.length && app.answers.propertyType) {
               html = html.replace('<div class="q">', '<div class="q"><div class="eligible"><b>Good news!</b> Based on your answers you may qualify for: ' + esc(page.programs.eligible.join(', ')) + '.</div>');
             }
             html += q.fields.map(function (f) {
@@ -292,9 +292,11 @@
         var contact = {};
         ['firstName', 'lastName', 'email', 'phone'].forEach(function (k) { contact[k] = el('f-' + k).value; });
         el('submit-btn').disabled = true;
+        var seq = app.loadSeq;
         fetch('/api/' + slug + '/application/submit', { method: 'POST', headers: headers(), body: JSON.stringify({ answers: app.answers, contact: contact }) })
           .then(function (res) { return res.json(); })
           .then(function (data) {
+            if (seq !== app.loadSeq) return;
             if (!data.success) { el('submit-err').textContent = data.error; el('submit-btn').disabled = false; return; }
             renderStepper(TOTAL + 1);
             el('back-btn').classList.add('hidden');
@@ -302,7 +304,7 @@
               + '<h2>Thanks, ' + esc(data.firstName) + '!</h2><p>A Union Home Mortgage loan officer will reach out shortly to start your home ownership journey.</p>'
               + '<p>Reference <b>' + esc(data.referenceId) + '</b></p><a class="outline-btn" href="#/">BACK TO HOME</a></div>';
           })
-          .catch(function () { el('submit-err').textContent = 'Something went wrong. Please try again.'; el('submit-btn').disabled = false; });
+          .catch(function () { if (seq !== app.loadSeq) return; el('submit-err').textContent = 'Something went wrong. Please try again.'; el('submit-btn').disabled = false; });
       }
 
       function startApplication(goal) {
