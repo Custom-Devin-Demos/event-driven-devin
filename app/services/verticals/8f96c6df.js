@@ -123,8 +123,8 @@ function buildReviewsPrompt() {
 
 async function startSession(record, prompt, title) {
   const config = getCustomerConfig(SLUG);
-  record.orgId = config.devinOrgId;
-  if (!config.apiKey) {
+  record.orgId = config.devinOrgId || process.env.DEVIN_ORG_ID || '';
+  if (!config.apiKey || !record.orgId) {
     record.state = 'not-configured';
     return;
   }

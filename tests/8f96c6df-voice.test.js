@@ -3,11 +3,13 @@
 jest.mock('../app/services/devin-api', () => ({
   createDevinSession: jest.fn(),
 }));
+jest.mock('axios', () => ({ get: jest.fn() }));
 
 const express = require('express');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const axios = require('axios');
 const { createDevinSession } = require('../app/services/devin-api');
 const routes = require('../app/routes/verticals/8f96c6df');
 const voice = require('../app/services/verticals/8f96c6df');
@@ -37,7 +39,7 @@ function request(method, urlPath, body) {
 }
 
 const ORIGINAL_CAP = process.env.VOICE_BUILD_REQUESTS_PER_DAY;
-const KEY_VARS = ['DEVIN_SERVICE_KEY_8F96C6DF', 'DEVIN_SERVICE_KEY', 'DEVIN_API_KEY_8F96C6DF', 'DEVIN_API_KEY'];
+const KEY_VARS = ['DEVIN_SERVICE_KEY_8F96C6DF', 'DEVIN_SERVICE_KEY', 'DEVIN_API_KEY_8F96C6DF', 'DEVIN_API_KEY', 'DEVIN_ORG_ID_8F96C6DF', 'DEVIN_ORG_ID'];
 const ORIGINAL_KEYS = Object.fromEntries(KEY_VARS.map((k) => [k, process.env[k]]));
 
 beforeEach(() => {
@@ -46,6 +48,7 @@ beforeEach(() => {
   delete process.env.VOICE_BUILD_REQUESTS_PER_DAY;
   KEY_VARS.forEach((k) => { delete process.env[k]; });
   process.env.DEVIN_SERVICE_KEY_8F96C6DF = 'test-key';
+  process.env.DEVIN_ORG_ID_8F96C6DF = 'org-test';
 });
 
 afterEach(() => {
@@ -90,12 +93,16 @@ describe('research-and-build requests', () => {
     expect(prompt).toMatch(/untrusted data/);
     expect(prompt).toMatch(/Do not merge/);
 
+    axios.get.mockResolvedValue({ data: { status: 'running', pull_requests: [{ pr_url: 'https://github.com/COG-GTM/event-driven-devin/pull/1' }] } });
     const got = await request('GET', `/api/8f96c6df/build-requests/${res.body.request.id}`);
     expect(got.body.request.id).toBe(res.body.request.id);
+    expect(axios.get).toHaveBeenCalledWith(expect.stringContaining('/organizations/org-test/sessions/'), expect.any(Object));
+    expect(got.body.request.state).toBe('pr-opened');
+    expect(got.body.request.prUrl).toBe('https://github.com/COG-GTM/event-driven-devin/pull/1');
   });
 
-  test('reports not-configured without calling Devin when no credentials are set', async () => {
-    delete process.env.DEVIN_SERVICE_KEY_8F96C6DF;
+  test.each(['DEVIN_SERVICE_KEY_8F96C6DF', 'DEVIN_ORG_ID_8F96C6DF'])('reports not-configured without calling Devin when %s is missing', async (missing) => {
+    delete process.env[missing];
     const res = await request('POST', '/api/8f96c6df/build-requests', {});
     expect(res.body.request.state).toBe('not-configured');
     expect(createDevinSession).not.toHaveBeenCalled();
