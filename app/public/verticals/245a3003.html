@@ -416,6 +416,13 @@ function toggleTheme() {
   toast(t(APP_CONFIG.theme === 'dark' ? 'themeDark' : 'themeLight'));
 }
 
+window.addEventListener('storage', (e) => {
+  if (e.key !== THEME_KEY || !THEMES[e.newValue] || THEMES[params.get('theme')] || !document.getElementById('screen')) return;
+  APP_CONFIG.theme = e.newValue;
+  applyTheme();
+  render();
+});
+
 function applyTheme() {
   const theme = THEMES[APP_CONFIG.theme] || THEMES.light;
   document.documentElement.dataset.theme = APP_CONFIG.theme;
