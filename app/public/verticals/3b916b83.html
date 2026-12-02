@@ -35,7 +35,10 @@
     a { color: var(--link); text-decoration: none; }
 
     .app { display: grid; grid-template-columns: 46px 197px minmax(0, 1fr) 224px 10px 32px; grid-template-rows: 48px minmax(0, 1fr); height: 100vh; min-height: 640px; }
-    .app.steps-collapsed { grid-template-columns: 46px 0 minmax(0, 1fr) 224px 10px 32px; }
+    .app.steps-collapsed { grid-template-columns: 46px 28px minmax(0, 1fr) 224px 10px 32px; }
+    .app.steps-collapsed .steps .sh { padding: 0; justify-content: center; font-size: 0; }
+    .app.steps-collapsed .steps .sh > svg, .app.steps-collapsed .steps .grow, .app.steps-collapsed .steps ul { display: none; }
+    .app.steps-collapsed #collapseSteps svg { transform: scaleX(-1); }
 
     /* Left rail */
     .rail { grid-row: 1 / 3; grid-column: 1; background: var(--rail); display: flex; flex-direction: column; align-items: center; }
@@ -405,7 +408,10 @@
 <script>
   (function () {
     var app = document.getElementById('app');
-    document.getElementById('collapseSteps').addEventListener('click', function () { app.classList.toggle('steps-collapsed'); });
+    document.getElementById('collapseSteps').addEventListener('click', function () {
+      var collapsed = app.classList.toggle('steps-collapsed');
+      this.setAttribute('aria-label', collapsed ? 'Expand steps' : 'Collapse steps');
+    });
     var rev = document.getElementById('installedRev');
     rev.addEventListener('change', function () { rev.classList.toggle('ph', !rev.value); });
     document.querySelectorAll('.yn').forEach(function (g) {
