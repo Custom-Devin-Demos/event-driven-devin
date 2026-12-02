@@ -458,7 +458,7 @@
             <input type="number" id="amount" aria-label="Price in USD" step="0.01" min="0.01" value="4184.40" readonly>
           </div>
           <div class="foot">
-            <span class="timer" id="orderTimer" role="timer" aria-live="off">Confirming &middot; <span id="orderTimerValue">0.0s</span></span>
+            <span class="timer" id="orderTimer" role="timer" aria-live="off"><span id="orderTimerLabel">Confirming</span> &middot; <span id="orderTimerValue">0.0s</span></span>
             <button type="submit" id="submitBtn" class="btn primary">Complete purchase</button>
           </div>
         </div>
@@ -492,6 +492,7 @@
     const amountInput = document.getElementById('amount');
     const timer = document.getElementById('orderTimer');
     const timerValue = document.getElementById('orderTimerValue');
+    const timerLabel = document.getElementById('orderTimerLabel');
     const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     let timerHandle = null;
     let pending = false;
@@ -533,15 +534,17 @@
     function startTimer() {
       const started = performance.now();
       timer.className = 'timer on';
+      timerLabel.textContent = 'Confirming';
       timerValue.textContent = '0.0s';
       timerHandle = setInterval(() => {
         timerValue.textContent = `${((performance.now() - started) / 1000).toFixed(1)}s`;
       }, 100);
       return started;
     }
-    function stopTimer(started) {
+    function stopTimer(started, label) {
       clearInterval(timerHandle);
       timerHandle = null;
+      timerLabel.textContent = label;
       timerValue.textContent = `${((performance.now() - started) / 1000).toFixed(1)}s`;
     }
 
@@ -588,7 +591,7 @@
           ? "Purchase failed. We couldn't complete your purchase right now. Nothing was charged. Please try again in a few minutes."
           : "We couldn't confirm your purchase. Check your wallet activity before trying again, so you don't buy twice.";
       } finally {
-        stopTimer(started);
+        stopTimer(started, result.classList.contains('success') ? 'Confirmed' : result.classList.contains('error') ? 'Failed' : 'Unconfirmed');
         pending = false;
         button.disabled = false;
         wallet.disabled = false;
