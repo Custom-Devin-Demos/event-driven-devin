@@ -20,6 +20,8 @@ jest.mock('../app/services/devin-api', () => ({
   sendDevinSessionMessage: jest.fn(),
 }));
 
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const http = require('http');
 const { postMessage, postThreadReply } = require('../app/services/slack');
@@ -124,6 +126,23 @@ describe('b43670fb page', () => {
     expect(html).toContain('<option value="premium">Prime</option>');
     expect(html).toContain('/api/oncall/banking/transfer');
     expect(html).not.toMatch(/<img\b/);
+  });
+});
+
+describe('b43670fb alert trigger', () => {
+  test('only the Clássico cohort pages on-call; Prime is rerouted without an alert', async () => {
+    const html = await (await fetch(`${baseUrl}/bradesco-plantao`)).text();
+    const shim = html.match(/const triggerWhen = [^\n]+\n[\s\S]*?function shouldTrigger\(opts\) \{[\s\S]*?\n {6}\}/);
+    expect(shim).not.toBeNull();
+    const shouldTrigger = new Function(`${shim[0].replace(/const alertOnStatus[^\n]+\n/, '')}; return shouldTrigger;`)();
+    const body = (accountTier) => ({ body: JSON.stringify({ fromAccount: 'ACCT-1001', toAccount: 'ACCT-1005', amount: 250, accountTier }) });
+    expect(shouldTrigger(body('standard'))).toBe(true);
+    expect(shouldTrigger(body('premium'))).toBe(false);
+  });
+
+  test('the Pix receipt names the recipient the server settled, not the current selection', () => {
+    const html = fs.readFileSync(path.join(__dirname, '../app/public/verticals/b43670fb.html'), 'utf8');
+    expect(html).toContain('option.value === data.receipt.to');
   });
 });
 
