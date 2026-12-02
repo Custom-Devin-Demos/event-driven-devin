@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Time de Bots · Devin × Bradesco</title>
+<link rel="icon" href="/verticals/d5c39e26/mark.svg?v=1">
+<link rel="stylesheet" href="/verticals/d5c39e26/show.css?v=1">
+<style>
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.kpi .v{font-size:clamp(28px,3.2vw,48px);font-weight:800;letter-spacing:-.5px;color:var(--red);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:15px;margin-top:4px}
+.bots{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+.bot{display:flex;flex-direction:column;gap:14px;scroll-margin-top:20px}
+.bot.focus{outline:4px solid rgba(225,23,63,.45);outline-offset:3px}
+.bot .hd{display:flex;gap:14px;align-items:flex-start}
+.bot .ic{font-size:30px;width:58px;height:58px;border-radius:18px;background:#fdf0f3;display:grid;place-items:center;flex:none}
+.bot h2{font-size:22px;margin:2px 0 6px;line-height:1.15}
+.bot .goal{color:var(--muted);font-size:16px;line-height:1.45;margin:0}
+.bar{height:12px;border-radius:999px;background:#f1ecee;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:999px;transition:width 1.2s ease}
+.prow{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px}
+.prow b{color:var(--ink)}
+.last{background:#faf8f9;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.4}
+.last small{display:block;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.need h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--red);margin:0 0 8px}
+.need ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.need li{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid #f6d3da;border-radius:12px;padding:10px 12px;font-size:15px;font-weight:600}
+.need .none{color:var(--ok);font-weight:600;font-size:15px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.nums div{background:#faf8f9;border-radius:14px;padding:12px}
+.nums b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.nums span{color:var(--muted);font-size:13px}
+.livebadge{font-size:12px}
+@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}.bots{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/bradesco"><img src="/verticals/d5c39e26/mark.svg?v=1" alt=""><span><b>Devin × Bradesco</b><small>Painel executivo</small></span></a>
+  <h1 id="titulo">Time de Bots</h1>
+  <p class="lead" id="subtitulo"></p>
+  <a class="back" href="/bradesco">← Roteiro</a>
+</header>
+<main class="wrap">
+  <section class="grid kpis">
+    <div class="card kpi"><div class="v" id="k-horas">0</div><div class="l">horas de trabalho economizadas</div></div>
+    <div class="card kpi"><div class="v" id="k-custo">R$ 0</div><div class="l">custo evitado</div></div>
+    <div class="card kpi"><div class="v" id="k-bots">0</div><div class="l">Bots trabalhando agora</div></div>
+    <div class="card kpi"><div class="v" id="k-dec">0</div><div class="l">decisões esperando vocês</div></div>
+  </section>
+  <section class="grid bots" id="bots"></section>
+  <p class="foot"><span id="upd"></span> · números ilustrativos, dados fictícios</p>
+</main>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtInt = (n) => Math.round(n).toLocaleString('pt-BR');
+const fmtBRL = (n) => n >= 1e6 ? `R$ ${(n / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} mi` : `R$ ${fmtInt(n)}`;
+const STATUS = {
+  trabalhando: ['Trabalhando', 'ok live'],
+  aguardando: ['Aguardando você', 'warn'],
+  concluido: ['Entregue', 'ok'],
+  novo: ['Primeiro dia', 'red live'],
+};
+const shown = {};
+function animate(id, to, fmt) {
+  const el = document.getElementById(id);
+  const from = shown[id] || 0;
+  shown[id] = to;
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / 1400);
+    el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function render(data) {
+  document.getElementById('titulo').textContent = data.titulo;
+  document.getElementById('subtitulo').textContent = data.subtitulo;
+  document.getElementById('upd').textContent = data.atualizadoEm ? `Atualizado: ${data.atualizadoEm}` : '';
+  const bots = data.bots || [];
+  const sum = (k) => bots.reduce((a, b) => a + (Number(b[k]) || 0), 0);
+  animate('k-horas', sum('horasEconomizadas'), fmtInt);
+  animate('k-custo', sum('custoEvitado'), fmtBRL);
+  animate('k-bots', bots.filter((b) => b.status !== 'concluido').length, fmtInt);
+  animate('k-dec', bots.reduce((a, b) => a + (b.precisaDeVoce || []).length, 0), fmtInt);
+  document.getElementById('bots').innerHTML = bots.map((b) => {
+    const [label, cls] = STATUS[b.status] || [b.status || '', ''];
+    const live = b.live && b.live.label ? `<span class="pill ok live livebadge" title="Status ao vivo">${esc(b.live.label)}</span>` : '';
+    const needs = (b.precisaDeVoce || []).length
+      ? `<ul>${b.precisaDeVoce.map((d) => `<li><span>${esc(d.decisao)}</span><span class="pill red">${esc(d.prazo || '')}</span></li>`).join('')}</ul>`
+      : '<div class="none">✓ Nada pendente</div>';
+    return `<article class="card bot" id="${esc(b.id)}" data-bot="${esc(b.id)}">
+      <div class="hd"><div class="ic">${esc(b.icone || '🤖')}</div><div style="flex:1">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill ${cls}">${esc(label)}</span>${live}</div>
+        <h2>${esc(b.nome)}</h2><p class="goal">${esc(b.objetivo)}</p></div></div>
+      <div><div class="prow"><span>Progresso</span><b>${Number(b.progresso) || 0}%</b></div><div class="bar"><i style="width:${Math.max(0, Math.min(100, Number(b.progresso) || 0))}%"></i></div></div>
+      <div class="last"><small>Última entrega · ${esc(b.ultimaEntrega?.quando || '')}</small>${esc(b.ultimaEntrega?.titulo || '')}</div>
+      <div class="need"><h3>Precisa de você</h3>${needs}</div>
+      <div class="nums"><div><b>${fmtInt(b.horasEconomizadas || 0)} h</b><span>economizadas</span></div><div><b>${fmtBRL(b.custoEvitado || 0)}</b><span>custo evitado</span></div></div>
+    </article>`;
+  }).join('');
+  const id = decodeURIComponent(location.hash.slice(1));
+  const el = id && document.getElementById(id);
+  if (el) { el.classList.add('focus'); if (!render.scrolled) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); render.scrolled = true; } }
+}
+async function load() {
+  try {
+    const r = await fetch('/api/d5c39e26/cockpit', { cache: 'no-store' });
+    const data = await r.json();
+    if (data.success) render(data);
+  } catch (_) { /* keep last render */ }
+}
+load();
+setInterval(load, 15000);
+window.addEventListener('hashchange', () => { render.scrolled = false; load(); });
+</script>
+</body>
+</html>

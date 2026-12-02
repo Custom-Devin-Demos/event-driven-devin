@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>O filme · Devin × Bradesco</title>
+<link rel="icon" href="/verticals/d5c39e26/mark.svg?v=1">
+<link rel="stylesheet" href="/verticals/d5c39e26/show.css?v=1">
+<style>
+.player{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#14060a;box-shadow:0 18px 50px rgba(80,10,30,.25)}
+.player video{width:100%;height:100%;display:block;background:#000}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:24px;background:radial-gradient(circle at 30% 20%,rgba(225,23,63,.55),transparent 60%),linear-gradient(135deg,#3a0712,#14060a)}
+.ph .play{width:96px;height:96px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 10px 30px rgba(225,23,63,.5)}
+.ph .play::before{content:"";border-left:30px solid #fff;border-top:18px solid transparent;border-bottom:18px solid transparent;margin-left:8px}
+.ph h2{margin:0;font-size:clamp(22px,3vw,40px)}
+.ph p{margin:0;opacity:.8;font-size:clamp(14px,1.4vw,18px)}
+.names{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));margin-top:24px}
+.nm{display:flex;gap:12px;align-items:flex-start}
+.nm .av{width:42px;height:42px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.nm b{display:block;font-size:17px}
+.nm span{color:var(--muted);font-size:14px;line-height:1.35}
+.nm em{display:block;font-style:normal;color:var(--red);font-size:12px;font-weight:700;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/bradesco"><img src="/verticals/d5c39e26/mark.svg?v=1" alt=""><span><b>Devin × Bradesco</b><small>Momento 7</small></span></a>
+  <h1 id="titulo">O filme</h1>
+  <p class="lead">Sessenta segundos com tudo o que construímos juntos hoje.</p>
+  <a class="back" href="/bradesco">← Roteiro</a>
+</header>
+<main class="wrap">
+  <div class="player" id="player">
+    <video id="video" controls playsinline preload="metadata" hidden></video>
+    <div class="ph" id="ph"><div class="play"></div><h2>O filme chega em breve</h2><p>Produzido a partir dos momentos desta reunião</p></div>
+  </div>
+  <section class="grid names" id="names"></section>
+  <p class="foot">Ideias dos líderes · dados fictícios</p>
+</main>
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initials = (n) => n.split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('');
+(async () => {
+  try {
+    const f = await (await fetch('/api/d5c39e26/filme', { cache: 'no-store' })).json();
+    const filme = (f && f.filme) || {};
+    if (filme.titulo) document.getElementById('titulo').textContent = filme.titulo;
+    const src = new URLSearchParams(location.search).get('src') || filme.videoUrl;
+    if (src && /^(https:\/\/|\/)/.test(src)) {
+      const v = document.getElementById('video');
+      v.src = src;
+      if (filme.poster) v.poster = filme.poster;
+      v.hidden = false;
+      document.getElementById('ph').hidden = true;
+    }
+  } catch (_) { /* placeholder stays */ }
+  try {
+    const d = await (await fetch('/api/d5c39e26/ideias', { cache: 'no-store' })).json();
+    document.getElementById('names').innerHTML = (d.leaders || []).map((l) => `<div class="card nm"><div class="av">${esc(initials(l.name))}</div><div><b>${esc(l.name)}</b><span>${esc(l.state === 'ensaio' ? l.rehearsalIdea : l.idea)}</span><em>${l.live ? 'Construído ao vivo' : esc(l.role)}</em></div></div>`).join('');
+  } catch (_) { /* names unavailable */ }
+})();
+</script>
+</body>
+</html>
