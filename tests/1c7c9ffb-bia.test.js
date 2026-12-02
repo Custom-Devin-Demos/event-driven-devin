@@ -100,6 +100,20 @@ describe('BIA chat skills', () => {
     expect(bia.answer('pix de 10000 para ana', NOW).card).toBeUndefined();
   });
 
+  test('negative Pix amounts are not turned positive', () => {
+    expect(bia.answer('Pix de R$ -50 para a Ana', NOW).card.type).not.toBe('pix-confirm');
+  });
+
+  test('explicit skill keywords win over generic ones', () => {
+    expect(bia.matchIntent('Qual a tarifa do Pix?')).toBe('tarifas');
+    expect(bia.matchIntent('Últimas compras no cartão')).toBe('lancamentos');
+  });
+
+  test('a card bill payment keeps its amount when its cycle leaves the window', () => {
+    const pay = (today) => bia.buildTransactions(today).find((t) => t.id === '20261105-fatura').amountCents;
+    expect(pay('2027-01-02')).toBe(pay('2026-12-02'));
+  });
+
   test('confirming a Pix returns a simulated receipt and validates input', async () => {
     const ok = await request('POST', '/api/1c7c9ffb/pix', { contactId: 'joana', amount: 25 });
     expect(ok.status).toBe(200);
@@ -130,6 +144,7 @@ describe('Ensinar uma nova habilidade', () => {
     const res = await request('POST', '/api/1c7c9ffb/skill-requests', { request: 'Responder quanto o cliente gastou com Uber este mês', name: 'Apresentador' });
     expect(res.status).toBe(200);
     expect(res.body.request).toMatchObject({ state: 'working', sessionUrl: 'https://app.devin.ai/sessions/bia1' });
+    expect(res.body.request.name).toBeUndefined();
     const [prompt, opts] = createDevinSession.mock.calls[0];
     expect(prompt).toContain('> Responder quanto o cliente gastou com Uber este mês');
     expect(prompt).toContain('app/public/verticals/1c7c9ffb.html');

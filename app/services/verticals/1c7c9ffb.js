@@ -160,7 +160,10 @@ function buildTransactions(today = todayIso()) {
     if (p.d !== CUSTOMER.card.dueDay) continue;
     const prev = new Date(utc(p.y, p.m - 1, 1));
     const { start, end } = cycleBounds(prev.getUTCFullYear(), prev.getUTCMonth() + 1);
-    const due = all.filter((t) => t.method === 'credito' && inCycle(t.date, start, end)).reduce((s, t) => s - t.amountCents, 0);
+    let due = 0;
+    for (let c = Date.parse(`${start}T00:00:00Z`); c <= Date.parse(`${end}T00:00:00Z`); c += DAY_MS) {
+      for (const t of dayTransactions(isoFromUtc(c))) if (t.method === 'credito') due -= t.amountCents;
+    }
     if (due > 0) all.push({ id: `${iso.replace(/-/g, '')}-fatura`, date: iso, description: `Pagamento fatura cartão final ${CUSTOMER.card.last4}`, merchant: 'Fatura do cartão', category: 'Cartão de crédito', method: 'debito', amountCents: -due });
   }
   return all.sort((a, b) => (a.date === b.date ? b.id.localeCompare(a.id) : b.date.localeCompare(a.date)));
@@ -224,9 +227,9 @@ function normalize(text) {
 const SUGGESTIONS = ['Qual é o meu saldo?', 'Últimos lançamentos', 'Fatura do cartão', 'Fazer um Pix', 'Tarifas'];
 
 function parseAmountCents(text) {
-  const m = String(text).match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/);
-  if (!m) return null;
-  const raw = m[1];
+  const m = String(text).match(/(-\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/);
+  if (!m || m[1]) return null;
+  const raw = m[2];
   let value;
   if (raw.includes(',')) value = Number(raw.replace(/\./g, '').replace(',', '.'));
   else if (/^\d{1,3}(\.\d{3})+$/.test(raw)) value = Number(raw.replace(/\./g, ''));
@@ -242,10 +245,10 @@ const INTENTS = [
   { id: 'saudacao', test: (n) => /^(oi|ola|bom dia|boa tarde|boa noite|e ai|hey)\b/.test(n) && n.split(' ').length <= 4 },
   { id: 'ajuda', test: (n) => /\b(ajuda|o que voce (sabe|faz|pode)|habilidades|menu)\b/.test(n) },
   { id: 'gastos', test: (n) => /\b(quanto|total|soma|somar|resumo)\b.*\b(gastei|gasto|gastos|gastamos|paguei|despesas?)\b/.test(n) || /\b(gastos?|despesas?)\s+(com|de|no|na|em)\b/.test(n) || /\bgastei\b/.test(n) },
-  { id: 'pix', test: (n) => /\b(pix|transferir|transferencia|enviar|mandar)\b/.test(n) },
   { id: 'tarifas', test: (n) => /\b(tarifas?|cesta|pacote|taxas?)\b/.test(n) },
-  { id: 'fatura', test: (n) => /\b(fatura|cartao|limite)\b/.test(n) },
+  { id: 'pix', test: (n) => /\b(pix|transferir|transferencia|enviar|mandar)\b/.test(n) },
   { id: 'lancamentos', test: (n) => /\b(lancamentos?|extrato|movimentac(ao|oes)|ultimas compras|ultimos)\b/.test(n) },
+  { id: 'fatura', test: (n) => /\b(fatura|cartao|limite)\b/.test(n) },
   { id: 'saldo', test: (n) => /\b(saldo|quanto (eu )?tenho|dinheiro na conta)\b/.test(n) },
 ];
 
@@ -413,7 +416,7 @@ function buildSkillPrompt(request, name) {
 
 function publicRequest(r) {
   return {
-    id: r.id, request: r.request, name: r.name, createdAt: new Date(r.createdAt).toISOString(),
+    id: r.id, request: r.request, createdAt: new Date(r.createdAt).toISOString(),
     state: r.state, devinStatus: r.devinStatus || null, sessionUrl: r.sessionUrl, prUrl: r.prUrl || null,
   };
 }
@@ -443,7 +446,7 @@ async function createSkillRequest({ request, name, devinUserId, devinOrgId } = {
       repos: [REPO],
     });
     if (!session) {
-      record.state = 'not-configured';
+      record.state = config.apiKey ? 'failed' : 'not-configured';
     } else {
       record.sessionId = session.sessionId;
       record.sessionUrl = session.url;
@@ -468,7 +471,9 @@ function findPrUrl(data) {
 }
 
 async function refreshRequest(record) {
-  if (!record.sessionId || record.prUrl) return;
+  if (!record.sessionId || record.prUrl || record.state === 'finished') return;
+  if (record.checkedAt && Date.now() - record.checkedAt < 5000) return;
+  record.checkedAt = Date.now();
   const config = getCustomerConfig(SLUG);
   const orgId = record.orgId || config.devinOrgId || process.env.DEVIN_ORG_ID;
   if (!config.apiKey || !orgId) return;

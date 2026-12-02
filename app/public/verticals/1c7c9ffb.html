@@ -210,14 +210,14 @@ function watch(id) {
   timers[id] = setInterval(async () => {
     const r = await fetch(`${API}/skill-requests/${encodeURIComponent(id)}`); if (!r.ok) return;
     const { request } = await r.json(); upsertReq(request);
-    if (request.state !== 'working') { clearInterval(timers[id]); delete timers[id]; if (request.prUrl) toast('O Devin abriu o pull request com a nova habilidade'); }
+    if (!['queued', 'working'].includes(request.state)) { clearInterval(timers[id]); delete timers[id]; if (request.prUrl) toast('O Devin abriu o pull request com a nova habilidade'); }
   }, 10000);
 }
 async function loadRequests() {
   const d = await (await fetch(`${API}/skill-requests`)).json();
   $('#capInfo').textContent = `${d.usedToday}/${d.cap} hoje`;
   $('#reqList').innerHTML = d.requests.map(reqHtml).join('');
-  d.requests.forEach((q) => { if (q.state === 'working') watch(q.id); });
+  d.requests.forEach((q) => { if (['queued', 'working'].includes(q.state)) watch(q.id); });
 }
 $('#teachGo').addEventListener('click', async () => {
   const btn = $('#teachGo'); const label = btn.querySelector('span'); const text = $('#teachText').value.trim() || $('#teachText').placeholder.replace(/^Ex\.:\s*/, '');
