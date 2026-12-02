@@ -127,8 +127,8 @@ describe('Brain Co. Mission Control on-call skin', () => {
   test('alert card is metric-shaped and leaves the session to the channel responder', async () => {
     const skin = getOncallSkin(SLUG);
     expect(skin.devinSession.auto).toBeUndefined();
-    expect(skin.devinSession.promptAppendix).toContain('BEFORE on a local run');
-    expect(skin.devinSession.promptAppendix).toContain('Never open or submit the live page');
+    expect(skin.devinSession.promptAppendix).toContain('Do not send test traffic to production');
+    expect(skin.devinSession.promptAppendix).not.toMatch(/demo|audience|devindemos/i);
     expect(skin.devinSession.promptAppendix).toMatch(/Do not merge or deploy/);
     const response = await postOncallAlert('casedecisions', { skin, runRef: 'brainco-test' });
     expect(response.ok).toBe(true);
