@@ -159,6 +159,13 @@
   .btn-icon svg { width: 18px; height: 18px; }
   .btn + .btn { margin-top: 8px; }
   .actions-bottom { padding: 16px; }
+  .pix-timing { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .pix-timing .chip { min-height: 44px; }
+  .pix-schedule-date[aria-invalid="true"] { border-color: var(--brand-text); outline: 1px solid var(--brand-text); }
+  .pix-scheduled-item + .pix-scheduled-item { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+  .pix-scheduled-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pix-scheduled-date { font-size: 17px; font-weight: 700; }
+  .pix-scheduled-badge { color: var(--brand-text); background: var(--brand-soft); border-radius: 999px; padding: 4px 8px; font-size: 11px; font-weight: 600; }
 
   .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px; }
   .kv + .kv { border-top: 1px solid var(--line); }
@@ -281,6 +288,11 @@ const TEXTS = {
     pixTitle: 'Área Pix', pixSub: 'Transferências instantâneas, 24 horas por dia',
     pixSend: 'Enviar Pix', pixSendSub: 'Com chave ou contato', pixReceive: 'Receber', pixReceiveSub: 'QR Code e chave',
     pixCopyPaste: 'Pix Copia e Cola', pixCopyPasteSub: 'Cole o código', pixReceipts: 'Comprovantes', pixReceiptsSub: 'Pix enviados e recebidos',
+    schedulePix: 'Agendar', scheduledPix: 'Agendados', scheduledPixSub: 'Consulte seus Pix futuros', scheduleTitle: 'Agendar Pix',
+    scheduleDate: 'Data do Pix', scheduleHint: 'Escolha uma data a partir de amanhã.', scheduleInvalid: 'Esta data já passou. Escolha uma data a partir de amanhã.',
+    scheduleToday: 'Agendamentos começam a partir de amanhã. Para pagar hoje, escolha Agora.', scheduledBadge: 'Agendado',
+    scheduleConfirm: 'Confirmar agendamento', scheduleSuccess: 'Pix agendado para {date}', scheduleEmpty: 'Você ainda não tem Pix agendados.',
+    scheduleNotice: 'O valor não será debitado agora. Mantenha saldo disponível na data escolhida.', scheduleDemo: 'Demonstração com dados fictícios. Os agendamentos ficam nesta sessão; nenhum Pix será realizado.',
     myKeys: 'Minhas chaves', pixLimit: 'Limite Pix diurno', pixLimitSub: 'R$ {used} usados de R$ {total}',
     sendTitle: 'Enviar Pix', whoTo: 'Para quem você quer enviar?', keyLabel: 'Chave Pix (CPF, celular, e-mail ou aleatória)',
     keyPlaceholder: 'Digite a chave', continue: 'Continuar', favorites: 'Favoritos',
@@ -333,6 +345,7 @@ const STATE = {
     { title: 'Livraria Página', sub: 'À vista', amount: -64.50 },
   ],
   receipts: [],
+  scheduledPix: [],
   draft: null,
   filter: 'all',
 };
@@ -735,6 +748,7 @@ const SCREENS = {
         <button class="pix-action" data-go="pix-receber"><span class="ic">${icon('qr')}</span><b>${esc(t('pixReceive'))}</b><span>${esc(t('pixReceiveSub'))}</span></button>
         <button class="pix-action" data-toast="soon"><span class="ic">${icon('paste')}</span><b>${esc(t('pixCopyPaste'))}</b><span>${esc(t('pixCopyPasteSub'))}</span></button>
         <button class="pix-action" data-go="comprovantes"><span class="ic">${icon('receipt')}</span><b>${esc(t('pixReceipts'))}</b><span>${esc(t('pixReceiptsSub'))}</span></button>
+        <button class="pix-action" data-go="pix-agendados"><span class="ic">${icon('receipt')}</span><b>${esc(t('scheduledPix'))}</b><span>${esc(t('scheduledPixSub'))}</span></button>
       </div></section>
       <section class="section"><div class="section-title">${esc(t('myKeys'))}</div>
         <div class="card" style="padding-top:4px;padding-bottom:4px">
@@ -774,18 +788,51 @@ const SCREENS = {
         </section>
         <div class="actions-bottom"><button class="btn btn-primary" data-action="amount-continue" ${!d.amount || over ? 'disabled' : ''}>${esc(t('continue'))}</button></div>`;
     }
+    if (d.scheduleMode && d.scheduleDate) d.scheduleError = t(pixScheduleDateError(d.scheduleDate) || amountBlock(d.amount) || '');
     return `${pageHead(t('review'), 'pix')}${steps}
       <section class="section"><div class="card">
         <div class="kv"><span>${esc(t('value'))}</span><b style="font-size:18px">${money(d.amount)}</b></div>
         <div class="kv"><span>${esc(t('to'))}</span><b>${esc(d.name)}</b></div>
         <div class="kv"><span>${esc(t('institution'))}</span><b>${esc(d.bank)}</b></div>
         <div class="kv"><span>${esc(t('key'))}</span><b>${esc(d.key)}</b></div>
-        <div class="kv"><span>${esc(t('when'))}</span><b>${esc(t('now'))}</b></div>
+        <div class="kv"><span>${esc(t('when'))}</span><b>${esc(t(d.scheduleMode ? 'schedulePix' : 'now'))}</b></div>
         <div class="kv"><span>${esc(t('from'))}</span><b>${esc(t('account', { agency: CUSTOMER.agency, account: CUSTOMER.account }))}</b></div>
       </div>
+      <div class="pix-timing" role="group" aria-label="${esc(t('when'))}">
+        <button class="chip ${!d.scheduleMode ? 'on' : ''}" data-action="pix-timing" data-mode="now" aria-pressed="${!d.scheduleMode}">${esc(t('now'))}</button>
+        <button class="chip ${d.scheduleMode ? 'on' : ''}" data-action="pix-timing" data-mode="schedule" aria-pressed="${!!d.scheduleMode}">${esc(t('schedulePix'))}</button>
+      </div>
+      ${d.scheduleMode ? `<label class="field" style="margin-top:16px"><span>${esc(t('scheduleDate'))}</span><input id="pix-schedule-date" class="pix-schedule-date" type="date" min="${nextPixDate()}" value="${esc(d.scheduleDate || '')}" aria-describedby="pix-schedule-hint pix-schedule-error" aria-invalid="${!!d.scheduleError}"></label>
+        <p id="pix-schedule-hint" class="hint">${esc(t('scheduleHint'))}</p>
+        <p id="pix-schedule-error" role="alert" class="hint" style="color:var(--brand-text)">${esc(d.scheduleError || '')}</p>
+        <p class="hint" style="margin-top:12px">${esc(t('scheduleNotice'))}</p>` : ''}
       <label class="field" style="margin-top:12px"><span>${esc(t('description'))}</span><input id="pix-msg" maxlength="140" placeholder="${esc(t('descPlaceholder'))}" value="${esc(d.message)}"></label>
       </section>
-      <div class="actions-bottom"><button class="btn btn-primary" data-action="confirm-pix" data-testid="confirm-pix">${esc(t('confirm'))}</button></div>`;
+      <div class="actions-bottom">${d.scheduleMode
+        ? `<button class="btn btn-primary" data-action="confirm-schedule" ${!validPixDate(d.scheduleDate || '') ? 'disabled' : ''}>${esc(t('scheduleConfirm'))}</button>`
+        : `<button class="btn btn-primary" data-action="confirm-pix" data-testid="confirm-pix">${esc(t('confirm'))}</button>`}</div>`;
+  },
+
+  'pix-agendado'() {
+    const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
+    const p = STATE.scheduledPix.find((item) => item.id === id);
+    if (!p) return SCREENS['pix-agendados']();
+    return `${pageHead(t('scheduleTitle'), 'pix')}
+      <section class="receipt-top" role="status" data-testid="pix-scheduled-success"><div class="receipt-check">${icon('check')}</div>
+        <h3>${esc(t('scheduleSuccess', { date: pixDateLabel(p.date).slice(0, 5) }))}</h3>
+        <div class="big">${money(p.amount)}</div><p>${esc(t('sentTo', { name: p.name }))}</p>
+      </section>
+      <section class="section"><div class="card"><div class="kv"><span>${esc(t('scheduleDate'))}</span><b>${pixDateLabel(p.date)}</b></div><p class="hint">${esc(t('scheduleNotice'))}</p></div></section>
+      <div class="actions-bottom"><button class="btn btn-primary" data-go="pix-agendados">${esc(t('scheduledPix'))}</button><button class="btn btn-ghost" data-go="pix">${esc(t('pixTitle'))}</button></div>`;
+  },
+
+  'pix-agendados'() {
+    const list = orderedScheduledPix();
+    return `${pageHead(t('scheduledPix'), 'pix')}
+      <section class="section" data-testid="scheduled-pix-list">${list.length ? `<div class="card">${list.map((p) => `
+        <div class="pix-scheduled-item"><div class="pix-scheduled-meta"><span class="pix-scheduled-date">${pixDateLabel(p.date)}</span><span class="pix-scheduled-badge">${esc(t('scheduledBadge'))}</span></div><div class="kv"><span>${esc(p.name)}</span><b>${money(p.amount)}</b></div></div>`).join('')}</div>` : `<div class="card empty">${esc(t('scheduleEmpty'))}</div>`}
+        <p class="hint" style="margin-top:12px">${esc(t('scheduleDemo'))}</p>
+      </section>`;
   },
 
   // Receipt shown after a Pix and from the Comprovantes list.
@@ -892,7 +939,7 @@ function tabFor(r) {
 }
 
 function render() {
-  route = (location.hash || '#inicio').slice(1);
+  route = (location.hash || '#inicio').slice(1).split('?')[0];
   if (!SCREENS[route]) route = 'inicio';
   const screen = document.getElementById('screen');
   screen.innerHTML = SCREENS[route]();
@@ -918,6 +965,52 @@ function parseAmount(s) {
     : raw.replace(/\.(?=.*\.)/g, '');
   const v = Math.round(parseFloat(clean) * 100) / 100;
   return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+// Date-only values use the device's local calendar, never UTC conversion.
+function nextPixDate(now = new Date()) {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}`;
+}
+
+function validPixDate(value, now = new Date()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day && value >= nextPixDate(now);
+}
+
+function pixScheduleDateError(value, now = new Date()) {
+  if (validPixDate(value, now)) return '';
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  if (value === today) return 'scheduleToday';
+  return value && value < today ? 'scheduleInvalid' : 'scheduleHint';
+}
+
+function pixDateLabel(value) {
+  return value.split('-').reverse().join('/');
+}
+
+function orderedScheduledPix() {
+  return [...STATE.scheduledPix].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function schedulePix() {
+  const d = STATE.draft;
+  if (!d || d.sending || d.step !== 3 || !Number.isFinite(d.amount) || d.amount <= 0 || !d.key || !d.name) return;
+  d.scheduleDate = document.getElementById('pix-schedule-date').value;
+  const msg = document.getElementById('pix-msg');
+  d.message = msg ? msg.value.trim() : d.message;
+  if (!d.scheduleDate) { d.scheduleError = ''; render(); return; }
+  const amountError = amountBlock(d.amount);
+  const dateError = pixScheduleDateError(d.scheduleDate);
+  d.scheduleError = dateError ? t(dateError) : amountError ? t(amountError) : '';
+  if (d.scheduleError) { render(); return; }
+  const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, '0')).join('');
+  const scheduled = { id, name: d.name, key: d.key, bank: d.bank, amount: d.amount, message: d.message, date: d.scheduleDate };
+  STATE.scheduledPix.push(scheduled);
+  STATE.draft = null;
+  go(`pix-agendado?id=${scheduled.id}`);
 }
 
 function sendPix() {
@@ -1005,6 +1098,17 @@ function onClick(e) {
     case 'quick-amount': d.amount = +el.dataset.v; render(); break;
     case 'amount-continue': if (d.amount && !amountBlock(d.amount)) { d.step = 3; render(); } break;
     case 'confirm-pix': sendPix(); break;
+    case 'pix-timing': {
+      if (!d || d.sending || d.step !== 3) break;
+      d.message = document.getElementById('pix-msg').value.trim();
+      d.scheduleMode = el.dataset.mode === 'schedule';
+      const scrollTop = document.getElementById('screen').scrollTop;
+      render();
+      document.getElementById('screen').scrollTop = scrollTop;
+      document.querySelector(`[data-action="pix-timing"][data-mode="${d.scheduleMode ? 'schedule' : 'now'}"]`).focus({ preventScroll: true });
+      break;
+    }
+    case 'confirm-schedule': schedulePix(); break;
     case 'open-receipt': STATE.openReceipt = el.dataset.id; go('comprovante'); break;
     case 'share-receipt': shareReceipt(el.dataset.id); break;
     case 'copy-key':
@@ -1017,6 +1121,15 @@ function onClick(e) {
 }
 
 function onInput(e) {
+  if (e.target.id === 'pix-schedule-date' && STATE.draft) {
+    const d = STATE.draft;
+    d.scheduleDate = e.target.value;
+    d.scheduleError = d.scheduleDate ? t(pixScheduleDateError(d.scheduleDate)) : '';
+    e.target.setAttribute('aria-invalid', String(!!d.scheduleError));
+    document.getElementById('pix-schedule-error').textContent = d.scheduleError;
+    const button = document.querySelector('[data-action="confirm-schedule"]');
+    if (button) button.disabled = !validPixDate(d.scheduleDate);
+  }
   if (e.target.id === 'pix-amount' && STATE.draft) {
     STATE.draft.amount = parseAmount(e.target.value);
     const btn = document.querySelector('[data-action="amount-continue"]');
