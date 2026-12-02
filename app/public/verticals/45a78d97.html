@@ -192,6 +192,7 @@
     .result-box { display: none; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-1); font-size: 14px; line-height: 21px; }
     .result-box.success { display: block; border-color: rgba(71, 187, 100, .5); }
     .result-box.notice { display: block; border-color: rgba(255, 170, 60, .5); }
+    .result-box.error { display: block; border-color: rgba(255, 82, 82, .6); color: #ff8a8a; }
 
     @media (max-width: 1023px) {
       .announce .sub, .announce .get span, .announce .qr { display: none; }
@@ -424,7 +425,7 @@
     <div class="inner">
       <header><h2 id="checkoutTitle">Checkout</h2></header>
       <button type="button" class="x" id="checkoutClose" aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
-      <form id="transferForm">
+      <form id="claimForm">
         <div class="col">
           <div class="line">
             <div class="what">
@@ -437,28 +438,27 @@
         </div>
         <div class="split"></div>
         <div class="col">
-          <div class="crumb"><span class="label">Payment method</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 6L20 12L14 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M19 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><label class="label cur" for="fromAccount">Select wallet</label></div>
+          <div class="crumb"><span class="label">Payment method</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 6L20 12L14 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M19 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><label class="label cur" for="walletSelect">Select wallet</label></div>
           <div class="wallet">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5V17C4 18.6569 5.34315 20 7 20H19C19.5523 20 20 19.5523 20 19V10C20 9.44772 19.5523 9 19 9H16M4 6.5C4 7.88071 5.11929 9 6.5 9H16M4 6.5C4 5.11929 5.11929 4 6.5 4H15.25C15.6642 4 16 4.33579 16 4.75V9" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="round"></path><path d="M15.5 15.375C15.9832 15.375 16.375 14.9832 16.375 14.5C16.375 14.0168 15.9832 13.625 15.5 13.625C15.0168 13.625 14.625 14.0168 14.625 14.5C14.625 14.9832 15.0168 15.375 15.5 15.375Z" fill="currentColor" stroke="currentColor" stroke-width="0.75"></path></svg>
-            <select id="fromAccount" required>
-              <option value="ACCT-1001" data-cur="ETH">0x7a3F&hellip;91C0 &middot; 6.412 ETH</option>
-              <option value="ACCT-1002" data-cur="ETH">0x51Be&hellip;0D2e &middot; 3.108 ETH</option>
+            <select id="walletSelect" required>
+              <option value="ACCT-1001">0x7a3F&hellip;91C0 &middot; 6.412 ETH</option>
+              <option value="ACCT-1002">0x51Be&hellip;0D2e &middot; 3.108 ETH</option>
             </select>
             <span class="chev-r"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 18L15.5 12L9.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
           </div>
           <div hidden>
-            <select id="toAccount" aria-label="Seller">
-              <option value="ACCT-EXT-001" selected>Seller &middot; GimmeGimmeG</option>
+            <select id="policyId" aria-label="Listing">
+              <option value="POL-5001" selected>Pudgy Penguin #591 &middot; 2.295 ETH</option>
             </select>
-            <select id="accountTier" aria-label="Order type">
-              <option value="premium">Listing</option>
-              <option value="standard" selected>Listing</option>
-              <option value="basic">Listing</option>
+            <select id="claimType" aria-label="Order type">
+              <option value="collision" selected>Buy now</option>
             </select>
+            <input type="text" id="description" aria-label="Item" value="Pudgy Penguin #591" readonly>
             <input type="number" id="amount" aria-label="Price in USD" step="0.01" min="0.01" value="4184.40" readonly>
           </div>
           <div class="foot">
-            <span class="timer" id="orderTimer" role="timer" aria-live="off">Confirming &middot; <span id="orderTimerValue">0.0s</span></span>
+            <span class="timer" id="orderTimer" role="timer" aria-live="off"><span id="orderTimerLabel">Confirming</span> &middot; <span id="orderTimerValue">0.0s</span></span>
             <button type="submit" id="submitBtn" class="btn primary">Complete purchase</button>
           </div>
         </div>
@@ -482,15 +482,17 @@
     const scrim = document.getElementById('checkoutScrim');
     const buyNowBtn = document.getElementById('buyNowBtn');
     const closeBtn = document.getElementById('checkoutClose');
-    const form = document.getElementById('transferForm');
+    const form = document.getElementById('claimForm');
     const button = document.getElementById('submitBtn');
     const result = document.getElementById('result');
-    const fromAccount = document.getElementById('fromAccount');
-    const toAccount = document.getElementById('toAccount');
-    const tierSelect = document.getElementById('accountTier');
+    const wallet = document.getElementById('walletSelect');
+    const policyId = document.getElementById('policyId');
+    const claimType = document.getElementById('claimType');
+    const description = document.getElementById('description');
     const amountInput = document.getElementById('amount');
     const timer = document.getElementById('orderTimer');
     const timerValue = document.getElementById('orderTimerValue');
+    const timerLabel = document.getElementById('orderTimerLabel');
     const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
     let timerHandle = null;
     let pending = false;
@@ -498,7 +500,7 @@
     function openSheet() {
       scrim.hidden = false;
       sheet.hidden = false;
-      fromAccount.focus();
+      wallet.focus();
     }
     function closeSheet() {
       if (pending) return;
@@ -532,15 +534,17 @@
     function startTimer() {
       const started = performance.now();
       timer.className = 'timer on';
+      timerLabel.textContent = 'Confirming';
       timerValue.textContent = '0.0s';
       timerHandle = setInterval(() => {
         timerValue.textContent = `${((performance.now() - started) / 1000).toFixed(1)}s`;
       }, 100);
       return started;
     }
-    function stopTimer(started) {
+    function stopTimer(started, label) {
       clearInterval(timerHandle);
       timerHandle = null;
+      timerLabel.textContent = label;
       timerValue.textContent = `${((performance.now() - started) / 1000).toFixed(1)}s`;
     }
 
@@ -557,19 +561,19 @@
       }
       pending = true;
       button.disabled = true;
-      fromAccount.disabled = true;
+      wallet.disabled = true;
       button.textContent = 'Confirming purchase\u2026';
       const started = startTimer();
       let response;
       try {
-        response = await fetch('/api/banking/transfer', {
+        response = await fetch('/api/insurance/claim', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            fromAccount: fromAccount.value,
-            toAccount: toAccount.value,
+            policyId: policyId.value,
+            claimType: claimType.value,
             amount,
-            accountTier: tierSelect.value,
+            description: description.value,
             devinUserId: localStorage.getItem('devinUserId') || '',
             devinOrgId: localStorage.getItem('devinOrgId') || '',
             devinEmail: localStorage.getItem('devinEmail') || '',
@@ -577,20 +581,20 @@
         });
         const data = await response.json().catch(() => null);
         if (!response.ok) throw new Error('Purchase not completed.');
-        if (!data || !data.receipt) throw new Error('Purchase outcome unknown.');
-        const orderNo = String(data.receipt.receiptId).replace(/^RCP-/, '').slice(-9);
+        if (!data || !data.claimId) throw new Error('Purchase outcome unknown.');
         result.className = 'result-box success';
-        result.textContent = `Purchase complete. ${ITEM_NAME} is on its way to your wallet. Total ${usd.format(Number(data.receipt.totalDebit))} including fees. Order ${orderNo}.`;
+        result.textContent = `Purchase complete. ${ITEM_NAME} is on its way to your wallet. Total ${usd.format(amount)}. Order ${String(data.claimId).slice(-9)}.`;
       } catch (_error) {
-        result.className = 'result-box notice';
-        result.textContent = response && !response.ok
-          ? "We couldn't complete your purchase right now. Nothing was charged. Please try again."
+        const failed = response && !response.ok;
+        result.className = failed ? 'result-box error' : 'result-box notice';
+        result.textContent = failed
+          ? "Purchase failed. We couldn't complete your purchase right now. Nothing was charged. Please try again in a few minutes."
           : "We couldn't confirm your purchase. Check your wallet activity before trying again, so you don't buy twice.";
       } finally {
-        stopTimer(started);
+        stopTimer(started, result.classList.contains('success') ? 'Confirmed' : result.classList.contains('error') ? 'Failed' : 'Unconfirmed');
         pending = false;
         button.disabled = false;
-        fromAccount.disabled = false;
+        wallet.disabled = false;
         button.textContent = IDLE_LABEL;
       }
     });
