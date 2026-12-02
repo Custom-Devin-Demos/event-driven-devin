@@ -11423,6 +11423,15 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A REALTOR.COM SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Realtor.com product.',
   },
+  '6673f04a': {
+    slug: '6673f04a',
+    company: 'Zaxbys',
+    vertical: 'hightech',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    page: { file: '6673f04a.html', title: 'Rewards Account & Discount Offers \u2013 Zaxbys' },
+    disclaimer: 'NOT ACTUALLY A ZAXBYS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Zaxbys product.',
+  },
 };
 
 function getOncallSkin(slug) {
