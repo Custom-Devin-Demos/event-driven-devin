@@ -5197,6 +5197,8 @@ const ONCALL_SKINS = {
     oncallOnly: true,
     hideRibbon: true,
     paths: ['/bradesco-plantao', '/bradesco-oncall'],
+    // Only the Clássico (standard) cohort degrades; Prime Pix is healthy and posts nothing.
+    triggerWhen: { accountTier: 'standard' },
     // Slack-routed to the customer's own feedback channel; the card's thread
     // pages the customer Bot (devinSession.responderBot), which investigates there.
     alertDestination: 'slack',
