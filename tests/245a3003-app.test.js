@@ -17,6 +17,15 @@ describe('banking app replica', () => {
     expect(html.match(/name: 'iPhone [^']+'/g)).toHaveLength(5);
   });
 
+  test('ships a dark theme by default with the same tokens as the light one', () => {
+    const themes = new Function(`${html.match(/const THEMES = \{[\s\S]*?\n\};\n/)[0]}; return THEMES;`)();
+    expect(Object.keys(themes.dark).sort()).toEqual(Object.keys(themes.light).sort());
+    expect(themes.dark['color-scheme']).toBe('dark');
+    expect(html).toContain("theme: 'dark'");
+    expect(html).toContain('data-action="toggle-theme"');
+    expect(html).toContain("params.get('theme')");
+  });
+
   test('parses pt-BR and dot-decimal amounts', () => {
     const parseAmount = new Function(`${html.match(/function parseAmount[\s\S]*?\n}\n/)[0]}; return parseAmount;`)();
     expect(parseAmount('20,50')).toBe(20.5);
