@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Voz do cliente · últimas 24 h</title>
+<style>
+  :root { --brand: #CC092F; --brand-2: #E1173F; --ink: #1D1A1F; --muted: #6B6570; --line: #ECE8EE; --bg: #F5F3F6; --ok: #11845B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: linear-gradient(120deg, var(--brand), var(--brand-2)); color: #fff; padding: 28px 24px 84px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand svg { flex: none; }
+  h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; }
+  .sub { margin: 6px 0 0; opacity: .9; font-size: 16px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; }
+  main { margin-top: -60px; padding: 0 24px 48px; }
+  .card { background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgba(60,10,25,.08); padding: 22px; }
+  .grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat { background: #fff; border-radius: 18px; padding: 16px 18px; box-shadow: 0 10px 30px rgba(60,10,25,.06); }
+  .stat b { display: block; font-size: 28px; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 14px; }
+  h2 { margin: 0 0 14px; font-size: 19px; }
+  .theme { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; }
+  .theme.top { border: 2px solid var(--brand); background: #FFF6F8; }
+  .theme-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .type { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: #F1EEF3; color: #4A4450; }
+  .type.UX { background: #FCE8EC; color: var(--brand); }
+  .type.Bug { background: #FFF1E0; color: #A85A00; }
+  .type.Desempenho { background: #E8F0FF; color: #2453B3; }
+  .type.Nova { background: #E6F6EF; color: var(--ok); }
+  .type.Texto { background: #F2ECFA; color: #6A3FB0; }
+  .theme-title { font-weight: 650; font-size: 16px; flex: 1; min-width: 200px; }
+  .count { font-weight: 700; font-size: 18px; }
+  .count small { font-weight: 500; color: var(--muted); font-size: 13px; }
+  .bar { height: 8px; background: #F1EEF3; border-radius: 99px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 99px; }
+  .top-flag { font-size: 12px; font-weight: 700; color: #fff; background: var(--brand); border-radius: 999px; padding: 4px 10px; }
+  .quotes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .quotes li { background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; border: 1px solid var(--line); }
+  .quotes .src { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .btn { width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 700; color: #fff; background: linear-gradient(120deg, var(--brand), var(--brand-2)); cursor: pointer; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .hint { color: var(--muted); font-size: 13px; margin: 10px 0 0; }
+  .hint a { color: var(--brand); font-weight: 600; }
+  .status { margin-top: 16px; display: grid; gap: 10px; }
+  .req { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+  .req .state { font-weight: 700; }
+  .req a { color: var(--brand); font-weight: 600; }
+  .steps { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .step { font-size: 12px; padding: 4px 8px; border-radius: 99px; background: #F1EEF3; color: var(--muted); }
+  .step.on { background: #FCE8EC; color: var(--brand); font-weight: 700; }
+  .step.done { background: #E6F6EF; color: var(--ok); font-weight: 700; }
+  .err { color: var(--brand); font-size: 14px; margin-top: 10px; }
+  .toggle { display: inline-flex; background: #F1EEF3; border-radius: 999px; padding: 4px; margin-bottom: 14px; }
+  .toggle button { border: 0; background: transparent; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .toggle button.on { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .shot { display: flex; justify-content: center; }
+  .shot img { width: 100%; max-width: 280px; border-radius: 28px; border: 8px solid #1D1A1F; box-shadow: 0 16px 40px rgba(0,0,0,.18); }
+  .caption { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .side { display: grid; gap: 20px; align-content: start; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 24px 32px; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    h1 { font-size: 24px; }
+    header { padding: 22px 16px 80px; }
+    main { padding: 0 16px 40px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#fff"/><path d="M16 11v26M16 24a8 8 0 1 1 0 .01" fill="none" stroke="#CC092F" stroke-width="5" stroke-linecap="round"/><circle cx="34" cy="13" r="3" fill="#E1173F"/></svg>
+      <div>
+        <h1>Voz do cliente · últimas 24 horas</h1>
+        <p class="sub">O que os clientes disseram ontem sobre o app, agrupado por tema.</p>
+      </div>
+    </div>
+    <div class="badge" data-testid="illustrative-badge">Amostra ilustrativa · dados fictícios para o ensaio</div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <section class="card">
+        <h2>Temas por número de menções</h2>
+        <div id="themes"></div>
+      </section>
+      <div class="side">
+        <section class="card">
+          <h2>Do comentário ao app</h2>
+          <button class="btn" id="build" data-testid="build-button">Pesquisar avaliações e construir</button>
+          <p class="hint">O Devin pesquisa avaliações públicas reais (App Store, Google Play, Reclame Aqui), escolhe a reclamação mais citada que dá para resolver, constrói no <a href="/bradesco/celular">app de celular</a> e abre um PR com a seção “Voz do cliente”. <span id="cap"></span></p>
+          <div class="err" id="err" hidden></div>
+          <div class="status" id="status" data-testid="build-status"></div>
+        </section>
+        <section class="card">
+          <h2>Antes e depois</h2>
+          <div class="toggle" role="tablist">
+            <button class="on" data-shot="antes" data-testid="toggle-antes">Antes</button>
+            <button data-shot="depois" data-testid="toggle-depois">Depois</button>
+          </div>
+          <div class="shot"><img id="shot" src="/verticals/8f96c6df-assets/antes.png" alt="Comprovante do Pix sem a opção de compartilhar"></div>
+          <p class="caption" id="caption"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>Demonstração com dados fictícios. Citações desta página são ilustrativas; as citações reais aparecem no PR aberto pelo Devin.</footer>
+<script>
+(function () {
+  const API = '/api/8f96c6df';
+  const CAPTIONS = {
+    antes: 'Hoje: depois do Pix, o comprovante não tem “Compartilhar”. O cliente tira print.',
+    depois: 'Prévia do ensaio: “Compartilhar comprovante” logo abaixo do recibo.',
+  };
+  const STATE_LABELS = {
+    queued: 'Na fila', working: 'Devin trabalhando', 'pr-opened': 'PR aberto', finished: 'Sessão encerrada',
+    failed: 'Falhou ao iniciar', 'not-configured': 'Devin não configurado neste ambiente',
+  };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => n.toLocaleString('pt-BR');
+  let requests = [];
+  let pollTimer = null;
+
+  function renderSnapshot(s) {
+    document.getElementById('stats').innerHTML = [
+      `<div class="stat"><b>${fmt(s.total)}</b><span>menções em 24 h</span></div>`,
+      ...s.bySource.map((x) => `<div class="stat"><b>${fmt(x.count)}</b><span>${esc(x.source)}</span></div>`),
+    ].join('');
+    const max = s.themes[0].count;
+    document.getElementById('themes').innerHTML = s.themes.map((t, i) => `
+      <div class="theme ${i === 0 ? 'top' : ''}" data-testid="theme">
+        <div class="theme-head">
+          <span class="type ${esc(t.type.split(' ')[0])}">${esc(t.type)}</span>
+          <span class="theme-title">${esc(t.title)}</span>
+          ${i === 0 ? '<span class="top-flag">Tema nº 1</span>' : ''}
+          <span class="count">${fmt(t.count)} <small>menções</small></span>
+        </div>
+        <div class="bar"><i style="width:${Math.round((t.count / max) * 100)}%"></i></div>
+        ${i === 0 ? `<ul class="quotes">${t.quotes.map((q) => `<li>“${esc(q.text)}”<span class="src">${esc(q.source)}${q.stars ? ` · ${'★'.repeat(q.stars)}` : ''}</span></li>`).join('')}</ul>` : ''}
+      </div>`).join('');
+  }
+
+  function renderStatus() {
+    const steps = ['Sessão iniciada', 'Pesquisando e construindo', 'PR aberto'];
+    document.getElementById('status').innerHTML = requests.map((r) => {
+      const idx = r.state === 'pr-opened' ? 3 : (r.state === 'working' ? 1 : 0);
+      const live = r.state === 'working' || r.state === 'pr-opened';
+      return `<div class="req">
+        <div><span class="state">${esc(STATE_LABELS[r.state] || r.state)}</span> · ${esc(new Date(r.createdAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }))}${r.devinStatus ? ` · <span style="color:var(--muted)">${esc(r.devinStatus)}</span>` : ''}</div>
+        ${live ? `<div class="steps">${steps.map((s, i) => `<span class="step ${i < idx ? 'done' : (i === idx ? 'on' : '')}">${esc(s)}</span>`).join('')}</div>` : ''}
+        <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap">
+          ${r.sessionUrl ? `<a href="${esc(r.sessionUrl)}" target="_blank" rel="noopener">Ver sessão do Devin</a>` : ''}
+          ${r.prUrl ? `<a href="${esc(r.prUrl)}" target="_blank" rel="noopener" data-testid="pr-link">Ver PR</a>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    const pending = requests.some((r) => r.state === 'working' || r.state === 'queued');
+    clearTimeout(pollTimer);
+    if (pending) pollTimer = setTimeout(poll, requests.some((r) => r.state === 'queued') ? 3000 : 15000);
+  }
+
+  async function poll() {
+    const fresh = await Promise.all(requests.filter((r) => r.state === 'working' || r.state === 'queued').map(async (r) => {
+      try {
+        const res = await fetch(`${API}/build-requests/${r.id}`);
+        const data = await res.json();
+        return data.request || null;
+      } catch (e) { return null; }
+    }));
+    const byId = new Map(fresh.filter(Boolean).map((r) => [r.id, r]));
+    requests = requests.map((r) => byId.get(r.id) || r);
+    renderStatus();
+  }
+
+  function renderCap(cap, used) {
+    document.getElementById('cap').textContent = `Limite: ${used} de ${cap} pedidos hoje.`;
+    document.getElementById('build').disabled = used >= cap;
+  }
+
+  async function load() {
+    const res = await fetch(`${API}/snapshot`);
+    const data = await res.json();
+    renderSnapshot(data.snapshot);
+    renderCap(data.cap, data.usedToday);
+    requests = data.requests || [];
+    renderStatus();
+  }
+
+  document.getElementById('build').addEventListener('click', async () => {
+    const btn = document.getElementById('build');
+    const err = document.getElementById('err');
+    err.hidden = true;
+    btn.disabled = true;
+    btn.textContent = 'Iniciando o Devin…';
+    try {
+      const res = await fetch(`${API}/build-requests`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Não foi possível iniciar.');
+      requests = [data.request, ...requests.filter((r) => r.id !== data.request.id)];
+      renderStatus();
+    } catch (e) {
+      err.textContent = e.message;
+      err.hidden = false;
+    } finally {
+      btn.textContent = 'Pesquisar avaliações e construir';
+      const s = await fetch(`${API}/snapshot`).then((r) => r.json()).catch(() => null);
+      if (s) renderCap(s.cap, s.usedToday); else btn.disabled = false;
+    }
+  });
+
+  document.querySelectorAll('[data-shot]').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-shot]').forEach((x) => x.classList.toggle('on', x === b));
+    const which = b.dataset.shot;
+    const img = document.getElementById('shot');
+    img.src = `/verticals/8f96c6df-assets/${which}.png`;
+    img.alt = which === 'antes' ? 'Comprovante do Pix sem a opção de compartilhar' : 'Comprovante do Pix com o botão Compartilhar comprovante';
+    document.getElementById('caption').textContent = CAPTIONS[which];
+  }));
+  document.getElementById('caption').textContent = CAPTIONS.antes;
+
+  load();
+}());
+</script>
+</body>
+</html>
