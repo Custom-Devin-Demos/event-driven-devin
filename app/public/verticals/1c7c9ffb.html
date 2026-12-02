@@ -181,8 +181,15 @@ document.addEventListener('click', async (e) => {
   const ok = e.target.closest('[data-pix-ok]');
   if (ok) {
     ok.closest('.card').querySelectorAll('button').forEach((b) => { b.disabled = true; });
-    const r = await (await fetch(`${API}/pix`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contactId: ok.dataset.contact, amount: Number(ok.dataset.amount) }) })).json();
-    if (!r.success) { addMsg(r.error || 'Não foi possível concluir o Pix.', 'bot'); return; }
+    let r;
+    try {
+      r = await (await fetch(`${API}/pix`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contactId: ok.dataset.contact, amount: Number(ok.dataset.amount) }) })).json();
+    } catch (_e) { r = {}; }
+    if (!r.success) {
+      ok.closest('.card').querySelectorAll('button').forEach((b) => { b.disabled = false; });
+      addMsg(r.error || 'Não foi possível concluir o Pix agora. Tente de novo.', 'bot');
+      return;
+    }
     const p = r.receipt;
     addHtml(`<div class="card"><h4 style="color:var(--ok)">✓ Pix enviado · simulação</h4><div class="big">${brl(p.amount)}</div><div class="row"><div class="d"><b>${esc(p.to)}</b><small>${esc(p.bank)} · ${new Date(p.at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div></div><div class="sub">ID ${esc(p.id)}</div></div>`);
   }
@@ -197,7 +204,7 @@ function renderSkills() {
 
 /* ---------- Ensinar uma nova habilidade ---------- */
 const timers = {};
-const STATE = { queued: 'Iniciando o Devin…', working: 'O Devin está programando a nova habilidade', 'pr-opened': 'Pull request aberto — pronto para revisão', finished: 'Sessão do Devin concluída', 'not-configured': 'Devin não está configurado neste servidor', failed: 'Não foi possível iniciar a sessão do Devin' };
+const STATE = { queued: 'Iniciando o Devin…', working: 'O Devin está programando a nova habilidade', 'pr-opened': 'Pull request aberto — pronto para revisão', finished: 'Sessão do Devin concluída', 'not-configured': 'Devin não está configurado neste servidor', failed: 'A sessão do Devin não foi concluída' };
 function reqHtml(q) {
   const done = q.prUrl ? 3 : q.state === 'finished' ? 2 : q.state === 'working' ? 1 : 0;
   const active = q.state === 'queued' ? 1 : q.state === 'working' ? 2 : 0;
