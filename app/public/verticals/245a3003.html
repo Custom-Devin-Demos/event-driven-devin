@@ -398,13 +398,14 @@ let route = 'inicio';
 let toastTimer = null;
 
 const THEME_KEY = 'app-theme';
+const isTheme = (name) => Object.hasOwn(THEMES, name);
 
 function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem(THEME_KEY); } catch (e) { /* storage unavailable */ }
   const urlTheme = params.get('theme');
-  const choice = THEMES[urlTheme] ? urlTheme : saved;
-  if (THEMES[choice]) APP_CONFIG.theme = choice;
+  const choice = isTheme(urlTheme) ? urlTheme : saved;
+  if (isTheme(choice)) APP_CONFIG.theme = choice;
 }
 
 function toggleTheme() {
@@ -417,7 +418,7 @@ function toggleTheme() {
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key !== THEME_KEY || !THEMES[e.newValue] || THEMES[params.get('theme')] || !document.getElementById('screen')) return;
+  if (e.key !== THEME_KEY || !isTheme(e.newValue) || isTheme(params.get('theme')) || !document.getElementById('screen')) return;
   APP_CONFIG.theme = e.newValue;
   applyTheme();
   render();
