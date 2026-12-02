@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Paciente Sírio-Libanês · réplica de demonstração</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --navy: #0b2f5b; --navy2: #164a85; --teal: #00a3a1; --paper: #f3f6fa; --line: #dfe6ee; --mut: #6b7a8c; --ink: #14233a; --ok: #1f7a4d; --warn: #b3261e; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #06101f; color: var(--ink); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  input { font: inherit; }
+  .stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: radial-gradient(circle at 50% 0, #14335c, #06101f 70%); }
+  .stage-label { color: #c5d3e6; font-size: 13px; text-align: center; }
+  .stage-label small { display: block; color: #7f90a8; font-size: 11px; margin-top: 3px; }
+  .phone { width: 390px; height: 844px; border-radius: 54px; background: #000; padding: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 2px #1d2c44; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 20px; background: #000; z-index: 30; }
+  body.embed { background: var(--paper); }
+  body.embed .stage { padding: 0; background: none; display: block; }
+  body.embed .stage-label, body.embed .notch { display: none; }
+  body.embed .phone { width: 100%; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; }
+  body.embed .screen { border-radius: 0; }
+  @media (max-width: 480px) { body:not(.embed) .stage { padding: 0; } body:not(.embed) .stage-label, body:not(.embed) .notch { display: none; } body:not(.embed) .phone { width: 100%; height: 100vh; border-radius: 0; padding: 0; } body:not(.embed) .screen { border-radius: 0; } }
+
+  .top { background: linear-gradient(160deg, var(--navy), var(--navy2)); color: #fff; padding: 54px 20px 18px; }
+  body.embed .top { padding-top: 20px; }
+  .brand { font-size: 11px; letter-spacing: 3px; color: #9fd8d7; font-weight: 600; }
+  .top h1 { font-size: 22px; font-weight: 600; margin-top: 10px; }
+  .top p { color: #c5d3e6; font-size: 13px; margin-top: 2px; }
+  .back { color: #9fd8d7; font-size: 14px; margin-bottom: 8px; display: inline-block; }
+  .body { flex: 1; overflow-y: auto; padding: 16px 16px 24px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; border: 1px solid var(--line); margin-bottom: 14px; }
+  .next { border-left: 4px solid var(--teal); }
+  .next .tag { font-size: 11px; color: var(--teal); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; }
+  .next h2 { font-size: 17px; margin-top: 6px; font-weight: 600; }
+  .next p { color: var(--mut); font-size: 13px; margin-top: 2px; }
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile b { font-size: 14px; font-weight: 600; }
+  .tile span { font-size: 22px; color: var(--teal); }
+  .tile small { color: var(--mut); font-size: 11px; }
+  .sec { font-size: 15px; font-weight: 600; margin: 6px 2px 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .row:last-child { border-bottom: 0; }
+  .row b { font-weight: 600; display: block; }
+  .row small { color: var(--mut); font-size: 12px; }
+  .row.sel { color: var(--navy2); }
+  .row.sel b::after { content: ' ✓'; color: var(--teal); }
+  .pill { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 999px; background: #e1f4f3; color: #05706f; white-space: nowrap; }
+  .pill.wait { background: #fdf0d8; color: #7a5410; }
+  .steps { display: flex; gap: 6px; margin-bottom: 14px; }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .steps i.on { background: var(--teal); }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .day { flex: 0 0 62px; padding: 10px 0; border-radius: 12px; border: 1px solid var(--line); background: #fff; font-size: 12px; color: var(--mut); text-align: center; }
+  .day b { display: block; font-size: 17px; color: var(--ink); }
+  .day.on { background: var(--navy); border-color: var(--navy); color: #c5d3e6; }
+  .day.on b { color: #fff; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .slot { padding: 10px 0; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; text-align: center; }
+  .slot small { display: block; font-weight: 400; font-size: 10px; color: var(--mut); }
+  .slot.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .slot.on small { color: #e1f4f3; }
+  .loading { display: flex; align-items: center; gap: 10px; color: var(--mut); font-size: 13px; margin-top: 14px; }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--teal); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 12px; background: var(--navy); color: #fff; font-weight: 600; font-size: 15px; text-align: center; margin-top: 10px; }
+  .btn:disabled { background: #b8c4d3; cursor: default; }
+  .btn.ghost { background: #fff; color: var(--navy); border: 1px solid var(--navy); }
+  .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 7px 0; }
+  .kv span { color: var(--mut); }
+  .kv b { text-align: right; }
+  .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 10px; }
+  .bar i { display: block; height: 100%; background: var(--teal); }
+  .nav { display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--line); padding: 8px 0 26px; }
+  body.embed .nav { padding-bottom: 10px; }
+  .nav button { font-size: 11px; color: var(--mut); display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; }
+  .nav button i { font-style: normal; font-size: 18px; }
+  .nav button.on { color: var(--navy2); font-weight: 600; }
+  .toast { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 40; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .foot { text-align: center; color: var(--mut); font-size: 10px; margin-top: 10px; }
+  .login { flex: 1; display: flex; flex-direction: column; background: linear-gradient(170deg, var(--navy), var(--navy2)); color: #fff; padding: 90px 24px 28px; }
+  body.embed .login { padding-top: 48px; }
+  .login h1 { font-size: 26px; font-weight: 600; margin-top: 14px; }
+  .login p { color: #c5d3e6; font-size: 14px; margin-top: 6px; }
+  .login label { font-size: 12px; color: #c5d3e6; margin: 18px 0 6px; display: block; }
+  .login input { width: 100%; padding: 14px; border-radius: 12px; border: 0; background: #fff; color: var(--ink); font-size: 16px; }
+  .login .btn { background: var(--teal); margin-top: 22px; }
+  .login .link { color: #9fd8d7; font-size: 13px; margin-top: 16px; text-align: center; width: 100%; }
+  .login .err { color: #ffc9c4; font-size: 13px; margin-top: 10px; min-height: 16px; }
+  .sms { position: absolute; top: 52px; left: 12px; right: 12px; background: rgba(245,247,250,.97); color: var(--ink); border-radius: 18px; padding: 12px 14px; font-size: 13px; z-index: 35; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+  body.embed .sms { top: 10px; }
+  .sms b { display: block; font-size: 12px; color: var(--mut); margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone"><div class="screen" id="screen"><div class="notch"></div><div id="app" style="display:flex;flex-direction:column;height:100%"></div><div class="toast" id="toast"></div></div></div>
+  <div class="stage-label">Paciente Sírio-Libanês · réplica fictícia para demonstração<small>Não é o app oficial nem o código do Hospital Sírio-Libanês. Paciente, exames e agenda são inventados.</small></div>
+</div>
+<script>
+/*
+ * Hospital patient app lookalike (iPhone frame). Fictional patient and data only.
+ * Screens: login, sms, inicio, agendar, agendado, resultados, tratamento, perfil.
+ * ?embed=1 renders the bare app (no frame); ?screen=<name> opens a screen already signed in.
+ */
+const PATIENT = { firstName: 'Helena', fullName: 'Helena M. (paciente fictícia)', cpf: '123.456.789-09', phone: '(11) 9••••-0042', record: 'Prontuário 00-000-042' };
+const DEMO_PASSWORD = 'paciente';
+
+const EXAMS = [
+  { id: 'hemograma', name: 'Hemograma completo', area: 'Laboratório', prep: 'Sem preparo' },
+  { id: 'tc-torax', name: 'Tomografia de tórax', area: 'Imagem', prep: 'Jejum de 4 horas' },
+  { id: 'pet-ct', name: 'PET-CT oncológico', area: 'Medicina nuclear', prep: 'Jejum de 6 horas' },
+  { id: 'mamografia', name: 'Mamografia digital', area: 'Imagem', prep: 'Sem preparo' },
+];
+
+const UNITS = [
+  { id: 'bela-vista', name: 'Bela Vista', city: 'São Paulo, SP' },
+  { id: 'itaim', name: 'Itaim', city: 'São Paulo, SP' },
+  { id: 'brasilia', name: 'Brasília', city: 'Asa Sul, DF' },
+];
+
+const DAYS = [
+  { id: '2026-12-07', dow: 'seg', day: '07' },
+  { id: '2026-12-08', dow: 'ter', day: '08' },
+  { id: '2026-12-09', dow: 'qua', day: '09' },
+  { id: '2026-12-10', dow: 'qui', day: '10' },
+  { id: '2026-12-11', dow: 'sex', day: '11' },
+];
+
+const ROOMS = {
+  hemograma: { sala: 'Coleta 2', andar: '1º andar' },
+  'tc-torax': { sala: 'Tomografia 1', andar: 'Subsolo 1' },
+  'pet-ct': { sala: 'PET-CT 1', andar: 'Subsolo 2' },
+  mamografia: { sala: 'Mamografia 3', andar: '2º andar' },
+};
+
+// Simulated scheduling service. Waitlist ("encaixe") slots have no room yet:
+// the room is assigned by the unit on the day before the exam.
+function fetchSlots(examId, unitId, dayId) {
+  const base = ['07:30', '09:00', '10:30', '13:00', '14:30', '16:00'];
+  const shift = (DAYS.findIndex((d) => d.id === dayId) + UNITS.findIndex((u) => u.id === unitId)) % 3;
+  const slots = base.filter((_, i) => (i + shift) % 3 !== 0).map((time) => ({ time, equipamento: ROOMS[examId] }));
+  if (examId === 'pet-ct') slots.push({ time: '17:30', encaixe: true, equipamento: null });
+  return new Promise((resolve) => setTimeout(() => resolve(slots), 700));
+}
+
+const RESULTS = [
+  { name: 'Hemograma completo', date: '18/11/2026', status: 'Disponível' },
+  { name: 'Tomografia de tórax', date: '03/11/2026', status: 'Laudo e imagens' },
+  { name: 'Marcadores tumorais', date: '18/11/2026', status: 'Disponível' },
+  { name: 'Ecocardiograma', date: '27/11/2026', status: 'Em análise', wait: true },
+];
+
+const TREATMENT = { protocol: 'Acompanhamento oncológico', doctor: 'Dra. Marina (fictícia)', cycle: 4, cycles: 6, next: 'Infusão · 14/12/2026 às 08:00 · Bela Vista' };
+
+const STATE = { screen: 'login', signedIn: false, smsCode: null, exam: null, unit: null, day: null, slots: null, loading: false, slot: null, booking: null };
+
+const $app = document.getElementById('app');
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+function slotButton(slot) {
+  const on = STATE.slot && STATE.slot.time === slot.time ? ' on' : '';
+  return `<button class="slot${on}" data-action="pick-slot" data-time="${slot.time}">${slot.time}<small>${slot.equipamento.sala}</small></button>`;
+}
+
+const SCREENS = {
+  login() {
+    return `
+      <div class="login">
+        <div class="brand">PACIENTE SÍRIO-LIBANÊS</div>
+        <h1>Bem-vinda de volta</h1>
+        <p>Acesse seus exames, consultas e tratamento.</p>
+        <label for="cpf">CPF</label><input id="cpf" inputmode="numeric" value="${PATIENT.cpf}">
+        <label for="senha">Senha</label><input id="senha" type="password" value="${DEMO_PASSWORD}">
+        <div class="err" id="loginErr"></div>
+        <button class="btn" data-action="login" data-testid="login-submit">Entrar</button>
+        <button class="link" data-action="forgot">Esqueci minha senha</button>
+      </div>`;
+  },
+  sms() {
+    return `
+      <div class="sms" data-testid="sms-banner"><b>MENSAGENS · agora</b>Sírio-Libanês: seu código de acesso é ${STATE.smsCode}. Não compartilhe.</div>
+      <div class="login">
+        <div class="brand">PACIENTE SÍRIO-LIBANÊS</div>
+        <h1>Confirme seu acesso</h1>
+        <p>Enviamos um código por SMS para ${PATIENT.phone}.</p>
+        <label for="codigo">Código de 6 dígitos</label><input id="codigo" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <div class="err" id="loginErr"></div>
+        <button class="btn" data-action="verify-sms" data-testid="sms-submit">Confirmar</button>
+        <button class="link" data-action="resend-sms">Reenviar código</button>
+      </div>`;
+  },
+  inicio() {
+    return `
+      <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>Olá, ${PATIENT.firstName}</h1><p>${PATIENT.record}</p></div>
+      <div class="body">
+        <div class="card next" data-testid="next-appointment">
+          <div class="tag">Próximo compromisso</div>
+          <h2>${STATE.booking ? STATE.booking.exam : 'Consulta · Oncologia clínica'}</h2>
+          <p>${STATE.booking ? `${STATE.booking.when} · ${STATE.booking.unit}` : '09/12/2026 às 10:00 · Bela Vista'}</p>
+        </div>
+        <div class="grid4">
+          <button class="tile" data-go="agendar" data-testid="tile-agendar"><span>▣</span><div><b>Agendar exame</b><br><small>Imagem e laboratório</small></div></button>
+          <button class="tile" data-go="resultados"><span>▤</span><div><b>Resultados</b><br><small>${RESULTS.filter((r) => !r.wait).length} disponíveis</small></div></button>
+          <button class="tile" data-go="tratamento"><span>✚</span><div><b>Meu tratamento</b><br><small>Ciclo ${TREATMENT.cycle} de ${TREATMENT.cycles}</small></div></button>
+          <button class="tile" data-action="checkin"><span>✓</span><div><b>Pré check-in</b><br><small>Disponível 48 h antes</small></div></button>
+        </div>
+        <div class="foot">Réplica fictícia · dados inventados</div>
+      </div>`;
+  },
+  agendar() {
+    const step = !STATE.exam ? 1 : !STATE.unit ? 2 : 3;
+    const head = `<div class="steps">${[1, 2, 3].map((n) => `<i class="${n <= step ? 'on' : ''}"></i>`).join('')}</div>`;
+    let content;
+    if (step === 1) {
+      content = `<div class="sec">Qual exame?</div><div class="card" data-testid="exam-list">${EXAMS.map((e) => `<button class="row" data-action="pick-exam" data-id="${e.id}"><div><b>${e.name}</b><small>${e.area} · ${e.prep}</small></div><small>›</small></button>`).join('')}</div>`;
+    } else if (step === 2) {
+      content = `<div class="sec">Em qual unidade?</div><div class="card" data-testid="unit-list">${UNITS.map((u) => `<button class="row" data-action="pick-unit" data-id="${u.id}"><div><b>${u.name}</b><small>${u.city}</small></div><small>›</small></button>`).join('')}</div>`;
+    } else {
+      const slots = STATE.loading ? '<div class="loading" data-testid="slots-loading"><div class="spin"></div>Buscando horários…</div>'
+        : STATE.slots ? `<div class="slots" data-testid="slot-list">${STATE.slots.map(slotButton).join('')}</div>` : '';
+      content = `
+        <div class="card"><div class="kv"><span>Exame</span><b>${STATE.exam.name}</b></div><div class="kv"><span>Unidade</span><b>${STATE.unit.name}</b></div><div class="kv"><span>Preparo</span><b>${STATE.exam.prep}</b></div></div>
+        <div class="sec">Escolha o dia e o horário</div>
+        <div class="days">${DAYS.map((d) => `<button class="day${STATE.day === d.id ? ' on' : ''}" data-action="pick-day" data-id="${d.id}">${d.dow}<b>${d.day}</b>dez</button>`).join('')}</div>
+        ${slots}
+        <button class="btn" data-action="confirm" data-testid="confirm-booking" ${STATE.slot ? '' : 'disabled'}>Confirmar agendamento</button>`;
+    }
+    const back = step === 1 ? '<button class="back" data-go="inicio">‹ Início</button>' : '<button class="back" data-action="schedule-back">‹ Voltar</button>';
+    return `<div class="top">${back}<h1>Agendar exame</h1><p>Passo ${step} de 3</p></div><div class="body">${head}${content}</div>`;
+  },
+  agendado() {
+    const b = STATE.booking;
+    return `
+      <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>Exame agendado</h1><p>Enviamos a confirmação por e-mail.</p></div>
+      <div class="body"><div class="card" data-testid="booking-confirmation">
+        <div class="kv"><span>Exame</span><b>${b.exam}</b></div>
+        <div class="kv"><span>Quando</span><b>${b.when}</b></div>
+        <div class="kv"><span>Unidade</span><b>${b.unit}</b></div>
+        <div class="kv"><span>Local</span><b>${b.room}</b></div>
+        <div class="kv"><span>Preparo</span><b>${b.prep}</b></div>
+      </div><button class="btn" data-go="inicio">Voltar ao início</button></div>`;
+  },
+  resultados() {
+    return `
+      <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>Resultados</h1><p>Laudos e imagens dos seus exames</p></div>
+      <div class="body"><div class="card" data-testid="result-list">
+        ${RESULTS.map((r) => `<div class="row"><div><b>${r.name}</b><small>${r.date}</small></div><span class="pill${r.wait ? ' wait' : ''}">${r.status}</span></div>`).join('')}
+      </div></div>`;
+  },
+  tratamento() {
+    return `
+      <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>Meu tratamento</h1><p>${TREATMENT.protocol}</p></div>
+      <div class="body">
+        <div class="card"><div class="kv"><span>Médica responsável</span><b>${TREATMENT.doctor}</b></div><div class="kv"><span>Ciclo atual</span><b>${TREATMENT.cycle} de ${TREATMENT.cycles}</b></div><div class="bar"><i style="width:${Math.round(TREATMENT.cycle / TREATMENT.cycles * 100)}%"></i></div></div>
+        <div class="card next"><div class="tag">Próxima etapa</div><p style="margin-top:6px;color:var(--ink)">${TREATMENT.next}</p></div>
+        <button class="btn ghost" data-go="agendar">Agendar exame de acompanhamento</button>
+      </div>`;
+  },
+  perfil() {
+    return `
+      <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>${PATIENT.fullName}</h1><p>${PATIENT.record}</p></div>
+      <div class="body"><div class="card">
+        <div class="row"><span>Dados pessoais</span><small>›</small></div>
+        <div class="row"><span>Convênio e carteirinha</span><small>›</small></div>
+        <div class="row"><span>Privacidade e LGPD</span><small>›</small></div>
+        <div class="row"><span>Central de atendimento</span><small>›</small></div>
+      </div><button class="btn ghost" data-action="logout" data-testid="logout">Sair</button></div>`;
+  },
+};
+
+const NAV = [['inicio', '⌂', 'Início'], ['agendar', '▣', 'Agendar'], ['resultados', '▤', 'Resultados'], ['perfil', '☺', 'Perfil']];
+const NAV_OF = { agendado: 'agendar', tratamento: 'inicio' };
+
+function render() {
+  const view = SCREENS[STATE.screen]();
+  if (!STATE.signedIn) { $app.innerHTML = view; return; }
+  const active = NAV_OF[STATE.screen] || STATE.screen;
+  $app.innerHTML = `${view}<nav class="nav">${NAV.map(([k, i, l]) => `<button data-go="${k}" class="${k === active ? 'on' : ''}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+}
+
+function go(screen) {
+  if (screen === 'agendar' && STATE.screen !== 'agendar') Object.assign(STATE, { exam: null, unit: null, day: null, slots: null, slot: null, loading: false });
+  STATE.screen = screen;
+  render();
+}
+
+function sendSms() {
+  STATE.smsCode = String(Math.floor(100000 + Math.random() * 900000));
+}
+
+async function loadSlots(dayId) {
+  Object.assign(STATE, { day: dayId, slots: null, slot: null, loading: true });
+  render();
+  STATE.slots = await fetchSlots(STATE.exam.id, STATE.unit.id, dayId);
+  STATE.loading = false;
+  render();
+}
+
+function confirmBooking() {
+  const day = DAYS.find((d) => d.id === STATE.day);
+  STATE.booking = {
+    exam: STATE.exam.name,
+    when: `${day.day}/12/2026 às ${STATE.slot.time}`,
+    unit: STATE.unit.name,
+    room: `${STATE.slot.equipamento.sala} · ${STATE.slot.equipamento.andar}`,
+    prep: STATE.exam.prep,
+  };
+  go('agendado');
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-go],[data-action]');
+  if (!el) return;
+  if (el.dataset.go) return go(el.dataset.go);
+  switch (el.dataset.action) {
+    case 'login':
+      if (document.getElementById('senha').value !== DEMO_PASSWORD) { document.getElementById('loginErr').textContent = 'CPF ou senha inválidos.'; break; }
+      sendSms(); go('sms'); break;
+    case 'verify-sms':
+      if (document.getElementById('codigo').value.trim() !== STATE.smsCode) { document.getElementById('loginErr').textContent = 'Código incorreto. Confira o SMS.'; break; }
+      STATE.signedIn = true; STATE.smsCode = null; go('inicio'); break;
+    case 'resend-sms': sendSms(); render(); toast('Novo código enviado'); break;
+    case 'forgot': toast('Recuperação de senha indisponível na réplica'); break;
+    case 'logout': STATE.signedIn = false; go('login'); break;
+    case 'pick-exam': STATE.exam = EXAMS.find((x) => x.id === el.dataset.id); render(); break;
+    case 'pick-unit': STATE.unit = UNITS.find((x) => x.id === el.dataset.id); render(); break;
+    case 'schedule-back':
+      if (STATE.unit) Object.assign(STATE, { unit: null, day: null, slots: null, slot: null, loading: false }); else STATE.exam = null;
+      render(); break;
+    case 'pick-day': loadSlots(el.dataset.id); break;
+    case 'pick-slot': STATE.slot = STATE.slots.find((s) => s.time === el.dataset.time); render(); break;
+    case 'confirm': if (STATE.slot) confirmBooking(); break;
+    case 'checkin': toast('Pré check-in abre 48 h antes da consulta'); break;
+  }
+});
+
+// The session lives only in memory: every app launch starts at CPF + senha + SMS.
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
+const deepLink = params.get('screen');
+if (SCREENS[deepLink] && !['login', 'sms', 'agendado'].includes(deepLink)) { STATE.signedIn = true; STATE.screen = deepLink; }
+render();
+</script>
+</body>
+</html>
