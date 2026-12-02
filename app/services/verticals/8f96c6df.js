@@ -217,7 +217,10 @@ function listBuildRequests(now = Date.now()) {
   return {
     cap: dailyCap(),
     usedToday: requestsToday(now),
-    requests: [...requests.values()].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(publicRequest),
+    requests: [...requests.values()]
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .filter((r, i) => i < 5 || r.state === 'working' || r.state === 'queued')
+      .map(publicRequest),
   };
 }
 

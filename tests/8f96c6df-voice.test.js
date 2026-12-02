@@ -135,6 +135,13 @@ describe('research-and-build requests', () => {
     expect(createDevinSession).toHaveBeenCalledTimes(2);
   });
 
+  test('lists still-running builds beyond the five most recent', () => {
+    const now = Date.now();
+    voice._requests.set('old', { id: 'old', createdAt: now - 1000, state: 'working' });
+    for (let i = 0; i < 5; i += 1) voice._requests.set(`n${i}`, { id: `n${i}`, createdAt: now + i, state: 'failed' });
+    expect(voice.listBuildRequests(now).requests.map((r) => r.id)).toContain('old');
+  });
+
   test('returns 404 for an unknown request', async () => {
     const res = await request('GET', '/api/8f96c6df/build-requests/nope');
     expect(res.status).toBe(404);
