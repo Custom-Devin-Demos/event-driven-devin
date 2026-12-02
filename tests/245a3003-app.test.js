@@ -9,6 +9,7 @@ describe('banking app replica', () => {
   test('the Pix receipt offers a Compartilhar comprovante action', () => {
     expect(html).toContain('data-testid="pix-receipt"');
     expect(html).toContain("shareReceipt: 'Compartilhar comprovante'");
+    expect(html).toContain("receiptFooter: 'Comprovante gerado no app Bradesco · dados fictícios'");
     const receipt = html.match(/\n  comprovante\(\) \{[\s\S]*?\n  \},\n/)[0];
     expect(receipt).toContain('data-action="share-receipt"');
     expect(receipt).toContain("t('shareReceipt')");
