@@ -29,6 +29,7 @@ const { createDevinSession, sendDevinSessionMessage } = require('../app/services
 const oncallRoutes = require('../app/routes/oncall');
 const { postOncallAlert, resetSkinAlertMemory } = require('../app/services/oncall');
 const { getOncallSkin, ONCALL_SKINS } = require('../config/oncall-skins');
+const { listAliases } = require('../config/customers');
 
 const SLUG = 'b43670fb';
 const CHANNEL = 'C0CNGF1LY91';
@@ -85,15 +86,22 @@ describe('b43670fb skin registry', () => {
       alertDestination: 'slack',
       slackChannelId: CHANNEL,
       slackChannelName: '#bradesco-feedback',
-      paths: ['/bradesco-plantao', '/bradesco-oncall'],
+      paths: ['/bradesco', '/bradesco-plantao', '/bradesco-oncall'],
     });
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY A BRADESCO SITE/);
-    expect(skin.devinSession.auto).toBeUndefined();
-    expect(skin.devinSession.responderBot).toMatchObject({ id: BOT_ID, url: BOT_URL });
+    expect(skin.devinSession.auto).toBe(true);
+    expect(skin.devinSession.responderBot).toBeUndefined();
   });
 
-  test('aliases avoid every /bradesco* path of other skins and open PRs', () => {
-    const reserved = ['/bradesco', '/bradesco/bia', '/bradesco/celular', '/bradesco/5-iphones', '/bradesco/voz-do-cliente', '/bradesco/site'];
+  test('/bradesco is the site replica; the presenter hub moved to /bradesco/apresentador', () => {
+    const aliases = listAliases();
+    expect(aliases.bradesco).toBeUndefined();
+    expect(aliases['bradesco/apresentador']).toBe('d5c39e26');
+    ['bradesco/bia', 'bradesco/celular', 'bradesco/5-iphones', 'bradesco/voz-do-cliente'].forEach((a) => expect(aliases[a]).toBeDefined());
+  });
+
+  test('aliases avoid every /bradesco/* path of other skins and customers', () => {
+    const reserved = [...Object.keys(listAliases()).map((a) => `/${a}`), '/bradesco/cockpit', '/bradesco/ideias', '/bradesco/filme', '/bradesco/site'];
     const others = Object.values(ONCALL_SKINS).filter((s) => s.slug !== SLUG).flatMap((s) => s.paths || []);
     skin.paths.forEach((p) => {
       expect(reserved).not.toContain(p);
@@ -113,7 +121,7 @@ describe('b43670fb skin registry', () => {
 });
 
 describe('b43670fb page', () => {
-  test.each(['/oncall/c/b43670fb', '/bradesco-plantao', '/bradesco-oncall'])('%s serves the Bradesco page with the banking contract', async (path) => {
+  test.each(['/oncall/c/b43670fb', '/bradesco', '/bradesco-plantao', '/bradesco-oncall'])('%s serves the Bradesco page with the banking contract', async (path) => {
     const res = await fetch(`${baseUrl}${path}`);
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -146,8 +154,31 @@ describe('b43670fb alert trigger', () => {
   });
 });
 
-describe('responderBot paging', () => {
+describe('default responder: the app starts the on-call session', () => {
   const skin = getOncallSkin(SLUG);
+
+  test('posts the card to #bradesco-feedback and starts a plain session with the alert thread', async () => {
+    const result = await postOncallAlert('banking', { skin, destination: skin.alertDestination });
+    expect(result.ok).toBe(true);
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    expect(postMessage.mock.calls[0][1]).toBe(CHANNEL);
+    postThreadReply.mock.calls.forEach((call) => expect(call[1]).toBe(CHANNEL));
+    expect(sendDevinSessionMessage).not.toHaveBeenCalled();
+    expect(createDevinSession).toHaveBeenCalledTimes(1);
+    const prompt = createDevinSession.mock.calls[0][0];
+    expect(prompt).toContain(`*Slack Thread:* channel=${CHANNEL} thread_ts=1700000000.000100`);
+    expect(prompt).toContain('BEFORE on a local run');
+    expect(postThreadReply.mock.calls.some((call) => String(call[3]).includes(SESSION_URL))).toBe(true);
+    expect(JSON.stringify(postMessage.mock.calls[0])).not.toContain('Requisitos da investigação');
+  });
+});
+
+describe('responderBot paging (optional override)', () => {
+  const base = getOncallSkin(SLUG);
+  const skin = {
+    ...base,
+    devinSession: { promptAppendix: base.devinSession.promptAppendix, responderBot: { id: BOT_ID, url: BOT_URL, intro: 'Alerta Bradesco.' } },
+  };
 
   test('posts the card to #bradesco-feedback only and pages the Bradesco Bot with the alert thread', async () => {
     const result = await postOncallAlert('banking', { skin, destination: skin.alertDestination });

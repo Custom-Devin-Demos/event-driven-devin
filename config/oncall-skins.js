@@ -5196,11 +5196,12 @@ const ONCALL_SKINS = {
     locale: 'pt',
     oncallOnly: true,
     hideRibbon: true,
-    paths: ['/bradesco-plantao', '/bradesco-oncall'],
+    // /bradesco is the public-site replica (the presenter hub d5c39e26 lives at /bradesco/apresentador).
+    paths: ['/bradesco', '/bradesco-plantao', '/bradesco-oncall'],
     // Only the Clássico (standard) cohort degrades; Prime Pix is healthy and posts nothing.
     triggerWhen: { accountTier: 'standard' },
-    // Slack-routed to the customer's own feedback channel; the card's thread
-    // pages the customer Bot (devinSession.responderBot), which investigates there.
+    // Slack-routed to the customer's own feedback channel; the app starts the
+    // on-call session (devinSession.auto), which investigates in the card's thread.
     alertDestination: 'slack',
     slackChannelId: 'C0CNGF1LY91',
     slackChannelName: '#bradesco-feedback',
@@ -5215,11 +5216,7 @@ const ONCALL_SKINS = {
     },
     supportCenter: 'Fone Fácil Bradesco',
     devinSession: {
-      responderBot: {
-        id: 'bot-ddc66577220e4439908a4b2cec7768b6',
-        url: 'https://devin-gtm.devinenterprise.com/org/devin-gtm/bots/ddc66577220e4439908a4b2cec7768b6',
-        intro: ':rotating_light: Alerta de plantão do Bradesco Internet Banking (Pix lento). Este incidente é seu: siga as instruções abaixo e responda na thread do alerta indicada em *Slack Thread* (canal #bradesco-feedback), sempre em português do Brasil.',
-      },
+      auto: true,
       promptAppendix: [
         'Requisitos da investigação (demo Bradesco, responda em pt-BR na thread do alerta):',
         '0. O código da página está em COG-GTM/event-driven-devin: skin `b43670fb` (`config/oncall-skins.js`, `app/public/verticals/b43670fb.html`, rota `POST /api/oncall/banking/transfer`). Se a skin ainda não estiver em `main`, use a branch `devin/1796192516-oncall-b43670fb-skin` como base.',
