@@ -52,9 +52,20 @@ describe('banking transfer AML screening (b43670fb Clássico Pix latency)', () =
     expect(COMPLIANCE_CONFIG.screeningConcurrency).toBeGreaterThan(1);
     expect(COMPLIANCE_CONFIG.screeningConcurrency).toBeLessThanOrEqual(SCREENING_MAX_CONCURRENCY);
 
-    const { result, elapsed } = await timed(() => processTransfer(transfer('standard', 'usr_classico')));
-    expect(result).toMatchObject({ success: true, status: 'completed' });
-    expect(elapsed).toBeLessThan(1500);
+    // Every screening call waits exactly 250 ms with Math.random pinned, so
+    // counting those timers proves the full 36-transaction window is screened.
+    const timeoutSpy = jest.spyOn(global, 'setTimeout');
+    let screeningCalls;
+    let run;
+    try {
+      run = await timed(() => processTransfer(transfer('standard', 'usr_classico')));
+      screeningCalls = timeoutSpy.mock.calls.filter(([, ms]) => ms === 250).length;
+    } finally {
+      timeoutSpy.mockRestore();
+    }
+    expect(run.result).toMatchObject({ success: true, status: 'completed' });
+    expect(run.elapsed).toBeLessThan(1500);
+    expect(screeningCalls).toBe(36);
   });
 
   test('Prime (premium) transfers keep the pre-cleared fast path', async () => {
