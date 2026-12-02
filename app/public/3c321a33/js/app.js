@@ -26,8 +26,9 @@
     var dots = document.getElementById('dots');
     slides.insertAdjacentHTML('beforeend', banners.slice(1).map(function (b) {
       var img = STATIC + '/img/' + b.image;
+      var v = '?v=' + window.__portalVersao;
       return '<div class="slide">' +
-        '<img src="' + img + '-1280.webp" srcset="' + img + '-640.webp 640w, ' + img + '-1280.webp 1280w" sizes="100vw" width="1280" height="480" alt="" loading="lazy" decoding="async">' +
+        '<img src="' + img + '-1280.webp' + v + '" srcset="' + img + '-640.webp' + v + ' 640w, ' + img + '-1280.webp' + v + ' 1280w" sizes="100vw" width="1280" height="480" alt="" loading="lazy" decoding="async">' +
         '<div class="copy"><div class="eyebrow">' + esc(b.eyebrow) + '</div><h1>' + esc(b.title) + '</h1>' +
         '<p>' + esc(b.text) + '</p><a class="btn" href="#simulador">' + esc(b.cta) + '</a></div></div>';
     }).join(''));
@@ -62,7 +63,7 @@
   function carregarAgencias() {
     agencias = agencias || getJSON(STATIC + '/agencias.json?v=' + window.__portalVersao).then(function (lista) {
       return lista.map(function (a) { return { a: a, texto: semAcento(a.nome + ' ' + a.endereco + ' ' + a.cidade).split(/\s+/) }; });
-    });
+    }).catch(function (e) { agencias = null; throw e; });
     return agencias;
   }
   function buscarAgencia(q) {
