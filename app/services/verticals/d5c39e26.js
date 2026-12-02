@@ -265,13 +265,14 @@ async function startBuild(slug, { idea, presenter } = {}, now = Date.now()) {
         rec.sessionUrl = session.url;
         rec.orgId = config.devinOrgId || process.env.DEVIN_ORG_ID || '';
       } else {
-        rec.state = config.apiKey ? 'falhou' : 'nao-configurado';
+        rec.state = config.apiKey && (config.devinOrgId || process.env.DEVIN_ORG_ID) ? 'falhou' : 'nao-configurado';
       }
     } catch (error) {
       rec.state = 'falhou';
       logger.error('Ideias build session failed', { leader: leader.slug, error: error.message, status: error.response?.status });
     }
   }
+  if (rec.state !== 'construindo') s.builds = s.builds.filter((b) => b.id !== buildId);
   saveState();
   logger.info('Ideias build requested', { leader: leader.slug, buildId, state: rec.state, sessionId: rec.sessionId });
   return publicEntry(leader);
