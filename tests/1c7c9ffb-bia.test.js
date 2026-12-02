@@ -173,10 +173,21 @@ describe('Ensinar uma nova habilidade', () => {
     expect(createDevinSession).toHaveBeenCalledTimes(1);
   });
 
-  test('reports not-configured when no Devin key is available', async () => {
-    createDevinSession.mockResolvedValueOnce(null);
-    const res = await request('POST', '/api/1c7c9ffb/skill-requests', { request: 'Somar gastos por categoria no mês' });
-    expect(res.body.request.state).toBe('not-configured');
+  test.each([
+    [{}, 'not-configured'],
+    [{ DEVIN_SERVICE_KEY_1C7C9FFB: 'test-key' }, 'failed'],
+  ])('a session that does not start is reported as not-configured or failed (%j)', async (env, state) => {
+    const keys = ['DEVIN_SERVICE_KEY_1C7C9FFB', 'DEVIN_SERVICE_KEY', 'DEVIN_API_KEY_1C7C9FFB', 'DEVIN_API_KEY'];
+    const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+    keys.forEach((k) => delete process.env[k]);
+    Object.assign(process.env, env);
+    try {
+      createDevinSession.mockResolvedValueOnce(null);
+      const res = await request('POST', '/api/1c7c9ffb/skill-requests', { request: 'Somar gastos por categoria no mês' });
+      expect(res.body.request.state).toBe(state);
+    } finally {
+      keys.forEach((k) => { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; });
+    }
   });
 
   test('polling picks up the pull request from the Devin session', async () => {
