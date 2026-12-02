@@ -324,9 +324,12 @@ function publish(slug, authorization, body, now = Date.now()) {
 function resetLeader(slug, { presenter } = {}) {
   const leader = getLeader(slug);
   checkPresenter(presenter);
-  const s = loadState();
-  delete s.leaders[leader.slug];
-  try { fs.unlinkSync(liveHtmlFile(leader.slug)); } catch { /* not published */ }
+  try {
+    fs.unlinkSync(liveHtmlFile(leader.slug));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  delete loadState().leaders[leader.slug];
   saveState();
   return publicEntry(leader);
 }
