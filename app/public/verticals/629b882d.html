@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Insurance · Brain Co.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: rgb(34, 34, 34); --paper: #fff; --panel: rgb(238, 238, 238); --blue: rgb(120, 172, 229); --link: rgb(30, 117, 211);
+      --mute: rgb(190, 190, 190); --cream: rgb(242, 240, 231); --hint: rgb(167, 167, 167); --gutter: 40px;
+      --sans: unica, "Unica77 LL", "Inter Tight", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 22.4px; }
+    h1, h2, h3, p, ul, figure, blockquote { margin: 0; padding: 0; font-weight: 400; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    .wrap { padding: 0 var(--gutter); }
+    .show > *, .brief-in > *, .card > *, .control li > *, .agents-grid > *, .hero-head > *, #claimForm > * { min-width: 0; }
+    .rule { border-top: 4px solid var(--ink); }
+    .arrow { width: 16px; height: 16px; fill: currentColor; flex: none; }
+    .pill { display: inline-flex; align-items: center; justify-content: space-between; width: 210px; height: 37px; padding: 0 18px; border: 1px solid var(--ink); border-radius: 9999px; font-size: 16px; line-height: 19.2px; position: relative; }
+    .pill::before { content: ""; position: absolute; inset: -5px 0; }
+
+    .menu { position: absolute; top: 32px; right: 40px; font-size: 22px; line-height: 25.3px; padding-top: 16px; border-top: 2px solid var(--ink); }
+    .hero { position: relative; }
+    .hero-head { display: grid; grid-template-columns: 342px 1fr; align-items: center; padding-top: 383px; height: 743px; align-content: start; }
+    .mark { width: 76px; height: 76px; margin-top: 7px; fill: #000; }
+    h1 { font-size: 90px; line-height: 90px; letter-spacing: -3.6px; text-align: right; }
+    .brand { display: none; }
+    .hero-media { height: 505px; background: var(--panel); overflow: hidden; }
+    .hero-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .intro { margin-left: 797px; width: 548px; padding: 113px 0 112px; }
+    .intro p { font-size: 22px; line-height: 25.3px; margin-bottom: 56px; }
+
+    .agents { padding-top: 26px; padding-bottom: 180px; }
+    .agents h2 { font-size: 64px; line-height: 64px; letter-spacing: -2.56px; width: 780px; max-width: 100%; height: 208px; }
+    .agents-grid { display: grid; grid-template-columns: 797px 1fr; }
+    .tiles { display: grid; grid-template-columns: 206px 206px; gap: 22px; align-content: start; padding-top: 16px; }
+    .grp { display: none; }
+    .grp.on { display: block; }
+    .grp h3 { display: none; }
+    .tile { height: 168px; border-top: 4px solid var(--blue); padding: 28px 20px 20px; display: flex; flex-direction: column; justify-content: space-between; background: rgb(246, 246, 246); }
+    .tile i { width: 10px; height: 10px; background: var(--blue); display: block; }
+    .segs button { display: block; font-size: 64px; line-height: 64px; letter-spacing: -2.56px; margin-bottom: 32px; color: var(--mute); text-align: left; }
+    .segs button.on { color: var(--ink); }
+    .textlink { display: inline-flex; align-items: center; gap: 8px; margin-top: 135px; }
+
+    .stack { padding-top: 20px; padding-bottom: 112px; }
+    .stack h2, .control h2 { font-size: 32px; line-height: 38px; letter-spacing: -.32px; }
+    .stack .copy { width: 548px; max-width: 100%; padding-top: 267px; }
+    .stack .copy p { font-size: 22px; line-height: 25.3px; margin-bottom: 26px; }
+    .stack .pill { margin-top: 30px; }
+
+    .show { display: grid; grid-template-columns: 565px 1fr; padding-top: 22px; min-height: 652px; position: relative; }
+    .show .num, .show h3 { font-size: 32px; line-height: 38px; letter-spacing: -.32px; }
+    .show h3 { margin-top: 94px; width: 380px; max-width: 100%; }
+    .show p { font-size: 16px; line-height: 24px; width: 380px; max-width: 100%; margin-top: 24px; }
+    .show .stage { background: var(--blue); height: 630px; display: grid; place-items: center; }
+    .doc { background: #fff; border-radius: 6px; width: 368px; max-width: 80%; padding: 18px 16px 44px; font-family: Arial, Helvetica, sans-serif; font-size: 11px; line-height: 17px; }
+    .doc b { display: block; font-weight: 400; font-size: 12px; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 1px solid #ddd; }
+    .dots { position: absolute; left: 0; bottom: 0; display: flex; gap: 8px; }
+    .dots i { width: 8px; height: 8px; background: rgb(211, 211, 211); }
+    .dots i.on { background: var(--ink); }
+    .talk { display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: #fff; margin-top: 22px; padding: 0 20px; height: 95px; font-size: 32px; line-height: 38px; letter-spacing: -.32px; }
+    .talk .arrow { width: 28px; height: 28px; }
+
+    .results { padding-top: 160px; }
+    .card { border: 1px solid var(--ink); min-height: 334px; display: grid; grid-template-columns: 921px 1fr; margin-bottom: 56px; }
+    .card > div { padding: 32px 26px 40px; border-right: 1px solid var(--ink); }
+    .card h3 { font-size: 32px; line-height: 38px; letter-spacing: -.32px; }
+    .card .big { font-size: 90px; line-height: 90px; letter-spacing: -3.6px; margin-top: 78px; white-space: nowrap; }
+    .card .big span { color: var(--blue); }
+    .card .sub { font-size: 22px; line-height: 25.3px; margin-top: 26px; }
+    .card .side { align-self: center; padding: 26px 28px; }
+    .quote { margin: 64px 0 120px 342px; width: 662px; max-width: 100%; position: relative; padding-top: 58px; }
+    .quote::before { content: "\201C"; position: absolute; top: 0; left: 315px; font-size: 90px; line-height: 90px; letter-spacing: -3.6px; }
+    .quote p { font-size: 32px; line-height: 38px; letter-spacing: -.32px; }
+    .quote figcaption { color: var(--link); line-height: 19.2px; margin-top: 30px; }
+
+    .control { padding-top: 20px; margin-top: 20px; }
+    .control ul { margin-top: 450px; }
+    .control li { border-top: 1px solid var(--ink); min-height: 132px; padding: 24px 0; display: grid; grid-template-columns: 684px 548px; }
+    .control h3 { font-size: 22px; line-height: 25.3px; }
+
+    .brief { padding-bottom: 112px; padding-top: 80px; }
+    .brief-in { background: var(--ink); color: #fff; min-height: 489px; padding: 47px 95px 60px 26px; display: grid; grid-template-columns: 548px 636px; }
+    .brief h2 { font-size: 90px; line-height: 90px; letter-spacing: -3.6px; width: 526px; max-width: 100%; }
+    .brief .lead { width: 416px; max-width: 100%; margin-top: 40px; }
+    #claimForm { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 25px; padding-top: 13px; align-content: start; }
+    .f label { display: block; font-size: 12px; line-height: 14.4px; padding-bottom: 6px; }
+    .f input, .f select { width: 100%; font: inherit; font-size: 16px; line-height: 19.2px; color: #fff; background: transparent; border: 0; border-bottom: 1px solid #fff; border-radius: 0; padding: 12px 0 12px; min-height: 44px; outline: none; appearance: none; -webkit-appearance: none; }
+    .f select { background-image: linear-gradient(45deg, transparent 50%, #fff 50%), linear-gradient(135deg, #fff 50%, transparent 50%); background-position: calc(100% - 9px) 50%, calc(100% - 4px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 20px; }
+    .f select option { color: var(--ink); }
+    .f input:focus-visible, .f select:focus-visible { border-bottom-color: var(--blue); }
+    .f.full, .hint, .actions, #result { grid-column: 1 / -1; }
+    .hint { font-size: 12px; line-height: 14.4px; color: var(--hint); }
+    .actions { display: flex; justify-content: flex-end; margin-top: 24px; }
+    #submitBtn { display: inline-flex; align-items: center; justify-content: space-between; width: 208px; min-height: 44px; padding: 0 18px; border: 1px solid var(--cream); border-radius: 9999px; color: var(--cream); font-size: 16px; line-height: 19.2px; }
+    #submitBtn:disabled { opacity: .6; cursor: default; }
+    #result { display: none; border-top: 1px solid #fff; padding-top: 16px; font-size: 16px; line-height: 22.4px; }
+    #result.success, #result.error { display: block; }
+    #result .error-title { font-size: 22px; line-height: 25.3px; margin-bottom: 6px; }
+    #result.success .error-title { color: var(--blue); }
+    #result.error .error-title { color: #ff9c8f; }
+    #result .error-detail { color: var(--cream); overflow-wrap: anywhere; }
+
+    footer { background: var(--panel); padding: 384px var(--gutter) 50px; }
+    .foot { display: flex; justify-content: space-between; padding-top: 10px; min-height: 290px; }
+    .wordmark { display: flex; align-items: center; gap: 9px; font-size: 25px; line-height: 24px; font-weight: 700; letter-spacing: -.6px; height: 24px; margin-top: 4px; }
+    .wordmark svg { width: 24px; height: 24px; fill: currentColor; }
+    .foot ul { width: 206px; }
+    .foot li { height: 36px; line-height: 19.2px; display: flex; align-items: center; border-bottom: 1px solid var(--ink); }
+    .foot li.gap { border-top: 1px solid var(--ink); }
+    .foot li.gap { margin-top: 36px; }
+    .foot li.c { font-weight: 700; margin-top: 36px; }
+
+    @media (max-width: 1100px) {
+      .agents-grid, .show, .card, .control li, .brief-in { grid-template-columns: 1fr; }
+      .hero-head { grid-template-columns: 108px 1fr; }
+      .card > div { border-right: 0; border-bottom: 1px solid var(--ink); }
+      .intro, .quote { margin-left: 0; width: auto; }
+      .tiles { margin-bottom: 48px; }
+      .control li { gap: 12px; }
+      .brief-in { padding: 32px 20px 40px; gap: 40px; }
+      .show .stage { margin-top: 32px; }
+      .dots { position: static; margin-top: 16px; }
+    }
+    @media (max-width: 640px) {
+      :root { --gutter: 20px; }
+      .menu { top: 40px; right: 20px; left: 20px; border-top-width: 4px; padding-top: 0; font-size: 20px; line-height: 23px; text-align: right; }
+      .menu span { display: inline-block; padding: 4px 0 12px; }
+      .hero-head { grid-template-columns: 108px 1fr; padding-top: 382px; height: 716px; }
+      .brand { display: block; position: absolute; top: 58px; left: 20px; font-size: 27px; line-height: 28px; font-weight: 700; letter-spacing: -1.2px; }
+      h1, .agents h2 { font-size: 44px; line-height: 44px; letter-spacing: -1.76px; }
+      .hero-media { height: 251px; }
+      .intro { padding: 64px 0 64px; }
+      .intro p, .stack .copy p { font-size: 20px; line-height: 23px; }
+      .intro p { margin-bottom: 56px; }
+      .agents { padding-bottom: 96px; }
+      .agents h2 { height: auto; margin-bottom: 48px; }
+      .segs button { display: none; }
+      .grp { display: block; margin-bottom: 44px; }
+      .grp h3 { display: block; font-size: 28px; line-height: 33.25px; letter-spacing: -.28px; margin-bottom: 24px; }
+      .tiles { grid-template-columns: 1fr 1fr; gap: 19px; padding-top: 0; margin-bottom: 0; }
+      .tile { padding: 24px 14px 14px; }
+      .textlink { margin-top: 0; min-height: 44px; }
+      .stack .copy { padding-top: 96px; }
+      .show h3 { margin-top: 40px; }
+      .show .stage { height: 320px; }
+      .talk { font-size: 22px; line-height: 25.3px; height: 80px; padding: 0 14px; }
+      .results { padding-top: 96px; }
+      .card { min-height: 0; margin-bottom: 40px; }
+      .card > div { padding: 24px 16px; border-right: 0; border-bottom: 1px solid var(--ink); }
+      .card .side { padding: 20px 16px; }
+      .card .big, .brief h2 { font-size: 44px; line-height: 44px; letter-spacing: -1.76px; }
+      .card .big { margin-top: 48px; white-space: normal; }
+      .card h3, .quote p { font-size: 28px; line-height: 33.25px; letter-spacing: -.28px; }
+      .quote { margin: 40px 0 72px; }
+      .quote::before { left: 0; }
+      .control ul { margin-top: 160px; }
+      .brief { padding-bottom: 64px; padding-top: 48px; }
+      .brief-in { padding: 28px 14px 32px; }
+      #claimForm { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+      footer { padding-top: 160px; }
+      .foot { flex-direction: column; gap: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M16.2 11 10.8 5.6l1.4-1.4L20 12l-7.8 7.8-1.4-1.4 5.4-5.4H4v-2z"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 95 95"><path d="M23.75 0 47.5 23.75 23.75 47.5 0 23.75zM71.25 0 95 23.75 71.25 47.5 47.5 23.75zM23.75 47.5 47.5 71.25 23.75 95 0 71.25zM54.6 54.6h33.8v33.8H54.6z"/></symbol>
+  </defs></svg>
+
+  <header class="hero wrap">
+    <a class="brand" href="#">BrainCo</a>
+    <button class="menu" type="button" aria-label="Menu"><span>Menu</span></button>
+    <div class="hero-head">
+      <svg class="mark" role="img" aria-label="Brain Co."><use href="#i-mark"/></svg>
+      <h1>Insurance</h1>
+    </div>
+    <div class="hero-media">
+      <video autoplay muted loop playsinline preload="metadata" onerror="this.remove()">
+        <source src="https://cdn.sanity.io/files/rzhsneqw/production/779235635bebc9cf7e71bd37ef3f3d10db3c7b81.webm" type="video/webm" onerror="this.parentNode.remove()">
+      </video>
+    </div>
+    <div class="intro">
+      <p>A claim is more than a file in a queue. We work alongside your team to rethink how it moves from intake to decision, with the first AI workflows live in weeks.</p>
+      <a class="pill" href="#claims"><span>Request a briefing</span><svg class="arrow"><use href="#i-arrow"/></svg></a>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <div class="rule agents">
+      <h2>Agents for the work behind every policy and claim.</h2>
+      <div class="agents-grid">
+        <div class="panels">
+          <div class="grp on">
+            <h3>Specialty / E&amp;S</h3>
+            <ul class="tiles"><li class="tile"><i></i><span>Policy tower analysis</span></li><li class="tile"><i></i><span>Claims triage</span></li><li class="tile"><i></i><span>Submission intelligence</span></li><li class="tile"><i></i><span>Policy comparison and broker briefs</span></li></ul>
+          </div>
+          <div class="grp">
+            <h3>Life and annuities</h3>
+            <ul class="tiles"><li class="tile"><i></i><span>Life and disability underwriting</span></li><li class="tile"><i></i><span>New business orchestration</span></li><li class="tile"><i></i><span>In-force operations</span></li></ul>
+          </div>
+          <div class="grp">
+            <h3>Admitted P&amp;C</h3>
+            <ul class="tiles"><li class="tile"><i></i><span>Lead generation and outreach</span></li><li class="tile"><i></i><span>Submission intelligence</span></li><li class="tile"><i></i><span>Claims operations</span></li><li class="tile"><i></i><span>Claims adjuster</span></li></ul>
+          </div>
+          <div class="grp">
+            <h3>MGAs and brokers</h3>
+            <ul class="tiles"><li class="tile"><i></i><span>Submission intelligence</span></li><li class="tile"><i></i><span>Policy comparison and broker briefs</span></li><li class="tile"><i></i><span>Lead generation and outreach</span></li></ul>
+          </div>
+          <div class="grp">
+            <h3>Health plans</h3>
+            <ul class="tiles"><li class="tile"><i></i><span>Prior authorization and medical-necessity review</span></li><li class="tile"><i></i><span>Appeals, grievances and denials</span></li><li class="tile"><i></i><span>Payment integrity and coding review</span></li><li class="tile"><i></i><span>Quality and care-gap closure</span></li><li class="tile"><i></i><span>Enrollment and benefits verification</span></li></ul>
+          </div>
+        </div>
+        <div class="segs">
+          <button type="button" class="on">Specialty / E&amp;S</button>
+          <button type="button">Life and annuities</button>
+          <button type="button">Admitted P&amp;C</button>
+          <button type="button">MGAs and brokers</button>
+          <button type="button">Health plans</button>
+          <a class="textlink" href="#claims">Request a briefing <svg class="arrow"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="rule stack">
+      <h2>Our stack</h2>
+      <div class="copy">
+        <p>Our software combines prebuilt industry workflows with your organization’s knowledge, systems and rules.</p>
+        <p>A secure platform runs the work, grounds decisions in evidence and gives your team visibility into quality, cost and what needs human review.</p>
+        <p>Each new workflow builds on the knowledge, integrations and controls already in place.</p>
+        <a class="pill" href="#"><span>Learn more</span><svg class="arrow"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="rule show">
+      <div>
+        <div class="num">01</div>
+        <h3>See updated analysis and actions as files arrive</h3>
+        <p>A revised damages schedule arrives on Ellis v. Ardent Robotics, and the case summary updates into a claim analysis that flags a compensation exclusion and an unresolved mediation allocation.</p>
+      </div>
+      <div class="stage"><div class="doc"><b>Case Summary - Ellis v. Ardent Robotics</b>Jordan Ellis alleges discriminatory promotion practices, retaliation and constructive discharge.</div></div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <a class="talk" href="#claims"><span>Where will you start? Let’s talk.</span><svg class="arrow"><use href="#i-arrow"/></svg></a>
+  </section>
+
+  <section class="wrap results">
+    <article class="card">
+      <div><h3>US P&amp;C carrier</h3><div class="big">6 hrs <span>→ 30 min</span></div><p class="sub">to decide the next step on a claim</p></div>
+      <p class="side">Hundreds of pages become a sourced claim brief, separating allegations from facts. Recommended next actions and draft coverage letters help reviewers move the claim forward.</p>
+    </article>
+    <article class="card">
+      <div><h3>Fixed indexed annuity carrier</h3><div class="big">27 days <span>→ 8 days</span></div><p class="sub">from intake to issue</p></div>
+      <p class="side">Seven documents are checked against 36 rules from the carrier’s operating procedures. Exceptions are flagged with recommended next steps, helping policies move from intake to issue 19 days sooner.</p>
+    </article>
+    <figure class="quote">
+      <blockquote><p>I had about 100 claims that didn’t need to be open, and I was able to close them out. This really let me expedite the review.”</p></blockquote>
+      <figcaption>Claims Counsel, US P&amp;C carrier</figcaption>
+    </figure>
+    <article class="card">
+      <div><h3>US specialty insurance carrier</h3><div class="big">90 min <span>→ 20 min</span></div><p class="sub">to compare a quote against expiring policy</p></div>
+      <p class="side">Expiring policies and incoming quotes are compared clause by clause, with wording changes flagged. Underwriters review a brief of the differences, with the source language linked.</p>
+    </article>
+  </section>
+
+  <section class="wrap">
+    <div class="rule control">
+      <h2>Put AI to work. Stay in control.</h2>
+      <ul>
+        <li><h3>Every decision on the record</h3><p>Decisions are grounded in evidence and tested against your experts’ judgment. Your team reviews exceptions and decides which steps can be automated, with sources and actions available for review.</p></li>
+        <li><h3>Sovereign-grade security</h3><p>Deployed within your environment and security requirements, with SOC 2 and HIPAA compliance. You control access to your data and decide which models are used.</p></li>
+        <li><h3>Own your intelligence</h3><p>Your knowledge, operating practices and expert judgment become a shared foundation for AI workflows. That knowledge stays yours, with approved corrections improving how the work gets done.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap brief" id="claims">
+    <div class="brief-in">
+      <div>
+        <h2>Claims triage</h2>
+        <p class="lead">Send a claim through triage. It is checked against the policy and returned with a sourced decision for your reviewer.</p>
+      </div>
+      <div>
+        <form id="claimForm">
+          <div class="f"><label for="policyId">Policy</label><select id="policyId"><option value="POL-5001">Commercial auto · POL-5001</option><option value="POL-5002">Commercial property · POL-5002</option></select></div>
+          <div class="f"><label for="claimType">Claim type</label><select id="claimType"><option value="collision">Collision</option><option value="comprehensive">Comprehensive</option><option value="liability">Liability</option><option value="property_damage">Property damage</option></select></div>
+          <div class="f"><label for="amount">Estimated amount (USD)</label><input type="number" id="amount" value="2500" min="1" step="0.01" placeholder="2500"></div>
+          <div class="f"><label for="description">What happened?</label><input type="text" id="description" value="Vehicle damage from collision" placeholder="e.g. Vehicle damage from collision"></div>
+          <p class="hint">Please don’t include confidential or personal information.</p>
+          <div class="actions"><button type="submit" id="submitBtn"><span>Submit claim</span><svg class="arrow"><use href="#i-arrow"/></svg></button></div>
+          <div id="result" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="rule foot">
+      <a class="wordmark" href="#" aria-label="Brain Co."><svg><use href="#i-mark"/></svg>BrainCo</a>
+      <ul>
+        <li><a href="#">Software</a></li>
+        <li><a href="#">News</a></li>
+        <li><a href="#">Trust &amp; Security</a></li>
+        <li><a href="#">Careers</a></li>
+        <li class="gap"><a href="#">Privacy Policy</a></li>
+        <li class="c">Brain Co. © 2026</li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    document.getElementById('claimForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const label = btn.querySelector('span');
+      const result = document.getElementById('result');
+      const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+      btn.disabled = true; label.textContent = 'Submitting…';
+      result.className = '';
+      try {
+        const res = await fetch('/api/insurance/claim', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ policyId: document.getElementById('policyId').value, claimType: document.getElementById('claimType').value, amount: parseFloat(document.getElementById('amount').value), description: document.getElementById('description').value, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          result.className = 'error';
+          result.innerHTML = '<div class="error-title">The claim could not be triaged</div><div class="error-detail">' + esc(data.error || ('HTTP ' + res.status)) + '</div>';
+        } else {
+          result.className = 'success';
+          result.innerHTML = '<div class="error-title">Claim triaged</div><div class="error-detail">Claim #' + esc(data.claimId) + ' · Payout: $' + esc(data.payout) + ' (after $' + esc(data.deductible) + ' deductible)</div>';
+        }
+      } catch (err) {
+        result.className = 'error';
+        result.innerHTML = '<div class="error-title">Network error</div><div class="error-detail">' + esc(err.message) + '</div>';
+      } finally { btn.disabled = false; label.textContent = 'Submit claim'; }
+    });
+  </script>
+  <script>
+    document.querySelectorAll('.segs button').forEach(function (b, i, all) {
+      b.addEventListener('click', function () {
+        all.forEach(function (x) { x.classList.toggle('on', x === b); });
+        document.querySelectorAll('.grp').forEach(function (g, n) { g.classList.toggle('on', n === i); });
+      });
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
