@@ -184,9 +184,9 @@ describe('build → publish flow', () => {
   });
 
   test.each([
-    ['', 'nao-configurado'],
-    ['test-service-key', 'falhou'],
-  ])('null session with key "%s" → %s, rehearsal app stays', async (key, expected) => {
+    ['', 'nao-configurado', 0],
+    ['test-service-key', 'falhou', 1],
+  ])('null session with key "%s" → %s, rehearsal app stays', async (key, expected, used) => {
     const KEYS = ['DEVIN_SERVICE_KEY_D5C39E26', 'DEVIN_SERVICE_KEY', 'DEVIN_API_KEY_D5C39E26', 'DEVIN_API_KEY', 'DEVIN_ORG_ID_D5C39E26', 'DEVIN_ORG_ID'];
     const saved = KEYS.map((k) => process.env[k]);
     KEYS.forEach((k) => delete process.env[k]);
@@ -195,7 +195,7 @@ describe('build → publish flow', () => {
       createDevinSession.mockResolvedValueOnce(null);
       const res = await request('POST', '/api/d5c39e26/ideias/juliano-marcilio/build', { body: { idea: 'Semáforo dos canais' } });
       expect(res.body.leader.state).toBe(expected);
-      expect((await svc.listIdeas()).usedToday).toBe(0);
+      expect((await svc.listIdeas()).usedToday).toBe(used);
       expect((await request('GET', '/bradesco/ideias/juliano-marcilio', { raw: true })).headers['x-app-source']).toBe('rehearsal');
     } finally {
       KEYS.forEach((k, i) => { if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i]; });

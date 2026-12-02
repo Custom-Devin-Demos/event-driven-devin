@@ -278,7 +278,7 @@ async function startBuild(slug, { idea, presenter } = {}, now = Date.now()) {
       logger.error('Ideias build session failed', { leader: leader.slug, error: error.message, status: error.response?.status });
     }
   }
-  if (rec.state !== 'construindo') s.builds = s.builds.filter((b) => b.id !== buildId);
+  if (rec.state === 'nao-configurado') s.builds = s.builds.filter((b) => b.id !== buildId);
   saveState();
   logger.info('Ideias build requested', { leader: leader.slug, buildId, state: rec.state, sessionId: rec.sessionId });
   return publicEntry(leader);
