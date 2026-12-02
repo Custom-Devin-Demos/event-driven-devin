@@ -252,7 +252,7 @@ const TEXTS = {
     authorizing: 'Autorizando com biometria…',
     sentTitle: 'Pix enviado!', sentTo: 'para {name}', receiptTitle: 'Comprovante', txId: 'ID da transação', dateTime: 'Data e hora',
     payer: 'Pagador', payee: 'Recebedor', backHome: 'Voltar ao início', seeInStatement: 'Ver no extrato',
-    shareReceipt: 'Compartilhar comprovante', receiptCopied: 'Comprovante copiado para compartilhar', receiptShareTitle: 'Comprovante Pix',
+    shareReceipt: 'Compartilhar comprovante', receiptCopied: 'Comprovante copiado para compartilhar', receiptCopyFailed: 'Não foi possível copiar o comprovante', receiptShareTitle: 'Comprovante Pix',
     receiveTitle: 'Receber Pix', receiveSub: 'Mostre o QR Code ou compartilhe sua chave', copyKey: 'Copiar chave', keyCopied: 'Chave copiada',
     receiptsTitle: 'Comprovantes', noReceipts: 'Nenhum comprovante ainda',
     cardsTitle: 'Cartões', creditCard: 'Crédito', currentInvoice: 'Fatura atual', limitAvailable: 'Limite disponível',
@@ -737,8 +737,8 @@ function shareReceipt(id) {
   if (!r) return;
   const text = receiptText(r);
   const copy = () => {
-    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-    toast(t('receiptCopied'));
+    if (!navigator.clipboard) { toast(t('receiptCopyFailed')); return; }
+    navigator.clipboard.writeText(text).then(() => toast(t('receiptCopied')), () => toast(t('receiptCopyFailed')));
   };
   if (navigator.share) {
     navigator.share({ title: t('receiptShareTitle'), text }).catch((err) => { if (!err || err.name !== 'AbortError') copy(); });
