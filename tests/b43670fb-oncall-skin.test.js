@@ -36,7 +36,7 @@ const CHANNEL = 'C0CNGF1LY91';
 const BOT_ID = 'bot-ddc66577220e4439908a4b2cec7768b6';
 const BOT_URL = 'https://devin-gtm.devinenterprise.com/org/devin-gtm/bots/ddc66577220e4439908a4b2cec7768b6';
 const SESSION_URL = 'https://app.devin.ai/sessions/session-abc';
-const ENV_KEYS = ['SLACK_ONCALL_BOT_TOKEN', 'SLACK_BOT_TOKEN', 'SLACK_ONCALL_ALERTS_CHANNEL_ID', 'DEVIN_ONCALL_SERVICE_KEY', 'ONCALL_TEAMS_WEBHOOK_URL', 'ONCALL_TEAMS_ALL_ALERTS'];
+const ENV_KEYS = ['SLACK_ONCALL_BOT_TOKEN', 'SLACK_BOT_TOKEN', 'SLACK_ONCALL_ALERTS_CHANNEL_ID', 'DEVIN_ONCALL_SERVICE_KEY', 'ONCALL_TEAMS_WEBHOOK_URL', 'ONCALL_TEAMS_ALL_ALERTS', 'ONCALL_RESPONDER_BOT_MODE'];
 const savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 
 let server;
