@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WO0000182 · Solumina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font: 'Titillium Web', 'Segoe UI', Arial, sans-serif;
+      --serif: 'Times New Roman', 'Tinos', Times, serif;
+      --rail: #263646;
+      --rail-ink: #ffffff;
+      --blue: #479ced;
+      --blue-d: #3b8ad6;
+      --link: #4a90d0;
+      --ink: #2b2b2b;
+      --ink-2: #555a5e;
+      --ink-3: #8a8e92;
+      --line: #d9dbdd;
+      --hdr: #f1f1f2;
+      --op: #ebeced;
+      --band: #fafafa;
+      --body: #e8e8e8;
+      --field: #e8e8e8;
+      --field-line: #d6d6d6;
+      --card-h: #dddadb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: var(--font); color: var(--ink); background: #fff; font-size: 12px; -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--link); text-decoration: none; }
+
+    .app { display: grid; grid-template-columns: 46px 197px minmax(0, 1fr) 224px 10px 32px; grid-template-rows: 48px minmax(0, 1fr); height: 100vh; min-height: 640px; }
+    .app.steps-collapsed { grid-template-columns: 46px 0 minmax(0, 1fr) 224px 10px 32px; }
+
+    /* Left rail */
+    .rail { grid-row: 1 / 3; grid-column: 1; background: var(--rail); display: flex; flex-direction: column; align-items: center; }
+    .rail .logo { height: 48px; width: 46px; display: grid; place-items: center; }
+    .rail .ri { width: 46px; height: 42px; display: grid; place-items: center; color: var(--rail-ink); }
+    .rail .ri.on { background: var(--blue); }
+    .rail .ri svg { width: 24px; height: 24px; }
+    .rail .sp { flex: 1; }
+    .rail .gear { margin-bottom: 18px; }
+    .rail .expand { width: 46px; height: 22px; display: grid; place-items: center; color: #9aa6b2; border-top: 1px solid #34475a; }
+
+    /* Top header */
+    .top { grid-row: 1; grid-column: 2 / 7; background: linear-gradient(#e9e9ea, var(--hdr)); display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+    .top .inbox { width: 78px; display: grid; place-items: center; color: #6b6e72; }
+    .top .kv { padding: 1px 26px 0 0; display: flex; flex-direction: column; }
+    .top .kv .k { font-size: 11.5px; color: var(--ink-2); line-height: 15px; }
+    .top .kv .v { font-size: 19px; line-height: 28px; color: var(--ink); letter-spacing: .2px; }
+    .top .grow { flex: 1; }
+    .top .search { display: flex; align-items: stretch; }
+    .top .search input { width: 185px; border: 0; background: #e3e3e4; padding: 0 12px; font-size: 13px; color: var(--ink-2); outline: none; }
+    .top .search button { width: 26px; border: 0; background: var(--blue); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .top .avatar { width: 46px; display: grid; place-items: center; background: var(--blue); }
+    .top .avatar span { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #fff; display: grid; place-items: center; color: #fff; font-size: 15px; }
+
+    /* Steps */
+    .steps { grid-row: 2; grid-column: 2; background: #fff; border-right: 1px solid var(--line); overflow: hidden; }
+    .steps .sh { height: 33px; display: flex; align-items: center; padding: 0 8px 0 9px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 13px; }
+    .steps .sh svg { margin-right: 1px; }
+    .steps .sh .grow { flex: 1; }
+    .steps .sh button { border: 0; background: none; color: var(--ink-2); cursor: pointer; padding: 4px; display: grid; place-items: center; }
+    .steps ul { list-style: none; padding: 9px 0 0 8px; }
+    .steps li { height: 26px; display: flex; align-items: center; gap: 5px; font-size: 11px; white-space: nowrap; }
+    .steps li svg { color: #8c8f93; flex: none; }
+    .steps li a.on { color: var(--link); }
+
+    /* Main */
+    .main { grid-row: 2; grid-column: 3; overflow: auto; background: #fff; }
+    .op { background: var(--op); padding: 9px 20px 20px; }
+    .op .row { display: flex; align-items: flex-start; }
+    .op .f { margin-right: 52px; }
+    .op .f .k { font-size: 11.5px; color: var(--ink-2); line-height: 15px; }
+    .op .f .v { font-size: 19px; line-height: 23px; letter-spacing: .2px; }
+    .op .f .s { font-size: 10.5px; color: var(--ink-2); line-height: 14px; }
+    .op .tools { display: flex; gap: 9px; margin-top: 6px; }
+    .op .tools button { width: 32px; height: 32px; border: 0; border-radius: 3px; background: var(--blue); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .op .certs { margin: 24px 0 0 10px; }
+    .op .certs b { display: block; font-weight: 400; font-size: 13px; color: var(--ink); line-height: 17px; }
+    .op .certs a { text-decoration: underline; font-size: 12.5px; }
+    .band { background: var(--band); padding: 18px 20px 17px; font-size: 19px; color: var(--ink-2); display: flex; gap: 22px; border-bottom: 1px solid #ececec; }
+    .stepbody { background: var(--body); padding: 22px 20px 26px; display: grid; grid-template-columns: 362px 1fr; gap: 0 20px; }
+    .wi { max-width: 318px; font-family: var(--serif); font-size: 12.5px; line-height: 19px; color: #222; }
+    .wi h4 { font-weight: 700; font-size: 12.5px; }
+    .wi p { margin-bottom: 19px; }
+    .wi p.first { margin-bottom: 19px; }
+    .wi .ref { font-family: var(--font); color: var(--link); font-size: 11.5px; display: inline-block; margin-top: 86px; }
+    .media { display: flex; flex-direction: column; align-items: flex-start; }
+    .media .photo { width: 279px; height: 266px; display: block; margin-left: 0; }
+    .media .doc { width: 153px; height: 112px; display: block; margin: 32px 0 0 16px; }
+    .media .pn { margin: 34px 0 0 -8px; }
+    .media .pn b { font-weight: 600; font-size: 12.5px; display: block; color: var(--ink); line-height: 16px; }
+    .media .pn a { font-size: 12px; }
+    .media .pn a span { margin-left: 8px; }
+
+    /* Need To Collect */
+    .collect { grid-row: 2; grid-column: 4; background: #fff; overflow: auto; border-left: 1px solid var(--line); }
+    .collect .ch { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 9px; font-size: 14px; color: var(--ink); border-bottom: 1px solid #eee; }
+    .collect .ch button { border: 0; background: none; cursor: pointer; display: grid; place-items: center; padding: 4px; color: #222; }
+    .collect .modes { height: 32px; display: flex; align-items: center; justify-content: center; gap: 30px; font-size: 11px; }
+    .collect .modes span { display: inline-flex; align-items: center; gap: 6px; }
+    .collect .modes .auto { color: var(--ink); text-decoration: underline; }
+    .collect .modes .man { color: var(--link); }
+    .nc { margin: 0 0 10px; }
+    .nc-h { height: 25px; background: var(--card-h); display: flex; align-items: center; padding-left: 9px; font-size: 10.5px; color: var(--ink-2); }
+    .nc-h .pz { color: #444; margin-right: 8px; flex: none; }
+    .nc-h .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nc-h .act { display: flex; height: 100%; }
+    .nc-h .act button { position: relative; width: 26px; height: 100%; border: 0; background: var(--blue); color: #fff; display: grid; place-items: center; cursor: pointer; }
+    .nc-h .act button + button { border-left: 1px solid rgba(255,255,255,.35); }
+    .nc-h .act button:hover { background: var(--blue-d); }
+    .nc-h .act button:disabled { cursor: progress; }
+    .nc-h .act button:focus-visible { outline: 2px solid #1f5fa0; outline-offset: -2px; }
+    .nc-b { padding: 4px 12px 2px; }
+    .fl { display: block; font-size: 8.5px; color: var(--ink-2); line-height: 12px; margin: 4px 0 3px; }
+    .fl i { font-style: italic; }
+    .sel { position: relative; }
+    .sel select { width: 100%; height: 33px; appearance: none; -webkit-appearance: none; border: 1px solid var(--field-line); border-radius: 3px; background: var(--field); padding: 0 26px 0 8px; font-size: 11px; color: var(--ink-2); cursor: pointer; }
+    .sel select.ph { color: #9a9a9a; }
+    .sel::after { content: ''; position: absolute; right: 12px; top: 15px; border: 4px solid transparent; border-top-color: #333; border-bottom: 0; pointer-events: none; }
+    .ta { width: 100%; height: 68px; border: 1px solid var(--field-line); border-radius: 3px; background: var(--field); padding: 6px 8px; font-size: 11px; resize: vertical; display: block; }
+    .yn { display: inline-flex; height: 32px; border-radius: 3px; overflow: hidden; border: 1px solid var(--blue); }
+    .yn button { border: 0; width: 30px; font-size: 10px; cursor: pointer; background: #fff; color: #b5b5b5; }
+    .yn button.on { background: var(--blue); color: #fff; }
+    .qty { display: flex; height: 32px; }
+    .qty input { flex: 1; min-width: 0; border: 1px solid var(--field-line); border-right: 0; border-radius: 3px 0 0 3px; background: var(--field); padding: 0 8px; font-size: 11px; color: var(--ink-2); }
+    .qty span { width: 32px; background: var(--blue); color: #fff; display: grid; place-items: center; font-size: 11px; border-radius: 0 3px 3px 0; }
+    .err { display: none; color: #b3261e; font-size: 10px; line-height: 13px; margin-top: 3px; }
+    .err.show { display: block; }
+    .sel.invalid select { border-color: #d9534f; }
+
+    .result-box { display: none; margin: 8px 12px 4px; border-radius: 3px; padding: 7px 9px; font-size: 10.5px; line-height: 14px; }
+    .result-box.success { display: block; background: #e7f4e8; border: 1px solid #9cd2a0; color: #24622a; }
+    .result-box.error { display: block; background: #fbeaea; border: 1px solid #e3a3a1; color: #8f2620; }
+    .result-box .r-title { font-weight: 600; font-size: 11px; }
+    .spin { width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .scroll { grid-row: 2; grid-column: 5; background: #f1f1f1; position: relative; border-left: 1px solid #e3e3e3; }
+    .scroll::before { content: ''; position: absolute; top: 4px; left: 0; right: 0; height: 0; border: 4px solid transparent; border-bottom-color: #a3a3a3; width: 0; margin: 0 auto; }
+    .scroll::after { content: ''; position: absolute; top: 14px; left: 2px; right: 2px; height: 480px; background: #c1c1c1; border-radius: 3px; }
+
+    .rrail { grid-row: 2; grid-column: 6; background: var(--rail); display: flex; flex-direction: column; align-items: center; padding-top: 10px; }
+    .rrail span { height: 47px; display: grid; place-items: center; color: #fff; }
+    .rrail svg { width: 14px; height: 14px; }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 46px 170px minmax(0, 1fr) 224px 10px 32px; }
+      .stepbody { grid-template-columns: 1fr; }
+      .media { margin-top: 18px; }
+    }
+    @media (max-width: 760px) {
+      .app, .app.steps-collapsed { display: block; height: auto; min-height: 0; }
+      .rail { flex-direction: row; height: 48px; padding-right: 4px; }
+      .rail .ri { height: 48px; width: 48px; }
+      .rail .expand, .rail .gear { display: none; }
+      .top { flex-wrap: wrap; padding: 6px 12px 8px; }
+      .top .inbox { width: 40px; place-items: center start; }
+      .top .kv { padding-right: 18px; }
+      .top .kv .v { font-size: 17px; line-height: 24px; }
+      .top .search, .top .avatar { display: none; }
+      .steps { display: none; }
+      .main { overflow: visible; }
+      .op { padding: 10px 14px 16px; }
+      .op .row { flex-wrap: wrap; gap: 10px 0; }
+      .op .f { margin-right: 28px; }
+      .op .tools button { width: 44px; height: 44px; }
+      .op .certs { margin: 16px 0 0; }
+      .op .certs a { display: inline-block; padding: 12px 0; }
+      .band { padding: 14px; }
+      .stepbody { padding: 18px 14px 22px; }
+      .media .photo { width: 100%; max-width: 279px; height: auto; }
+      .media .pn { margin-left: 0; }
+      .wi .ref { margin-top: 0; padding: 12px 0; }
+      .media .pn a { display: inline-block; padding: 12px 0; }
+      .collect { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+      .collect .ch { height: 48px; }
+      .collect .ch button { width: 44px; height: 44px; }
+      .collect .modes { height: 44px; }
+      .nc-h { height: 44px; font-size: 12px; }
+      .nc-h .act button { width: 44px; }
+      .fl { font-size: 11px; line-height: 15px; }
+      .sel select, .qty, .yn { height: 44px; font-size: 14px; }
+      .sel::after { top: 20px; }
+      .yn button { width: 52px; font-size: 13px; }
+      .qty input { font-size: 14px; }
+      .ta { font-size: 14px; }
+      .result-box { font-size: 12.5px; line-height: 17px; }
+      .scroll, .rrail { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="rail" aria-label="Primary">
+    <a class="logo" href="#" aria-label="Home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <g fill="#ff6f00">
+          <circle cx="15" cy="15" r="2.3"/>
+          <circle cx="15" cy="8.6" r="1.7"/><circle cx="15" cy="21.4" r="1.7"/><circle cx="8.6" cy="15" r="1.7"/><circle cx="21.4" cy="15" r="1.7"/>
+          <circle cx="10.5" cy="10.5" r="1.6"/><circle cx="19.5" cy="10.5" r="1.6"/><circle cx="10.5" cy="19.5" r="1.6"/><circle cx="19.5" cy="19.5" r="1.6"/>
+          <circle cx="15" cy="2.6" r="1.5"/><circle cx="15" cy="27.4" r="1.5"/><circle cx="2.6" cy="15" r="1.5"/><circle cx="27.4" cy="15" r="1.5"/>
+          <circle cx="6.2" cy="6.2" r="1.4"/><circle cx="23.8" cy="6.2" r="1.4"/><circle cx="6.2" cy="23.8" r="1.4"/><circle cx="23.8" cy="23.8" r="1.4"/>
+          <circle cx="10.2" cy="3.5" r="1.1"/><circle cx="19.8" cy="3.5" r="1.1"/><circle cx="10.2" cy="26.5" r="1.1"/><circle cx="19.8" cy="26.5" r="1.1"/>
+          <circle cx="3.5" cy="10.2" r="1.1"/><circle cx="3.5" cy="19.8" r="1.1"/><circle cx="26.5" cy="10.2" r="1.1"/><circle cx="26.5" cy="19.8" r="1.1"/>
+        </g>
+      </svg>
+    </a>
+    <a class="ri" href="#" aria-label="Dashboard"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5A10 10 0 0 0 2 14.5c0 1.6.4 3.1 1 4.5h18c.6-1.4 1-2.9 1-4.5a10 10 0 0 0-10-10Zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM6.2 9a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm11.6 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM4.5 14a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm15 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-3.6-5.2 1.1.8-3.6 5a2 2 0 1 1-1.2-.8Z" fill-rule="evenodd"/></svg></a>
+    <a class="ri on" href="#" aria-label="Work instructions" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="2.6" rx="1.3"/><rect x="5" y="10.7" width="16" height="2.6" rx="1.3"/><rect x="3" y="16.4" width="18" height="2.6" rx="1.3"/></svg></a>
+    <a class="ri" href="#" aria-label="Layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="5" width="14" height="14"/><g fill="currentColor" stroke="none"><rect x="2.5" y="2.5" width="5" height="5"/><rect x="16.5" y="2.5" width="5" height="5"/><rect x="2.5" y="16.5" width="5" height="5"/><rect x="16.5" y="16.5" width="5" height="5"/></g></svg></a>
+    <a class="ri" href="#" aria-label="Handoff"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M2.5 10h7v5H8v6H4v-6H2.5zM14.5 10h7v5H20v6h-4v-6h-1.5z"/><path d="M9.5 12.5h5M12.8 10.8l1.7 1.7-1.7 1.7" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></a>
+    <span class="sp"></span>
+    <a class="ri gear" href="#" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.2 3h2.6l.4 2.1 1.3.6 1.8-1.2 1.8 1.8-1.2 1.8.6 1.3 2.1.4v2.6l-2.1.4-.6 1.3 1.2 1.8-1.8 1.8-1.8-1.2-1.3.6-.4 2.1H9.2l-.4-2.1-1.3-.6-1.8 1.2-1.8-1.8 1.2-1.8-.6-1.3L2.4 11.8V9.2l2.1-.4.6-1.3-1.2-1.8 1.8-1.8 1.8 1.2 1.3-.6zm1.3 4.6a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8z" fill-rule="evenodd"/><path d="M18.2 13.6h1.5l.2 1.2.7.3 1-.7 1 1-.7 1 .3.7 1.2.2v1.5l-1.2.2-.3.7.7 1-1 1-1-.7-.7.3-.2 1.2h-1.5l-.2-1.2-.7-.3-1 .7-1-1 .7-1-.3-.7-1.2-.2v-1.5l1.2-.2.3-.7-.7-1 1-1 1 .7.7-.3zm.75 2.7a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill-rule="evenodd"/></svg></a>
+    <span class="expand" aria-hidden="true"><svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m2 1 4 4-4 4"/></svg></span>
+  </nav>
+
+  <header class="top">
+    <span class="inbox" aria-hidden="true"><svg width="28" height="22" viewBox="0 0 28 22" fill="currentColor"><path d="M6 1h16l5 10v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-8zm1.3 2L3.4 10.5H9l1.5 3h7l1.5-3h5.6L20.7 3z" fill-rule="evenodd"/></svg></span>
+    <div class="kv"><span class="k">Work Order</span><span class="v">WO0000182</span></div>
+    <div class="kv"><span class="k">Operation</span><span class="v">005</span></div>
+    <div class="kv"><span class="k">Order Qty</span><span class="v">1</span></div>
+    <span class="grow"></span>
+    <div class="search"><input type="text" value="182" aria-label="Search work orders"><button type="button" aria-label="Search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6.5" cy="6.5" r="4.6"/><path d="m10 10 4.5 4.5" stroke-linecap="round"/></svg></button></div>
+    <div class="avatar"><span>KG</span></div>
+  </header>
+
+  <aside class="steps" aria-label="Steps">
+    <div class="sh"><svg width="12" height="13" viewBox="0 0 12 13" fill="#555a5e"><path d="M0 0h12L7.4 6v6.5L4.6 11V6z"/></svg>Steps<span class="grow"></span><button type="button" id="collapseSteps" aria-label="Collapse steps"><svg width="9" height="12" viewBox="0 0 9 12" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 1 2 6l5 5"/></svg></button></div>
+    <ul>
+      <li><svg width="11" height="10" viewBox="0 0 11 10" fill="currentColor"><rect x="3.5" y="0" width="4" height="4"/><rect x="0" y="5.5" width="4" height="4"/><rect x="6.5" y="5.5" width="4" height="4"/></svg><a class="on" href="#">01: Verify CCA Packaging</a></li>
+      <li><svg width="11" height="10" viewBox="0 0 11 10" fill="currentColor"><rect x="3.5" y="0" width="4" height="4"/><rect x="0" y="5.5" width="4" height="4"/><rect x="6.5" y="5.5" width="4" height="4"/></svg><a href="#">02: Install R1</a></li>
+      <li><svg width="11" height="10" viewBox="0 0 11 10" fill="currentColor"><rect x="3.5" y="0" width="4" height="4"/><rect x="0" y="5.5" width="4" height="4"/><rect x="6.5" y="5.5" width="4" height="4"/></svg><a href="#">03: INSP Solder Workmanship</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <section class="op">
+      <div class="row">
+        <div class="f"><div class="k">Operation Title</div><div class="v">ASY- ELEC</div></div>
+        <div class="f"><div class="k">Part</div><div class="v">TERMINAL-003</div><div class="s">TERMINAL, ELECTRONIC ASY</div></div>
+        <div class="f"><div class="k">Rev</div><div class="v">K</div></div>
+        <div class="f"><div class="k">Unit</div><div class="v">TRM-508</div></div>
+        <div class="tools">
+          <button type="button" aria-label="Collapse all"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 4.5h3.5V1M11 4.5H7.5V1M1 7.5h3.5V11M11 7.5H7.5V11"/></svg></button>
+          <button type="button" aria-label="Structure"><svg width="13" height="12" viewBox="0 0 13 12" fill="currentColor"><rect x="0" y="0" width="4" height="3.5"/><rect x="9" y="0" width="4" height="3.5"/><rect x="4.5" y="8.5" width="4" height="3.5"/><path d="M2 3.5v2h9v-2M6.5 5.5v3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg></button>
+          <button type="button" aria-label="Full screen"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="7" height="7"/><path d="M1 1h2M9 1h2M1 11h2M9 11h2" /></svg></button>
+        </div>
+      </div>
+      <div class="certs"><b>Certs Required</b><a href="#">ELECTRICAL INSPECTION</a></div>
+    </section>
+
+    <div class="band"><span>01</span><span>Verify CCA Packaging</span></div>
+
+    <section class="stepbody">
+      <div class="wi">
+        <h4>Verify CCA Packaging</h4>
+        <p class="first">Prior to beginning CCA test, associate CCA with Terminal and record the CCA serial number.</p>
+        <p>Verify CCA packaging and assure bag has been labeled with CCA assembly P/N + S/N.</p>
+        <p>Verify ESD label has been applied.</p>
+        <a class="ref" href="#">IPC-A-610</a>
+      </div>
+      <div class="media">
+        <svg class="photo" viewBox="0 0 279 266" role="img" aria-label="Circuit card assembly in a static-shielding bag">
+          <defs>
+            <radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#4f73a8"/><stop offset="1" stop-color="#2c4672"/></radialGradient>
+            <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9dde0"/><stop offset=".22" stop-color="#8f969c"/><stop offset=".4" stop-color="#e9ecee"/><stop offset=".58" stop-color="#7c848b"/><stop offset=".78" stop-color="#cfd4d8"/><stop offset="1" stop-color="#6f777e"/></linearGradient>
+            <linearGradient id="sheen" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="279" height="266" fill="url(#bg)"/>
+          <path d="M58 30 L238 46 L250 214 L64 236 L32 120 Z" fill="url(#foil)" stroke="#5d656c" stroke-width="1"/>
+          <rect x="88" y="96" width="112" height="74" rx="3" fill="#3f6b45" opacity=".35" transform="rotate(-6 144 133)"/>
+          <path d="M70 70 L200 190" stroke="url(#sheen)" stroke-width="40" opacity=".7"/>
+          <path d="M120 40 L230 150" stroke="url(#sheen)" stroke-width="22" opacity=".5"/>
+          <path d="M58 30 L238 46" stroke="#b9bfc4" stroke-width="7" opacity=".8"/>
+          <g transform="rotate(-8 123 82)"><rect x="84" y="56" width="68" height="50" fill="#f2d21c"/><path d="M106 96 L118 66 L130 96 Z" fill="none" stroke="#111" stroke-width="2.4"/><path d="M118 74 l-3 9h5l-3 9" stroke="#111" stroke-width="1.8" fill="none"/><rect x="88" y="99" width="60" height="3" fill="#111" opacity=".7"/></g>
+        </svg>
+        <svg class="doc" viewBox="0 0 153 112" role="img" aria-label="IPC-A-610 reference document">
+          <rect width="153" height="112" fill="#fff"/>
+          <rect x="30" y="4" width="123" height="108" fill="#f6f7f8" stroke="#d8dadc"/>
+          <rect x="30" y="4" width="123" height="12" fill="#e6e9ec"/>
+          <g fill="#9aa3ab"><rect x="34" y="7" width="7" height="6"/><rect x="44" y="7" width="7" height="6"/><rect x="54" y="7" width="7" height="6"/><rect x="66" y="7" width="40" height="6" fill="#c9ced3"/></g>
+          <rect x="36" y="22" width="110" height="8" fill="#fff" stroke="#d8dadc"/>
+          <rect x="36" y="36" width="117" height="76" fill="#fff"/>
+          <text x="58" y="78" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#222">IPC</text>
+          <text x="106" y="64" font-family="Arial, sans-serif" font-size="5" fill="#444">IPC-A-610</text>
+          <text x="106" y="86" font-family="Arial, sans-serif" font-size="5.6" font-weight="700" fill="#222">Acceptability</text>
+          <text x="106" y="95" font-family="Arial, sans-serif" font-size="5.6" font-weight="700" fill="#222">Assemblies</text>
+        </svg>
+        <div class="pn"><b>Parts Needed</b><a href="#" title="CCA-007 - B - Circuit Card Assembly">CCA-007 - B - Cir ... <span id="ccaQty">Qty: 0/1</span></a></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="collect" aria-label="Need To Collect">
+    <div class="ch">Need To Collect<button type="button" aria-label="Collection options"><svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect y="1" width="14" height="1.6"/><rect y="5.2" width="14" height="1.6"/><rect y="9.4" width="14" height="1.6"/><rect x="8.5" y="0" width="2" height="3.6"/><rect x="3" y="4.2" width="2" height="3.6"/><rect x="9.5" y="8.4" width="2" height="3.6"/></svg></button></div>
+    <div class="modes">
+      <span class="auto"><svg width="11" height="9" viewBox="0 0 11 9" fill="#444"><rect x="0" width="2" height="9"/><rect x="3" width="1" height="9"/><rect x="5" width="2" height="9"/><rect x="8" width="1" height="9"/><rect x="10" width="1" height="9"/></svg>Auto Scan</span>
+      <span class="man"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1"><rect x=".5" y=".5" width="9" height="9" rx="1"/><rect x="2.5" y=".5" width="5" height="3"/><rect x="2.5" y="5.5" width="5" height="4"/></svg>Manual</span>
+    </div>
+
+    <form id="provisionForm" class="nc" novalidate>
+      <div class="nc-h">
+        <svg class="pz" width="13" height="12" viewBox="0 0 13 12" fill="currentColor"><path d="M0 3h3.2a1.6 1.6 0 1 1 3.1 0H9.5v3.2a1.6 1.6 0 1 1 0 3.1V12H6.3a1.6 1.6 0 1 0-3.1 0H0z"/></svg>
+        <span class="t" title="CCA-007 - B - Circuit Card Assembly">CCA-007 - B - Circuit Card Assembly</span>
+        <span class="act">
+          <button type="button" aria-label="Scan barcode"><svg width="12" height="11" viewBox="0 0 12 11" fill="currentColor"><rect x="0" width="2" height="11"/><rect x="3" width="1" height="11"/><rect x="5" width="2.4" height="11"/><rect x="8.5" width="1" height="11"/><rect x="10.5" width="1.5" height="11"/></svg></button>
+          <button type="submit" id="submitBtn" aria-label="Save"><svg class="save-ic" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".6" y=".6" width="10.8" height="10.8" rx="1.2"/><rect x="3" y=".6" width="6" height="3.4"/><rect x="3" y="6.6" width="6" height="4.8"/></svg><span class="sr" id="submitLabel">Save</span></button>
+        </span>
+      </div>
+      <div id="result" class="result-box" role="status" aria-live="polite"></div>
+      <div class="nc-b">
+        <label class="fl" for="installedRev">Installed Part No, Rev <i>(optional)</i></label>
+        <div class="sel"><select id="installedRev" class="ph">
+          <option value="">Please Select One</option>
+          <option value="CCA-007:B">CCA-007, B</option>
+          <option value="CCA-007:A">CCA-007, A</option>
+        </select></div>
+        <label class="fl" for="ccaSerial">Serial</label>
+        <div class="sel" id="serialWrap"><select id="ccaSerial">
+          <option value=""></option>
+          <option value="C7B-24117">C7B-24117</option>
+          <option value="C7B-24118">C7B-24118</option>
+          <option value="C7B-24121">C7B-24121</option>
+        </select></div>
+        <div class="err" id="serialErr">Serial is required.</div>
+        <label class="fl" for="ccaComments">Comments<i>(optional)</i></label>
+        <textarea class="ta" id="ccaComments"></textarea>
+        <div hidden>
+          <select id="product"><option value="WO0000182">WO0000182</option></select>
+          <input type="number" id="seats" value="1" min="1" max="250">
+          <select id="planTier"><option value="enterprise">Enterprise</option><option value="business" selected>Business</option><option value="starter">Starter</option></select>
+          <select id="region"><option value="us-east" selected>us-east</option></select>
+        </div>
+      </div>
+    </form>
+
+    <div class="nc">
+      <div class="nc-h"><svg class="pz" width="13" height="12" viewBox="0 0 13 12" fill="currentColor"><path d="M0 3h3.2a1.6 1.6 0 1 1 3.1 0H9.5v3.2a1.6 1.6 0 1 1 0 3.1V12H6.3a1.6 1.6 0 1 0-3.1 0H0z"/></svg><span class="t">SLDR001 - A - Solder (Pb)</span>
+        <span class="act"><button type="button" aria-label="Scan barcode"><svg width="12" height="11" viewBox="0 0 12 11" fill="currentColor"><rect x="0" width="2" height="11"/><rect x="3" width="1" height="11"/><rect x="5" width="2.4" height="11"/><rect x="8.5" width="1" height="11"/><rect x="10.5" width="1.5" height="11"/></svg></button><button type="button" aria-label="Save"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".6" y=".6" width="10.8" height="10.8" rx="1.2"/><rect x="3" y=".6" width="6" height="3.4"/><rect x="3" y="6.6" width="6" height="4.8"/></svg></button></span></div>
+      <div class="nc-b">
+        <span class="fl">Part Consumed</span>
+        <div class="yn" role="group" aria-label="Part Consumed"><button type="button" class="yn-b">No</button><button type="button" class="yn-b on">Yes</button></div>
+        <label class="fl" for="sldrQty" style="margin-top:10px">Qty (1 remaining)</label>
+        <div class="qty"><input id="sldrQty" type="text" value="1"><span>EA</span></div>
+        <label class="fl" for="sldrComments" style="margin-top:10px">Comments<i>(optional)</i></label>
+        <textarea class="ta" id="sldrComments"></textarea>
+      </div>
+    </div>
+
+    <div class="nc">
+      <div class="nc-h"><svg class="pz" width="13" height="12" viewBox="0 0 13 12" fill="currentColor"><path d="M0 3h3.2a1.6 1.6 0 1 1 3.1 0H9.5v3.2a1.6 1.6 0 1 1 0 3.1V12H6.3a1.6 1.6 0 1 0-3.1 0H0z"/></svg><span class="t">RESISTOR-1 - N/A - Resistor</span>
+        <span class="act"><button type="button" aria-label="Scan barcode"><svg width="12" height="11" viewBox="0 0 12 11" fill="currentColor"><rect x="0" width="2" height="11"/><rect x="3" width="1" height="11"/><rect x="5" width="2.4" height="11"/><rect x="8.5" width="1" height="11"/><rect x="10.5" width="1.5" height="11"/></svg></button><button type="button" aria-label="Save"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".6" y=".6" width="10.8" height="10.8" rx="1.2"/><rect x="3" y=".6" width="6" height="3.4"/><rect x="3" y="6.6" width="6" height="4.8"/></svg></button></span></div>
+      <div class="nc-b">
+        <label class="fl" for="resLot">Lot</label>
+        <div class="sel"><select id="resLot"><option value=""></option><option>LOT-2611-04</option><option>LOT-2611-09</option></select></div>
+        <label class="fl" for="resQty" style="margin-top:10px">Qty (1 remaining)</label>
+        <div class="qty"><input id="resQty" type="text" value="1"><span>EA</span></div>
+        <label class="fl" for="resComments" style="margin-top:10px">Comments<i>(optional)</i></label>
+        <textarea class="ta" id="resComments"></textarea>
+      </div>
+    </div>
+
+    <div class="nc">
+      <div class="nc-h"><svg class="pz" width="13" height="12" viewBox="0 0 13 12" fill="currentColor"><path d="M8.8 0a3.2 3.2 0 0 0-3 4.3L0 10.1 1.9 12l5.8-5.8A3.2 3.2 0 0 0 12 3.2L10.1 5 7 1.9 8.8 0z"/></svg><span class="t">MULTIMETER - N/A - Multimeter</span>
+        <span class="act"><button type="button" aria-label="Save"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x=".6" y=".6" width="10.8" height="10.8" rx="1.2"/><rect x="3" y=".6" width="6" height="3.4"/><rect x="3" y="6.6" width="6" height="4.8"/></svg></button></span></div>
+      <div class="nc-b">
+        <label class="fl" for="mmSerial">Serial</label>
+        <div class="sel"><select id="mmSerial"><option value=""></option><option>MM-0419</option><option>MM-0422</option></select></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="scroll" aria-hidden="true"></div>
+
+  <nav class="rrail" aria-label="Tools">
+    <span title="Team"><svg viewBox="0 0 14 14" fill="currentColor"><circle cx="4.5" cy="4" r="2.4"/><circle cx="10" cy="4.5" r="2"/><path d="M0 12c0-2.6 2-4.3 4.5-4.3S9 9.4 9 12zM9.6 12c0-1.7-.5-3-1.4-3.8.6-.4 1.2-.5 1.8-.5C12.3 7.7 14 9.3 14 12z"/></svg></span>
+    <span title="Notes"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 1.5h11v7l-4 4h-7z"/><path d="M8.5 12.5v-4h4"/></svg></span>
+    <span title="Parts"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M0 3.5h3.5a1.75 1.75 0 1 1 3.5 0h3.5V7a1.75 1.75 0 1 1 0 3.5V14H7a1.75 1.75 0 1 0-3.5 0H0z"/></svg></span>
+    <span title="Tools"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M10.3 0a3.7 3.7 0 0 0-3.5 5L0 11.8 2.2 14 9 7.2A3.7 3.7 0 0 0 14 3.7L11.8 5.9 8.1 2.2 10.3 0z"/></svg></span>
+    <span title="Data"><svg viewBox="0 0 14 14" fill="currentColor"><rect x="0" y="2" width="2" height="2"/><rect x="4" y="2" width="10" height="2"/><rect x="0" y="6" width="2" height="2"/><rect x="4" y="6" width="10" height="2"/><rect x="0" y="10" width="2" height="2"/><rect x="4" y="10" width="10" height="2"/></svg></span>
+    <span title="Sign-off"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M0 6h3v8H0zM4.5 13.5V6.2L8 0c1.4 0 2 1 1.7 2.3L9.2 5H13a1 1 0 0 1 1 1.2l-1.4 6.6a1 1 0 0 1-1 .7z"/></svg></span>
+    <span title="Defects"><svg viewBox="0 0 14 14" fill="currentColor"><ellipse cx="7" cy="8.5" rx="3.6" ry="4.5"/><circle cx="7" cy="3" r="2"/><path d="M0 6h3.4M10.6 6H14M0 10h3.4M10.6 10H14M1.5 2.5l2 2M12.5 2.5l-2 2" stroke="currentColor" stroke-width="1.2"/></svg></span>
+    <span title="Hold"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M4 6V2.2a1 1 0 0 1 2 0V6V1.2a1 1 0 0 1 2 0V6V2a1 1 0 0 1 2 0v5.5V5a1 1 0 0 1 2 0v4.5A4.5 4.5 0 0 1 7.5 14 5 5 0 0 1 3.3 11.8L.8 8a1 1 0 0 1 1.6-1.2L4 8.5z"/></svg></span>
+    <span title="Layers"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M7 0l7 3.5L7 7 0 3.5zM1.5 6.2 7 9l5.5-2.8L14 7l-7 3.5L0 7zM1.5 9.7 7 12.5l5.5-2.8L14 10.5 7 14 0 10.5z"/></svg></span>
+    <span title="History"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5.8"/><path d="M7 3.5V7l2.4 1.6"/></svg></span>
+    <span title="Messages"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M0 2.5h14v9H0zM1.2 3.4 7 7.6l5.8-4.2" stroke="#263646" stroke-width="1.2"/></svg></span>
+    <span title="Documents"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 0h10v14H2zM4 3.5h6v1.2H4zm0 3h6v1.2H4zm0 3h4v1.2H4z" fill-rule="evenodd"/></svg></span>
+    <span title="Certifications"><svg viewBox="0 0 14 14" fill="currentColor"><circle cx="6" cy="4" r="3"/><path d="M0 13.5c0-3 2.6-5 6-5 1 0 2 .2 2.8.6L7.6 13.5z"/><path d="m9 11 1.6 1.6L14 9.2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg></span>
+    <span title="Display"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5.8"/><path d="M7 1.2v11.6A5.8 5.8 0 0 0 7 1.2z" fill="currentColor"/></svg></span>
+    <span title="Windows"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M0 1.5h14v11H0zm1.5 3v6.5h11V4.5z" fill-rule="evenodd"/></svg></span>
+  </nav>
+</div>
+
+<script>
+  (function () {
+    var app = document.getElementById('app');
+    document.getElementById('collapseSteps').addEventListener('click', function () { app.classList.toggle('steps-collapsed'); });
+    var rev = document.getElementById('installedRev');
+    rev.addEventListener('change', function () { rev.classList.toggle('ph', !rev.value); });
+    document.querySelectorAll('.yn').forEach(function (g) {
+      g.addEventListener('click', function (e) {
+        var b = e.target.closest('.yn-b'); if (!b) return;
+        g.querySelectorAll('.yn-b').forEach(function (x) { x.classList.toggle('on', x === b); });
+      });
+    });
+    document.getElementById('ccaSerial').addEventListener('change', function () {
+      document.getElementById('serialWrap').classList.remove('invalid');
+      document.getElementById('serialErr').classList.remove('show');
+    });
+  })();
+</script>
+<script>
+  /* Ensure locked-mode config is in localStorage for direct navigation */
+  (function () {
+    if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+    fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+      if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+      if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+    }).catch(function () {});
+  })();
+</script>
+<script>
+  var SAVE_ICON = document.querySelector('#submitBtn .save-ic').outerHTML;
+  function showResult(kind, title, detail) {
+    var result = document.getElementById('result');
+    result.className = 'result-box ' + kind;
+    result.textContent = '';
+    var t = document.createElement('div'); t.className = 'r-title'; t.textContent = title;
+    var d = document.createElement('div'); d.className = 'r-detail'; d.textContent = detail;
+    result.appendChild(t); result.appendChild(d);
+  }
+  function setBusy(btn, busy) {
+    btn.disabled = busy;
+    btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    btn.innerHTML = (busy ? '<span class="spin" aria-hidden="true"></span>' : SAVE_ICON) + '<span class="sr" id="submitLabel">' + (busy ? 'Saving...' : 'Save') + '</span>';
+  }
+  document.getElementById('provisionForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('submitBtn');
+    var result = document.getElementById('result');
+    var serial = document.getElementById('ccaSerial');
+    if (!serial.value) {
+      document.getElementById('serialWrap').classList.add('invalid');
+      document.getElementById('serialErr').classList.add('show');
+      serial.focus();
+      return;
+    }
+    var product = document.getElementById('product');
+    var tier = document.getElementById('planTier');
+    setBusy(btn, true);
+    result.className = 'result-box';
+    try {
+      var res = await fetch('/api/licenses/provision', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orgName: product.value, planName: tier.value, seats: parseInt(document.getElementById('seats').value, 10), billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        showResult('error', 'Collection not saved', res.status === 504
+          ? 'The server did not respond in time. Nothing was recorded for CCA-007 on step 01. Try saving again in a few minutes.'
+          : (data.error || 'Something went wrong. Please try again.'));
+      } else {
+        showResult('success', 'Collection saved', 'CCA-007 serial ' + serial.value + ' recorded on WO0000182, operation 005, step 01. Transaction ' + data.licenseId + '.');
+        document.getElementById('ccaQty').textContent = 'Qty: 1/1';
+      }
+    } catch (err) {
+      showResult('error', 'Network error', err.message);
+    } finally { setBusy(btn, false); }
+  });
+</script>
+<script src="/session-cap-banner.js"></script>
+</body>
+</html>
