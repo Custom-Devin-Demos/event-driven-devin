@@ -216,7 +216,13 @@ function scheduleSimulatedPublish(leader, buildId) {
     } catch {
       return;
     }
-    storeLiveHtml(leader, rec, html.replace('</body>', '<!-- simulated live build --></body>'));
+    try {
+      storeLiveHtml(leader, rec, html.replace('</body>', '<!-- simulated live build --></body>'));
+    } catch (error) {
+      rec.state = 'falhou';
+      saveState();
+      logger.error('Simulated publish failed', { leader: leader.slug, error: error.message });
+    }
   }, Number.isNaN(ms) ? 8000 : ms);
   if (timer.unref) timer.unref();
   simulateTimers.set(leader.slug, timer);
