@@ -22,7 +22,7 @@
 .sugs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
 .sugs button:hover{border-color:var(--magenta);color:var(--red)}
 .out{display:flex;gap:14px;align-items:center;background:#faf8f9;border-radius:16px;padding:12px}
-.qr{width:112px;height:112px;flex:none;background:#fff;border-radius:10px;padding:6px;display:block}
+.qr{width:128px;height:128px;flex:none;background:#fff;border-radius:10px;display:block}
 .qr svg{width:100%;height:100%;display:block}
 .out .info{display:flex;flex-direction:column;gap:6px;min-width:0}
 .out a.url{font-size:13px;color:var(--red);font-weight:700;word-break:break-all;text-decoration:none}
@@ -31,7 +31,7 @@
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .err{color:var(--red);font-size:13px;min-height:1em}
 .lnk{font-size:12px;color:var(--muted)}
-@media (max-width:600px){.tiles{grid-template-columns:1fr}.qr{width:96px;height:96px}}
+@media (max-width:600px){.tiles{grid-template-columns:1fr}.qr{width:112px;height:112px}}
 </style>
 </head>
 <body>
@@ -71,7 +71,7 @@ function qrSvg(url) {
   const qr = qrcode(0, 'M');
   qr.addData(url);
   qr.make();
-  return qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
 }
 function elapsed(iso) {
   if (!iso) return '';
@@ -88,8 +88,7 @@ function render(data) {
   document.getElementById('sum').textContent = `${ready} ao vivo · ${building} construindo`;
   document.getElementById('sim').hidden = !data.simulated;
   const root = document.getElementById('tiles');
-  const focused = document.activeElement && document.activeElement.dataset.leader;
-  root.innerHTML = data.leaders.map((l) => {
+  const html = data.leaders.map((l) => {
     const [label, cls] = STATE[l.state] || [l.state, ''];
     const draft = drafts[l.slug] ?? '';
     const building = l.state === 'construindo';
@@ -99,17 +98,30 @@ function render(data) {
       <textarea data-leader="${l.slug}" placeholder="Qual é a sua ideia? Ex.: ${esc(l.suggestions[0])}" ${building ? 'disabled' : ''}>${esc(draft)}</textarea>
       <div class="sugs">${l.suggestions.map((s) => `<button type="button" data-sug="${l.slug}" ${building ? 'disabled' : ''}>${esc(s)}</button>`).join('')}</div>
       <div class="actions"><button class="btn primary" data-build="${l.slug}" ${building ? 'disabled' : ''}>${building ? 'Construindo…' : 'Construir'}</button>
-        ${l.state !== 'ensaio' && !building ? `<button class="btn ghost" data-reset="${l.slug}">Voltar ao ensaio</button>` : ''}
+        ${l.state !== 'ensaio' ? `<button class="btn ghost" data-reset="${l.slug}">Voltar ao ensaio</button>` : ''}
         ${l.sessionUrl ? `<a class="lnk" href="${esc(l.sessionUrl)}" target="_blank" rel="noopener">ver o Devin trabalhando</a>` : ''}</div>
       <div class="err">${esc(errors[l.slug] || '')}</div>
       <div class="out"><a class="qr" href="${esc(l.path)}" target="_blank" rel="noopener" aria-label="QR code do app">${qrSvg(l.url)}</a>
         <div class="info"><div class="idea"><b>${esc(shownIdea)}</b></div><small>${l.live ? 'App construído ao vivo pelo Devin' : 'Versão de ensaio (pré-construída)'}</small><a class="url" href="${esc(l.path)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></div></div>
     </article>`;
-  }).join('');
-  if (focused) { const ta = root.querySelector(`textarea[data-leader="${focused}"]`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
+  });
+  const tiles = root.children;
+  if (tiles.length !== html.length) { root.innerHTML = html.join(''); return; }
+  html.forEach((h, i) => {
+    const tile = tiles[i];
+    if (tile.contains(document.activeElement)) {
+      const fresh = document.createElement('template');
+      fresh.innerHTML = h.trim();
+      const next = fresh.content.firstElementChild;
+      for (const sel of ['.who', '.actions', '.err', '.out']) tile.querySelector(sel).replaceWith(next.querySelector(sel));
+      tile.dataset.state = next.dataset.state;
+      tile.querySelector('textarea').disabled = next.querySelector('textarea').disabled;
+    } else {
+      tile.outerHTML = h;
+    }
+  });
 }
 async function load() {
-  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA' && last) return;
   try {
     const r = await fetch(API, { cache: 'no-store' });
     const d = await r.json();
@@ -131,11 +143,14 @@ document.addEventListener('input', (e) => { if (e.target.dataset.leader) drafts[
 document.addEventListener('click', async (e) => {
   const t = e.target.closest('button');
   if (!t) return;
-  if (t.dataset.sug) { drafts[t.dataset.sug] = t.textContent; render(last); return; }
+  if (t.dataset.sug) { drafts[t.dataset.sug] = t.textContent; const ta = document.querySelector(`textarea[data-leader="${t.dataset.sug}"]`); if (ta) ta.value = t.textContent; return; }
   if (t.dataset.build) { t.disabled = true; await build(t.dataset.build); return; }
   if (t.dataset.reset) {
     if (!confirm('Voltar para a versão de ensaio deste líder?')) return;
-    await fetch(`${API}/${t.dataset.reset}/reset`, { method: 'POST', headers: { 'X-Presenter-Key': presenterKey() } });
+    const r = await fetch(`${API}/${t.dataset.reset}/reset`, { method: 'POST', headers: { 'X-Presenter-Key': presenterKey() } });
+    const d = await r.json().catch(() => ({}));
+    errors[t.dataset.reset] = d.success ? '' : (d.error || 'Não foi possível voltar ao ensaio.');
+    if (r.status === 401) localStorage.removeItem('d5c39e26-presenter');
     await load();
     return;
   }
@@ -144,7 +159,6 @@ document.addEventListener('click', async (e) => {
     for (const l of last.leaders.filter((x) => x.state !== 'construindo' && x.state !== 'pronto')) await build(l.slug);
   }
 });
-document.addEventListener('focusout', () => setTimeout(load, 50));
 setInterval(() => { document.querySelectorAll('[data-elapsed]').forEach((el) => { el.textContent = elapsed(el.dataset.elapsed); }); }, 1000);
 load();
 setInterval(load, 5000);
