@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walmart.com | Cart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #0053e2; --ink: #000000; --surface: #FFFFFF; --chrome-bg: #0053e2; --chrome-text: #FFFFFF;
+      --navy: #002e99; --deal: #041e42; --spark: #ffc220; --green: #2a8703; --line: #e3e4e5; --muted: #46474a; --strike: #74767c; --page: #f2f8fd; --soft: #e9f1fe; --red: #de1c24;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: EverydaySans, Figtree, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--surface); font-size: 16px; line-height: 1.4; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: var(--ink); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .hdr { background: var(--chrome-bg); color: var(--chrome-text); }
+    .hdr .in { display: flex; align-items: center; gap: 16px; padding: 16px 24px; min-height: 84px; }
+    .spark { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; }
+    .pod { display: flex; align-items: center; gap: 10px; background: var(--navy); color: var(--chrome-text); border: 0; border-radius: 9999px; height: 52px; padding: 0 20px 0 10px; width: 300px; flex: none; font-weight: 700; font-size: 16px; text-align: left; }
+    .pod .ic { width: 32px; height: 32px; border-radius: 50%; background: #e9f1fe; display: grid; place-items: center; flex: none; }
+    .pod small { display: block; font-weight: 400; font-size: 12px; }
+    .search { flex: 1; display: flex; align-items: center; background: var(--surface); border-radius: 9999px; height: 52px; padding: 0 10px 0 24px; min-width: 0; }
+    .search input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 16px; min-width: 0; color: var(--ink); }
+    .search input::placeholder { color: #2e2f32; }
+    .search button { width: 32px; height: 32px; border-radius: 50%; background: var(--navy); border: 0; display: grid; place-items: center; flex: none; }
+    .hl { display: flex; align-items: center; gap: 8px; color: var(--chrome-text); text-decoration: none; font-size: 13px; line-height: 1.2; white-space: nowrap; min-height: 52px; padding: 4px 12px; border-radius: 32px; }
+    .hl b { display: block; font-size: 16px; }
+    .cart { position: relative; flex-direction: column; gap: 2px; padding: 4px 8px; }
+    .cart .badge { position: absolute; top: 2px; left: 26px; background: var(--spark); color: var(--ink); font-size: 12px; font-weight: 700; border-radius: 10px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; }
+    .sub { display: flex; gap: 8px; padding: 10px 24px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid #d6d7d9; border-radius: 9999px; font-size: 14px; font-weight: 700; color: var(--navy); text-decoration: none; white-space: nowrap; background: var(--surface); }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 24px 64px; }
+    h1 { font-size: 24px; font-weight: 700; margin: 0 0 20px; }
+    h1 span { font-weight: 400; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 368px; gap: 24px; align-items: start; }
+    .card { background: var(--surface); border-radius: 8px; box-shadow: 0 1px 2px 1px rgba(0,0,0,.15); margin-bottom: 16px; }
+    .ful { padding: 20px; }
+    .ful legend { font-size: 18px; font-weight: 700; padding: 0; margin-bottom: 14px; }
+    .ful fieldset { border: 0; padding: 0; margin: 0; }
+    .opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .opt { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; border: 1px solid #babbbe; border-radius: 8px; padding: 16px 10px 14px; cursor: pointer; min-height: 120px; background: var(--surface); }
+    .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .opt.on { border: 2px solid var(--accent); padding: 15px 9px 13px; background: var(--soft); }
+    .opt:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .opt .ico { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; }
+    .opt.on .ico { background: var(--surface); }
+    .opt b { font-size: 16px; }
+    .opt span { font-size: 13px; color: var(--muted); }
+    .grp { padding: 20px 20px 4px; }
+    .grp h2 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+    .grp .where { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
+    .grp .slot { font-size: 14px; margin: 0 0 8px; color: var(--green); font-weight: 700; }
+    .item { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+    .thumb { width: 96px; height: 96px; display: grid; place-items: center; background: #f8f8f8; border-radius: 4px; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+    .thumb .fb { display: none; font-weight: 800; color: var(--accent); font-size: 22px; }
+    .thumb.fallback img { display: none; } .thumb.fallback .fb { display: block; }
+    .tag { display: inline-block; background: var(--deal); color: #fff; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 2px 6px; margin-bottom: 6px; }
+    .item h3 { font-size: 14px; font-weight: 400; margin: 0 0 6px; }
+    .meta { font-size: 13px; color: var(--muted); margin: 0 0 2px; }
+    .links { display: flex; gap: 16px; margin-top: 8px; font-size: 13px; }
+    .links a { min-height: 32px; display: inline-flex; align-items: center; }
+    .right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .price { color: var(--green); font-weight: 700; font-size: 18px; white-space: nowrap; text-align: right; }
+    .price s { display: block; color: var(--strike); font-weight: 400; font-size: 13px; }
+    .step { display: inline-flex; align-items: center; border: 1px solid #babbbe; border-radius: 9999px; height: 40px; }
+    .step button { width: 40px; height: 38px; background: none; border: 0; font-size: 20px; line-height: 1; display: grid; place-items: center; }
+    .step button:disabled { color: #babbbe; cursor: default; }
+    .step output { min-width: 28px; text-align: center; font-weight: 700; font-size: 15px; }
+    .max { font-size: 12px; color: var(--muted); }
+    .sum { padding: 16px; }
+    .cta { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; border: 0; border-radius: 9999px; background: var(--accent); color: #fff; font-weight: 700; font-size: 16px; }
+    .cta:disabled { opacity: .8; cursor: progress; }
+    .spin { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: s 0.8s linear infinite; display: none; }
+    .cta.busy .spin { display: inline-block; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    .note { text-align: center; font-size: 13px; color: var(--muted); margin: 10px 0 12px; }
+    dl.rows { margin: 0; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; font-size: 14px; }
+    dl.rows div { display: flex; justify-content: space-between; gap: 12px; }
+    dl.rows dt, dl.rows dd { margin: 0; }
+    dl.rows .sv dd, dl.rows .sv dt { color: var(--green); font-weight: 700; }
+    dl.rows .tot { border-top: 1px solid var(--line); padding-top: 12px; font-size: 18px; font-weight: 700; }
+    .status { font-size: 13px; color: var(--muted); margin: 10px 0 0; text-align: center; }
+    .result { display: none; margin-top: 14px; padding: 12px 14px; font-size: 14px; border-radius: 6px; }
+    .result.success { display: block; background: #eaf3e6; border: 1px solid var(--green); color: #1d5c02; }
+    .result.notice { display: block; background: #fdf0f0; border: 1px solid var(--red); color: #9b1016; }
+    .wplus { padding: 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .wplus .wp { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; font-weight: 800; color: var(--accent); }
+    .wplus b { display: block; font-size: 14px; }
+    .wplus p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+    .wplus a { font-size: 13px; }
+    footer { background: var(--soft); font-size: 14px; }
+    footer .fb1 { text-align: center; padding: 24px 16px 8px; font-weight: 700; }
+    footer .lk { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; padding: 8px 24px 16px; max-width: 1100px; margin: 0 auto; }
+    footer .lk a { text-decoration: none; color: var(--ink); min-height: 32px; display: inline-flex; align-items: center; }
+    footer .base { text-align: center; color: var(--muted); font-size: 13px; padding: 0 16px 28px; }
+    @media (max-width: 1000px) {
+      .pod, .hl.opt2 { display: none; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .hdr .in { flex-wrap: wrap; gap: 8px; padding: 10px 14px; min-height: 0; }
+      .search { order: 5; flex-basis: 100%; height: 44px; }
+      .hdr .grow { flex: 1; }
+      .hl.acct { display: none; }
+      .sub { padding: 10px 14px; }
+      main { padding: 16px 14px 48px; }
+      .opts { gap: 8px; }
+      .opt { min-height: 104px; padding: 12px 6px; }
+      .opt.on { padding: 11px 5px; }
+      .opt span { font-size: 12px; }
+      .item { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
+      .thumb { width: 72px; height: 72px; }
+      .right { grid-column: 2; flex-direction: row; align-items: center; justify-content: space-between; }
+      .price { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <div class="in">
+      <a class="spark" href="#" aria-label="Walmart. Save Money. Live better. Home page">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><g fill="#ffc220"><rect x="15.8" y="1" width="4.4" height="12" rx="2.2"/><rect x="15.8" y="1" width="4.4" height="12" rx="2.2" transform="rotate(60 18 18)"/><rect x="15.8" y="1" width="4.4" height="12" rx="2.2" transform="rotate(120 18 18)"/><rect x="15.8" y="1" width="4.4" height="12" rx="2.2" transform="rotate(180 18 18)"/><rect x="15.8" y="1" width="4.4" height="12" rx="2.2" transform="rotate(240 18 18)"/><rect x="15.8" y="1" width="4.4" height="12" rx="2.2" transform="rotate(300 18 18)"/></g></svg>
+      </a>
+      <button type="button" class="pod"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 12h-13z" fill="#0053e2"/><path d="M9 7a3 3 0 016 0" fill="none" stroke="#0053e2" stroke-width="2"/></svg></span><span>Pickup or delivery?<small>Bentonville Supercenter</small></span></button>
+      <span class="grow"></span>
+      <form class="search" role="search" onsubmit="return false"><input type="search" aria-label="Search everything at Walmart online and in store" placeholder="Search everything at Walmart online and in store"><button type="submit" aria-label="Search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.5-4.5"/></svg></button></form>
+      <a class="hl opt2" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6-8 11-8 11z"/></svg><span>Reorder<b>My Items</b></span></a>
+      <a class="hl acct" href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Sign In<b>Account</b></span></a>
+      <a class="hl cart" href="#cart" aria-label="Cart"><svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M1 2h4l3 13h14l3-9H7"/><circle cx="10" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></svg><span class="badge" id="cartCount">3</span><span id="cartTotal">$0.00</span></a>
+    </div>
+  </header>
+  <nav class="sub" aria-label="Departments"><a class="chip" href="#">Departments &#8964;</a><a class="chip" href="#">Services &#8964;</a></nav>
+  <main id="cart">
+    <form id="checkoutForm" novalidate>
+      <h1>Cart <span>(<span id="itemCount">3</span> items)</span></h1>
+      <div class="grid">
+        <div>
+          <section class="card ful">
+            <fieldset id="fulfillOpts">
+              <legend>How do you want your items?</legend>
+              <div class="opts">
+                <label class="opt"><input type="radio" name="fulfillment" value="ship"><span class="ico"><svg width="26" height="18" viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="2" width="20" height="13" rx="1" fill="#0053e2"/><path d="M21 6h6l5 5v4H21z" fill="#0053e2"/><circle cx="7" cy="17" r="3" fill="#2e2f32"/><circle cx="26" cy="17" r="3" fill="#2e2f32"/></svg></span><b>Shipping</b><span id="shipNote">Arrives in 2 days</span></label>
+                <label class="opt on"><input type="radio" name="fulfillment" value="pickup" checked><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 12h-13z" fill="#0053e2"/><path d="M9 7a3 3 0 016 0" fill="none" stroke="#0053e2" stroke-width="2"/></svg></span><b>Pickup</b><span>Today, 4pm&ndash;5pm &middot; Free</span></label>
+                <label class="opt"><input type="radio" name="fulfillment" value="delivery"><span class="ico"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><path d="M2 4h11v10H2z" fill="#0053e2"/><path d="M13 7h5l4 4v3h-9z" fill="#0053e2"/><circle cx="6" cy="16" r="2.4" fill="#2e2f32"/><circle cx="18" cy="16" r="2.4" fill="#2e2f32"/></svg></span><b>Delivery</b><span>Today, 2pm&ndash;4pm &middot; $7.95</span></label>
+              </div>
+            </fieldset>
+          </section>
+          <section class="card grp" aria-labelledby="grpHead">
+            <h2 id="grpHead">Pickup from store</h2>
+            <p class="where" id="grpWhere">Bentonville Supercenter &middot; 406 S Walton Blvd, Bentonville, AR 72712</p>
+            <p class="slot" id="grpSlot">Pickup today, 4pm&ndash;5pm</p>
+            <div class="item">
+              <div class="thumb"><img src="https://i5.walmartimages.com/asr/a0c3c132-d695-4774-b9a1-e24024dd8d2b.2324be202a7ee3b2d702e3997148e82c.jpeg?odnHeight=192&odnWidth=192&odnBg=FFFFFF" alt="Christmas Snowflake Projector Lights" loading="lazy" onerror="this.parentNode.className='thumb fallback'"><span class="fb" aria-hidden="true">W</span></div>
+              <div>
+                <span class="tag">Deal</span>
+                <h3>Christmas Snowflake Projector Lights Outdoor, LED Snowfall Projector with Remote Control</h3>
+                <p class="meta">Sold and shipped by Walmart.com</p>
+                <div class="links"><a href="#">Remove</a><a href="#">Save for later</a></div>
+              </div>
+              <div class="right">
+                <div class="price"><span data-line>$22.99</span><s data-was>$47.99</s></div>
+                <div class="step" data-qty data-sku="WMT-SNOWPROJ-01" data-api-sku="GAP-441020" data-price="22.99" data-was="47.99" data-max="5"><button type="button" data-dec aria-label="Decrease quantity, Christmas Snowflake Projector Lights">&minus;</button><output aria-live="polite">1</output><button type="button" data-inc aria-label="Increase quantity, Christmas Snowflake Projector Lights">+</button></div>
+                <span class="max">Max 5</span>
+              </div>
+            </div>
+            <div class="item">
+              <div class="thumb"><img src="https://i5.walmartimages.com/seo/KitchenAid-13-Piece-Knife-Set-with-Shear-and-Cutting-Board-Japanese-Steel-Assorted-Color_d0fb6f98-6682-42b1-95aa-6a6dfbf065df.1261598c40c19aa07d5354acb7eefb3b.jpeg?odnHeight=192&odnWidth=192&odnBg=FFFFFF" alt="KitchenAid 13-Piece Knife Set" loading="lazy" onerror="this.parentNode.className='thumb fallback'"><span class="fb" aria-hidden="true">W</span></div>
+              <div>
+                <span class="tag">Deal</span>
+                <h3>KitchenAid 13-Piece Knife Set: Cutting Board + Shears, Japanese Steel, Assorted Color</h3>
+                <p class="meta">Sold and shipped by Walmart.com</p>
+                <div class="links"><a href="#">Remove</a><a href="#">Save for later</a></div>
+              </div>
+              <div class="right">
+                <div class="price"><span data-line>$25.00</span><s data-was>$97.93</s></div>
+                <div class="step" data-qty data-sku="WMT-KAKNIFE-13" data-api-sku="GAP-885210" data-price="25.00" data-was="97.93" data-max="2"><button type="button" data-dec aria-label="Decrease quantity, KitchenAid 13-Piece Knife Set">&minus;</button><output aria-live="polite">1</output><button type="button" data-inc aria-label="Increase quantity, KitchenAid 13-Piece Knife Set">+</button></div>
+                <span class="max">Max 2</span>
+              </div>
+            </div>
+            <div class="item">
+              <div class="thumb"><img src="https://i5.walmartimages.com/seo/Ayieyill-40ct-Christmas-Ball-Ornaments-Shatterproof-Christmas-Ball-for-Tree-Candy-Cane-Christmas-Ornament-Set_24443f9d-790a-4cd1-aae6-c30206ef00cd.73cb8e9fd545a5612ceb0ad69106d44b.jpeg?odnHeight=192&odnWidth=192&odnBg=FFFFFF" alt="Ayieyill 40ct Christmas Ball Ornaments" loading="lazy" onerror="this.parentNode.className='thumb fallback'"><span class="fb" aria-hidden="true">W</span></div>
+              <div>
+                <span class="tag">Deal</span>
+                <h3>Ayieyill 40ct Christmas Ball Ornaments, 3&quot; Shatterproof Christmas Ornament Set, Pink</h3>
+                <p class="meta">Sold and shipped by Walmart.com</p>
+                <div class="links"><a href="#">Remove</a><a href="#">Save for later</a></div>
+              </div>
+              <div class="right">
+                <div class="price"><span data-line>$9.99</span><s data-was>$29.99</s></div>
+                <div class="step" data-qty data-sku="WMT-ORN40-PNK" data-api-sku="GAP-772045" data-price="9.99" data-was="29.99" data-max="10"><button type="button" data-dec aria-label="Decrease quantity, Ayieyill 40ct Christmas Ball Ornaments">&minus;</button><output aria-live="polite">1</output><button type="button" data-inc aria-label="Increase quantity, Ayieyill 40ct Christmas Ball Ornaments">+</button></div>
+                <span class="max">Max 10</span>
+              </div>
+            </div>
+          </section>
+        </div>
+        <aside>
+          <section class="card sum" aria-labelledby="sumHead">
+            <h2 id="sumHead" style="position:absolute;left:-9999px">Order summary</h2>
+            <button type="submit" id="submitBtn" class="cta" data-cta><span class="spin" aria-hidden="true"></span><span id="ctaLabel">Continue to checkout</span></button>
+            <p class="note" id="ctaNote">For the best shopping experience, <a href="#">sign in</a></p>
+            <dl class="rows">
+              <div><dt>Subtotal (<span id="sumCount">3</span> items)</dt><dd><s id="sumWas" style="color:var(--strike);font-weight:400;margin-right:6px"></s><span id="sumSubtotal">&mdash;</span></dd></div>
+              <div class="sv"><dt>Savings</dt><dd id="sumSavings">&mdash;</dd></div>
+              <div><dt id="sumFeeLabel">Pickup</dt><dd id="sumFee">Free</dd></div>
+              <div><dt>Estimated taxes</dt><dd id="sumTax">&mdash;</dd></div>
+              <div class="tot"><dt>Estimated total</dt><dd id="sumTotal">&mdash;</dd></div>
+            </dl>
+            <p class="status" id="checkoutStatus" role="status" aria-live="polite">Review your cart, then select Continue to checkout.</p>
+            <div id="result" class="result" role="status" aria-live="polite"></div>
+          </section>
+          <section class="card wplus"><span class="wp" aria-hidden="true">W+</span><div><b>Free delivery from your store with Walmart+</b><p>Members get free delivery on orders $35+ and free shipping with no order minimum.</p><a href="#">Try free for 30 days</a></div></section>
+        </aside>
+      </div>
+    </form>
+  </main>
+  <footer>
+    <p class="fb1">We&rsquo;d love to hear what you think!</p>
+    <div class="lk"><a href="#">All Departments</a><a href="#">Store Directory</a><a href="#">Careers</a><a href="#">Our Company</a><a href="#">Sell on Walmart.com</a><a href="#">Help</a><a href="#">Product Recalls</a><a href="#">Accessibility</a><a href="#">Tax Exempt Program</a><a href="#">Get the Walmart App</a><a href="#">Safety Data Sheet</a><a href="#">Terms of Use</a><a href="#">Privacy &amp; Security</a><a href="#">Your Privacy Choices</a><a href="#">Request My Personal Information</a></div>
+    <p class="base">&copy; 2026 Walmart. All Rights Reserved.</p>
+  </footer>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const FEES = { ship: { fee: 6.99, freeAt: 35 }, delivery: { fee: 7.95 }, pickup: { fee: 0 } };
+      const TAX = 0.095;
+      const STORE = '0412';
+      const ZIP = '72712';
+      const COPY = {
+        pickup: { label: 'Pickup', head: 'Pickup from store', where: 'Bentonville Supercenter \u00b7 406 S Walton Blvd, Bentonville, AR 72712', slot: 'Pickup today, 4pm\u20135pm' },
+        delivery: { label: 'Delivery', head: 'Delivery from store', where: 'From Bentonville Supercenter to 72712', slot: 'Delivery today, 2pm\u20134pm' },
+        ship: { label: 'Shipping', head: 'Shipping', where: 'Ships to 72712', slot: 'Arrives in 2 days' },
+      };
+      const $ = (id) => document.getElementById(id);
+      const form = $('checkoutForm');
+      const button = $('submitBtn');
+      const label = $('ctaLabel');
+      const result = $('result');
+      const status = $('checkoutStatus');
+      const steps = Array.from(document.querySelectorAll('[data-qty]'));
+      const radios = Array.from(document.querySelectorAll('input[name="fulfillment"]'));
+      const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      const cents = (n) => Math.round(Number(n) * 100);
+      const qty = (s) => Number(s.querySelector('output').textContent);
+      const fulfillment = () => radios.find((r) => r.checked).value;
+      let pending = false;
+      let lastTotal = 0;
+
+      function render() {
+        let subtotal = 0; let was = 0; let count = 0;
+        steps.forEach((s) => {
+          const n = qty(s); const max = Number(s.dataset.max);
+          const line = cents(s.dataset.price) * n; const lineWas = cents(s.dataset.was) * n;
+          subtotal += line; was += lineWas; count += n;
+          const item = s.closest('.item');
+          item.querySelector('[data-line]').textContent = money.format(line / 100);
+          item.querySelector('[data-was]').textContent = money.format(lineWas / 100);
+          s.querySelector('[data-dec]').disabled = pending || n <= 1;
+          s.querySelector('[data-inc]').disabled = pending || n >= max;
+        });
+        const mode = fulfillment();
+        const rule = FEES[mode];
+        const fee = mode === 'ship' && subtotal >= cents(rule.freeAt) ? 0 : cents(rule.fee);
+        const tax = Math.round(subtotal * TAX);
+        lastTotal = subtotal + fee + tax;
+        const copy = COPY[mode];
+        $('itemCount').textContent = String(count);
+        $('cartCount').textContent = String(count);
+        $('sumCount').textContent = String(count);
+        $('sumWas').textContent = money.format(was / 100);
+        $('sumSubtotal').textContent = money.format(subtotal / 100);
+        $('sumSavings').textContent = `-${money.format((was - subtotal) / 100)}`;
+        $('sumFeeLabel').textContent = copy.label;
+        $('sumFee').textContent = fee ? money.format(fee / 100) : 'Free';
+        $('sumTax').textContent = money.format(tax / 100);
+        $('sumTotal').textContent = money.format(lastTotal / 100);
+        $('cartTotal').textContent = money.format(lastTotal / 100);
+        $('shipNote').textContent = subtotal >= cents(FEES.ship.freeAt) ? 'Arrives in 2 days \u00b7 Free' : `Arrives in 2 days \u00b7 ${money.format(FEES.ship.fee)}`;
+        $('grpHead').textContent = copy.head;
+        $('grpWhere').textContent = copy.where;
+        $('grpSlot').textContent = copy.slot;
+        radios.forEach((r) => r.closest('.opt').classList.toggle('on', r.checked));
+      }
+      function clearResult() { result.className = 'result'; result.textContent = ''; status.textContent = 'Review your cart, then select Continue to checkout.'; }
+
+      steps.forEach((s) => {
+        const out = s.querySelector('output'); const max = Number(s.dataset.max);
+        s.querySelector('[data-dec]').addEventListener('click', () => { out.textContent = String(Math.max(1, qty(s) - 1)); clearResult(); render(); });
+        s.querySelector('[data-inc]').addEventListener('click', () => { out.textContent = String(Math.min(max, qty(s) + 1)); clearResult(); render(); });
+      });
+      radios.forEach((r) => r.addEventListener('change', () => { clearResult(); render(); }));
+      render();
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        pending = true;
+        const mode = fulfillment();
+        const total = lastTotal;
+        button.disabled = true;
+        button.classList.add('busy');
+        radios.forEach((r) => { r.disabled = true; });
+        render();
+        label.textContent = 'Placing your order\u2026';
+        status.textContent = 'Placing your order\u2026';
+        result.className = 'result';
+        result.textContent = '';
+        const requestBody = {
+          items: steps.map((s) => ({ sku: s.dataset.apiSku, qty: qty(s) })),
+          fulfillment: mode === 'pickup' ? 'pickup' : 'ship',
+          zipCode: ZIP,
+          channel: 'web',
+        };
+        if (mode === 'pickup') requestBody.storeNumber = STORE;
+        requestBody.devinUserId = localStorage.getItem('devinUserId') || '';
+        requestBody.devinOrgId = localStorage.getItem('devinOrgId') || '';
+        requestBody.devinEmail = localStorage.getItem('devinEmail') || '';
+        let response;
+        try {
+          response = await fetch('/api/f813dd7a/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestBody),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok || !data || !data.orderId) throw new Error('not placed');
+          const after = {
+            pickup: 'We\u2019ll email you when it\u2019s ready for pickup at Bentonville Supercenter.',
+            delivery: 'Your delivery from Bentonville Supercenter is scheduled for today, 2pm\u20134pm.',
+            ship: 'A confirmation email is on its way with your shipping details.',
+          }[mode];
+          result.className = 'result success';
+          result.textContent = `Thanks for your order! Order #${data.orderId} is placed. Total ${money.format(total / 100)}. ${after}`;
+          status.textContent = 'Order placed.';
+        } catch (_error) {
+          result.className = 'result notice';
+          result.textContent = response && !response.ok
+            ? 'Sorry, we couldn\u2019t place your order. You haven\u2019t been charged. Please try again in a few minutes.'
+            : 'Sorry, we couldn\u2019t confirm your order. Check Purchase History before trying again so you aren\u2019t charged twice.';
+          status.textContent = 'Review your cart, then select Continue to checkout.';
+        } finally {
+          pending = false;
+          radios.forEach((r) => { r.disabled = false; });
+          button.disabled = false;
+          button.classList.remove('busy');
+          label.textContent = 'Continue to checkout';
+          render();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
