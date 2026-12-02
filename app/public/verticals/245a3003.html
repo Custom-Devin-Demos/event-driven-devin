@@ -192,6 +192,24 @@
 
   .filters { display: flex; gap: 8px; overflow-x: auto; padding: 14px 16px 0; }
   .filters::-webkit-scrollbar { display: none; }
+  .statement-search { padding: 16px 16px 0; }
+  .statement-search label { display:block; font-size:13px; font-weight:600; margin-bottom:8px; }
+  .statement-search-box { display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:0 10px; }
+  .statement-search-box:focus-within { outline:2px solid var(--brand-text); outline-offset:2px; }
+  .statement-search input { min-width:0; flex:1; width:100%; border:0; outline:0; background:transparent; color:var(--text); font:inherit; font-size:16px; padding:14px 2px; }
+  .statement-search input::placeholder { color:var(--muted); opacity:1; }
+  .statement-search input::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; }
+  .statement-field-clear { flex:0 0 44px; width:44px; height:44px; display:grid; place-items:center; padding:0; color:var(--brand-text); border-radius:10px; }
+  .statement-field-clear[hidden] { display:none; }
+  .statement-field-clear:focus-visible { outline:2px solid var(--brand-text); outline-offset:2px; }
+  .statement-field-clear svg { width:18px; height:18px; }
+  .statement-clear { min-width:44px; min-height:44px; color:var(--brand-text); font-size:13px; font-weight:600; }
+  .statement-count { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 16px 0; font-size:12px; color:var(--muted); }
+  .statement-match { background:var(--brand-soft); color:var(--brand-text); border-radius:3px; }
+  #statement-results .row-main b { white-space:normal; overflow-wrap:anywhere; }
+  .statement-empty { display:grid; justify-items:center; gap:10px; padding:32px 20px; text-align:center; color:var(--muted); font-size:14px; }
+  .statement-empty b { color:var(--text); }
+  .statement-empty .pill { background:#CC092F; color:#fff; min-height:44px; padding:12px 20px; }
   .day { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; padding: 16px 16px 6px; }
 
   .authorizing { position: absolute; inset: 0; background: var(--overlay); display: grid; place-items: center; z-index: 30; text-align: center; }
@@ -307,6 +325,7 @@ const STATE = {
     { id: 't5', day: 2, title: 'Salário', sub: 'Crédito em conta', amount: 6850.00, kind: 'salary' },
     { id: 't6', day: 2, title: 'Farmácia Saúde Já', sub: 'Cartão de débito', amount: -47.90, kind: 'card' },
     { id: 't7', day: 3, title: 'Pix enviado · Ana Souza', sub: 'Pix', amount: -120.00, kind: 'pix' },
+    { id: 't8', day: 3, title: 'Café da Praça', sub: 'Cartão de débito', amount: -50.00, kind: 'card' },
   ],
   cardTx: [
     { title: 'Streaming Plus', sub: 'Assinatura', amount: -39.90 },
@@ -486,6 +505,110 @@ function txRow(tx) {
   const ic = { pix: 'pix', card: 'card', bill: 'pagar', salary: 'down' }[tx.kind] || 'extrato';
   return `<div class="row-item"><div class="row-ic">${icon(ic)}</div><div class="row-main"><b>${esc(tx.title)}</b><span>${esc(tx.sub)}</span></div><div class="amount ${tx.amount > 0 ? 'in' : ''}">${tx.amount > 0 ? '+ ' : '- '}${money(Math.abs(tx.amount))}</div></div>`;
 }
+
+// Statement-only search: isolated from Pix, receipts and the other squad stories.
+const STATEMENT_SEARCH = { query: '' };
+const STATEMENT_TEXTS = {
+  label: 'Buscar por nome ou valor', placeholder: 'Ex.: Ana ou R$ 50,00', clear: 'Limpar busca',
+  empty: 'Nenhum lançamento encontrado', hint: 'Tente outro nome ou valor.',
+};
+
+function statementOnNavigate() {
+  if (location.hash !== '#extrato') STATEMENT_SEARCH.query = '';
+}
+window.addEventListener('hashchange', statementOnNavigate);
+
+function statementNormalize(value) {
+  return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+}
+
+function statementAmount(query) {
+  const raw = query.trim().replace(/^(?:[+-]\s*)?R\$\s*/i, '').replace(/^[+-]\s*/, '');
+  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(raw) && !/^\d+\.\d{1,2}$/.test(raw)) return null;
+  const decimal = raw.includes(',') || /^\d{1,3}(?:\.\d{3})+$/.test(raw)
+    ? raw.replace(/\./g, '').replace(',', '.') : raw;
+  const cents = Math.round(Number(decimal) * 100);
+  return Number.isSafeInteger(cents) ? cents : null;
+}
+
+function statementTransactions() {
+  const query = STATEMENT_SEARCH.query.trim();
+  const amount = statementAmount(query);
+  return STATE.tx.filter((tx) => {
+    const f = STATE.filter;
+    const category = f === 'all' || (f === 'in' && tx.amount > 0) || (f === 'out' && tx.amount < 0) || (f === 'pix' && tx.kind === 'pix');
+    return category && (!query || (amount !== null
+      ? Math.round(Math.abs(tx.amount) * 100) === amount
+      : statementNormalize(tx.title).includes(statementNormalize(query))));
+  });
+}
+
+function statementHighlight(title) {
+  const query = STATEMENT_SEARCH.query.trim();
+  if (!query || statementAmount(query) !== null) return esc(title);
+  const normalized = statementNormalize(title);
+  const needle = statementNormalize(query);
+  if (!needle) return esc(title); // A standalone combining mark normalizes to empty.
+  let result = ''; let start = 0; let at;
+  while ((at = normalized.indexOf(needle, start)) !== -1) {
+    result += esc(title.slice(start, at)) + `<mark class="statement-match">${esc(title.slice(at, at + query.length))}</mark>`;
+    start = at + query.length;
+  }
+  return result + esc(title.slice(start));
+}
+
+function statementCount() {
+  const count = statementTransactions().length;
+  return `${count} ${count === 1 ? 'lançamento encontrado' : 'lançamentos encontrados'}`;
+}
+
+function statementRow(tx) {
+  const row = txRow(tx);
+  if (statementAmount(STATEMENT_SEARCH.query) !== null) {
+    const value = money(Math.abs(tx.amount));
+    return row.replace(`${value}</div></div>`, `<mark class="statement-match">${value}</mark></div></div>`);
+  }
+  return row.replace(`<b>${esc(tx.title)}</b>`, `<b>${statementHighlight(tx.title)}</b>`);
+}
+
+function statementResults() {
+  const list = statementTransactions();
+  const days = [...new Set(list.map((tx) => tx.day))];
+  if (!list.length) return `<div class="statement-empty"><b>${STATEMENT_TEXTS.empty}</b><span>${STATEMENT_TEXTS.hint}</span><button class="pill" data-statement-clear>${STATEMENT_TEXTS.clear}</button></div>`;
+  return days.map((day) => `<div class="day">${esc(dayLabel(day))}</div><section style="padding:0 16px"><div class="card" style="padding-top:4px;padding-bottom:4px">${list.filter((tx) => tx.day === day).map(statementRow).join('')}</div></section>`).join('');
+}
+
+function statementUpdate() {
+  const results = document.getElementById('statement-results');
+  if (results) results.innerHTML = statementResults();
+  const count = document.getElementById('statement-count');
+  if (count) count.textContent = statementCount();
+  const clear = document.getElementById('statement-field-clear');
+  if (clear) clear.hidden = !STATEMENT_SEARCH.query.length;
+}
+
+function statementFilter(filter) {
+  STATE.filter = filter;
+  document.querySelectorAll('[data-action="filter"]').forEach((button) => {
+    const active = button.dataset.f === filter;
+    button.classList.toggle('on', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+  statementUpdate();
+}
+
+document.addEventListener('input', (event) => {
+  if (event.target.id !== 'statement-query') return;
+  STATEMENT_SEARCH.query = event.target.value;
+  statementUpdate(); // Keep the input, caret and keyboard in place while typing.
+});
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('[data-statement-clear]')) return;
+  STATEMENT_SEARCH.query = '';
+  const input = document.getElementById('statement-query');
+  if (input) { input.value = ''; input.focus(); }
+  statementUpdate();
+});
 
 function savingsPercent() {
   // Do not announce completion early by rounding 99.99% up to 100%.
@@ -737,11 +860,11 @@ const SCREENS = {
 
   extrato() {
     const f = STATE.filter;
-    const list = STATE.tx.filter((x) => f === 'all' || (f === 'in' && x.amount > 0) || (f === 'out' && x.amount < 0) || (f === 'pix' && x.kind === 'pix'));
-    const days = [...new Set(list.map((x) => x.day))];
     return `${pageHead(t('statementTitle'))}
-      <div class="filters">${['all', 'in', 'out', 'pix'].map((k) => `<button class="chip ${f === k ? 'on' : ''}" data-action="filter" data-f="${k}">${esc(t(`f_${k}`))}</button>`).join('')}</div>
-      ${days.map((day) => `<div class="day">${esc(dayLabel(day))}</div><section style="padding:0 16px"><div class="card" style="padding-top:4px;padding-bottom:4px">${list.filter((x) => x.day === day).map(txRow).join('')}</div></section>`).join('') || `<div class="empty">—</div>`}
+      <div class="statement-search"><label for="statement-query">${STATEMENT_TEXTS.label}</label><div class="statement-search-box"><input id="statement-query" type="search" placeholder="${STATEMENT_TEXTS.placeholder}" value="${esc(STATEMENT_SEARCH.query)}" autocomplete="off" aria-controls="statement-results"><button id="statement-field-clear" class="statement-field-clear" type="button" data-statement-clear aria-label="${STATEMENT_TEXTS.clear}" ${STATEMENT_SEARCH.query ? '' : 'hidden'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+      <div class="filters">${['all', 'in', 'out', 'pix'].map((k) => `<button class="chip ${f === k ? 'on' : ''}" data-action="filter" data-f="${k}" aria-pressed="${f === k}">${esc(t(`f_${k}`))}</button>`).join('')}</div>
+      <div class="statement-count"><span id="statement-count" role="status" aria-live="polite" aria-atomic="true">${statementCount()}</span><button class="statement-clear" data-statement-clear aria-label="${STATEMENT_TEXTS.clear}">Limpar</button></div>
+      <div id="statement-results">${statementResults()}</div>
       <div style="height:20px"></div>`;
   },
 };
@@ -888,7 +1011,7 @@ function onClick(e) {
       if (navigator.clipboard) navigator.clipboard.writeText(CUSTOMER.pixKey).catch(() => {});
       toast(t('keyCopied')); break;
     case 'toggle-lock': STATE.cardLocked = !STATE.cardLocked; render(); toast(t(STATE.cardLocked ? 'lockOn' : 'lockOff')); break;
-    case 'filter': STATE.filter = el.dataset.f; render(); break;
+    case 'filter': statementFilter(el.dataset.f); break;
     default: break;
   }
 }
