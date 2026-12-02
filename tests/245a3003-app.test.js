@@ -15,6 +15,46 @@ describe('banking app replica', () => {
     expect(html).toContain("case 'share-receipt': shareReceipt(el.dataset.id); break;");
   });
 
+  test('shares the opened Pix receipt, falling back to the clipboard', async () => {
+    const src = ['receiptText', 'shareReceipt'].map((n) => html.match(new RegExp(`function ${n}\\([\\s\\S]*?\\n}\\n`))[0]).join('\n');
+    const texts = { 'pt-BR': {} };
+    Object.assign(texts['pt-BR'], { receiptShareTitle: 'Comprovante Pix', sentTitle: 'Pix enviado!', value: 'Valor', payee: 'Recebedor', key: 'Chave', payer: 'Pagador', dateTime: 'Data e hora', description: 'Mensagem', txId: 'ID da transação', receiptCopied: 'copiado', receiptCopyFailed: 'falhou' });
+    const run = (navigator) => {
+      const toasts = [];
+      const STATE = { receipts: [
+        { id: 'r1', name: 'Ana Souza', bank: 'Banco Exemplo S.A.', key: 'ana@exemplo.com.br', amount: 20, when: '02/12/2026', txId: 'E1DEMO', message: '' },
+        { id: 'r2', name: 'Lucas Martins', bank: 'Banco Exemplo S.A.', key: 'lucas@exemplo.com.br', amount: 35, when: '01/12/2026', txId: 'E2DEMO', message: 'almoço' },
+      ] };
+      const share = new Function('STATE', 'navigator', 't', 'money', 'CUSTOMER', 'toast', `${src}; return shareReceipt;`)(
+        STATE, navigator, (k) => texts['pt-BR'][k], (v) => `R$ ${v}`, { fullName: 'Mariana A. Alves' }, (m) => toasts.push(m));
+      return { share, toasts };
+    };
+
+    const shared = [];
+    let r = run({ share: (d) => { shared.push(d); return Promise.resolve(); } });
+    r.share('r2');
+    expect(shared).toHaveLength(1);
+    expect(shared[0].text).toContain('Lucas Martins');
+    expect(shared[0].text).toContain('E2DEMO');
+    expect(shared[0].text).not.toContain('E1DEMO');
+
+    const copied = [];
+    r = run({ clipboard: { writeText: (txt) => { copied.push(txt); return Promise.resolve(); } } });
+    r.share('r1');
+    await new Promise((res) => setTimeout(res, 0));
+    expect(copied[0]).toContain('E1DEMO');
+    expect(r.toasts).toEqual(['copiado']);
+
+    r = run({ clipboard: { writeText: () => Promise.reject(new Error('denied')) } });
+    r.share('r1');
+    await new Promise((res) => setTimeout(res, 0));
+    expect(r.toasts).toEqual(['falhou']);
+
+    r = run({});
+    r.share('r1');
+    expect(r.toasts).toEqual(['falhou']);
+  });
+
   test('links the BIA shortcut and supports the five-iPhone view', () => {
     expect(html).toContain("biaUrl: '/bradesco/bia'");
     expect(html).toContain('5-iphones');
