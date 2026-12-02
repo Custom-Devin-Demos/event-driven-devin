@@ -349,7 +349,14 @@ document.addEventListener('click', (e) => {
       STATE.signedIn = true; STATE.smsCode = null; go('inicio'); break;
     case 'resend-sms': sendSms(); render(); toast('Novo código enviado'); break;
     case 'forgot': toast('Recuperação de senha indisponível na réplica'); break;
-    case 'logout': STATE.signedIn = false; go('login'); break;
+    case 'logout': {
+      STATE.signedIn = false;
+      const url = new URL(location.href);
+      url.searchParams.delete('screen');
+      history.replaceState(null, '', url);
+      go('login');
+      break;
+    }
     case 'pick-exam': STATE.exam = EXAMS.find((x) => x.id === el.dataset.id); render(); break;
     case 'pick-unit': STATE.unit = UNITS.find((x) => x.id === el.dataset.id); render(); break;
     case 'schedule-back':
@@ -366,7 +373,7 @@ document.addEventListener('click', (e) => {
 const params = new URLSearchParams(location.search);
 if (params.get('embed') === '1') document.body.classList.add('embed');
 const deepLink = params.get('screen');
-if (Object.hasOwn(SCREENS, deepLink) && !['login', 'sms', 'agendado'].includes(deepLink)) { STATE.signedIn = true; STATE.screen = deepLink; }
+if (Object.prototype.hasOwnProperty.call(SCREENS, deepLink) && !['login', 'sms', 'agendado'].includes(deepLink)) { STATE.signedIn = true; STATE.screen = deepLink; }
 render();
 </script>
 </body>
