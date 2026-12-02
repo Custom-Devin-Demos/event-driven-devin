@@ -147,7 +147,7 @@ function publicEntry(leader) {
     rehearsalIdea: leader.idea,
     idea: rec.idea || leader.idea,
     state: rec.state || 'ensaio',
-    live: rec.state === 'pronto',
+    live: fs.existsSync(liveHtmlFile(leader.slug)),
     startedAt: rec.startedAt ? new Date(rec.startedAt).toISOString() : null,
     publishedAt: rec.publishedAt ? new Date(rec.publishedAt).toISOString() : null,
     sessionUrl: rec.sessionUrl || null,
@@ -354,11 +354,8 @@ async function listIdeas(now = Date.now()) {
 function resolveAppFile(slug) {
   const leader = LEADER_BY_SLUG.get(String(slug || ''));
   if (!leader) return null;
-  const rec = loadState().leaders[leader.slug];
-  if (rec && rec.state === 'pronto') {
-    const file = liveHtmlFile(leader.slug);
-    if (fs.existsSync(file)) return { file, live: true };
-  }
+  const file = liveHtmlFile(leader.slug);
+  if (fs.existsSync(file)) return { file, live: true };
   return { file: rehearsalHtmlFile(leader.slug), live: false };
 }
 
