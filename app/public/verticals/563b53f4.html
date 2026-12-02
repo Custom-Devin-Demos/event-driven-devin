@@ -186,10 +186,11 @@
       function render() { renderQueue(); renderDetail(); }
 
       function runDecision(caseId) {
+        if (state[caseId] && state[caseId].running) return state[caseId].pending;
         selected = caseId;
-        state[caseId] = { running: true };
+        var entry = state[caseId] = { running: true };
         render();
-        return fetch(DECISION_ENDPOINT, {
+        return entry.pending = fetch(DECISION_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ caseId: caseId, devinEmail: DEVIN_EMAIL })
