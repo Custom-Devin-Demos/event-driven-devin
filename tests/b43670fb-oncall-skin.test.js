@@ -1,0 +1,192 @@
+/* global afterAll, afterEach, beforeAll, beforeEach, describe, expect, fetch, jest, test */
+
+jest.mock('axios');
+jest.mock('../app/telemetry/sentry', () => ({
+  Sentry: { captureException: jest.fn() },
+  initSentry: jest.fn(),
+}));
+jest.mock('../app/services/slack', () => ({
+  ownerRotation: jest.requireActual('../app/services/slack').ownerRotation,
+  postMessage: jest.fn().mockResolvedValue('1700000000.000100'),
+  postThreadReply: jest.fn().mockResolvedValue('1700000000.000200'),
+  lookupSlackUserByEmail: jest.fn().mockResolvedValue(null),
+  findChannelByNameFragment: jest.fn().mockResolvedValue(null),
+  joinChannel: jest.fn().mockResolvedValue(undefined),
+  postPersonaMessage: jest.fn().mockResolvedValue(undefined),
+  inviteToChannel: jest.fn().mockResolvedValue(undefined),
+}));
+jest.mock('../app/services/devin-api', () => ({
+  createDevinSession: jest.fn(),
+  sendDevinSessionMessage: jest.fn(),
+}));
+
+const express = require('express');
+const http = require('http');
+const { postMessage, postThreadReply } = require('../app/services/slack');
+const { createDevinSession, sendDevinSessionMessage } = require('../app/services/devin-api');
+const oncallRoutes = require('../app/routes/oncall');
+const { postOncallAlert, resetSkinAlertMemory } = require('../app/services/oncall');
+const { getOncallSkin, ONCALL_SKINS } = require('../config/oncall-skins');
+
+const SLUG = 'b43670fb';
+const CHANNEL = 'C0CNGF1LY91';
+const BOT_ID = 'bot-ddc66577220e4439908a4b2cec7768b6';
+const BOT_URL = 'https://devin-gtm.devinenterprise.com/org/devin-gtm/bots/ddc66577220e4439908a4b2cec7768b6';
+const SESSION_URL = 'https://app.devin.ai/sessions/session-abc';
+const ENV_KEYS = ['SLACK_ONCALL_BOT_TOKEN', 'SLACK_BOT_TOKEN', 'SLACK_ONCALL_ALERTS_CHANNEL_ID', 'DEVIN_ONCALL_SERVICE_KEY', 'ONCALL_TEAMS_WEBHOOK_URL', 'ONCALL_TEAMS_ALL_ALERTS'];
+const savedEnv = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
+
+let server;
+let baseUrl;
+
+beforeAll((done) => {
+  const app = express();
+  app.use(express.json());
+  app.use(oncallRoutes);
+  server = http.createServer(app);
+  server.listen(0, () => {
+    baseUrl = `http://127.0.0.1:${server.address().port}`;
+    done();
+  });
+});
+
+afterAll((done) => {
+  server.closeAllConnections();
+  server.close(done);
+});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  resetSkinAlertMemory();
+  ENV_KEYS.forEach((k) => { delete process.env[k]; });
+  process.env.SLACK_ONCALL_BOT_TOKEN = 'xoxb-test';
+  process.env.SLACK_ONCALL_ALERTS_CHANNEL_ID = 'C0SHAREDXX1';
+  process.env.DEVIN_ONCALL_SERVICE_KEY = 'cog_test';
+  createDevinSession.mockResolvedValue({ sessionId: 'session-abc', url: SESSION_URL });
+  sendDevinSessionMessage.mockResolvedValue({ sessionId: BOT_ID, url: null });
+});
+
+afterEach(() => {
+  ENV_KEYS.forEach((k) => {
+    if (savedEnv[k] === undefined) delete process.env[k];
+    else process.env[k] = savedEnv[k];
+  });
+});
+
+describe('b43670fb skin registry', () => {
+  const skin = getOncallSkin(SLUG);
+
+  test('is a pt-BR banking skin routed to #bradesco-feedback', () => {
+    expect(skin).toMatchObject({
+      vertical: 'banking',
+      locale: 'pt',
+      alertDestination: 'slack',
+      slackChannelId: CHANNEL,
+      slackChannelName: '#bradesco-feedback',
+      paths: ['/bradesco-plantao', '/bradesco-oncall'],
+    });
+    expect(skin.disclaimer).toMatch(/^NOT ACTUALLY A BRADESCO SITE/);
+    expect(skin.devinSession.auto).toBeUndefined();
+    expect(skin.devinSession.responderBot).toMatchObject({ id: BOT_ID, url: BOT_URL });
+  });
+
+  test('aliases avoid every /bradesco* path of other skins and open PRs', () => {
+    const reserved = ['/bradesco', '/bradesco/bia', '/bradesco/celular', '/bradesco/5-iphones', '/bradesco/voz-do-cliente', '/bradesco/site'];
+    const others = Object.values(ONCALL_SKINS).filter((s) => s.slug !== SLUG).flatMap((s) => s.paths || []);
+    skin.paths.forEach((p) => {
+      expect(reserved).not.toContain(p);
+      expect(others).not.toContain(p);
+    });
+  });
+
+  test('prompt appendix keeps the local-run guard and the 3 QA platforms', () => {
+    const appendix = skin.devinSession.promptAppendix;
+    expect(appendix).toMatch(/BEFORE on a local run/);
+    expect(appendix).toMatch(/Never open or submit the live page/);
+    expect(appendix).toMatch(/iOS Simulator/);
+    expect(appendix).toMatch(/Android/);
+    expect(appendix).toMatch(/1440 px e 390 px/);
+    expect(appendix).not.toMatch(/oncall-alerts/);
+  });
+});
+
+describe('b43670fb page', () => {
+  test.each(['/oncall/c/b43670fb', '/bradesco-plantao', '/bradesco-oncall'])('%s serves the Bradesco page with the banking contract', async (path) => {
+    const res = await fetch(`${baseUrl}${path}`);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<title>Pix e transferências | Bradesco Internet Banking</title>');
+    expect(html).toContain('NOT ACTUALLY A BRADESCO SITE');
+    ['id="transferForm"', 'id="fromAccount"', 'id="toAccount"', 'id="amount"', 'id="accountTier"', 'id="submitBtn"', 'id="result"', 'id="agencia"', 'id="conta"'].forEach((id) => {
+      expect(html).toContain(id);
+    });
+    expect(html).toContain('<option value="standard">Clássico</option>');
+    expect(html).toContain('<option value="premium">Prime</option>');
+    expect(html).toContain('/api/oncall/banking/transfer');
+    expect(html).not.toMatch(/<img\b/);
+  });
+});
+
+describe('responderBot paging', () => {
+  const skin = getOncallSkin(SLUG);
+
+  test('posts the card to #bradesco-feedback only and pages the Bradesco Bot with the alert thread', async () => {
+    const result = await postOncallAlert('banking', { skin, destination: skin.alertDestination });
+    expect(result.ok).toBe(true);
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    expect(postMessage.mock.calls[0][1]).toBe(CHANNEL);
+    postThreadReply.mock.calls.forEach((call) => expect(call[1]).toBe(CHANNEL));
+
+    expect(sendDevinSessionMessage).toHaveBeenCalledTimes(1);
+    const [botId, message, opts] = sendDevinSessionMessage.mock.calls[0];
+    expect(botId).toBe(BOT_ID);
+    expect(message.startsWith(skin.devinSession.responderBot.intro)).toBe(true);
+    expect(message).toContain(`*Slack Thread:* channel=${CHANNEL} thread_ts=1700000000.000100`);
+    expect(message).toContain('BEFORE on a local run');
+    expect(opts).toMatchObject({ apiKey: 'cog_test' });
+    expect(createDevinSession).not.toHaveBeenCalled();
+
+    const reply = postThreadReply.mock.calls.find((call) => String(call[3]).includes(BOT_URL));
+    expect(reply).toBeDefined();
+    expect(reply[2]).toBe('1700000000.000100');
+  });
+
+  test('card is pt-BR and carries no responder notes when a Bot is paged', async () => {
+    await postOncallAlert('banking', { skin, destination: skin.alertDestination });
+    const card = JSON.stringify(postMessage.mock.calls[0]);
+    expect(card).toContain('Disparado');
+    expect(card).not.toContain('Requisitos da investigação');
+  });
+
+  test('falls back to a plain Devin session when the page fails', async () => {
+    sendDevinSessionMessage.mockResolvedValue(null);
+    const result = await postOncallAlert('banking', { skin, destination: skin.alertDestination });
+    expect(result.ok).toBe(true);
+    expect(sendDevinSessionMessage).toHaveBeenCalledTimes(1);
+    expect(createDevinSession).toHaveBeenCalledTimes(1);
+    expect(createDevinSession.mock.calls[0][0]).toContain(`*Slack Thread:* channel=${CHANNEL} thread_ts=1700000000.000100`);
+    expect(postThreadReply.mock.calls.some((call) => String(call[3]).includes(SESSION_URL))).toBe(true);
+  });
+
+  test('falls back to a plain Devin session when the page throws', async () => {
+    sendDevinSessionMessage.mockRejectedValue(new Error('boom'));
+    await postOncallAlert('banking', { skin, destination: skin.alertDestination });
+    expect(createDevinSession).toHaveBeenCalledTimes(1);
+  });
+
+  test('an invalid Bot id is ignored, so a non-auto skin stays card-only', async () => {
+    const custom = { ...skin, slug: 'b43670fc', devinSession: { ...skin.devinSession, responderBot: { id: 'not-a-bot' } } };
+    await postOncallAlert('banking', { skin: custom, destination: 'slack' });
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    expect(sendDevinSessionMessage).not.toHaveBeenCalled();
+    expect(createDevinSession).not.toHaveBeenCalled();
+    expect(JSON.stringify(postMessage.mock.calls[0])).toContain('Requisitos da investigação');
+  });
+
+  test('auto skins without a responderBot still start a plain session', async () => {
+    const auto = getOncallSkin('12d591ae');
+    await postOncallAlert('banking', { skin: auto, destination: 'slack' });
+    expect(sendDevinSessionMessage).not.toHaveBeenCalled();
+    expect(createDevinSession).toHaveBeenCalledTimes(1);
+  });
+});
