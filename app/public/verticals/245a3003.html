@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bradesco · celular</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Presenter shell (iPhone frames) ---------- */
+  body.shell { background: radial-gradient(1200px 600px at 50% -10%, #3a0a16 0%, #14070b 55%, #0c0507 100%); color: #f4e9ec; min-height: 100vh; }
+  .shell-head { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 22px 16px 8px; text-align: center; }
+  .shell-head h1 { font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  .shell-head p { font-size: 12px; color: #c9a9b2; margin-top: 2px; }
+  .shell-nav { display: flex; justify-content: center; gap: 8px; padding: 6px 0 18px; }
+  .shell-nav a { font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); color: #f4e9ec; }
+  .shell-nav a.on { background: #fff; color: #9e0a28; border-color: #fff; font-weight: 600; }
+  .stage { display: flex; justify-content: center; align-items: flex-start; padding: 0 16px 40px; overflow: hidden; }
+  .row { display: flex; align-items: flex-end; gap: 28px; transform-origin: top left; }
+  .device { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: none; }
+  .bezel { position: relative; padding: 12px; border-radius: 58px; background: linear-gradient(145deg, #2b2b2e, #0d0d0f); box-shadow: 0 0 0 2px #3a3a3e, 0 40px 90px rgba(0,0,0,.55); }
+  .bezel iframe { display: block; border: 0; border-radius: 46px; background: #fff; }
+  .bezel.home { padding: 70px 14px; border-radius: 52px; }
+  .bezel.home iframe { border-radius: 4px; }
+  .bezel.home::after { content: ""; position: absolute; bottom: 14px; left: 50%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; border: 2px solid #3a3a3e; }
+  .bezel.home::before { content: ""; position: absolute; top: 32px; left: 50%; width: 60px; height: 6px; margin-left: -30px; border-radius: 3px; background: #3a3a3e; }
+  .device-label { font-size: 13px; color: #e8d3d9; text-align: center; }
+  .device-label small { display: block; font-size: 11px; color: #a98791; margin-top: 2px; }
+  .shell-foot { text-align: center; font-size: 11px; color: #a98791; padding: 0 16px 28px; }
+
+  /* ---------- App ---------- */
+  body.app { background: var(--bg); color: var(--text); overflow: hidden; }
+  :root {
+    --brand: #CC092F; --brand-2: #E1173F; --brand-dark: #9E0A28;
+    --bg: #F3F2F4; --surface: #FFFFFF; --surface-2: #F7F6F8; --text: #1D1A1F; --muted: #6B6570;
+    --line: #E7E4E9; --success: #10845B; --success-soft: #E3F4EC; --brand-soft: #FCE8EC;
+  }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .statusbar { height: 50px; flex: none; display: none; align-items: flex-end; justify-content: space-between; padding: 0 28px 8px; font-size: 15px; font-weight: 600; color: #fff; background: var(--brand); }
+  .with-sb .statusbar { display: flex; }
+  .statusbar .sb-icons { display: flex; gap: 6px; align-items: center; }
+  .screen { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .screen::-webkit-scrollbar { display: none; }
+
+  .hero { background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 100%); color: #fff; padding: 14px 18px 64px; border-radius: 0 0 28px 28px; }
+  .with-sb .hero { padding-top: 6px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 38px; height: 38px; flex: none; }
+  .brand-hello { font-size: 17px; font-weight: 700; line-height: 1.15; }
+  .brand-acc { font-size: 12px; opacity: .85; }
+  .top-actions { display: flex; gap: 6px; }
+  .icon-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.16); color: #fff; }
+  .icon-btn svg { width: 20px; height: 20px; }
+
+  .balance { margin: -48px 16px 0; background: var(--surface); border-radius: 20px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(60,10,25,.10); position: relative; }
+  .balance-label { font-size: 13px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; }
+  .balance-value { font-size: 28px; font-weight: 700; letter-spacing: -.5px; margin-top: 4px; }
+  .balance-sub { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; gap: 14px; }
+  .balance-sub b { color: var(--text); font-weight: 600; }
+  .eye { color: var(--brand); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; }
+  .eye svg { width: 20px; height: 20px; }
+
+  .section { padding: 18px 16px 0; }
+  .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+  .section-title button, .link { font-size: 13px; color: var(--brand); font-weight: 600; }
+
+  .shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 6px; }
+  .shortcut { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--text); text-align: center; line-height: 1.2; }
+  .shortcut .ic { width: 52px; height: 52px; border-radius: 18px; background: var(--surface); display: grid; place-items: center; color: var(--brand); box-shadow: 0 2px 8px rgba(60,10,25,.06); }
+  .shortcut .ic svg { width: 24px; height: 24px; }
+  .shortcut.bia .ic { background: linear-gradient(160deg, var(--brand), var(--brand-2)); color: #fff; }
+
+  .card { background: var(--surface); border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(60,10,25,.05); }
+  .card + .card { margin-top: 10px; }
+  .bia-card { display: flex; align-items: center; gap: 12px; background: linear-gradient(120deg, #2A0611, #6E0820); color: #fff; }
+  .bia-card .bia-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(160deg, var(--brand), var(--brand-2)); display: grid; place-items: center; font-weight: 800; font-size: 15px; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.15); }
+  .bia-card b { display: block; font-size: 15px; }
+  .bia-card span { font-size: 12px; opacity: .85; }
+  .bia-card .chev { margin-left: auto; opacity: .8; }
+
+  .row-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; }
+  .row-item + .row-item { border-top: 1px solid var(--line); }
+  .row-ic { width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; color: var(--muted); flex: none; }
+  .row-ic svg { width: 19px; height: 19px; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-main b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-main span { font-size: 12px; color: var(--muted); }
+  .amount { font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .amount.in { color: var(--success); }
+
+  .invoice { display: flex; justify-content: space-between; align-items: center; }
+  .invoice small { font-size: 12px; color: var(--muted); display: block; }
+  .invoice b { font-size: 18px; }
+  .pill { font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+  .offer { display: flex; gap: 12px; align-items: center; }
+  .offer .row-ic { background: var(--brand-soft); color: var(--brand); }
+
+  .tabbar { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding: 6px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .with-sb .tabbar { padding-bottom: 24px; }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); padding: 4px 0; }
+  .tab svg { width: 23px; height: 23px; }
+  .tab.on { color: var(--brand); font-weight: 600; }
+
+  .page-head { background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 100%); color: #fff; padding: 12px 12px 18px; display: flex; align-items: center; gap: 6px; }
+  .page-head h2 { font-size: 18px; font-weight: 700; flex: 1; }
+  .page-head .icon-btn { background: transparent; }
+  .page-sub { background: linear-gradient(160deg, var(--brand) 0%, var(--brand-2) 100%); color: rgba(255,255,255,.9); font-size: 13px; padding: 0 18px 20px; margin-top: -10px; }
+
+  .pix-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .pix-action { background: var(--surface); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; text-align: left; box-shadow: 0 2px 10px rgba(60,10,25,.05); }
+  .pix-action .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; }
+  .pix-action .ic svg { width: 22px; height: 22px; }
+  .pix-action b { font-size: 14px; }
+  .pix-action span { font-size: 12px; color: var(--muted); margin-top: -6px; }
+
+  .field { display: block; margin-bottom: 12px; }
+  .field span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .field input { width: 100%; font: inherit; font-size: 16px; padding: 13px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); outline: none; }
+  .field input:focus { border-color: var(--brand); }
+  .amount-input { font-size: 34px !important; font-weight: 700; text-align: center; border: 0 !important; background: transparent !important; padding: 8px 0 !important; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 12px 0 4px; }
+  .chip { font-size: 13px; padding: 7px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+  .chip.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+  .btn { display: block; width: 100%; text-align: center; padding: 15px; border-radius: 16px; font-size: 15px; font-weight: 700; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:disabled { opacity: .45; cursor: default; }
+  .btn-ghost { color: var(--brand); background: transparent; }
+  .btn + .btn { margin-top: 8px; }
+  .actions-bottom { padding: 16px; }
+
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px; }
+  .kv + .kv { border-top: 1px solid var(--line); }
+  .kv span { color: var(--muted); }
+  .kv b { font-weight: 600; text-align: right; word-break: break-word; }
+
+  .receipt-top { text-align: center; padding: 22px 16px 6px; }
+  .receipt-check { width: 64px; height: 64px; border-radius: 50%; background: var(--success-soft); color: var(--success); display: grid; place-items: center; margin: 0 auto 12px; }
+  .receipt-check svg { width: 34px; height: 34px; }
+  .receipt-top h3 { font-size: 20px; }
+  .receipt-top .big { font-size: 30px; font-weight: 800; margin-top: 6px; letter-spacing: -.5px; }
+  .receipt-top p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .receipt-id { font-family: ui-monospace, Menlo, monospace; font-size: 11px !important; }
+
+  .qr { width: 196px; height: 196px; margin: 6px auto 12px; padding: 10px; background: #fff; border-radius: 16px; border: 1px solid var(--line); }
+  .key-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface-2); border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+
+  .credit-card { position: relative; height: 196px; border-radius: 22px; padding: 18px 20px; color: #fff; overflow: hidden; background: linear-gradient(135deg, #5A0618 0%, #A10A2A 55%, #E1173F 100%); box-shadow: 0 14px 30px rgba(120,10,40,.30); }
+  .credit-card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(255,255,255,.08); }
+  .credit-card .cc-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+  .credit-card .cc-chip { width: 40px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #f3d9a4, #c9a25a); margin-top: 26px; }
+  .credit-card .cc-num { font-size: 18px; letter-spacing: 2px; margin-top: 14px; font-family: ui-monospace, Menlo, monospace; }
+  .credit-card .cc-name { font-size: 12px; opacity: .9; margin-top: 8px; display: flex; justify-content: space-between; }
+  .credit-card.locked { filter: grayscale(.85) brightness(.8); }
+  .limit-bar { height: 8px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 10px 0 6px; }
+  .limit-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius: 4px; }
+  .toggle { width: 46px; height: 28px; border-radius: 14px; background: var(--line); position: relative; flex: none; transition: background .2s; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .2s; }
+  .toggle.on { background: var(--brand); }
+  .toggle.on::after { left: 21px; }
+
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding: 14px 16px 0; }
+  .filters::-webkit-scrollbar { display: none; }
+  .day { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; padding: 16px 16px 6px; }
+
+  .authorizing { position: absolute; inset: 0; background: rgba(255,255,255,.94); display: grid; place-items: center; z-index: 30; text-align: center; }
+  .spinner { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--brand-soft); border-top-color: var(--brand); animation: spin .8s linear infinite; margin: 0 auto 14px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast { position: absolute; left: 16px; right: 16px; bottom: 92px; background: #1D1A1F; color: #fff; font-size: 14px; padding: 12px 14px; border-radius: 14px; text-align: center; opacity: 0; transform: translateY(8px); transition: all .2s; pointer-events: none; z-index: 40; }
+  .toast.show { opacity: 1; transform: none; }
+  .steps { display: flex; gap: 6px; padding: 14px 16px 0; }
+  .steps i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .steps i.on { background: var(--brand); }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+</style>
+</head>
+<body>
+<script>
+/*
+ * Retail banking app replica (fictional customer, fictional data).
+ *
+ * How to change the app:
+ *   - APP_CONFIG: language, theme, order of the home shortcuts and tabs.
+ *   - THEMES: colours (CSS variables). Add a theme and point APP_CONFIG.theme at it.
+ *   - TEXTS: every visible string, per locale. Add a locale and point APP_CONFIG.locale at it.
+ *   - SCREENS: one render function per screen (inicio, pix, cartoes, extrato, ...).
+ *
+ * Views: /bradesco/celular (iPhone frame on desktop, full screen on a phone),
+ * ?n=5 or /bradesco/5-iphones (five iPhone sizes), ?embed=1 (bare app, used by the frames).
+ * Deep links: #inicio, #pix, #pix-enviar, #pix-receber, #comprovantes, #cartoes, #extrato.
+ */
+const APP_CONFIG = {
+  locale: 'pt-BR',
+  currency: 'BRL',
+  theme: 'light',
+  homeShortcuts: ['pix', 'pagar', 'transferir', 'cartoes', 'extrato', 'bia', 'recarga', 'investimentos'],
+  tabs: ['inicio', 'pix', 'cartoes', 'extrato', 'bia'],
+  biaUrl: '/bradesco/bia',
+};
+
+const THEMES = {
+  light: {
+    '--bg': '#F3F2F4', '--surface': '#FFFFFF', '--surface-2': '#F7F6F8', '--text': '#1D1A1F',
+    '--muted': '#6B6570', '--line': '#E7E4E9', '--brand-soft': '#FCE8EC',
+  },
+};
+
+const TEXTS = {
+  'pt-BR': {
+    hello: 'Olá, {name}', account: 'Ag. {agency} · C/C {account}',
+    balance: 'Saldo disponível', hidden: 'R$ ••••••', limit: 'Limite da conta', invest: 'Investimentos',
+    shortcuts: 'Atalhos', seeAll: 'Ver tudo',
+    sc_pix: 'Pix', sc_pagar: 'Pagar boleto', sc_transferir: 'Transferir', sc_cartoes: 'Cartões', sc_extrato: 'Extrato', sc_bia: 'BIA', sc_recarga: 'Recarga', sc_investimentos: 'Investir',
+    tab_inicio: 'Início', tab_pix: 'Pix', tab_cartoes: 'Cartões', tab_extrato: 'Extrato', tab_bia: 'BIA',
+    biaTitle: 'Fale com a BIA', biaSub: 'Sua assistente virtual responde na hora',
+    invoiceCard: 'Fatura do cartão', invoiceDue: 'Vence em {date}', open: 'Aberta',
+    recent: 'Últimos lançamentos', seeStatement: 'Ver extrato',
+    offerTitle: 'Seguro Residencial', offerSub: 'Proteja sua casa a partir de R$ 19,90/mês',
+    soon: 'Disponível em breve nesta demonstração',
+    pixTitle: 'Área Pix', pixSub: 'Transferências instantâneas, 24 horas por dia',
+    pixSend: 'Enviar Pix', pixSendSub: 'Com chave ou contato', pixReceive: 'Receber', pixReceiveSub: 'QR Code e chave',
+    pixCopyPaste: 'Pix Copia e Cola', pixCopyPasteSub: 'Cole o código', pixReceipts: 'Comprovantes', pixReceiptsSub: 'Pix enviados e recebidos',
+    myKeys: 'Minhas chaves', pixLimit: 'Limite Pix diurno', pixLimitSub: 'R$ {used} usados de R$ {total}',
+    sendTitle: 'Enviar Pix', whoTo: 'Para quem você quer enviar?', keyLabel: 'Chave Pix (CPF, celular, e-mail ou aleatória)',
+    keyPlaceholder: 'Digite a chave', continue: 'Continuar', favorites: 'Favoritos',
+    howMuch: 'Quanto você quer enviar?', available: 'Saldo disponível: {value}', insufficient: 'Saldo insuficiente', overLimit: 'Acima do limite Pix disponível',
+    review: 'Confira os dados', to: 'Para', institution: 'Instituição', key: 'Chave', value: 'Valor', when: 'Quando', now: 'Agora',
+    from: 'De', description: 'Mensagem (opcional)', descPlaceholder: 'Ex.: almoço de sábado', confirm: 'Confirmar Pix',
+    authorizing: 'Autorizando com biometria…',
+    sentTitle: 'Pix enviado!', sentTo: 'para {name}', receiptTitle: 'Comprovante', txId: 'ID da transação', dateTime: 'Data e hora',
+    payer: 'Pagador', payee: 'Recebedor', backHome: 'Voltar ao início', seeInStatement: 'Ver no extrato',
+    receiveTitle: 'Receber Pix', receiveSub: 'Mostre o QR Code ou compartilhe sua chave', copyKey: 'Copiar chave', keyCopied: 'Chave copiada',
+    receiptsTitle: 'Comprovantes', noReceipts: 'Nenhum comprovante ainda',
+    cardsTitle: 'Cartões', creditCard: 'Crédito', currentInvoice: 'Fatura atual', limitAvailable: 'Limite disponível',
+    ofLimit: 'de R$ {total}', lockCard: 'Bloquear temporariamente', lockOn: 'Cartão bloqueado temporariamente', lockOff: 'Cartão desbloqueado',
+    virtualCard: 'Cartão virtual', virtualCardSub: 'Para compras online', adjustLimit: 'Ajustar limite', payInvoice: 'Pagar fatura', cardPurchases: 'Compras recentes',
+    statementTitle: 'Extrato', f_all: 'Tudo', f_in: 'Entradas', f_out: 'Saídas', f_pix: 'Pix',
+    today: 'Hoje', yesterday: 'Ontem', pixSentTo: 'Pix enviado · {name}', pixReceivedFrom: 'Pix recebido · {name}',
+  },
+};
+
+// Fictional customer and data. No real people, accounts or documents.
+const CUSTOMER = { name: 'Mariana', fullName: 'Mariana A. Alves', agency: '0472', account: '81356-2', cpf: '***.418.307-**', pixKey: 'mariana.alves@exemplo.com.br' };
+const STATE = {
+  balance: 8432.17, accountLimit: 2000, investments: 25310.44, hideBalance: false, cardLocked: false,
+  card: { last4: '4821', invoice: 1284.90, due: '10/12', limitTotal: 12000, limitUsed: 3418.25 },
+  pixLimit: { total: 5000, used: 350 },
+  favorites: [
+    { name: 'Ana Souza', key: 'ana.souza@exemplo.com.br', bank: 'Banco Exemplo S.A.' },
+    { name: 'Padaria Pão Quente', key: '12.345.678/0001-90', bank: 'Cooperativa Fictícia' },
+    { name: 'João Pereira', key: '(11) 9****-1234', bank: 'Banco Demonstração' },
+  ],
+  tx: [
+    { id: 't1', day: 0, title: 'Pix recebido · Carlos Lima', sub: 'Pix', amount: 150.00, kind: 'pix' },
+    { id: 't2', day: 0, title: 'Supermercado Bom Preço', sub: 'Cartão de débito', amount: -86.45, kind: 'card' },
+    { id: 't3', day: 1, title: 'Pix enviado · Padaria Pão Quente', sub: 'Pix', amount: -23.50, kind: 'pix' },
+    { id: 't4', day: 1, title: 'Conta de luz', sub: 'Pagamento de boleto', amount: -212.37, kind: 'bill' },
+    { id: 't5', day: 2, title: 'Salário', sub: 'Crédito em conta', amount: 6850.00, kind: 'salary' },
+    { id: 't6', day: 2, title: 'Farmácia Saúde Já', sub: 'Cartão de débito', amount: -47.90, kind: 'card' },
+    { id: 't7', day: 3, title: 'Pix enviado · Ana Souza', sub: 'Pix', amount: -120.00, kind: 'pix' },
+  ],
+  cardTx: [
+    { title: 'Streaming Plus', sub: 'Assinatura', amount: -39.90 },
+    { title: 'Posto Rota Sul', sub: '2 de 3', amount: -180.00 },
+    { title: 'Livraria Página', sub: 'À vista', amount: -64.50 },
+  ],
+  receipts: [],
+  draft: null,
+  filter: 'all',
+};
+
+const ICONS = {
+  pix: '<path d="M12 2.8 21.2 12 12 21.2 2.8 12z"/><path d="M8.6 12 12 8.6 15.4 12 12 15.4z"/>',
+  pagar: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M10 9v6M13 9v6M17 9v6"/>',
+  transferir: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+  cartoes: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
+  extrato: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',
+  bia: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
+  recarga: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+  investimentos: '<path d="M3 20h18M5 16l5-5 3 3 6-7"/><path d="M15 7h4v4"/>',
+  inicio: '<path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>',
+  paste: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/>',
+  receipt: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/>',
+  bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  down: '<path d="M12 4v14M6 12l6 6 6-6"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+};
+const icon = (name, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICONS[name] || ''}</svg>`;
+
+// Original mark for this demo (not a real logo): a rounded "b" monogram.
+const BRAND_MARK = '<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#fff"/><path d="M13 9v22" stroke="#CC092F" stroke-width="4.2" stroke-linecap="round"/><path d="M13 21.5a7.5 7.5 0 1 1 7.5 7.5H13" fill="none" stroke="#E1173F" stroke-width="4.2" stroke-linecap="round"/><circle cx="29" cy="10.5" r="2.4" fill="#CC092F"/></svg>';
+
+const params = new URLSearchParams(location.search);
+const t = (key, vars = {}) => {
+  const dict = TEXTS[APP_CONFIG.locale] || TEXTS['pt-BR'];
+  const s = dict[key] != null ? dict[key] : (TEXTS['pt-BR'][key] != null ? TEXTS['pt-BR'][key] : key);
+  return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : ''));
+};
+const money = (v) => new Intl.NumberFormat(APP_CONFIG.locale, { style: 'currency', currency: APP_CONFIG.currency }).format(v);
+const num = (v) => new Intl.NumberFormat(APP_CONFIG.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const fmtDateTime = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} às ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayLabel = (n) => {
+  if (n === 0) return t('today');
+  if (n === 1) return t('yesterday');
+  const d = new Date(); d.setDate(d.getDate() - n);
+  return d.toLocaleDateString(APP_CONFIG.locale, { weekday: 'long', day: '2-digit', month: '2-digit' });
+};
+
+/* ---------------- Presenter shell ---------------- */
+const DEVICES = [
+  { name: 'iPhone SE', size: '4,7"', w: 375, h: 667, home: true },
+  { name: 'iPhone 13 mini', size: '5,4"', w: 375, h: 812 },
+  { name: 'iPhone 16', size: '6,1"', w: 393, h: 852 },
+  { name: 'iPhone 16 Plus', size: '6,7"', w: 430, h: 932 },
+  { name: 'iPhone 16 Pro Max', size: '6,9"', w: 440, h: 956 },
+];
+
+function embedSrc() {
+  const q = new URLSearchParams(location.search);
+  q.delete('n');
+  q.set('embed', '1');
+  q.set('sb', '1');
+  const path = location.pathname.replace(/\/5-iphones\/?$/, '/celular');
+  const framable = /\/(bradesco\/celular|245a3003)\/?$/.test(path) ? path : '/bradesco/celular';
+  return `${framable}?${q.toString()}${location.hash}`;
+}
+
+function renderShell(five) {
+  document.body.className = 'shell';
+  const devices = five ? DEVICES : [DEVICES[2]];
+  const base = location.pathname.startsWith('/bradesco/') ? '/bradesco/celular' : location.pathname;
+  document.body.innerHTML = `
+    <header class="shell-head">${BRAND_MARK}<div><h1>${five ? 'O mesmo app em 5 iPhones' : 'App de celular'}</h1><p>Réplica de demonstração · cliente e dados fictícios</p></div></header>
+    <nav class="shell-nav"><a href="${base}" class="${five ? '' : 'on'}">1 iPhone</a><a href="${base}?n=5" class="${five ? 'on' : ''}">5 iPhones</a></nav>
+    <main class="stage"><div class="row" id="row">${devices.map((d) => `
+      <div class="device"><div class="bezel ${d.home ? 'home' : ''}"><iframe title="${d.name}" src="${esc(embedSrc())}" width="${d.w}" height="${d.h}" loading="eager"></iframe></div>
+      <div class="device-label">${d.name}<small>${d.size} · ${d.w}×${d.h}</small></div></div>`).join('')}</div></main>
+    <p class="shell-foot">Cada iPhone é o app de verdade: toque, navegue e faça um Pix.</p>`;
+  const fit = () => {
+    const row = document.getElementById('row');
+    const stage = row.parentElement;
+    row.style.transform = 'none';
+    const w = row.scrollWidth;
+    const h = row.scrollHeight;
+    const availW = window.innerWidth - 32;
+    const availH = Math.max(360, window.innerHeight - stage.getBoundingClientRect().top - 50);
+    const scale = Math.min(1, availW / w, availH / h);
+    row.style.transform = `scale(${scale})`;
+    stage.style.height = `${h * scale + 20}px`;
+    stage.style.justifyContent = 'flex-start';
+    stage.style.paddingLeft = `${Math.max(16, (window.innerWidth - w * scale) / 2)}px`;
+  };
+  window.addEventListener('resize', fit);
+  fit();
+}
+
+/* ---------------- App ---------------- */
+let route = 'inicio';
+let toastTimer = null;
+
+function applyTheme() {
+  const theme = THEMES[APP_CONFIG.theme] || THEMES.light;
+  for (const [k, v] of Object.entries(theme)) document.documentElement.style.setProperty(k, v);
+  document.documentElement.lang = APP_CONFIG.locale;
+}
+
+function go(to) {
+  if (location.hash !== `#${to}`) location.hash = to;
+  else render();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function pageHead(title, back = 'inicio') {
+  return `<div class="page-head"><button class="icon-btn" data-go="${back}" aria-label="Voltar">${icon('back')}</button><h2>${esc(title)}</h2></div>`;
+}
+
+function txRow(tx) {
+  const ic = { pix: 'pix', card: 'card', bill: 'pagar', salary: 'down' }[tx.kind] || 'extrato';
+  return `<div class="row-item"><div class="row-ic">${icon(ic)}</div><div class="row-main"><b>${esc(tx.title)}</b><span>${esc(tx.sub)}</span></div><div class="amount ${tx.amount > 0 ? 'in' : ''}">${tx.amount > 0 ? '+ ' : '- '}${money(Math.abs(tx.amount))}</div></div>`;
+}
+
+const SCREENS = {
+  inicio() {
+    const shortcutTarget = { pix: 'pix', cartoes: 'cartoes', extrato: 'extrato', transferir: 'pix-enviar' };
+    return `
+      <section class="hero">
+        <div class="topbar">
+          <div class="brand">${BRAND_MARK}<div><div class="brand-hello">${esc(t('hello', { name: CUSTOMER.name }))}</div><div class="brand-acc">${esc(t('account', { agency: CUSTOMER.agency, account: CUSTOMER.account }))}</div></div></div>
+          <div class="top-actions"><button class="icon-btn" data-toast="soon" aria-label="Notificações">${icon('bell')}</button></div>
+        </div>
+      </section>
+      <section class="balance" aria-label="${esc(t('balance'))}">
+        <div class="balance-label">${esc(t('balance'))}<button class="eye" data-action="toggle-balance" aria-label="Mostrar ou ocultar saldo">${icon(STATE.hideBalance ? 'eyeOff' : 'eye')}</button></div>
+        <div class="balance-value" id="balance">${STATE.hideBalance ? t('hidden') : money(STATE.balance)}</div>
+        <div class="balance-sub"><span>${esc(t('limit'))} <b>${STATE.hideBalance ? '••••' : money(STATE.accountLimit)}</b></span><span>${esc(t('invest'))} <b>${STATE.hideBalance ? '••••' : money(STATE.investments)}</b></span></div>
+      </section>
+      <section class="section">
+        <div class="section-title">${esc(t('shortcuts'))}</div>
+        <div class="shortcuts">${APP_CONFIG.homeShortcuts.map((s) => s === 'bia'
+          ? `<a class="shortcut bia" href="${APP_CONFIG.biaUrl}" target="_top" data-shortcut="bia"><span class="ic">${icon('bia')}</span>${esc(t('sc_bia'))}</a>`
+          : `<button class="shortcut" data-shortcut="${s}" ${shortcutTarget[s] ? `data-go="${shortcutTarget[s]}"` : 'data-toast="soon"'}><span class="ic">${icon(s)}</span>${esc(t(`sc_${s}`))}</button>`).join('')}</div>
+      </section>
+      <section class="section">
+        <a class="card bia-card" href="${APP_CONFIG.biaUrl}" target="_top" data-testid="bia-card"><span class="bia-avatar">BIA</span><span><b>${esc(t('biaTitle'))}</b><span>${esc(t('biaSub'))}</span></span><span class="chev">${icon('chev', 'width="20" height="20"')}</span></a>
+      </section>
+      <section class="section">
+        <button class="card invoice" data-go="cartoes" style="width:100%;text-align:left">
+          <span><small>${esc(t('invoiceCard'))} · ${esc(t('invoiceDue', { date: STATE.card.due }))}</small><b>${money(STATE.card.invoice)}</b></span><span class="pill">${esc(t('open'))}</span>
+        </button>
+      </section>
+      <section class="section">
+        <div class="section-title">${esc(t('recent'))}<button data-go="extrato">${esc(t('seeStatement'))}</button></div>
+        <div class="card" style="padding-top:4px;padding-bottom:4px">${STATE.tx.slice(0, 3).map(txRow).join('')}</div>
+      </section>
+      <section class="section" style="padding-bottom:20px">
+        <div class="card offer"><div class="row-ic">${icon('shield')}</div><div class="row-main"><b>${esc(t('offerTitle'))}</b><span>${esc(t('offerSub'))}</span></div>${icon('chev', 'width="18" height="18" style="color:var(--muted)"')}</div>
+      </section>`;
+  },
+
+  pix() {
+    const used = STATE.pixLimit.used;
+    return `${pageHead(t('pixTitle'))}<div class="page-sub">${esc(t('pixSub'))}</div>
+      <section class="section"><div class="pix-actions">
+        <button class="pix-action" data-go="pix-enviar"><span class="ic">${icon('transferir')}</span><b>${esc(t('pixSend'))}</b><span>${esc(t('pixSendSub'))}</span></button>
+        <button class="pix-action" data-go="pix-receber"><span class="ic">${icon('qr')}</span><b>${esc(t('pixReceive'))}</b><span>${esc(t('pixReceiveSub'))}</span></button>
+        <button class="pix-action" data-toast="soon"><span class="ic">${icon('paste')}</span><b>${esc(t('pixCopyPaste'))}</b><span>${esc(t('pixCopyPasteSub'))}</span></button>
+        <button class="pix-action" data-go="comprovantes"><span class="ic">${icon('receipt')}</span><b>${esc(t('pixReceipts'))}</b><span>${esc(t('pixReceiptsSub'))}</span></button>
+      </div></section>
+      <section class="section"><div class="section-title">${esc(t('myKeys'))}</div>
+        <div class="card" style="padding-top:4px;padding-bottom:4px">
+          <div class="row-item"><div class="row-ic">${icon('globe')}</div><div class="row-main"><b>${esc(CUSTOMER.pixKey)}</b><span>E-mail</span></div></div>
+          <div class="row-item"><div class="row-ic">${icon('user')}</div><div class="row-main"><b>${esc(CUSTOMER.cpf)}</b><span>CPF</span></div></div>
+        </div></section>
+      <section class="section" style="padding-bottom:20px"><div class="card">
+        <div class="section-title" style="margin:0">${esc(t('pixLimit'))}<span class="link">${esc(t('adjustLimit'))}</span></div>
+        <div class="limit-bar"><i style="width:${Math.min(100, (used / STATE.pixLimit.total) * 100)}%"></i></div>
+        <div style="font-size:12px;color:var(--muted)">${esc(t('pixLimitSub', { used: num(used), total: num(STATE.pixLimit.total) }))}</div>
+      </div></section>`;
+  },
+
+  'pix-enviar'() {
+    STATE.draft = STATE.draft || { step: 1, key: '', name: '', bank: '', amount: 0, message: '' };
+    const d = STATE.draft;
+    const steps = `<div class="steps">${[1, 2, 3].map((n) => `<i class="${d.step >= n ? 'on' : ''}"></i>`).join('')}</div>`;
+    if (d.step === 1) {
+      return `${pageHead(t('sendTitle'), 'pix')}${steps}
+        <section class="section"><div class="section-title">${esc(t('whoTo'))}</div>
+          <label class="field"><span>${esc(t('keyLabel'))}</span><input id="pix-key" autocomplete="off" placeholder="${esc(t('keyPlaceholder'))}" value="${esc(d.key)}"></label>
+          <div class="section-title" style="margin-top:8px">${esc(t('favorites'))}</div>
+          <div class="card" style="padding-top:4px;padding-bottom:4px">${STATE.favorites.map((f, i) => `
+            <button class="row-item" style="width:100%;text-align:left" data-action="pick-fav" data-i="${i}"><div class="row-ic">${icon('user')}</div><div class="row-main"><b>${esc(f.name)}</b><span>${esc(f.key)}</span></div>${icon('chev', 'width="18" height="18" style="color:var(--muted)"')}</button>`).join('')}</div>
+        </section>
+        <div class="actions-bottom"><button class="btn btn-primary" data-action="key-continue">${esc(t('continue'))}</button></div>`;
+    }
+    if (d.step === 2) {
+      const block = amountBlock(d.amount);
+      const over = !!block;
+      return `${pageHead(t('sendTitle'), 'pix')}${steps}
+        <section class="section" style="text-align:center"><div class="section-title" style="justify-content:center">${esc(t('howMuch'))}</div>
+          <div style="font-size:13px;color:var(--muted)">${esc(t('to'))} <b style="color:var(--text)">${esc(d.name)}</b></div>
+          <input id="pix-amount" class="field amount-input" inputmode="decimal" value="${d.amount ? num(d.amount) : ''}" placeholder="R$ 0,00" style="width:100%">
+          <div class="hint" style="${over ? 'color:var(--brand)' : ''}">${over ? esc(t(block)) : esc(t('available', { value: money(STATE.balance) }))}</div>
+          <div class="chips">${[20, 50, 100, 250].map((v) => `<button class="chip ${d.amount === v ? 'on' : ''}" data-action="quick-amount" data-v="${v}">${money(v)}</button>`).join('')}</div>
+        </section>
+        <div class="actions-bottom"><button class="btn btn-primary" data-action="amount-continue" ${!d.amount || over ? 'disabled' : ''}>${esc(t('continue'))}</button></div>`;
+    }
+    return `${pageHead(t('review'), 'pix')}${steps}
+      <section class="section"><div class="card">
+        <div class="kv"><span>${esc(t('value'))}</span><b style="font-size:18px">${money(d.amount)}</b></div>
+        <div class="kv"><span>${esc(t('to'))}</span><b>${esc(d.name)}</b></div>
+        <div class="kv"><span>${esc(t('institution'))}</span><b>${esc(d.bank)}</b></div>
+        <div class="kv"><span>${esc(t('key'))}</span><b>${esc(d.key)}</b></div>
+        <div class="kv"><span>${esc(t('when'))}</span><b>${esc(t('now'))}</b></div>
+        <div class="kv"><span>${esc(t('from'))}</span><b>${esc(t('account', { agency: CUSTOMER.agency, account: CUSTOMER.account }))}</b></div>
+      </div>
+      <label class="field" style="margin-top:12px"><span>${esc(t('description'))}</span><input id="pix-msg" maxlength="140" placeholder="${esc(t('descPlaceholder'))}" value="${esc(d.message)}"></label>
+      </section>
+      <div class="actions-bottom"><button class="btn btn-primary" data-action="confirm-pix" data-testid="confirm-pix">${esc(t('confirm'))}</button></div>`;
+  },
+
+  // Receipt shown after a Pix and from the Comprovantes list.
+  comprovante() {
+    const r = STATE.receipts.find((x) => x.id === STATE.openReceipt) || STATE.receipts[0];
+    if (!r) return SCREENS.comprovantes();
+    return `${pageHead(t('receiptTitle'), 'pix')}
+      <section class="receipt-top" data-testid="pix-receipt">
+        <div class="receipt-check">${icon('check')}</div>
+        <h3>${esc(t('sentTitle'))}</h3>
+        <div class="big">${money(r.amount)}</div>
+        <p>${esc(t('sentTo', { name: r.name }))}</p>
+      </section>
+      <section class="section"><div class="card">
+        <div class="kv"><span>${esc(t('dateTime'))}</span><b>${esc(r.when)}</b></div>
+        <div class="kv"><span>${esc(t('payee'))}</span><b>${esc(r.name)}</b></div>
+        <div class="kv"><span>${esc(t('institution'))}</span><b>${esc(r.bank)}</b></div>
+        <div class="kv"><span>${esc(t('key'))}</span><b>${esc(r.key)}</b></div>
+        <div class="kv"><span>${esc(t('payer'))}</span><b>${esc(CUSTOMER.fullName)}</b></div>
+        ${r.message ? `<div class="kv"><span>${esc(t('description'))}</span><b>${esc(r.message)}</b></div>` : ''}
+        <div class="kv"><span>${esc(t('txId'))}</span><b class="receipt-id">${esc(r.txId)}</b></div>
+      </div></section>
+      <div class="actions-bottom receipt-actions">
+        <button class="btn btn-primary" data-go="inicio">${esc(t('backHome'))}</button>
+        <button class="btn btn-ghost" data-go="extrato">${esc(t('seeInStatement'))}</button>
+      </div>`;
+  },
+
+  comprovantes() {
+    return `${pageHead(t('receiptsTitle'), 'pix')}
+      <section class="section">${STATE.receipts.length ? `<div class="card" style="padding-top:4px;padding-bottom:4px">${STATE.receipts.map((r) => `
+        <button class="row-item" style="width:100%;text-align:left" data-action="open-receipt" data-id="${r.id}"><div class="row-ic">${icon('receipt')}</div><div class="row-main"><b>${esc(r.name)}</b><span>${esc(r.when)}</span></div><div class="amount">${money(r.amount)}</div></button>`).join('')}</div>`
+        : `<div class="card empty">${esc(t('noReceipts'))}</div>`}</section>`;
+  },
+
+  'pix-receber'() {
+    return `${pageHead(t('receiveTitle'), 'pix')}
+      <section class="section" style="text-align:center">
+        <p style="font-size:13px;color:var(--muted)">${esc(t('receiveSub'))}</p>
+        <div class="qr">${qrSvg(CUSTOMER.pixKey)}</div>
+        <div class="key-box"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(CUSTOMER.pixKey)}</span><button class="link" data-action="copy-key">${esc(t('copyKey'))}</button></div>
+      </section>`;
+  },
+
+  cartoes() {
+    const c = STATE.card;
+    const avail = c.limitTotal - c.limitUsed;
+    return `${pageHead(t('cardsTitle'))}
+      <section class="section">
+        <div class="credit-card ${STATE.cardLocked ? 'locked' : ''}">
+          <div class="cc-top"><span>${esc(t('creditCard'))} Platinum</span>${BRAND_MARK.replace('class="brand-mark"', 'class="brand-mark" style="width:30px;height:30px"')}</div>
+          <div class="cc-chip"></div>
+          <div class="cc-num">•••• •••• •••• ${c.last4}</div>
+          <div class="cc-name"><span>${esc(CUSTOMER.fullName.toUpperCase())}</span><span>${STATE.cardLocked ? icon('lock', 'width="16" height="16"') : '12/31'}</span></div>
+        </div>
+      </section>
+      <section class="section"><div class="card">
+        <div class="invoice"><span><small>${esc(t('currentInvoice'))} · ${esc(t('invoiceDue', { date: c.due }))}</small><b>${money(c.invoice)}</b></span><button class="pill" data-toast="soon">${esc(t('payInvoice'))}</button></div>
+        <div class="limit-bar"><i style="width:${(c.limitUsed / c.limitTotal) * 100}%"></i></div>
+        <div style="font-size:12px;color:var(--muted)">${esc(t('limitAvailable'))} <b style="color:var(--text)">${money(avail)}</b> ${esc(t('ofLimit', { total: num(c.limitTotal) }))}</div>
+      </div></section>
+      <section class="section"><div class="card" style="padding-top:4px;padding-bottom:4px">
+        <div class="row-item"><div class="row-ic">${icon('lock')}</div><div class="row-main"><b>${esc(t('lockCard'))}</b></div><button class="toggle ${STATE.cardLocked ? 'on' : ''}" data-action="toggle-lock" aria-label="${esc(t('lockCard'))}"></button></div>
+        <button class="row-item" style="width:100%;text-align:left" data-toast="soon"><div class="row-ic">${icon('card')}</div><div class="row-main"><b>${esc(t('virtualCard'))}</b><span>${esc(t('virtualCardSub'))}</span></div>${icon('chev', 'width="18" height="18" style="color:var(--muted)"')}</button>
+        <button class="row-item" style="width:100%;text-align:left" data-toast="soon"><div class="row-ic">${icon('sliders')}</div><div class="row-main"><b>${esc(t('adjustLimit'))}</b></div>${icon('chev', 'width="18" height="18" style="color:var(--muted)"')}</button>
+      </div></section>
+      <section class="section" style="padding-bottom:20px"><div class="section-title">${esc(t('cardPurchases'))}</div>
+        <div class="card" style="padding-top:4px;padding-bottom:4px">${STATE.cardTx.map((x) => txRow({ ...x, kind: 'card' })).join('')}</div>
+      </section>`;
+  },
+
+  extrato() {
+    const f = STATE.filter;
+    const list = STATE.tx.filter((x) => f === 'all' || (f === 'in' && x.amount > 0) || (f === 'out' && x.amount < 0) || (f === 'pix' && x.kind === 'pix'));
+    const days = [...new Set(list.map((x) => x.day))];
+    return `${pageHead(t('statementTitle'))}
+      <div class="filters">${['all', 'in', 'out', 'pix'].map((k) => `<button class="chip ${f === k ? 'on' : ''}" data-action="filter" data-f="${k}">${esc(t(`f_${k}`))}</button>`).join('')}</div>
+      ${days.map((day) => `<div class="day">${esc(dayLabel(day))}</div><section style="padding:0 16px"><div class="card" style="padding-top:4px;padding-bottom:4px">${list.filter((x) => x.day === day).map(txRow).join('')}</div></section>`).join('') || `<div class="empty">—</div>`}
+      <div style="height:20px"></div>`;
+  },
+};
+
+// Decorative QR-style pattern (not a scannable Pix code).
+function qrSvg(seed) {
+  let h = 2166136261;
+  for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const n = 25; let cells = '';
+  const finder = (x, y) => (x < 7 && y < 7) || (x > n - 8 && y < 7) || (x < 7 && y > n - 8);
+  for (let y = 0; y < n; y++) {
+    for (let x = 0; x < n; x++) {
+      if (finder(x, y)) continue;
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      if ((h >>> 0) % 100 < 46) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+    }
+  }
+  const f = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#1D1A1F"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#1D1A1F"/>`;
+  return `<svg viewBox="0 0 ${n} ${n}" width="100%" height="100%" shape-rendering="crispEdges"><g fill="#1D1A1F">${cells}</g>${f(0, 0)}${f(n - 7, 0)}${f(0, n - 7)}<rect x="10" y="10" width="5" height="5" rx="1" fill="#CC092F"/></svg>`;
+}
+
+function tabFor(r) {
+  if (r.startsWith('pix') || r.startsWith('comprovante')) return 'pix';
+  return r;
+}
+
+function render() {
+  route = (location.hash || '#inicio').slice(1);
+  if (!SCREENS[route]) route = 'inicio';
+  const screen = document.getElementById('screen');
+  screen.innerHTML = SCREENS[route]();
+  screen.scrollTop = 0;
+  const active = tabFor(route);
+  document.getElementById('tabbar').innerHTML = APP_CONFIG.tabs.map((tab) => tab === 'bia'
+    ? `<a class="tab" href="${APP_CONFIG.biaUrl}" target="_top">${icon('bia')}${esc(t('tab_bia'))}</a>`
+    : `<button class="tab ${active === tab ? 'on' : ''}" data-go="${tab}" data-tab="${tab}">${icon(tab)}${esc(t(`tab_${tab}`))}</button>`).join('');
+}
+
+function amountBlock(amount) {
+  if (amount > STATE.balance) return 'insufficient';
+  const cents = (v) => Math.round(v * 100);
+  if (cents(amount) > cents(STATE.pixLimit.total) - cents(STATE.pixLimit.used)) return 'overLimit';
+  return null;
+}
+
+function parseAmount(s) {
+  if (String(s).includes('-')) return 0;
+  const raw = String(s).replace(/[^\d,.]/g, '');
+  const clean = raw.includes(',') || !/\.\d{1,2}$/.test(raw)
+    ? raw.replace(/\./g, '').replace(',', '.')
+    : raw.replace(/\.(?=.*\.)/g, '');
+  const v = Math.round(parseFloat(clean) * 100) / 100;
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+function sendPix() {
+  const d = STATE.draft;
+  if (!d || d.sending) return;
+  d.sending = true;
+  const msg = document.getElementById('pix-msg');
+  d.message = msg ? msg.value.trim() : '';
+  const overlay = document.createElement('div');
+  overlay.className = 'authorizing';
+  overlay.innerHTML = `<div><div class="spinner"></div><div style="font-size:14px;color:var(--muted)">${esc(t('authorizing'))}</div></div>`;
+  document.getElementById('app').appendChild(overlay);
+  setTimeout(() => {
+    const now = new Date();
+    const receipt = {
+      id: `r${Date.now()}`, name: d.name, key: d.key, bank: d.bank, amount: d.amount, message: d.message,
+      when: fmtDateTime(now),
+      txId: `E00000000${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}DEMO${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+    };
+    STATE.receipts.unshift(receipt);
+    STATE.balance = Math.round((STATE.balance - d.amount) * 100) / 100;
+    STATE.pixLimit.used += d.amount;
+    STATE.tx.unshift({ id: receipt.id, day: 0, title: t('pixSentTo', { name: d.name }), sub: 'Pix', amount: -d.amount, kind: 'pix' });
+    STATE.openReceipt = receipt.id;
+    STATE.filter = 'all';
+    STATE.draft = null;
+    overlay.remove();
+    go('comprovante');
+  }, 1100);
+}
+
+function onClick(e) {
+  const el = e.target.closest('[data-go],[data-action],[data-toast]');
+  if (!el) return;
+  if (el.tagName === 'A' && el.getAttribute('href')) return;
+  if (el.dataset.toast) { toast(t(el.dataset.toast)); return; }
+  if (el.dataset.go) {
+    if (el.dataset.go === 'pix-enviar' && route !== 'pix-enviar') STATE.draft = null;
+    go(el.dataset.go);
+    return;
+  }
+  const d = STATE.draft;
+  switch (el.dataset.action) {
+    case 'toggle-balance': STATE.hideBalance = !STATE.hideBalance; render(); break;
+    case 'pick-fav': { const f = STATE.favorites[+el.dataset.i]; Object.assign(d, { key: f.key, name: f.name, bank: f.bank, step: 2 }); render(); break; }
+    case 'key-continue': {
+      const key = document.getElementById('pix-key').value.trim();
+      if (key.length < 5) { toast(t('keyPlaceholder')); break; }
+      const fav = STATE.favorites.find((f) => f.key === key);
+      Object.assign(d, { key, name: fav ? fav.name : 'Lucas Martins', bank: fav ? fav.bank : 'Banco Exemplo S.A.', step: 2 });
+      render(); break;
+    }
+    case 'quick-amount': d.amount = +el.dataset.v; render(); break;
+    case 'amount-continue': if (d.amount && !amountBlock(d.amount)) { d.step = 3; render(); } break;
+    case 'confirm-pix': sendPix(); break;
+    case 'open-receipt': STATE.openReceipt = el.dataset.id; go('comprovante'); break;
+    case 'copy-key':
+      if (navigator.clipboard) navigator.clipboard.writeText(CUSTOMER.pixKey).catch(() => {});
+      toast(t('keyCopied')); break;
+    case 'toggle-lock': STATE.cardLocked = !STATE.cardLocked; render(); toast(t(STATE.cardLocked ? 'lockOn' : 'lockOff')); break;
+    case 'filter': STATE.filter = el.dataset.f; render(); break;
+    default: break;
+  }
+}
+
+function onInput(e) {
+  if (e.target.id === 'pix-amount' && STATE.draft) {
+    STATE.draft.amount = parseAmount(e.target.value);
+    const btn = document.querySelector('[data-action="amount-continue"]');
+    const block = amountBlock(STATE.draft.amount);
+    if (btn) btn.disabled = !STATE.draft.amount || !!block;
+    const hint = document.querySelector('.hint');
+    if (hint) { hint.textContent = block ? t(block) : t('available', { value: money(STATE.balance) }); hint.style.color = block ? 'var(--brand)' : ''; }
+  }
+}
+
+function renderApp() {
+  applyTheme();
+  document.body.className = `app${params.get('sb') === '1' ? ' with-sb' : ''}`;
+  document.body.innerHTML = `
+    <div id="app">
+      <div class="statusbar"><span>9:41</span><span class="sb-icons"><svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="26" height="12" viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.8" fill="#fff"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="#fff" opacity=".6"/></svg></span></div>
+      <main class="screen" id="screen"></main>
+      <nav class="tabbar" id="tabbar"></nav>
+      <div class="toast" id="toast" role="status"></div>
+    </div>`;
+  document.getElementById('app').addEventListener('click', onClick);
+  document.getElementById('app').addEventListener('input', onInput);
+  window.addEventListener('hashchange', render);
+  render();
+}
+
+(function boot() {
+  const five = params.get('n') === '5' || /\/5-iphones\/?$/.test(location.pathname);
+  const embed = params.get('embed') === '1';
+  if (embed || (!five && window.matchMedia('(max-width: 600px)').matches)) renderApp();
+  else renderShell(five);
+}());
+</script>
+</body>
+</html>

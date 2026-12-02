@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de aposentadoria: quanto guardar por mês · Ideia de Bernardo</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f4f5;color:#1d1d24;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(120deg,#CC092F,#E1173F);color:#fff;padding:22px 20px 64px}
+.b{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;opacity:.95}
+.hi{margin:22px 0 4px;font-size:15px;opacity:.9}h1{margin:0;font-size:27px;line-height:1.15;font-weight:800}
+main{max-width:560px;margin:-44px auto 0;padding:0 14px 28px;display:grid;gap:14px}
+.c{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(80,10,30,.08)}
+h2{font-size:17px;margin:0 0 10px}.m{color:#6b6b78;font-size:14px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font:inherit;font-weight:700;background:linear-gradient(120deg,#CC092F,#E1173F);color:#fff;cursor:pointer;width:100%}
+.btn.g{background:#f6f1f3;color:#CC092F}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1ecee}.row:last-child{border:0}
+.pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:#f3eef0;color:#6b6b78;white-space:nowrap}
+.ok{background:#e6f5ec;color:#118a4e}.wa{background:#fff3df;color:#c77700}.rd{background:#fde8ec;color:#CC092F}
+.big{font-size:34px;font-weight:800;color:#CC092F;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#CC092F}select,input[type=text],input[type=number]{width:100%;padding:12px;border:1.5px solid #ece8ea;border-radius:12px;font:inherit}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{background:#faf8f9;border-radius:14px;padding:12px}.k b{display:block;font-size:22px}
+.barw{height:10px;background:#f1ecee;border-radius:99px;overflow:hidden}.barw i{display:block;height:100%;background:linear-gradient(120deg,#CC092F,#E1173F);border-radius:99px;transition:width .4s}
+.chip{display:inline-block;border:1.5px solid #ece8ea;border-radius:999px;padding:8px 12px;margin:4px 4px 0 0;font-size:14px;cursor:pointer;background:#fff;font:inherit}.chip.on{border-color:#CC092F;background:#fde8ec;color:#CC092F;font-weight:700}
+footer{text-align:center;color:#6b6b78;font-size:12px;padding:6px 0 20px}</style>
+</head>
+<body>
+<header><div class="b"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect width="64" height="64" rx="16" fill="rgba(255,255,255,.18)"/><path d="M20 12h8v16.5a13 13 0 1 1-8 12V12zm13 21a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z" fill="#fff" fill-rule="evenodd"/></svg><span>Sua ideia, seu app</span></div><p class="hi">Ideia de Bernardo Castello</p><h1>Calculadora de aposentadoria: quanto guardar por mês</h1></header>
+<main>
+<div class="c"><label for="id">Sua idade: <b id="idv"></b></label><input type="range" id="id" min="20" max="60" value="35">
+<label for="ap">Quero me aposentar aos: <b id="apv"></b></label><input type="range" id="ap" min="50" max="75" value="62">
+<label for="re">Renda mensal desejada: <b id="rev"></b></label><input type="range" id="re" min="3000" max="40000" step="500" value="12000"></div>
+<div class="c" style="text-align:center"><p class="m">Guarde por mês</p><div class="big" id="m"></div><p class="m" id="tx"></p></div>
+<div class="c"><h2>Seu patrimônio ao longo do tempo</h2><svg id="ch" viewBox="0 0 300 120" width="100%" height="140"></svg></div>
+</main>
+<footer>Construído pelo Devin durante a reunião · dados fictícios</footer>
+<script>
+const f=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});const i=0.005;
+function r(){const a=+id.value,b=Math.max(+ap.value,a+1),R=+re.value;idv.textContent=a+' anos';apv.textContent=b+' anos';rev.textContent=f(R);const n=(b-a)*12;const alvo=R*12*20;const pm=alvo*i/(Math.pow(1+i,n)-1);m.textContent=f(pm);tx.textContent='por '+(b-a)+' anos para juntar '+f(alvo)+' (rentabilidade fictícia de 0,5% ao mês)';
+let pts=[],s=0;for(let k=0;k<=n;k++){if(k%12===0)pts.push(s);s=s*(1+i)+pm;}const mx=Math.max(...pts,1);ch.innerHTML='<polyline fill="none" stroke="#CC092F" stroke-width="3" points="'+pts.map((v,k)=>(k/(pts.length-1||1)*300).toFixed(1)+','+(115-v/mx*105).toFixed(1)).join(' ')+'"/><line x1="0" y1="115" x2="300" y2="115" stroke="#ece8ea"/>';}
+[id,ap,re].forEach(e=>e.oninput=r);r();
+</script>
+</body>
+</html>

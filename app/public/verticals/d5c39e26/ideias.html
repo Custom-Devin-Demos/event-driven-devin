@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Sua ideia, seu app · Devin × Bradesco</title>
+<link rel="icon" href="/verticals/d5c39e26/mark.svg?v=1">
+<link rel="stylesheet" href="/verticals/d5c39e26/show.css?v=1">
+<style>
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.bar-top .card{padding:14px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;flex:1}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+.tile{display:flex;flex-direction:column;gap:12px}
+.tile .who{display:flex;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none}
+.tile h2{margin:0;font-size:20px}
+.tile .role{color:var(--muted);font-size:13px}
+.tile textarea{width:100%;min-height:64px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.35}
+.tile textarea:focus{outline:none;border-color:var(--magenta)}
+.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.sugs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.sugs button:hover{border-color:var(--magenta);color:var(--red)}
+.out{display:flex;gap:14px;align-items:center;background:#faf8f9;border-radius:16px;padding:12px}
+.qr{width:128px;height:128px;flex:none;background:#fff;border-radius:10px;display:block}
+.qr svg{width:100%;height:100%;display:block}
+.out .info{display:flex;flex-direction:column;gap:6px;min-width:0}
+.out a.url{font-size:13px;color:var(--red);font-weight:700;word-break:break-all;text-decoration:none}
+.out .idea{font-size:14px;line-height:1.35}
+.out small{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.err{color:var(--red);font-size:13px;min-height:1em}
+.lnk{font-size:12px;color:var(--muted)}
+@media (max-width:600px){.tiles{grid-template-columns:1fr}.qr{width:112px;height:112px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/bradesco"><img src="/verticals/d5c39e26/mark.svg?v=1" alt=""><span><b>Devin × Bradesco</b><small>Momento 1</small></span></a>
+  <h1>Sua ideia, seu app</h1>
+  <p class="lead">Cada líder diz uma ideia. O Devin constrói o app durante a reunião. Aponte a câmera do celular para o QR code e abra o seu.</p>
+  <a class="back" href="/bradesco">← Roteiro</a>
+</header>
+<main class="wrap">
+  <div class="bar-top"><div class="card"><span class="pill" id="cap">…</span><span class="pill" id="sum">…</span><span class="pill warn" id="sim" hidden>Modo ensaio (sem Devin real)</span><span style="flex:1"></span><button class="btn ghost" id="all">Construir todos</button></div></div>
+  <section class="grid tiles" id="tiles"></section>
+  <p class="foot">Enquanto o app ao vivo não fica pronto, o QR abre a versão de ensaio · dados fictícios</p>
+</main>
+<script src="/verticals/d5c39e26/qrcode.js?v=1"></script>
+<script>
+const API = '/api/d5c39e26/ideias';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initials = (n) => n.split(' ').filter(Boolean).map((p) => p[0]).slice(0, 2).join('');
+const STATE = {
+  ensaio: ['Ensaio pronto', ''],
+  construindo: ['Construindo…', 'warn live'],
+  pronto: ['Pronto · ao vivo', 'ok'],
+  falhou: ['Usando versão de ensaio', 'red'],
+  'nao-configurado': ['Devin não configurado · ensaio', 'red'],
+};
+let presenterRequired = false;
+const drafts = {};
+const errors = {};
+function presenterKey() {
+  if (!presenterRequired) return '';
+  let k = sessionStorage.getItem('d5c39e26-presenter') || '';
+  if (!k) { k = prompt('Chave do apresentador') || ''; if (k) sessionStorage.setItem('d5c39e26-presenter', k); }
+  return k;
+}
+function qrSvg(url) {
+  if (typeof qrcode !== 'function') return '';
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+}
+function elapsed(iso) {
+  if (!iso) return '';
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+let last = null;
+function render(data) {
+  last = data;
+  presenterRequired = data.presenterKeyRequired;
+  document.getElementById('cap').textContent = `${data.usedToday} de ${data.cap} construções hoje`;
+  const ready = data.leaders.filter((l) => l.state === 'pronto').length;
+  const building = data.leaders.filter((l) => l.state === 'construindo').length;
+  document.getElementById('sum').textContent = `${ready} ao vivo · ${building} construindo`;
+  document.getElementById('sim').hidden = !data.simulated;
+  const root = document.getElementById('tiles');
+  const html = data.leaders.map((l) => {
+    const [label, cls] = STATE[l.state] || [l.state, ''];
+    const draft = drafts[l.slug] ?? '';
+    const building = l.state === 'construindo';
+    const shownIdea = l.state === 'ensaio' ? l.rehearsalIdea : l.idea;
+    return `<article class="card tile" data-tile="${l.slug}" data-state="${l.state}">
+      <div class="who"><div class="av">${esc(initials(l.name))}</div><div style="flex:1;min-width:0"><h2>${esc(l.name)}</h2><div class="role">${esc(l.role)}</div></div><span class="pill ${cls}">${esc(label)}${building ? ` <span data-elapsed="${esc(l.startedAt)}">${elapsed(l.startedAt)}</span>` : ''}</span></div>
+      <textarea data-leader="${l.slug}" placeholder="Qual é a sua ideia? Ex.: ${esc(l.suggestions[0])}" ${building ? 'disabled' : ''}>${esc(draft)}</textarea>
+      <div class="sugs">${l.suggestions.map((s) => `<button type="button" data-sug="${l.slug}" ${building ? 'disabled' : ''}>${esc(s)}</button>`).join('')}</div>
+      <div class="actions"><button class="btn primary" data-build="${l.slug}" ${building ? 'disabled' : ''}>${building ? 'Construindo…' : 'Construir'}</button>
+        ${l.state !== 'ensaio' ? `<button class="btn ghost" data-reset="${l.slug}">Voltar ao ensaio</button>` : ''}
+        ${l.sessionUrl ? `<a class="lnk" href="${esc(l.sessionUrl)}" target="_blank" rel="noopener">ver o Devin trabalhando</a>` : ''}</div>
+      <div class="err">${esc(errors[l.slug] || '')}</div>
+      <div class="out"><a class="qr" href="${esc(l.path)}" target="_blank" rel="noopener" aria-label="QR code do app">${qrSvg(l.url)}</a>
+        <div class="info"><div class="idea"><b>${esc(shownIdea)}</b></div><small>${l.live ? 'App construído ao vivo pelo Devin' : 'Versão de ensaio (pré-construída)'}</small><a class="url" href="${esc(l.path)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ''))}</a></div></div>
+    </article>`;
+  });
+  const tiles = root.children;
+  if (tiles.length !== html.length) { root.innerHTML = html.join(''); return; }
+  html.forEach((h, i) => {
+    const tile = tiles[i];
+    if (tile.contains(document.activeElement)) {
+      const fresh = document.createElement('template');
+      fresh.innerHTML = h.trim();
+      const next = fresh.content.firstElementChild;
+      for (const sel of ['.who', '.actions', '.err', '.out']) tile.querySelector(sel).replaceWith(next.querySelector(sel));
+      tile.dataset.state = next.dataset.state;
+      tile.querySelector('textarea').disabled = next.querySelector('textarea').disabled;
+    } else {
+      tile.outerHTML = h;
+    }
+  });
+}
+async function load() {
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    const d = await r.json();
+    if (d.success) render(d);
+  } catch (_) { /* retry on next tick */ }
+}
+async function build(slug) {
+  const leader = last.leaders.find((l) => l.slug === slug);
+  const idea = (drafts[slug] || '').trim() || leader.rehearsalIdea;
+  errors[slug] = '';
+  const r = await fetch(`${API}/${slug}/build`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Presenter-Key': presenterKey() }, body: JSON.stringify({ idea }) });
+  const d = await r.json().catch(() => ({}));
+  if (!d.success) { errors[slug] = d.error || 'Não foi possível iniciar.'; if (r.status === 401) sessionStorage.removeItem('d5c39e26-presenter'); }
+  else if (d.leader && d.leader.state === 'construindo') delete drafts[slug];
+  if (document.activeElement) document.activeElement.blur();
+  await load();
+}
+document.addEventListener('input', (e) => { if (e.target.dataset.leader) drafts[e.target.dataset.leader] = e.target.value; });
+document.addEventListener('click', async (e) => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.sug) { drafts[t.dataset.sug] = t.textContent; const ta = document.querySelector(`textarea[data-leader="${t.dataset.sug}"]`); if (ta) ta.value = t.textContent; return; }
+  if (t.dataset.build) { t.disabled = true; await build(t.dataset.build); return; }
+  if (t.dataset.reset) {
+    if (!confirm('Voltar para a versão de ensaio deste líder?')) return;
+    const r = await fetch(`${API}/${t.dataset.reset}/reset`, { method: 'POST', headers: { 'X-Presenter-Key': presenterKey() } });
+    const d = await r.json().catch(() => ({}));
+    errors[t.dataset.reset] = d.success ? '' : (d.error || 'Não foi possível voltar ao ensaio.');
+    if (r.status === 401) sessionStorage.removeItem('d5c39e26-presenter');
+    await load();
+    return;
+  }
+  if (t.id === 'all') {
+    if (!confirm('Iniciar a construção ao vivo para todos os líderes que ainda não estão construindo?')) return;
+    for (const l of last.leaders.filter((x) => x.state !== 'construindo' && x.state !== 'pronto')) await build(l.slug);
+  }
+});
+setInterval(() => { document.querySelectorAll('[data-elapsed]').forEach((el) => { el.textContent = elapsed(el.dataset.elapsed); }); }, 1000);
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>
