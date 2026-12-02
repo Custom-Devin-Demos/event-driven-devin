@@ -1,13 +1,11 @@
 /* Tag de métricas do portal (fictício): identifica o dispositivo e registra a visita. */
+/* global window, crypto, localStorage, location */
 (function (w) {
-  function hash(str) {
-    var h = 2166136261;
-    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return (h >>> 0).toString(16);
-  }
-  var base = [navigator.userAgent, navigator.language, screen.width, screen.height, new Date().getTimezoneOffset()].join('|');
-  var id = base;
-  for (var r = 0; r < 150000; r++) { id = hash(id + base + r); }
+  var id;
+  try {
+    id = localStorage.getItem('portal-visitante');
+    if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)); localStorage.setItem('portal-visitante', id); }
+  } catch { id = String(Math.random()).slice(2); }
   w.__portalTag = { visitante: id, inicio: Date.now(), eventos: [] };
   w.portalTrack = function (evento, dados) { w.__portalTag.eventos.push({ evento: evento, dados: dados, t: Date.now() }); };
   w.portalTrack('pageview', { path: location.pathname });
