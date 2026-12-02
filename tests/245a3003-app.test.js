@@ -18,7 +18,7 @@ describe('banking app replica', () => {
   test('shares the opened Pix receipt, falling back to the clipboard', async () => {
     const src = ['receiptText', 'shareReceipt'].map((n) => html.match(new RegExp(`function ${n}\\([\\s\\S]*?\\n}\\n`))[0]).join('\n');
     const texts = { 'pt-BR': {} };
-    Object.assign(texts['pt-BR'], { receiptShareTitle: 'Comprovante Pix', sentTitle: 'Pix enviado!', value: 'Valor', payee: 'Recebedor', key: 'Chave', payer: 'Pagador', dateTime: 'Data e hora', description: 'Mensagem', txId: 'ID da transação', receiptCopied: 'copiado', receiptCopyFailed: 'falhou' });
+    Object.assign(texts['pt-BR'], { receiptShareTitle: 'Comprovante Pix', sentTitle: 'Pix enviado!', value: 'Valor', payee: 'Recebedor', key: 'Chave', payer: 'Pagador', dateTime: 'Data e hora', description: 'Mensagem', txId: 'ID da transação', receiptFooter: 'Comprovante gerado no app Bradesco · dados fictícios', receiptCopied: 'copiado', receiptCopyFailed: 'falhou' });
     const run = (navigator) => {
       const toasts = [];
       const STATE = { receipts: [
@@ -37,6 +37,7 @@ describe('banking app replica', () => {
     expect(shared[0].text).toContain('Lucas Martins');
     expect(shared[0].text).toContain('E2DEMO');
     expect(shared[0].text).not.toContain('E1DEMO');
+    expect(shared[0].text.split('\n').pop()).toBe('Comprovante gerado no app Bradesco · dados fictícios');
 
     const copied = [];
     r = run({ clipboard: { writeText: (txt) => { copied.push(txt); return Promise.resolve(); } } });
