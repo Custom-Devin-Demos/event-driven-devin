@@ -135,7 +135,7 @@ async function build(slug) {
   const r = await fetch(`${API}/${slug}/build`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Presenter-Key': presenterKey() }, body: JSON.stringify({ idea }) });
   const d = await r.json().catch(() => ({}));
   if (!d.success) { errors[slug] = d.error || 'Não foi possível iniciar.'; if (r.status === 401) localStorage.removeItem('d5c39e26-presenter'); }
-  else delete drafts[slug];
+  else if (d.leader && d.leader.state === 'construindo') delete drafts[slug];
   if (document.activeElement) document.activeElement.blur();
   await load();
 }
