@@ -285,13 +285,19 @@ async function startBuild(slug, { idea, presenter } = {}, now = Date.now()) {
 }
 
 function storeLiveHtml(leader, rec, html) {
-  writeAtomic(liveHtmlFile(leader.slug), html);
+  const file = liveHtmlFile(leader.slug);
+  let previous = null;
+  try { previous = fs.readFileSync(file, 'utf8'); } catch { /* first publication */ }
+  writeAtomic(file, html);
   rec.state = 'pronto';
   rec.publishedAt = Date.now();
   try {
     saveState({ strict: true });
   } catch (error) {
-    try { fs.unlinkSync(liveHtmlFile(leader.slug)); } catch { /* already gone */ }
+    try {
+      if (previous === null) fs.unlinkSync(file);
+      else writeAtomic(file, previous);
+    } catch { /* best effort rollback */ }
     rec.state = 'falhou';
     throw error;
   }
