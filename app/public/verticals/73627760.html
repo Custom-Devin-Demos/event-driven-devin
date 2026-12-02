@@ -89,6 +89,7 @@
   .login input { width: 100%; padding: 14px; border-radius: 12px; border: 0; background: #fff; color: var(--ink); font-size: 16px; }
   .login .btn { background: var(--teal); margin-top: 22px; }
   .login .link { color: #9fd8d7; font-size: 13px; margin-top: 16px; text-align: center; width: 100%; }
+  .login .foot { color: #9fb3cf; margin-top: auto; padding-top: 16px; }
   .login .err { color: #ffc9c4; font-size: 13px; margin-top: 10px; min-height: 16px; }
   .sms { position: absolute; top: 52px; left: 12px; right: 12px; background: rgba(245,247,250,.97); color: var(--ink); border-radius: 18px; padding: 12px 14px; font-size: 13px; z-index: 35; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
   body.embed .sms { top: 10px; }
@@ -156,6 +157,8 @@ const RESULTS = [
 
 const TREATMENT = { protocol: 'Acompanhamento oncológico', doctor: 'Dra. Marina (fictícia)', cycle: 4, cycles: 6, next: 'Infusão · 14/12/2026 às 08:00 · Bela Vista' };
 
+const CONSULT = { title: 'Consulta · Oncologia clínica', at: '2026-12-09 10:00', when: '09/12/2026 às 10:00 · Bela Vista' };
+
 const STATE = { screen: 'login', signedIn: false, smsCode: null, exam: null, unit: null, day: null, slots: null, loading: false, slot: null, booking: null };
 
 const $app = document.getElementById('app');
@@ -185,6 +188,7 @@ const SCREENS = {
         <div class="err" id="loginErr"></div>
         <button class="btn" data-action="login" data-testid="login-submit">Entrar</button>
         <button class="link" data-action="forgot">Esqueci minha senha</button>
+        <div class="foot">Réplica fictícia · não é o app oficial</div>
       </div>`;
   },
   sms() {
@@ -198,16 +202,18 @@ const SCREENS = {
         <div class="err" id="loginErr"></div>
         <button class="btn" data-action="verify-sms" data-testid="sms-submit">Confirmar</button>
         <button class="link" data-action="resend-sms">Reenviar código</button>
+        <div class="foot">Réplica fictícia · não é o app oficial</div>
       </div>`;
   },
   inicio() {
+    const examFirst = STATE.booking && STATE.booking.at < CONSULT.at;
     return `
       <div class="top"><div class="brand">PACIENTE SÍRIO-LIBANÊS</div><h1>Olá, ${PATIENT.firstName}</h1><p>${PATIENT.record}</p></div>
       <div class="body">
         <div class="card next" data-testid="next-appointment">
           <div class="tag">Próximo compromisso</div>
-          <h2>${STATE.booking ? STATE.booking.exam : 'Consulta · Oncologia clínica'}</h2>
-          <p>${STATE.booking ? `${STATE.booking.when} · ${STATE.booking.unit}` : '09/12/2026 às 10:00 · Bela Vista'}</p>
+          <h2>${examFirst ? STATE.booking.exam : CONSULT.title}</h2>
+          <p>${examFirst ? `${STATE.booking.when} · ${STATE.booking.unit}` : CONSULT.when}</p>
         </div>
         <div class="grid4">
           <button class="tile" data-go="agendar" data-testid="tile-agendar"><span>▣</span><div><b>Agendar exame</b><br><small>Imagem e laboratório</small></div></button>
@@ -302,7 +308,10 @@ function sendSms() {
 async function loadSlots(dayId) {
   Object.assign(STATE, { day: dayId, slots: null, slot: null, loading: true });
   render();
-  STATE.slots = await fetchSlots(STATE.exam.id, STATE.unit.id, dayId);
+  const request = { exam: STATE.exam, unit: STATE.unit };
+  const slots = await fetchSlots(request.exam.id, request.unit.id, dayId);
+  if (STATE.day !== dayId || STATE.exam !== request.exam || STATE.unit !== request.unit) return;
+  STATE.slots = slots;
   STATE.loading = false;
   render();
 }
@@ -311,6 +320,7 @@ function confirmBooking() {
   const day = DAYS.find((d) => d.id === STATE.day);
   STATE.booking = {
     exam: STATE.exam.name,
+    at: `${day.id} ${STATE.slot.time}`,
     when: `${day.day}/12/2026 às ${STATE.slot.time}`,
     unit: STATE.unit.name,
     room: `${STATE.slot.equipamento.sala} · ${STATE.slot.equipamento.andar}`,
@@ -325,7 +335,7 @@ document.addEventListener('click', (e) => {
   if (el.dataset.go) return go(el.dataset.go);
   switch (el.dataset.action) {
     case 'login':
-      if (document.getElementById('senha').value !== DEMO_PASSWORD) { document.getElementById('loginErr').textContent = 'CPF ou senha inválidos.'; break; }
+      if (document.getElementById('cpf').value.trim() !== PATIENT.cpf || document.getElementById('senha').value !== DEMO_PASSWORD) { document.getElementById('loginErr').textContent = 'CPF ou senha inválidos.'; break; }
       sendSms(); go('sms'); break;
     case 'verify-sms':
       if (document.getElementById('codigo').value.trim() !== STATE.smsCode) { document.getElementById('loginErr').textContent = 'Código incorreto. Confira o SMS.'; break; }
