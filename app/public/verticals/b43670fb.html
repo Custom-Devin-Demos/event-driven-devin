@@ -344,7 +344,8 @@
         const data = await response.json();
         if (!response.ok || !data.receipt) throw new Error('transfer-failed');
         result.className = 'result-box success';
-        result.textContent = `Pix enviado para ${selected(toAccount)}.\nTotal debitado: ${brl.format(Number(data.receipt.totalDebit))} (valor ${brl.format(Number(data.receipt.amount))} + tarifa ${brl.format(Number(data.receipt.fee))}).\nComprovante: ${data.receipt.receiptId}`;
+        const recipient = Array.from(toAccount.options).find((option) => option.value === data.receipt.to);
+        result.textContent = `Pix enviado para ${recipient ? recipient.text.split(' · ')[0] : data.receipt.to}.\nTotal debitado: ${brl.format(Number(data.receipt.totalDebit))} (valor ${brl.format(Number(data.receipt.amount))} + tarifa ${brl.format(Number(data.receipt.fee))}).\nComprovante: ${data.receipt.receiptId}`;
         status.textContent = 'Pix confirmado.';
       } catch (_error) {
         result.className = 'result-box notice';
