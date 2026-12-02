@@ -63,8 +63,8 @@ const drafts = {};
 const errors = {};
 function presenterKey() {
   if (!presenterRequired) return '';
-  let k = localStorage.getItem('d5c39e26-presenter') || '';
-  if (!k) { k = prompt('Chave do apresentador') || ''; if (k) localStorage.setItem('d5c39e26-presenter', k); }
+  let k = sessionStorage.getItem('d5c39e26-presenter') || '';
+  if (!k) { k = prompt('Chave do apresentador') || ''; if (k) sessionStorage.setItem('d5c39e26-presenter', k); }
   return k;
 }
 function qrSvg(url) {
@@ -134,7 +134,7 @@ async function build(slug) {
   errors[slug] = '';
   const r = await fetch(`${API}/${slug}/build`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Presenter-Key': presenterKey() }, body: JSON.stringify({ idea }) });
   const d = await r.json().catch(() => ({}));
-  if (!d.success) { errors[slug] = d.error || 'Não foi possível iniciar.'; if (r.status === 401) localStorage.removeItem('d5c39e26-presenter'); }
+  if (!d.success) { errors[slug] = d.error || 'Não foi possível iniciar.'; if (r.status === 401) sessionStorage.removeItem('d5c39e26-presenter'); }
   else if (d.leader && d.leader.state === 'construindo') delete drafts[slug];
   if (document.activeElement) document.activeElement.blur();
   await load();
@@ -150,7 +150,7 @@ document.addEventListener('click', async (e) => {
     const r = await fetch(`${API}/${t.dataset.reset}/reset`, { method: 'POST', headers: { 'X-Presenter-Key': presenterKey() } });
     const d = await r.json().catch(() => ({}));
     errors[t.dataset.reset] = d.success ? '' : (d.error || 'Não foi possível voltar ao ensaio.');
-    if (r.status === 401) localStorage.removeItem('d5c39e26-presenter');
+    if (r.status === 401) sessionStorage.removeItem('d5c39e26-presenter');
     await load();
     return;
   }
