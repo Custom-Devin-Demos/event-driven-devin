@@ -250,9 +250,15 @@ async function startBuild(slug, { idea, presenter } = {}, now = Date.now()) {
     tokenHash: hashToken(token), sessionId: null, sessionUrl: null, devinStatus: null, checkedAt: 0,
   };
   s.leaders[leader.slug] = rec;
-  s.builds.push({ id: buildId, leader: leader.slug, createdAt: now });
-  s.builds = s.builds.filter((b) => now - b.createdAt < 2 * DAY_MS);
-  saveState();
+  const previousBuilds = s.builds;
+  s.builds = [...s.builds, { id: buildId, leader: leader.slug, createdAt: now }].filter((b) => now - b.createdAt < 2 * DAY_MS);
+  try {
+    saveState({ strict: true });
+  } catch (error) {
+    if (current) s.leaders[leader.slug] = current; else delete s.leaders[leader.slug];
+    s.builds = previousBuilds;
+    throw httpError('Não foi possível salvar a construção. Tente de novo.', 500, 'STATE_WRITE_FAILED');
+  }
 
   if (simulateMode()) {
     rec.devinStatus = 'simulado';
@@ -330,7 +336,7 @@ function resetLeader(slug, { presenter } = {}) {
     if (error.code !== 'ENOENT') throw error;
   }
   delete loadState().leaders[leader.slug];
-  saveState();
+  saveState({ strict: true });
   return publicEntry(leader);
 }
 
