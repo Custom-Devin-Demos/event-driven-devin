@@ -135,10 +135,13 @@
     .err.show { display: block; }
     .sel.invalid select { border-color: #d9534f; }
 
-    .result-box { display: none; margin: 8px 12px 4px; border-radius: 3px; padding: 7px 9px; font-size: 10.5px; line-height: 14px; }
-    .result-box.success { display: block; background: #e7f4e8; border: 1px solid #9cd2a0; color: #24622a; }
-    .result-box.error { display: block; background: #fbeaea; border: 1px solid #e3a3a1; color: #8f2620; }
-    .result-box .r-title { font-weight: 600; font-size: 11px; }
+    .result-box { display: none; align-items: center; gap: 13px; padding: 15px 14px 15px 12px; color: #fff; font-size: 11px; line-height: 17px; }
+    .result-box::before { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #fff; font: 700 14px/22px Arial, sans-serif; text-align: center; }
+    .result-box.success { display: flex; background: #66c444; }
+    .result-box.success::before { content: '\2713'; color: #66c444; }
+    .result-box.error { display: flex; background: #d9534f; }
+    .result-box.error::before { content: '!'; color: #d9534f; }
+    .nc.collected .nc-b { display: none; }
     .spin { width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -318,17 +321,17 @@
       <div id="result" class="result-box" role="status" aria-live="polite"></div>
       <div class="nc-b">
         <label class="fl" for="installedRev">Installed Part No, Rev <i>(optional)</i></label>
-        <div class="sel"><select id="installedRev" class="ph">
+        <div class="sel"><select id="installedRev">
           <option value="">Please Select One</option>
-          <option value="CCA-007:B">CCA-007, B</option>
-          <option value="CCA-007:A">CCA-007, A</option>
+          <option value="CCA-007:B">CCA-007,B</option>
+          <option value="CCA-008:A" selected>CCA-008,A</option>
         </select></div>
         <label class="fl" for="ccaSerial">Serial</label>
         <div class="sel" id="serialWrap"><select id="ccaSerial">
           <option value=""></option>
-          <option value="C7B-24117">C7B-24117</option>
-          <option value="C7B-24118">C7B-24118</option>
-          <option value="C7B-24121">C7B-24121</option>
+          <option value="051023-1" selected>051023-1</option>
+          <option value="051023-2">051023-2</option>
+          <option value="051023-3">051023-3</option>
         </select></div>
         <div class="err" id="serialErr">Serial is required.</div>
         <label class="fl" for="ccaComments">Comments<i>(optional)</i></label>
@@ -429,13 +432,12 @@
 </script>
 <script>
   var SAVE_ICON = document.querySelector('#submitBtn .save-ic').outerHTML;
-  function showResult(kind, title, detail) {
+  function showResult(kind, message) {
     var result = document.getElementById('result');
     result.className = 'result-box ' + kind;
     result.textContent = '';
-    var t = document.createElement('div'); t.className = 'r-title'; t.textContent = title;
-    var d = document.createElement('div'); d.className = 'r-detail'; d.textContent = detail;
-    result.appendChild(t); result.appendChild(d);
+    var m = document.createElement('div'); m.className = 'r-detail'; m.textContent = message;
+    result.appendChild(m);
   }
   function setBusy(btn, busy) {
     btn.disabled = busy;
@@ -464,15 +466,16 @@
       });
       var data = await res.json().catch(function () { return {}; });
       if (!res.ok) {
-        showResult('error', 'Collection not saved', res.status === 504
-          ? 'The server did not respond in time. Nothing was recorded for CCA-007 on step 01. Try saving again in a few minutes.'
-          : (data.error || 'Something went wrong. Please try again.'));
+        showResult('error', res.status === 504
+          ? 'Data Collection was not saved. The server did not respond in time.'
+          : 'Data Collection was not saved. ' + (data.error || 'Please try again.'));
       } else {
-        showResult('success', 'Collection saved', 'CCA-007 serial ' + serial.value + ' recorded on WO0000182, operation 005, step 01. Transaction ' + data.licenseId + '.');
+        showResult('success', 'Data Collection is successfully collected.');
+        document.getElementById('provisionForm').classList.add('collected');
         document.getElementById('ccaQty').textContent = 'Qty: 1/1';
       }
     } catch (err) {
-      showResult('error', 'Network error', err.message);
+      showResult('error', 'Data Collection was not saved. Check your connection and try again.');
     } finally { setBusy(btn, false); }
   });
 </script>
