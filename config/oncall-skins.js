@@ -249,7 +249,6 @@ const ONCALL_SKINS = {
       onCallIsTriggerer: true,
       promptAppendix: [
         'Demo investigation requirements:',
-        '0. This skin (563b53f4) is not in main: it lives on branch devin/1796245179-brainco-oncall-skin. Use that branch wherever these steps say main (base the fix branch on it and target it with the PR).',
         '1. Reproduce the symptom in a browser on this machine against a local run of the repo and record BEFORE on a local run. Never open or submit the live page on devindemos.com, nor let a testing agent: each live submit fires a new alert and another investigation. Run locally with Slack, Datadog incident, Sentry and Devin outbound credentials disabled.',
         '2. Find the root cause from the code and the Datadog telemetry for decision-engine-api, and say which cases are affected and which are not, with the evidence. Fix it; keep request validation, the rules and the response fields, and do not hide the issue by catching the error and returning success or by removing cases from the queue.',
         '3. Add a regression test that fails before the fix and passes after it.',
