@@ -17,7 +17,7 @@ describe('6217a32d deployed asset and embedding contracts', () => {
     }
   });
 
-  test('only the TV skin and its aliases permit same-origin framing at ingress', () => {
+  test('only the TV skin, the app replica and their aliases permit same-origin framing at ingress', () => {
     const conf = fs.readFileSync(path.join(root, 'nginx/nginx.conf'), 'utf8');
     const block = conf.match(/map \$uri \$frame_options \{([^}]+)\}/);
     expect(block).not.toBeNull();
@@ -30,6 +30,10 @@ describe('6217a32d deployed asset and embedding contracts', () => {
       '/6217a32d/': 'SAMEORIGIN',
       '/streamtv': 'SAMEORIGIN',
       '/streamtv/': 'SAMEORIGIN',
+      '/bradesco/celular': 'SAMEORIGIN',
+      '/bradesco/celular/': 'SAMEORIGIN',
+      '/245a3003': 'SAMEORIGIN',
+      '/245a3003/': 'SAMEORIGIN',
     });
     expect(conf).toContain('add_header X-Frame-Options $frame_options always;');
     expect(conf).toContain('add_header X-Content-Type-Options nosniff always;');
