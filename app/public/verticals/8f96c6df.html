@@ -164,20 +164,21 @@
         </div>
       </div>`;
     }).join('');
-    const pending = requests.some((r) => r.state === 'working');
+    const pending = requests.some((r) => r.state === 'working' || r.state === 'queued');
     clearTimeout(pollTimer);
-    if (pending) pollTimer = setTimeout(poll, 15000);
+    if (pending) pollTimer = setTimeout(poll, requests.some((r) => r.state === 'queued') ? 3000 : 15000);
   }
 
   async function poll() {
-    requests = await Promise.all(requests.map(async (r) => {
-      if (r.state !== 'working') return r;
+    const fresh = await Promise.all(requests.filter((r) => r.state === 'working' || r.state === 'queued').map(async (r) => {
       try {
         const res = await fetch(`${API}/build-requests/${r.id}`);
         const data = await res.json();
-        return data.request || r;
-      } catch (e) { return r; }
+        return data.request || null;
+      } catch (e) { return null; }
     }));
+    const byId = new Map(fresh.filter(Boolean).map((r) => [r.id, r]));
+    requests = requests.map((r) => byId.get(r.id) || r);
     renderStatus();
   }
 
