@@ -183,11 +183,32 @@ describe('build → publish flow', () => {
     expect((await request('GET', '/api/d5c39e26/ideias')).body.presenterKeyRequired).toBe(true);
   });
 
-  test('missing Devin credentials keep the rehearsal app', async () => {
-    createDevinSession.mockResolvedValueOnce(null);
-    const res = await request('POST', '/api/d5c39e26/ideias/juliano-marcilio/build', { body: { idea: 'Semáforo dos canais' } });
-    expect(res.body.leader.state).toBe('nao-configurado');
-    expect((await request('GET', '/bradesco/ideias/juliano-marcilio', { raw: true })).headers['x-app-source']).toBe('rehearsal');
+  test.each([
+    ['', 'nao-configurado'],
+    ['test-service-key', 'falhou'],
+  ])('null session with key "%s" → %s, rehearsal app stays', async (key, expected) => {
+    const KEYS = ['DEVIN_SERVICE_KEY_D5C39E26', 'DEVIN_SERVICE_KEY', 'DEVIN_API_KEY_D5C39E26', 'DEVIN_API_KEY'];
+    const saved = KEYS.map((k) => process.env[k]);
+    KEYS.forEach((k) => delete process.env[k]);
+    if (key) process.env.DEVIN_SERVICE_KEY_D5C39E26 = key;
+    try {
+      createDevinSession.mockResolvedValueOnce(null);
+      const res = await request('POST', '/api/d5c39e26/ideias/juliano-marcilio/build', { body: { idea: 'Semáforo dos canais' } });
+      expect(res.body.leader.state).toBe(expected);
+      expect((await request('GET', '/bradesco/ideias/juliano-marcilio', { raw: true })).headers['x-app-source']).toBe('rehearsal');
+    } finally {
+      KEYS.forEach((k, i) => { if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i]; });
+    }
+  });
+
+  test('abandoned builds time out and publish tokens expire', async () => {
+    const t0 = Date.now() - 61 * 60 * 1000;
+    await svc.startBuild('rogerio-camara', { idea: 'Checklist do comitê' }, t0);
+    const token = tokenFrom(createDevinSession.mock.calls[0][0]);
+    expect(() => svc.publish('rogerio-camara', `Bearer ${token}`, APP_HTML)).toThrow(expect.objectContaining({ code: 'PUBLISH_TOKEN_EXPIRED' }));
+    const list = await request('GET', '/api/d5c39e26/ideias');
+    expect(list.body.leaders.find((l) => l.slug === 'rogerio-camara').state).toBe('falhou');
+    expect((await request('POST', '/api/d5c39e26/ideias/rogerio-camara/build', { body: { idea: 'Checklist do comitê' } })).status).toBe(200);
   });
 });
 

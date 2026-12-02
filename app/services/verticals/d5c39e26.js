@@ -13,6 +13,8 @@ const MAX_HTML_BYTES = 512 * 1024;
 const SHOW_FILE = path.join(__dirname, `${SLUG}-show.json`);
 const REHEARSAL_DIR = path.join(__dirname, '..', '..', 'public', 'verticals', SLUG, 'apps');
 const STATUS_REFRESH_MS = 20000;
+const BUILD_TIMEOUT_MS = 30 * 60 * 1000;
+const PUBLISH_WINDOW_MS = 60 * 60 * 1000;
 
 // Leaders of the visiting delegation, one tile each. `idea` is the rehearsal
 // app shipped in app/public/verticals/d5c39e26/apps/<slug>.html.
@@ -87,11 +89,12 @@ function writeAtomic(file, contents) {
   fs.renameSync(tmp, file);
 }
 
-function saveState() {
+function saveState({ strict = false } = {}) {
   try {
     writeAtomic(stateFile(), JSON.stringify(loadState(), null, 2));
   } catch (error) {
     logger.error('Ideias state could not be saved', { error: error.message });
+    if (strict) throw error;
   }
 }
 
@@ -227,7 +230,7 @@ async function startBuild(slug, { idea, presenter } = {}, now = Date.now()) {
   if (text.length > 400) throw httpError('A ideia deve ter no máximo 400 caracteres.', 400, 'IDEA_TOO_LONG');
   const s = loadState();
   const current = s.leaders[leader.slug];
-  if (current && current.state === 'construindo' && now - current.startedAt < 30 * 60 * 1000) {
+  if (current && current.state === 'construindo' && now - current.startedAt < BUILD_TIMEOUT_MS) {
     throw httpError('Este app já está sendo construído.', 409, 'BUILD_IN_PROGRESS');
   }
   if (buildsToday(now) >= dailyCap()) {
@@ -262,7 +265,7 @@ async function startBuild(slug, { idea, presenter } = {}, now = Date.now()) {
         rec.sessionUrl = session.url;
         rec.orgId = config.devinOrgId || process.env.DEVIN_ORG_ID || '';
       } else {
-        rec.state = 'nao-configurado';
+        rec.state = config.apiKey ? 'falhou' : 'nao-configurado';
       }
     } catch (error) {
       rec.state = 'falhou';
@@ -278,11 +281,11 @@ function storeLiveHtml(leader, rec, html) {
   writeAtomic(liveHtmlFile(leader.slug), html);
   rec.state = 'pronto';
   rec.publishedAt = Date.now();
-  saveState();
+  saveState({ strict: true });
   logger.info('Ideias app published', { leader: leader.slug, buildId: rec.buildId, bytes: Buffer.byteLength(html) });
 }
 
-function publish(slug, authorization, body) {
+function publish(slug, authorization, body, now = Date.now()) {
   const leader = getLeader(slug);
   const rec = loadState().leaders[leader.slug];
   const match = /^Bearer\s+([A-Za-z0-9]+)$/.exec(String(authorization || '').trim());
@@ -290,6 +293,7 @@ function publish(slug, authorization, body) {
   const a = Buffer.from(hashToken(match[1]), 'hex');
   const b = Buffer.from(rec.tokenHash, 'hex');
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw httpError('Token de publicação inválido.', 401, 'INVALID_PUBLISH_TOKEN');
+  if (now - rec.startedAt > PUBLISH_WINDOW_MS) throw httpError('Token de publicação expirado.', 401, 'PUBLISH_TOKEN_EXPIRED');
   const html = typeof body === 'string' ? body : '';
   if (!html.trim()) throw httpError('Envie o HTML do app no corpo (Content-Type: text/html).', 400, 'EMPTY_HTML');
   if (Buffer.byteLength(html) > MAX_HTML_BYTES) throw httpError('HTML grande demais.', 413, 'HTML_TOO_LARGE');
@@ -310,6 +314,11 @@ function resetLeader(slug, { presenter } = {}) {
 
 async function refreshBuild(leader, now = Date.now()) {
   const rec = loadState().leaders[leader.slug];
+  if (rec && rec.state === 'construindo' && now - rec.startedAt >= BUILD_TIMEOUT_MS) {
+    rec.state = 'falhou';
+    saveState();
+    return;
+  }
   if (!rec || rec.state !== 'construindo' || !rec.sessionId || now - (rec.checkedAt || 0) < STATUS_REFRESH_MS) return;
   rec.checkedAt = now;
   const config = getCustomerConfig(SLUG);
@@ -379,10 +388,16 @@ function liveLabel(status) {
   return null;
 }
 
-async function liveStatus(sessionId, now = Date.now()) {
-  if (!/^[A-Za-z0-9_-]{6,80}$/.test(String(sessionId || ''))) return null;
+function liveStatus(sessionId, now = Date.now()) {
+  if (!/^[A-Za-z0-9_-]{6,80}$/.test(String(sessionId || ''))) return Promise.resolve(null);
   const cached = liveCache.get(sessionId);
   if (cached && now - cached.at < 30000) return cached.value;
+  const value = fetchLiveStatus(sessionId);
+  liveCache.set(sessionId, { at: now, value });
+  return value;
+}
+
+async function fetchLiveStatus(sessionId) {
   const config = getCustomerConfig(SLUG);
   const orgId = config.devinOrgId || process.env.DEVIN_ORG_ID;
   if (!config.apiKey || !orgId) return null;
@@ -396,7 +411,6 @@ async function liveStatus(sessionId, now = Date.now()) {
   } catch (error) {
     logger.warn('Cockpit live status failed', { status: error.response?.status });
   }
-  liveCache.set(sessionId, { at: now, value });
   return value;
 }
 
