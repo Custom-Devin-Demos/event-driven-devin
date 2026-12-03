@@ -25,6 +25,7 @@
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
   .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .kpi .v { font-size:28px; font-weight:700; } .kpi .s { color:var(--muted); font-size:12px; }
+  body:not(.ops) #releaseCard { display:none; }
   .deploybar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
   .deploybar .info { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
   .deploybar .info div span { display:block; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
@@ -70,7 +71,7 @@
   <div id="status" class="pill idle"><span class="dot"></span><span>No market session</span></div>
 </header>
 <main>
-  <section class="card">
+  <section class="card" id="releaseCard">
     <div class="deploybar">
       <div class="info" id="deployInfo"><div><span>Feed handler</span><b>No session yet</b></div></div>
       <div>
@@ -130,6 +131,7 @@ const skeleton = document.querySelector('main').innerHTML;
 let shownRun = null;
 
 const OPS = new URLSearchParams(location.search).has('ops');
+document.body.classList.toggle('ops', OPS);
 
 async function deploy(ref) {
   $('deployMsg').textContent = `Requesting deploy of ${ref}…`;
@@ -303,7 +305,7 @@ function renderChart(s) {
 function renderIncident(s) {
   const inc = s.incident, d = s.deploy, oncall = s.config.oncall;
   const items = [];
-  if (d) items.push({ cls:'done', t:`Feed handler v${d.version} live`, d:`${short(d.sha)} ${d.subject || ''} · ${ago(d.startedAt)}` });
+  if (d) items.push({ cls:'done', t:`Feed handler v${d.version} live`, d: OPS ? `${short(d.sha)} ${d.subject || ''} · ${ago(d.startedAt)}` : ago(d.startedAt) });
   if (!inc || !d || inc.runId !== d.runId) {
     items.push({ cls: s.latest ? 'done' : '', t:'Monitoring', d:`Pages on-call when a book is older than ${s.config.staleMs} ms for 2 consecutive snapshots.` });
     $('incPill').innerHTML = s.latest ? '<span class="pill ok"><span class="dot"></span>No incident</span>' : '';
