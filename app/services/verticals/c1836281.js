@@ -97,9 +97,10 @@ async function reportLatencyBreach(data, extra) {
 async function submitContactRequest(data, { alerts = true, budgetMs = BUDGET_MS } = {}) {
   const queuesForSubject = typeof data.subject === 'string'
     && Object.hasOwn(QUEUES_BY_SUBJECT, data.subject) && QUEUES_BY_SUBJECT[data.subject];
+  const email = typeof data.email === 'string' ? data.email.trim() : '';
   if (!queuesForSubject || !['firstname', 'lastname', 'description'].every((key) => (
     typeof data[key] === 'string' && data[key].trim()
-  )) || typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
+  )) || email.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(email)) {
     const error = new Error('Enter your name, a valid email, a subject, and a description.');
     error.statusCode = 400;
     throw error;

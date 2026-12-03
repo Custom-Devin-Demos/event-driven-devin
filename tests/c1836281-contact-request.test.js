@@ -89,4 +89,19 @@ describe('SumerSports contact support', () => {
     await expect(submitContactRequest({ ...fixture, subject: 'constructor' })).rejects.toMatchObject({ statusCode: 400 });
     expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
+
+  test('accepts a 254-character email and rejects 255 characters', async () => {
+    const domain = `${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(57)}.example`;
+    const email = `${'a'.repeat(60)}@${domain}`;
+    const data = { ...fixture, subject: 'sign-in' };
+    expect(await submit({ ...data, email: ` ${email} ` })).toMatchObject({ success: true });
+    await expect(submitContactRequest({ ...data, email: `a${email}` })).rejects.toMatchObject({ statusCode: 400 });
+  });
+
+  test('rejects empty labels in the email domain', async () => {
+    await expect(submitContactRequest({
+      ...fixture,
+      email: 'demo-fan@mail..example.com',
+    })).rejects.toMatchObject({ statusCode: 400 });
+  });
 });
