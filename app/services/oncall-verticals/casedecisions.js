@@ -8,18 +8,18 @@ const ROUTE = '/api/oncall/casedecisions/decisions';
 const RELEASE = 'decision-engine@2026.12.1';
 
 /**
- * New-business transfer cases waiting in the review queue. `intake` is how the
- * ceding carrier's paperwork reached the carrier. All data is synthetic.
+ * Open claims in the coverage workspace. `intake` is how the policy on file
+ * reached the carrier. All data is synthetic.
  */
 const CASES = new Map([
-  ['NB-240817', { owner: 'M. Okafor', product: 'Fixed Indexed Annuity 10', transferType: '1035 exchange', cedingCarrier: 'Pinecrest Mutual', amount: 184500, state: 'OH', intake: 'esign', pages: 6 }],
-  ['NB-240822', { owner: 'R. Lindqvist', product: 'MYGA 5', transferType: 'Direct rollover', cedingCarrier: 'Calloway Retirement', amount: 92000, state: 'TX', intake: 'fax', pages: 11 }],
-  ['NB-240826', { owner: 'D. Amaya', product: 'Fixed Indexed Annuity 7', transferType: '1035 exchange', cedingCarrier: 'Northgate Life', amount: 310250, state: 'AZ', intake: 'portal_upload', pages: 8 }],
-  ['NB-240831', { owner: 'S. Whitcombe', product: 'MYGA 3', transferType: 'Trustee transfer', cedingCarrier: 'Bellhaven Trust', amount: 57800, state: 'FL', intake: 'fax', pages: 14 }],
-  ['NB-240835', { owner: 'P. Venkataraman', product: 'Fixed Indexed Annuity 10', transferType: '1035 exchange', cedingCarrier: 'Pinecrest Mutual', amount: 226000, state: 'NC', intake: 'esign', pages: 5 }],
-  ['NB-240840', { owner: 'J. Castellanos', product: 'MYGA 5', transferType: 'Direct rollover', cedingCarrier: 'Ardent Benefit Plans', amount: 141300, state: 'GA', intake: 'mail_scan', pages: 9 }],
-  ['NB-240844', { owner: 'T. Brennan', product: 'Fixed Indexed Annuity 7', transferType: '1035 exchange', cedingCarrier: 'Northgate Life', amount: 78900, state: 'PA', intake: 'portal_upload', pages: 7 }],
-  ['NB-240849', { owner: 'L. Haddad', product: 'MYGA 3', transferType: 'Trustee transfer', cedingCarrier: 'Calloway Retirement', amount: 119750, state: 'MI', intake: 'fax', pages: 12 }],
+  ['CLM-26-7103', { matter: 'Whitfield v. Corvane Systems', line: 'Employment practices liability', insured: 'Corvane Systems', demand: 1850000, issue: 'Equity compensation demand', policyForm: 'CRV-EPL-001', intake: 'esign', pages: 42 }],
+  ['CLM-26-7111', { matter: 'Marsh v. Halden Advisory', line: 'Employment practices liability', insured: 'Halden Advisory', demand: 2000000, issue: 'Back-pay allocation', policyForm: 'HLD-EPL-014', intake: 'fax', pages: 38 }],
+  ['CLM-26-7118', { matter: 'Tran v. Brightwater Capital', line: 'Directors and officers', insured: 'Brightwater Capital', demand: 800000, issue: 'Prior-knowledge exclusion', policyForm: 'BWC-DO-220', intake: 'portal_upload', pages: 56 }],
+  ['CLM-26-7124', { matter: 'Osei v. Pellam Holdings', line: 'Employment practices liability', insured: 'Pellam Holdings', demand: 640000, issue: 'Wage-and-hour sublimit', policyForm: 'PLM-EPL-007', intake: 'fax', pages: 31 }],
+  ['CLM-26-7129', { matter: 'Kowalski v. Larkfield Foods', line: 'Employment practices liability', insured: 'Larkfield Foods', demand: 415000, issue: 'Punitive damages carve-out', policyForm: 'LKF-EPL-031', intake: 'esign', pages: 44 }],
+  ['CLM-26-7136', { matter: 'Reyes v. Tamarack Logistics', line: 'Directors and officers', insured: 'Tamarack Logistics', demand: 1200000, issue: 'Insured-versus-insured exclusion', policyForm: 'TMK-DO-102', intake: 'mail_scan', pages: 39 }],
+  ['CLM-26-7141', { matter: 'Bianchi v. Solstice Health', line: 'Employment practices liability', insured: 'Solstice Health', demand: 275000, issue: 'Severance obligation demand', policyForm: 'SOL-EPL-019', intake: 'portal_upload', pages: 47 }],
+  ['CLM-26-7147', { matter: 'Novak v. Calder Freight', line: 'Employment practices liability', insured: 'Calder Freight', demand: 960000, issue: 'Contractual bonus demand', policyForm: 'CDF-EPL-026', intake: 'fax', pages: 35 }],
 ]);
 
 /**
@@ -42,13 +42,13 @@ const EXTRACTION_ROUTES = {
 };
 
 /**
- * Transfer suitability and good-order rules applied by the decision step.
+ * Coverage checks applied before a reservation of rights is drafted.
  */
 const RULES = [
-  { id: 'NIGO-01', label: 'Owner signature present on transfer form', check: () => true },
-  { id: 'NIGO-04', label: 'Ceding carrier contract number matches application', check: () => true },
-  { id: 'SUIT-02', label: 'Replacement disclosure signed for 1035 exchange', check: (c) => c.transferType !== '1035 exchange' || c.amount < 300000 },
-  { id: 'AML-03', label: 'Source of funds within expected range', check: (c) => c.amount < 250000 },
+  { id: 'COV-01', label: 'Claim first made within the policy period', check: () => true },
+  { id: 'COV-03', label: 'Demand falls within the definition of Loss', check: (c) => c.demand < 1000000 },
+  { id: 'EXC-02', label: 'No exclusion applies to the disputed amount', check: (c) => c.line !== 'Directors and officers' },
+  { id: 'NOT-04', label: 'Notice given as soon as practicable', check: () => true },
 ];
 
 function rejectRequest(message) {
@@ -58,7 +58,7 @@ function rejectRequest(message) {
 function validateRequest(request = {}) {
   const caseId = typeof request.caseId === 'string' ? request.caseId : '';
   const record = CASES.get(caseId);
-  if (!record) throw rejectRequest('We couldn\u2019t find that case in the review queue.');
+  if (!record) throw rejectRequest('We couldn\u2019t find that claim in the workspace.');
   return { caseId, record };
 }
 
@@ -79,33 +79,42 @@ function routeExtraction(docClass, pages) {
   };
 }
 
+function citedPage(ruleId, record) {
+  return 1 + (ruleId.charCodeAt(ruleId.length - 1) % record.pages);
+}
+
+function draftLetter(record, findings) {
+  const open = findings.filter((f) => f.result === 'needs_review');
+  const cited = open[0] || findings[0];
+  return {
+    title: `Reservation of Rights \u00b7 ${record.matter}`,
+    status: 'Draft',
+    body: [
+      `Dear ${record.insured} Counsel,`,
+      `We continue to defend ${record.insured} under a reservation of rights. We reserve rights as to the ${record.issue.toLowerCase()} under the policy terms cited below.`,
+      'Please provide an allocation of the requested damages before mediation.',
+    ],
+    cites: [{ form: record.policyForm, page: citedPage(cited.ruleId, record), ruleId: cited.ruleId }],
+  };
+}
+
 function applyRules(record) {
   return RULES.map((rule) => ({
     ruleId: rule.id,
     finding: rule.label,
     result: rule.check(record) ? 'pass' : 'needs_review',
-    evidence: `Transfer packet p.${1 + (rule.id.charCodeAt(rule.id.length - 1) % record.pages)}`,
+    evidence: `${record.policyForm} p.${citedPage(rule.id, record)}`,
   }));
 }
 
 function listCases() {
-  return Array.from(CASES, ([caseId, record]) => ({
-    caseId,
-    owner: record.owner,
-    product: record.product,
-    transferType: record.transferType,
-    cedingCarrier: record.cedingCarrier,
-    amount: record.amount,
-    state: record.state,
-    intake: record.intake,
-    pages: record.pages,
-  }));
+  return Array.from(CASES, ([caseId, record]) => ({ caseId, ...record }));
 }
 
 /**
- * Run the Decision Engine on one transfer case: classify the packet, route the
- * extraction step to a model, apply the rules and return evidence-linked
- * findings for the reviewer.
+ * Run the Decision Engine on one claim: classify the policy on file, route the
+ * extraction step to a model, apply the coverage checks and return
+ * evidence-linked findings with a draft reservation of rights for the reviewer.
  */
 async function runDecision(data) {
   const { caseId, record } = validateRequest(data);
@@ -120,23 +129,24 @@ async function runDecision(data) {
       const needsReview = findings.filter((f) => f.result === 'needs_review').length;
       incrementMetric('decision_engine.case.success', tags);
       recordTiming('decision_engine.case.latency', Date.now() - started, tags);
-      logger.info('Transfer case decision produced', { ...tags, decisionId, caseId, model: extraction.model });
+      logger.info('Coverage decision drafted', { ...tags, decisionId, caseId, model: extraction.model });
       return {
         success: true,
         decisionId,
         caseId,
-        recommendation: needsReview ? 'ROUTE_TO_REVIEWER' : 'IN_GOOD_ORDER',
+        recommendation: needsReview ? 'RESERVATION_RECOMMENDED' : 'NO_RESERVATION_NEEDED',
         confidence: needsReview ? 0.81 : 0.97,
         model: extraction.model,
         pages: extraction.pages,
         costUsd: extraction.costUsd,
         findings,
+        letter: draftLetter(record, findings),
         decidedAt: new Date().toISOString(),
       };
     } catch (error) {
       incrementMetric('decision_engine.case.failure', { ...tags, errorClass: error.name });
       recordTiming('decision_engine.case.latency', Date.now() - started, { ...tags, error: 'true' });
-      logger.error('Transfer case decision failed', {
+      logger.error('Coverage decision failed', {
         ...tags, decisionId, caseId, error: error.message, errorClass: error.name, stack: error.stack,
       });
       Sentry.captureException(error, { tags, extra: { decisionId, caseId, intake: record.intake, docClass } });

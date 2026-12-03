@@ -4,122 +4,102 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Mission Control | Brain Co.</title>
+  <title>Claims workspace | Brain Co.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --navy: #0f172a; --ink: #0f172a; --ink2: #334155; --muted: #64748b; --rule: #e2e8f0; --bg: #f8fafc; --card: #fff;
-      --green: #047857; --greenbg: #ecfdf5; --red: #b91c1c; --redbg: #fef2f2; --amber: #92400e; --amberbg: #fffbeb; --blue: #1d4ed8; --bluebg: #eff6ff;
-      --sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
+    :root { --stage: #74aae2; --card: #fbfaf5; --ink: #16181d; --mute: #5b6472; --line: #e3e1d8; --blue: #1f6fd1; --blue-d: #185bb0; --cite-bg: #fde6dc; --cite: #c2410c; --ok-bg: #dff3e4; --ok: #17723a; --err-bg: #fde4e4; --err: #b42318; }
     * { box-sizing: border-box; }
-    html { -webkit-font-smoothing: antialiased; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.45; }
-    h1, h2, h3, p { margin: 0; }
-    button { font: inherit; cursor: pointer; }
-    .hdr { background: var(--navy); color: #fff; }
-    .hdr-in { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 56px; }
-    .wordmark { font-size: 18px; font-weight: 700; letter-spacing: -.2px; }
-    .wordmark small { font-weight: 400; opacity: .7; margin-left: 10px; font-size: 14px; }
-    .nav { display: flex; gap: 22px; font-size: 13px; overflow-x: auto; }
-    .nav span { opacity: .7; padding: 18px 0; white-space: nowrap; border-bottom: 2px solid transparent; }
-    .nav span.on { opacity: 1; border-color: #fff; font-weight: 600; }
-    .hdr-r { margin-left: auto; font-size: 13px; opacity: .85; white-space: nowrap; }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
-    .crumbs { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .title { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
-    .title h1 { font-size: 24px; letter-spacing: -.3px; }
-    .title p { color: var(--muted); }
-    .btn { background: var(--navy); color: #fff; border: 1px solid var(--navy); border-radius: 8px; padding: 0 16px; min-height: 44px; font-weight: 600; }
+    html, body { margin: 0; }
+    body { font-family: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: var(--stage); font-size: 15px; line-height: 1.45; }
+    button { font: inherit; }
+    .top { background: #000; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 28px; height: 60px; }
+    .top b { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+    .top span { color: #b9bec7; font-size: 14px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .wrap > * { min-width: 0; }
+    h1 { grid-column: 1 / -1; margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; color: #0b1a2e; }
+    h1 small { display: block; font-size: 15px; font-weight: 400; letter-spacing: 0; color: #17355c; margin-top: 4px; }
+    .card { background: var(--card); border-radius: 8px; box-shadow: 0 1px 2px rgba(11, 26, 46, .12), 0 8px 24px rgba(11, 26, 46, .10); padding: 16px 18px; }
+    .card + .card { margin-top: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sub { color: var(--mute); font-size: 13px; }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 500; white-space: nowrap; background: #ecebe4; color: var(--mute); }
+    .badge--ok { background: var(--ok-bg); color: var(--ok); }
+    .badge--err { background: var(--err-bg); color: var(--err); }
+    .badge--run { background: #dce9fa; color: var(--blue-d); }
+    .cite { display: inline-block; background: var(--cite-bg); color: var(--cite); border-radius: 4px; padding: 1px 7px; font-size: 12px; font-weight: 500; }
+    .btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 500; cursor: pointer; }
+    .btn:hover { background: var(--blue-d); }
     .btn:disabled { opacity: .55; cursor: default; }
-    .btn--ghost { background: #fff; color: var(--ink); border-color: #cbd5e1; min-height: 36px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
-    .title .btn { margin-left: auto; }
-    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-    .kpi { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
-    .kpi b { display: block; font-size: 22px; letter-spacing: -.3px; margin-top: 2px; }
-    .kpi span { font-size: 12px; color: var(--muted); }
-    .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
-    .card h2 { font-size: 15px; padding: 14px 16px; border-bottom: 1px solid var(--rule); }
-    .tbl { width: 100%; border-collapse: collapse; }
-    .tbl th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--rule); font-weight: 600; }
-    .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
-    .tbl tr:last-child td { border-bottom: 0; }
-    .tbl tr.sel td { background: #f1f5f9; }
-    .tbl .r { text-align: right; }
-    .sub { color: var(--muted); font-size: 12px; }
-    .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; color: var(--ink2); white-space: nowrap; }
-    .pill--ok { background: var(--greenbg); color: var(--green); }
-    .pill--rev { background: var(--amberbg); color: var(--amber); }
-    .pill--err { background: var(--redbg); color: var(--red); }
-    .pill--run { background: var(--bluebg); color: var(--blue); }
-    .detail { padding: 16px; }
-    .detail .empty { color: var(--muted); padding: 24px 0; text-align: center; }
-    .detail h3 { font-size: 16px; margin-bottom: 2px; }
-    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 14px 0; font-size: 13px; }
-    .meta span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-    .finding { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--rule); font-size: 13px; }
-    .finding .pill { align-self: flex-start; }
-    .banner { border-radius: 8px; padding: 12px 14px; margin-top: 12px; font-size: 13px; }
-    .banner--err { background: var(--redbg); color: var(--red); border: 1px solid #fecaca; }
-    .banner--ok { background: var(--greenbg); color: var(--green); border: 1px solid #a7f3d0; }
-    .banner code { display: block; margin-top: 4px; font-size: 12px; color: inherit; opacity: .85; }
-    .ftr { max-width: 1280px; margin: 0 auto; padding: 8px 24px 32px; color: var(--muted); font-size: 12px; }
+    .btn--ghost { background: #ecebe4; color: var(--ink); }
+    .btn--ghost:hover { background: #e0dfd6; }
+    .claims { list-style: none; margin: 0; padding: 0; }
+    .claims li { border-top: 1px solid var(--line); }
+    .claims li:first-child { border-top: 0; }
+    .claims button { width: 100%; min-height: 56px; text-align: left; background: none; border: 0; padding: 9px 8px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: inherit; }
+    .claims button:hover, .claims button.sel { background: #efeee6; }
+    .claims strong { font-weight: 500; display: block; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .list-head h2 { margin: 0; }
+    .tally { display: flex; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
+    .tally b { color: var(--ink); font-weight: 600; }
+    .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; font-size: 14px; }
+    .meta span { display: block; color: var(--mute); font-size: 12px; }
+    .flags { list-style: none; margin: 0 0 12px; padding: 0; }
+    .flags li { padding: 4px 0 4px 18px; position: relative; }
+    .flags li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+    .ask { color: #a14b0b; font-weight: 500; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    .finding { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: flex-start; }
+    .finding:first-of-type { border-top: 0; }
+    .letter p { margin: 0 0 10px; }
+    .letter-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+    .err { background: var(--err-bg); color: var(--err); border-radius: 6px; padding: 12px 14px; }
+    .err code, .okline code { display: block; margin-top: 4px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: inherit; opacity: .85; }
+    .ftr { text-align: center; color: #17355c; font-size: 13px; padding: 0 24px 32px; }
     @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
-      .kpis { grid-template-columns: 1fr 1fr; }
-      .hide-sm { display: none; }
-      .hdr-r { display: none; }
-      .wrap { padding: 16px; }
-      .tbl td, .tbl th { padding: 10px 8px; }
+      .wrap { grid-template-columns: minmax(0, 1fr); padding: 20px 14px 40px; }
+      .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top { padding: 0 16px; }
+      .top span { display: none; }
+      h1 { font-size: 24px; }
     }
   </style>
 </head>
 <body>
-  <header class="hdr"><div class="hdr-in">
-    <div class="wordmark">Brain Co.<small>Mission Control</small></div>
-    <nav class="nav"><span>Overview</span><span class="on">Review queue</span><span>Quality</span><span>Cost</span><span>Model routing</span></nav>
-    <div class="hdr-r">Harborline Life &middot; Annuity Operations</div>
-  </div></header>
-
+  <header class="top"><b>BrainCo</b><span>Claims workspace &middot; Meridian Specialty</span></header>
   <main class="wrap">
-    <div class="crumbs">Workflows / New business transfers</div>
-    <div class="title">
-      <div>
-        <h1>New business transfers</h1>
-        <p>1035 exchanges, rollovers and trustee transfers waiting for a good-order decision.</p>
-      </div>
-      <button class="btn" id="run-all" type="button">Run all decisions</button>
-    </div>
+    <h1>Coverage decisions<small>Open professional-lines claims waiting for a coverage position before mediation.</small></h1>
 
-    <section class="kpis">
-      <div class="kpi"><span>Cases in queue</span><b id="kpi-queue">&ndash;</b></div>
-      <div class="kpi"><span>Decided this session</span><b id="kpi-decided">0</b></div>
-      <div class="kpi"><span>Failed decisions</span><b id="kpi-failed">0</b></div>
-      <div class="kpi"><span>Cost per decided case</span><b id="kpi-cost">&ndash;</b></div>
+    <section class="card">
+      <div class="list-head">
+        <h2>Open claims</h2>
+        <button class="btn btn--ghost" id="run-all" type="button">Draft all</button>
+      </div>
+      <ul class="claims" id="queue"><li class="sub">Loading claims&hellip;</li></ul>
+      <div class="tally"><span><b id="kpi-queue">&ndash;</b> open</span><span><b id="kpi-decided">0</b> drafted</span><span><b id="kpi-failed">0</b> failed</span></div>
     </section>
 
-    <div class="grid">
-      <section class="card">
-        <h2>Review queue</h2>
-        <table class="tbl">
-          <thead><tr><th>Case</th><th class="hide-sm">Transfer</th><th class="hide-sm">Received</th><th class="r hide-sm">Amount</th><th>Status</th><th></th></tr></thead>
-          <tbody id="queue"><tr><td colspan="6" class="sub">Loading queue&hellip;</td></tr></tbody>
-        </table>
-      </section>
-      <section class="card">
-        <h2>Decision</h2>
-        <div class="detail" id="detail"><div class="empty">Select a case and run a decision to see findings linked to evidence.</div></div>
-      </section>
-    </div>
+    <div id="detail"><section class="card sub">Select a claim to see its analysis.</section></div>
   </main>
-  <footer class="ftr">Decisions are produced by the Decision Engine and sampled for human review.</footer>
+  <footer class="ftr">Coverage positions are drafted by the Decision Engine and reviewed by a claims professional before they are sent.</footer>
 
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
   <script>
     (function () {
       var CASES_ENDPOINT = '/api/oncall/casedecisions/cases';
       var DECISION_ENDPOINT = '/api/563b53f4/decisions';
       var DEVIN_EMAIL = localStorage.getItem('devinEmail') || '';
-      var INTAKE = { esign: 'E-signature', portal_upload: 'Portal upload', fax: 'Fax', mail_scan: 'Mail scan' };
+      var INTAKE = { esign: 'E-signed PDF', portal_upload: 'Broker portal upload', fax: 'Fax', mail_scan: 'Mail scan' };
       var cases = [];
       var state = {};
       var selected = null;
@@ -131,55 +111,50 @@
         });
       }
       function money(v) { return '$' + Number(v).toLocaleString('en-US'); }
-      function statusPill(s) {
-        if (!s) return '<span class="pill">Waiting</span>';
-        if (s.running) return '<span class="pill pill--run">Deciding&hellip;</span>';
-        if (s.error) return '<span class="pill pill--err">Decision failed</span>';
-        return s.data.recommendation === 'IN_GOOD_ORDER'
-          ? '<span class="pill pill--ok">In good order</span>'
-          : '<span class="pill pill--rev">Needs reviewer</span>';
+      function badge(s) {
+        if (!s) return '<span class="badge">Needs decision</span>';
+        if (s.running) return '<span class="badge badge--run">Drafting&hellip;</span>';
+        if (s.error) return '<span class="badge badge--err">Draft failed</span>';
+        return '<span class="badge badge--ok">Draft ready</span>';
       }
       function renderQueue() {
         $('queue').innerHTML = cases.map(function (c) {
-          var s = state[c.caseId];
-          return '<tr class="' + (selected === c.caseId ? 'sel' : '') + '" data-case="' + esc(c.caseId) + '">'
-            + '<td><strong>' + esc(c.caseId) + '</strong><div class="sub">' + esc(c.owner) + ' &middot; ' + esc(c.product) + '</div></td>'
-            + '<td class="hide-sm">' + esc(c.transferType) + '<div class="sub">' + esc(c.cedingCarrier) + '</div></td>'
-            + '<td class="hide-sm">' + esc(INTAKE[c.intake] || c.intake) + '<div class="sub">' + esc(c.pages) + ' pages</div></td>'
-            + '<td class="r hide-sm">' + money(c.amount) + '</td>'
-            + '<td>' + statusPill(s) + '</td>'
-            + '<td class="r"><button class="btn btn--ghost" type="button" data-run="' + esc(c.caseId) + '"' + (s && s.running ? ' disabled' : '') + '>Run decision</button></td>'
-            + '</tr>';
+          return '<li><button type="button" data-case="' + esc(c.caseId) + '"' + (selected === c.caseId ? ' class="sel"' : '') + '>'
+            + '<span><strong>' + esc(c.matter) + '</strong><span class="sub">' + esc(c.caseId) + ' &middot; ' + esc(INTAKE[c.intake] || c.intake) + '</span></span>'
+            + badge(state[c.caseId]) + '</button></li>';
         }).join('');
-        var done = cases.filter(function (c) { return state[c.caseId] && state[c.caseId].data; });
-        var failed = cases.filter(function (c) { return state[c.caseId] && state[c.caseId].error; });
         $('kpi-queue').textContent = cases.length;
-        $('kpi-decided').textContent = done.length;
-        $('kpi-failed').textContent = failed.length;
-        $('kpi-cost').textContent = done.length
-          ? '$' + (done.reduce(function (sum, c) { return sum + state[c.caseId].data.costUsd; }, 0) / done.length).toFixed(3)
-          : '\u2013';
+        $('kpi-decided').textContent = cases.filter(function (c) { return state[c.caseId] && state[c.caseId].data; }).length;
+        $('kpi-failed').textContent = cases.filter(function (c) { return state[c.caseId] && state[c.caseId].error; }).length;
       }
       function renderDetail() {
         var c = cases.filter(function (x) { return x.caseId === selected; })[0];
         if (!c) return;
         var s = state[c.caseId];
-        var html = '<h3>' + esc(c.caseId) + ' &middot; ' + esc(c.owner) + '</h3><div class="sub">' + esc(c.product) + ' &middot; ' + esc(c.state) + '</div>'
-          + '<div class="meta"><div><span>Transfer</span>' + esc(c.transferType) + '</div><div><span>Ceding carrier</span>' + esc(c.cedingCarrier) + '</div>'
-          + '<div><span>Received by</span>' + esc(INTAKE[c.intake] || c.intake) + '</div><div><span>Packet</span>' + esc(c.pages) + ' pages</div></div>';
-        if (!s) html += '<div class="empty">No decision yet.</div>';
-        else if (s.running) html += '<div class="empty">Deciding&hellip;</div>';
-        else if (s.error) {
-          html += '<div class="banner banner--err" id="result" role="alert"><strong>Decision failed</strong> ' + esc(s.error.error || 'The Decision Engine could not produce a decision for this case.')
-            + '<code>HTTP ' + esc(s.status) + (s.error.requestId ? ' &middot; request ' + esc(s.error.requestId) : '') + '</code></div>';
-        } else {
+        var html = '<section class="card"><h2>Case summary &middot; ' + esc(c.matter) + '<span class="badge badge--ok">AI intake done</span></h2>'
+          + '<div class="sub">' + esc(c.caseId) + ' &middot; ' + esc(c.line) + '</div>'
+          + '<div class="meta"><div><span>Insured</span>' + esc(c.insured) + '</div><div><span>Demand</span>' + money(c.demand) + '</div>'
+          + '<div><span>Policy form</span>' + esc(c.policyForm) + ' &middot; ' + esc(c.pages) + ' pages</div><div><span>Policy received by</span>' + esc(INTAKE[c.intake] || c.intake) + '</div></div></section>';
+        html += '<section class="card"><h2>Claim analysis</h2><ul class="flags"><li>Damages breakdown updated</li><li>' + esc(c.issue) + ' flagged</li><li>Mediation allocation unresolved</li></ul>'
+          + '<div class="ask">This action needs your decision</div><div>Does the ' + esc(c.issue.toLowerCase()) + ' require a reservation of rights?</div>'
+          + '<div class="row"><button class="btn" type="button" id="submitBtn" data-run="' + esc(c.caseId) + '"' + (s && s.running ? ' disabled' : '') + '>'
+          + (s && s.running ? 'Drafting&hellip;' : 'Draft reservation') + '</button></div></section>';
+        if (s && s.error) {
+          html += '<section class="card"><div class="err" id="result" role="alert"><strong>Draft failed.</strong> ' + esc(s.error.error || 'The Decision Engine could not draft a coverage position for this claim.')
+            + '<code>HTTP ' + esc(s.status) + (s.error.requestId ? ' &middot; request ' + esc(s.error.requestId) : '') + '</code></div></section>';
+        } else if (s && s.data) {
           var d = s.data;
-          html += '<div class="banner banner--ok" id="result"><strong>' + (d.recommendation === 'IN_GOOD_ORDER' ? 'In good order' : 'Route to reviewer') + '</strong> &middot; confidence ' + Math.round(d.confidence * 100) + '%'
-            + '<code>' + esc(d.model) + ' &middot; ' + esc(d.pages) + ' pages &middot; $' + d.costUsd.toFixed(4) + '</code></div>';
-          html += d.findings.map(function (f) {
-            return '<div class="finding"><span class="pill ' + (f.result === 'pass' ? 'pill--ok' : 'pill--rev') + '">' + (f.result === 'pass' ? 'Pass' : 'Review') + '</span>'
-              + '<div>' + esc(f.finding) + '<div class="sub">' + esc(f.ruleId) + ' &middot; ' + esc(f.evidence) + '</div></div></div>';
-          }).join('');
+          html += '<section class="card okline" id="result"><h2>Suggested from the evidence<span class="badge badge--ok">' + Math.round(d.confidence * 100) + '% confidence</span></h2>'
+            + '<div>' + (d.recommendation === 'RESERVATION_RECOMMENDED' ? 'Reservation recommended.' : 'No reservation needed on the current record.') + '</div>'
+            + '<code>' + esc(d.model) + ' &middot; ' + esc(d.pages) + ' pages &middot; $' + d.costUsd.toFixed(4) + '</code>'
+            + d.findings.map(function (f) {
+              return '<div class="finding"><span class="badge ' + (f.result === 'pass' ? 'badge--ok' : 'badge--err') + '">' + (f.result === 'pass' ? 'Met' : 'Review') + '</span>'
+                + '<div>' + esc(f.finding) + '<div class="sub">' + esc(f.ruleId) + ' &middot; <span class="cite">' + esc(f.evidence) + '</span></div></div></div>';
+            }).join('') + '</section>';
+          html += '<section class="card letter"><h2>' + esc(d.letter.title) + '<span class="badge">' + esc(d.letter.status) + '</span></h2>'
+            + d.letter.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('')
+            + '<div class="letter-foot"><span class="sub">Cites ' + d.letter.cites.map(function (ct) { return '<span class="cite">' + esc(ct.form) + ' &middot; p. ' + esc(ct.page) + '</span>'; }).join(' ') + '</span>'
+            + '<button class="btn" type="button" data-save>Save draft</button></div></section>';
         }
         $('detail').innerHTML = html;
       }
@@ -204,10 +179,14 @@
       }
 
       $('queue').addEventListener('click', function (e) {
-        var run = e.target.closest('[data-run]');
-        if (run) { runDecision(run.getAttribute('data-run')); return; }
         var row = e.target.closest('[data-case]');
         if (row) { selected = row.getAttribute('data-case'); render(); }
+      });
+      $('detail').addEventListener('click', function (e) {
+        var run = e.target.closest('[data-run]');
+        if (run) { runDecision(run.getAttribute('data-run')); return; }
+        var save = e.target.closest('[data-save]');
+        if (save) { save.textContent = 'Draft saved'; save.disabled = true; }
       });
       $('run-all').addEventListener('click', function () {
         var btn = $('run-all');
@@ -219,11 +198,13 @@
 
       fetch(CASES_ENDPOINT).then(function (r) { return r.json(); }).then(function (d) {
         cases = d.cases || [];
+        if (cases.length) selected = cases[0].caseId;
         render();
       }).catch(function () {
-        $('queue').innerHTML = '<tr><td colspan="6" class="sub">The review queue could not be loaded.</td></tr>';
+        $('queue').innerHTML = '<li class="sub">The open claims could not be loaded.</li>';
       });
     })();
   </script>
+  <script src="/session-cap-banner.js"></script>
 </body>
 </html>

@@ -135,11 +135,11 @@ router.post('/api/oncall/casedecisions/decisions', async (req, res) => {
     res.json(await runCaseDecision(req.body || {}));
   } catch (error) {
     const invalid = error.code === 'INVALID_DECISION_REQUEST';
-    if (!invalid) logger.error('Transfer case decision failed', { error: error.message, errorClass: error.name });
+    if (!invalid) logger.error('Coverage decision failed', { error: error.message, errorClass: error.name });
     res.status(invalid ? 400 : 500).json({
       success: false,
       code: error.code || 'DECISION_FAILED',
-      error: invalid ? error.message : 'The Decision Engine could not produce a decision for this case.',
+      error: invalid ? error.message : 'The Decision Engine could not draft a coverage position for this claim.',
       errorClass: error.name,
       requestId: req.requestId,
     });

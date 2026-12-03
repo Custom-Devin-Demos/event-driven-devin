@@ -62,13 +62,13 @@ beforeEach(() => {
   resetSkinAlertMemory();
 });
 
-describe('Brain Co. Mission Control on-call skin', () => {
+describe('claims workspace on-call skin 563b53f4', () => {
   test('serves the shimmed page on the skin and anonymous URLs', async () => {
     for (const url of [`/oncall/c/${SLUG}`, `/${SLUG}`]) {
       const response = await fetch(baseUrl + url);
       expect(response.status).toBe(200);
       const html = await response.text();
-      expect(html).toContain('<title>Mission Control | Brain Co.</title>');
+      expect(html).toContain('<title>Claims workspace | Brain Co.</title>');
       expect(html).toContain('NOT ACTUALLY A BRAIN CO. SITE');
       expect(html).toContain('const oncallApiPath = "/api/oncall/casedecisions/decisions"');
       expect(html).toContain('const alertOnStatus = [500]');
@@ -83,30 +83,32 @@ describe('Brain Co. Mission Control on-call skin', () => {
   test('keeps the page free of mockup furniture, logos and real customer names', () => {
     const html = fs.readFileSync(PAGE, 'utf8');
     expect(html).toContain("var DECISION_ENDPOINT = '/api/563b53f4/decisions'");
-    expect(html).not.toMatch(/<svg|<img|Cognition|demo replica|planted|cognition\.ai|Knighthead|Tishman/i);
+    expect(html).not.toMatch(/<svg|<img|Cognition|demo replica|planted|cognition\.ai|Knighthead|Tishman|Ardent|Ellis/i);
   });
 
-  test('lists the eight-case review queue', async () => {
+  test('lists the eight open claims', async () => {
     const response = await fetch(`${baseUrl}/api/oncall/casedecisions/cases`);
     const { cases } = await response.json();
     expect(cases).toHaveLength(8);
-    expect(cases[0]).toEqual(expect.objectContaining({ caseId: 'NB-240817', intake: 'esign' }));
+    expect(cases[0]).toEqual(expect.objectContaining({ caseId: 'CLM-26-7103', intake: 'esign', policyForm: 'CRV-EPL-001' }));
   });
 
-  test('digitally received cases decide with evidence-linked findings', async () => {
-    for (const caseId of ['NB-240817', 'NB-240826', 'NB-240835', 'NB-240844']) {
+  test('claims with a digitally received policy draft with evidence-linked findings and a letter', async () => {
+    for (const caseId of ['CLM-26-7103', 'CLM-26-7118', 'CLM-26-7129', 'CLM-26-7141']) {
       const response = await decide(caseId);
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data).toMatchObject({ success: true, caseId, model: 'extract-small-v4' });
       expect(data.findings).toHaveLength(4);
-      expect(data.findings[0]).toEqual(expect.objectContaining({ ruleId: 'NIGO-01', evidence: expect.stringMatching(/^Transfer packet p\.\d+$/) }));
+      expect(data.findings[0]).toEqual(expect.objectContaining({ ruleId: 'COV-01', evidence: expect.stringMatching(/^[A-Z]+-[A-Z]+-\d+ p\.\d+$/) }));
+      expect(data.letter).toMatchObject({ status: 'Draft', title: expect.stringContaining('Reservation of Rights') });
+      expect(data.letter.cites[0]).toEqual(expect.objectContaining({ form: expect.any(String), page: expect.any(Number) }));
     }
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 
-  test('faxed and mail-scanned cases fail with a 500 and never leak internals', async () => {
-    for (const caseId of ['NB-240822', 'NB-240831', 'NB-240840', 'NB-240849']) {
+  test('claims with a faxed or mail-scanned policy fail with a 500 and never leak internals', async () => {
+    for (const caseId of ['CLM-26-7111', 'CLM-26-7124', 'CLM-26-7136', 'CLM-26-7147']) {
       const response = await decide(caseId);
       expect(response.status).toBe(500);
       const text = await response.text();
@@ -117,8 +119,8 @@ describe('Brain Co. Mission Control on-call skin', () => {
     expect(incrementMetric).toHaveBeenCalledWith('decision_engine.case.failure', expect.objectContaining({ service: 'decision-engine-api' }));
   });
 
-  test('unknown cases are rejected as a 400, not a failure', async () => {
-    const response = await decide('NB-000000');
+  test('unknown claims are rejected as a 400, not a failure', async () => {
+    const response = await decide('CLM-00-0000');
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ code: 'INVALID_DECISION_REQUEST' });
     expect(Sentry.captureException).not.toHaveBeenCalled();
