@@ -154,7 +154,7 @@
           if (d.letter) html += '<section class="card letter"><h2>' + esc(d.letter.title) + '<span class="badge">' + esc(d.letter.status) + '</span></h2>'
             + d.letter.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('')
             + '<div class="letter-foot"><span class="sub">Cites ' + d.letter.cites.map(function (ct) { return '<span class="cite">' + esc(ct.form) + ' &middot; p. ' + esc(ct.page) + '</span>'; }).join(' ') + '</span>'
-            + '<button class="btn" type="button" data-save>Save draft</button></div></section>';
+            + '<button class="btn" type="button" data-copy>Copy letter</button></div></section>';
         }
         $('detail').innerHTML = html;
       }
@@ -185,8 +185,11 @@
       $('detail').addEventListener('click', function (e) {
         var run = e.target.closest('[data-run]');
         if (run) { runDecision(run.getAttribute('data-run')); return; }
-        var save = e.target.closest('[data-save]');
-        if (save) { save.textContent = 'Draft saved'; save.disabled = true; }
+        var copy = e.target.closest('[data-copy]');
+        if (copy && navigator.clipboard) {
+          var letter = state[selected].data.letter;
+          navigator.clipboard.writeText(letter.title + '\n\n' + letter.body.join('\n\n')).then(function () { copy.textContent = 'Copied'; });
+        }
       });
       $('run-all').addEventListener('click', function () {
         var btn = $('run-all');
