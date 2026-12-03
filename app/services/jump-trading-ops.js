@@ -322,7 +322,7 @@ function onCapture(ev) {
 
 async function ingest(ev) {
   if (!ev || typeof ev !== 'object') throw Object.assign(new Error('expected a JSON object'), { status: 400 });
-  if (replay && ['deploy', 'snapshot', 'final'].includes(ev.type)) stopReplay();
+  if (replay && ['deploy', 'snapshot', 'final'].includes(ev.type)) { stopReplay(); saveStage(false); }
   if (ev.type === 'deploy') onDeploy(ev);
   else if (ev.type === 'snapshot' || ev.type === 'final') onSnapshot(ev);
   else if (ev.type === 'capture') onCapture(ev);
@@ -654,6 +654,22 @@ async function getState() {
 // tries to enable the AMD market maker is blocked that raises its own alert. A real deploy (e.g. Deploy main after the fix) takes over.
 
 const REPLAY_FILE = path.join(__dirname, '..', 'fixtures', 'jump-trading-ops', 'v1.8.4-session.json');
+// A Stage survives site restarts (other demos' deploys restart the host): the
+// marker lives on the host's data volume and boot re-stages from it.
+const STAGE_FILE = process.env.JUMP_OPS_STAGE_FILE || path.join(__dirname, '..', '..', 'data', 'jump-trading-ops', 'stage.json');
+
+function saveStage(staged) {
+  try {
+    if (staged) {
+      fs.mkdirSync(path.dirname(STAGE_FILE), { recursive: true });
+      fs.writeFileSync(STAGE_FILE, JSON.stringify({ stagedAt: new Date().toISOString() }));
+    } else if (fs.existsSync(STAGE_FILE)) {
+      fs.unlinkSync(STAGE_FILE);
+    }
+  } catch (err) {
+    logger.warn('Jump trading ops: stage marker not saved', { error: err.message });
+  }
+}
 const BREAK_LEAD = 4; // snapshots of healthy stream shown between the break starting and AMD's book freezing
 let replay = null;
 
@@ -740,6 +756,7 @@ async function resetDemo({ showcase = false } = {}) {
   if (!startReplay()) { reset(); return { ok: true, replay: false, replant, showcase }; }
   state.showcase = Boolean(showcase);
   breakReplay();
+  saveStage(state.showcase);
   return { ok: true, replay: true, replant, showcase: state.showcase };
 }
 
@@ -763,7 +780,10 @@ function replayStatus() {
   return replay ? { phase: replay.phase } : null;
 }
 
-if (process.env.NODE_ENV !== 'test' && process.env.JUMP_OPS_REPLAY !== 'off') startReplay();
+if (process.env.NODE_ENV !== 'test' && process.env.JUMP_OPS_REPLAY !== 'off') {
+  if (fs.existsSync(STAGE_FILE)) resetDemo({ showcase: true });
+  else startReplay();
+}
 
 module.exports = {
   buildAlertCard, CONFIG, reset, resetDemo, startReplay, stopReplay, breakReplay, replayStatus, setStrategy, ingest, authorizeIngest, verifyOidcToken, dispatchDeploy, getState, buildPage };
