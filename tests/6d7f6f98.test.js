@@ -235,6 +235,9 @@ test('only an authorized reset re-arms Teams delivery; the Experience Alert show
   expect(teamsCardText(adaptiveCard)).toContain('quantum-metric-friction-triage');
   expect(teamsCardText(adaptiveCard)).toContain('QM MCP only');
   expect(teamsCardText(adaptiveCard)).not.toMatch(/sentry/i);
+  expect(adaptiveCard.body.at(-1).text).toContain('$48,200 at risk · 326 affected sessions (est.)');
+  expect(adaptiveCard.body.at(-1).text).toContain(alert.qmAlert.dashboardUrl);
+  expect(adaptiveCard.body.at(-1).text).not.toMatch(/[\r\n]/);
   expect(await (await fetch(base + '/qm?session_id=' + encodeURIComponent(alertSession))).json())
     .toMatchObject({ sessionId: alertSession, requestId: alertSession.slice(3) });
   const liveSession = liveDetails.sessionIds[0];

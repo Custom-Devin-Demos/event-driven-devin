@@ -44,6 +44,7 @@ function qmLinks(sessionId) {
 async function dispatchReport(error, context, presenter, sessionId) {
   const { dashboardUrl, replayUrl, mcpUrl } = qmLinks(sessionId);
   const { revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen } = getFrictionDetails(CHECKOUT_ID);
+  const impact = `$${revenueAtRiskUSD.toLocaleString('en-US')} at risk · ${affectedSessions.toLocaleString('en-US')} affected sessions (est.)`;
 
   Sentry.captureException(error, { tags: { service: SERVICE, alert_path: 'instant', route: ROUTE }, extra: context });
   logger.info('Posting alert and triggering Devin', { service: SERVICE, requestId: context.requestId, frictionId: CHECKOUT_ID });
@@ -52,7 +53,7 @@ async function dispatchReport(error, context, presenter, sessionId) {
     qmAlert: {
       id: CHECKOUT_ID, headline: CHECKOUT_TITLE, domain: DOMAIN, dashboardUrl,
       replayUrl, sessionId, revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen,
-      responderText: `Devin On-call: use ${QM_SKILL} in COG-GTM/event-driven-devin. QM MCP only: get_friction_details ${CHECKOUT_ID}, get_session_replay ${sessionId}. Reply here with root cause and a Playwright fix PR; no merge or deploy.`,
+      responderText: `${CHECKOUT_ID} · ${impact}${dashboardUrl ? ` · ${dashboardUrl}` : ''} · Devin On-call: use ${QM_SKILL} in COG-GTM/event-driven-devin. QM MCP only: get_friction_details ${CHECKOUT_ID}, get_session_replay ${sessionId}. Reply here with root cause and a Playwright fix PR; no merge or deploy.`,
     },
     customer: '6d7f6f98',
     ...presenter,
