@@ -258,3 +258,24 @@ test('only an authorized reset re-arms Teams delivery; the Experience Alert show
     .toContain(`this alert's session_id: qm-${nextRun.headers.get('x-request-id')}.`);
   expect(await tool('get_session_replay', { session_id: alertSession })).toMatchObject({ sessionId: alertSession });
 });
+
+test('an invalid demo base URL omits links without leaving live Reset locked', async () => {
+  const previousBase = process.env.ONCALL_DEMO_BASE_URL;
+  process.env.ONCALL_DEMO_BASE_URL = 'not a valid URL';
+  try {
+    const headers = { 'x-session-secret': secret };
+    const response = await post('/checkout', { priceList: 'dealer', reports: 'on' }, headers);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ code: 'CHECKOUT_PRICING_FAILED' });
+    const alert = createSessionAndAlert.mock.calls[0][0];
+    const { buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
+    expect(buildTeamsAlertCardForAlert(alert).body.some(block => block.type === 'ActionSet')).toBe(false);
+    expect(require('../app/telemetry/logger').warn).toHaveBeenCalledWith(
+      'Invalid demo base URL; omitting checkout alert links', { service: '6d7f6f98-api' },
+    );
+    expect((await post('/checkout/reset', { reports: 'on' }, headers)).status).toBe(200);
+  } finally {
+    if (previousBase === undefined) delete process.env.ONCALL_DEMO_BASE_URL;
+    else process.env.ONCALL_DEMO_BASE_URL = previousBase;
+  }
+});

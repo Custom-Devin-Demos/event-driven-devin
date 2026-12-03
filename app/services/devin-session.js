@@ -251,7 +251,7 @@ function buildPrompt(alertData) {
       cw.logGroup ? `*Log group:* \`${cw.logGroup}\`` : null,
     );
   }
-  if (alertData.qmAlert) {
+  if (alertData.qmAlert?.dashboardUrl) {
     lines.push(`*Friction dashboard:* ${alertData.qmAlert.dashboardUrl}`);
   }
   if (alertData.quantumMetric) {

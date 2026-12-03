@@ -27,24 +27,31 @@ function priceCheckout(quote) {
   return quote.lines.reduce((total, { quantity, unit }) => total + quantity * unit.cents, 0);
 }
 
-function reportFailure(error, context, presenter, sessionId) {
-  if (alertAttempted || dispatching) return;
-  alertAttempted = true;
-  dispatching = true;
-  const base = DEMO_BASE_URL();
-  const dashboard = new URL(`${base}/6d7f6f98/qm#${CHECKOUT_ID}`);
-  const dashboardUrl = dashboard.href;
-  dashboard.searchParams.set('session_id', sessionId);
+function qmLinks(sessionId) {
+  try {
+    const base = DEMO_BASE_URL();
+    const dashboard = new URL(`${base}/6d7f6f98/qm#${CHECKOUT_ID}`);
+    if (!['http:', 'https:'].includes(dashboard.protocol)) throw new Error('Expected an HTTP(S) URL');
+    const dashboardUrl = dashboard.href;
+    dashboard.searchParams.set('session_id', sessionId);
+    return { dashboardUrl, replayUrl: dashboard.href, mcpUrl: `${base}${ROUTE.replace('/checkout', '/qm/mcp')}` };
+  } catch {
+    logger.warn('Invalid demo base URL; omitting checkout alert links', { service: SERVICE });
+    return {};
+  }
+}
+
+async function dispatchReport(error, context, presenter, sessionId) {
+  const { dashboardUrl, replayUrl, mcpUrl } = qmLinks(sessionId);
   const { revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen } = getFrictionDetails(CHECKOUT_ID);
-  const mcpUrl = `${base}${ROUTE.replace('/checkout', '/qm/mcp')}`;
 
   Sentry.captureException(error, { tags: { service: SERVICE, alert_path: 'instant', route: ROUTE }, extra: context });
   logger.info('Posting alert and triggering Devin', { service: SERVICE, requestId: context.requestId, frictionId: CHECKOUT_ID });
-  runWithAlertDestination('teams', () => createSessionAndAlert({
+  return runWithAlertDestination('teams', () => createSessionAndAlert({
     issueTitle: `${CHECKOUT_ID} — ${CHECKOUT_TITLE}`,
     qmAlert: {
       id: CHECKOUT_ID, headline: CHECKOUT_TITLE, domain: DOMAIN, dashboardUrl,
-      replayUrl: dashboard.href, sessionId, revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen,
+      replayUrl, sessionId, revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen,
       responderText: `Devin On-call: use ${QM_SKILL} in COG-GTM/event-driven-devin. QM MCP only: get_friction_details ${CHECKOUT_ID}, get_session_replay ${sessionId}. Reply here with root cause and a Playwright fix PR; no merge or deploy.`,
     },
     customer: '6d7f6f98',
@@ -54,8 +61,16 @@ function reportFailure(error, context, presenter, sessionId) {
     skipVulnerablePr: true,
     omitPlaybookMacro: true,
     omitDatadogLink: true,
-    promptAppendix: `Use the ${QM_SKILL} skill and the registered synthetic QM MCP server (${mcpUrl}). Use QM as the only experience connector. Call get_friction_ranking; then get_friction_details with friction_id ${CHECKOUT_ID}; then get_session_replay with this alert's session_id: ${sessionId}. Match the replay's request ID to ${SERVICE} logs and inspect the pricing and checkout code in COG-GTM/event-driven-devin. Report impact and root cause in this alert's thread. Open a reviewable fix PR with a Playwright regression for the dealer checkout journey in e2e/6d7f6f98-checkout.spec.js; also verify retail pricing. Reproduce without reports=on. No merge or deploy.`,
-  })).catch(err => logger.error('Checkout alert dispatch failed', { service: SERVICE, error: err.message }))
+    promptAppendix: `Use the ${QM_SKILL} skill and the registered synthetic QM MCP server${mcpUrl ? ` (${mcpUrl})` : ''}. Use QM as the only experience connector. Call get_friction_ranking; then get_friction_details with friction_id ${CHECKOUT_ID}; then get_session_replay with this alert's session_id: ${sessionId}. Match the replay's request ID to ${SERVICE} logs and inspect the pricing and checkout code in COG-GTM/event-driven-devin. Report impact and root cause in this alert's thread. Open a reviewable fix PR with a Playwright regression for the dealer checkout journey in e2e/6d7f6f98-checkout.spec.js; also verify retail pricing. Reproduce without reports=on. No merge or deploy.`,
+  }));
+}
+
+function reportFailure(error, context, presenter, sessionId) {
+  if (alertAttempted || dispatching) return;
+  alertAttempted = true;
+  dispatching = true;
+  dispatchReport(error, context, presenter, sessionId)
+    .catch(err => logger.error('Checkout alert dispatch failed', { service: SERVICE, error: err.message }))
     .finally(() => { dispatching = false; });
 }
 

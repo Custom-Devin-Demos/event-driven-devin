@@ -142,14 +142,14 @@ function buildTeamsQuantumMetricCard(qm) {
           ['On-call owner', 'Devin On-call'],
         ].map(([title, value]) => ({ title, value })),
       },
-      {
+      ...(qm.dashboardUrl && qm.replayUrl ? [{
         type: 'ActionSet',
         spacing: 'Medium',
         actions: [
           { type: 'Action.OpenUrl', title: 'View friction dashboard', url: qm.dashboardUrl },
           { type: 'Action.OpenUrl', title: 'Watch session replay', url: qm.replayUrl },
         ],
-      },
+      }] : []),
       {
         type: 'TextBlock', size: 'Small', isSubtle: true, wrap: true, spacing: 'Medium',
         text: qm.responderText,
