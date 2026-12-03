@@ -11575,6 +11575,40 @@ const ONCALL_SKINS = {
     page: { file: '6673f04a.html', title: 'Rewards Account & Discount Offers \u2013 Zaxbys' },
     disclaimer: 'NOT ACTUALLY A ZAXBYS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Zaxbys product.',
   },
+  'cc62140c': {
+    slug: 'cc62140c',
+    company: 'J&J MedTech',
+    brandMark: 'J',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack-routed: the #oncall-alerts responder triages the card, so no
+    // devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // Only stock orders degrade; standing order releases (premium) are the
+    // healthy path and post nothing.
+    triggerWhen: { accountTier: 'standard' },
+    page: { file: 'cc62140c.html', title: 'Submit Order | J&J MedTech Ordering' },
+    alertCard: {
+      title: 'p95 latency \u2014 Submit Order (stock orders)',
+      service: 'order-submission-api',
+      release: 'medtech-ordering@2026.12.1',
+      team: 'customer-ordering-oncall',
+      metricValue: '9.4s',
+      threshold: '> 2s',
+      baseline: '~350ms (7-day p95, before medtech-ordering@2026.12.1)',
+      symptom: 'Submit Order hangs ~9s before the order confirmation is returned for stock orders. Error rate is normal \u2014 orders are placed. Standing order releases are unaffected.',
+      impact: 'Hospital buyers placing surgical supplies orders wait ~9 seconds on Submit Order; some select it again and contact customer service about duplicate purchase orders.',
+    },
+    theme: {
+      '--accent': '#EB1700',
+      '--ink': '#000000',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#312C2A',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'J&J MedTech Support',
+    disclaimer: 'NOT ACTUALLY A J&J MEDTECH SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real J&J MedTech product.',
+  },
   '60d908d3': {
     slug: '60d908d3',
     company: 'Bitdefender',
