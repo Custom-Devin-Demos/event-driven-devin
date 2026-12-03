@@ -6,7 +6,7 @@ const { createSessionAndAlert } = require('../devin-session');
 const { DEMO_BASE_URL } = require('../oncall');
 const { runWithAlertDestination } = require('../alert-destination');
 const { PARTS, quoteCart } = require('./6d7f6f98-pricing');
-const { CHECKOUT_ID, CHECKOUT_TITLE, DOMAIN, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionDetails } = require('./6d7f6f98-qm');
+const { CHECKOUT_ID, CHECKOUT_TITLE, DOMAIN, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionDetails, getLiveCheckoutFirstSeen } = require('./6d7f6f98-qm');
 
 const SERVICE = '6d7f6f98-api';
 const QM_SKILL = 'quantum-metric-friction-triage';
@@ -43,7 +43,8 @@ function qmLinks(sessionId) {
 
 async function dispatchReport(error, context, presenter, sessionId) {
   const { dashboardUrl, replayUrl, mcpUrl } = qmLinks(sessionId);
-  const { revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen } = getFrictionDetails(CHECKOUT_ID);
+  const { revenueAtRiskUSD, affectedSessions, conversionDropPoints, status } = getFrictionDetails(CHECKOUT_ID);
+  const firstSeen = getLiveCheckoutFirstSeen();
   const impact = `$${revenueAtRiskUSD.toLocaleString('en-US')} at risk · ${affectedSessions.toLocaleString('en-US')} affected sessions (est.)`;
 
   Sentry.captureException(error, { tags: { service: SERVICE, alert_path: 'instant', route: ROUTE }, extra: context });

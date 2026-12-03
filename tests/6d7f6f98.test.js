@@ -170,6 +170,9 @@ test('the retail control succeeds and synthetic or unauthorized runs do not disp
 test('only an authorized reset re-arms Teams delivery; the Experience Alert shows impact and links to its replay', async () => {
   process.env.DOMAIN_NAME = 'demo.example.test';
   delete process.env.ONCALL_DEMO_BASE_URL;
+  const { recordCheckoutFailure } = require('../app/services/verticals/6d7f6f98-qm');
+  const rehearsalAt = '2026-01-01T00:00:00.000Z';
+  recordCheckoutFailure({ requestId: 'earlier-rehearsal', message: 'Rehearsal error', at: rehearsalAt, reports: false });
   const headers = { 'x-session-secret': secret };
   const fire = () => post('/checkout', { priceList: 'dealer', reports: 'on' }, headers);
   const responses = await Promise.all([fire(), fire()]);
@@ -210,8 +213,10 @@ test('only an authorized reset re-arms Teams delivery; the Experience Alert show
     affectedSessions: liveDetails.affectedSessions,
     conversionDropPoints: liveDetails.conversionDropPoints,
     status: liveDetails.status,
-    firstSeen: liveDetails.firstSeen,
   });
+  const triggeringReplay = await tool('get_session_replay', { session_id: alertSession });
+  expect(alert.qmAlert.firstSeen).toBe(triggeringReplay.events.find(event => event.type === 'click').at);
+  expect(liveDetails.firstSeen).toBe(rehearsalAt);
   const facts = Object.fromEntries(adaptiveCard.body.find(block => block.type === 'FactSet').facts.map(({ title, value }) => [title, value]));
   expect(facts).toMatchObject({
     'Friction ID': 'QM-4821',
