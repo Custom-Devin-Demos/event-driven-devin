@@ -11575,6 +11575,40 @@ const ONCALL_SKINS = {
     page: { file: '6673f04a.html', title: 'Rewards Account & Discount Offers \u2013 Zaxbys' },
     disclaimer: 'NOT ACTUALLY A ZAXBYS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Zaxbys product.',
   },
+  '60d908d3': {
+    slug: '60d908d3',
+    company: 'Bitdefender',
+    brandMark: 'B',
+    vertical: 'hightech',
+    oncallOnly: true,
+    failAfterHang: true,
+    alertDestination: 'slack',
+    devinSession: {
+      auto: true,
+      onCallIsTriggerer: true,
+    },
+    page: {
+      file: '60d908d3.html',
+      title: 'Turn On Security | Bitdefender Central',
+    },
+    theme: {
+      '--accent': '#006EFF',
+      '--ink': '#111827',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#0A1628',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Bitdefender Support Center',
+    alertCard: {
+      title: '5xx rate \u2014 Central: turn on device security',
+      service: 'licensing-api',
+      team: 'protection-activation-oncall',
+      release: 'entitlement-gateway@2026.12.1',
+      symptom: 'Turning on device security hangs ~6s and then fails with 504 Gateway Timeout. Latency on the activation path is elevated.',
+      impact: 'Customers trying to turn on protection across their devices see a spinner for ~6 seconds before activation fails; devices remain unprotected.',
+    },
+    disclaimer: 'NOT ACTUALLY A BITDEFENDER SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Bitdefender product.',
+  },
 };
 
 function getOncallSkin(slug) {
