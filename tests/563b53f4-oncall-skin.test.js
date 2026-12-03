@@ -101,8 +101,12 @@ describe('claims workspace on-call skin 563b53f4', () => {
       expect(data).toMatchObject({ success: true, caseId, model: 'extract-small-v4' });
       expect(data.findings).toHaveLength(4);
       expect(data.findings[0]).toEqual(expect.objectContaining({ ruleId: 'COV-01', evidence: expect.stringMatching(/^[A-Z]+-[A-Z]+-\d+ p\.\d+$/) }));
-      expect(data.letter).toMatchObject({ status: 'Draft', title: expect.stringContaining('Reservation of Rights') });
-      expect(data.letter.cites[0]).toEqual(expect.objectContaining({ form: expect.any(String), page: expect.any(Number) }));
+      if (data.recommendation === 'RESERVATION_RECOMMENDED') {
+        expect(data.letter).toMatchObject({ status: 'Draft', title: expect.stringContaining('Reservation of Rights') });
+        expect(data.letter.cites[0]).toEqual(expect.objectContaining({ form: expect.any(String), page: expect.any(Number) }));
+      } else {
+        expect(data.letter).toBeNull();
+      }
     }
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });

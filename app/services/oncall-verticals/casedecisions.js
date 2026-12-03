@@ -84,8 +84,8 @@ function citedPage(ruleId, record) {
 }
 
 function draftLetter(record, findings) {
-  const open = findings.filter((f) => f.result === 'needs_review');
-  const cited = open[0] || findings[0];
+  const cited = findings.find((f) => f.result === 'needs_review');
+  if (!cited) return null;
   return {
     title: `Reservation of Rights \u00b7 ${record.matter}`,
     status: 'Draft',
