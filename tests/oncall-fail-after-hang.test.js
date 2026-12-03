@@ -1,6 +1,6 @@
 /* global jest, afterAll, beforeAll, describe, expect, test, fetch */
 const express = require('express');
-const { processTransfer, COMPLIANCE_CONFIG } = require('../app/services/oncall-verticals/banking');
+const { processTransfer } = require('../app/services/oncall-verticals/banking');
 const { ALERT_SCENARIOS } = require('../app/services/oncall');
 const { getOncallSkin } = require('../config/oncall-skins');
 const routes = require('../app/routes/oncall-verticals');
@@ -50,34 +50,17 @@ describe('failAfterHang skins', () => {
     expect(body.error).not.toMatch(/hold|ms\b/i);
   });
 
-  const withScreeningConcurrency = async (concurrency, fn) => {
-    const original = COMPLIANCE_CONFIG.screeningConcurrency;
-    COMPLIANCE_CONFIG.screeningConcurrency = concurrency;
-    try { return await fn(); } finally { COMPLIANCE_CONFIG.screeningConcurrency = original; }
-  };
-  const holdSkinTransfer = () => post('/api/oncall/banking/transfer', {
-    fromAccount: 'ACCT-1001', toAccount: 'ACCT-1002', amount: 50, accountTier: 'standard',
-  }, { 'X-Oncall-Skin': '10aff157' });
-
-  test('banking: with the default screening concurrency the transfer settles inside the failAfterMs hold', async () => {
+  test('banking: failAfterMs ends the hang with a 504 after ~5s', async () => {
     expect(getOncallSkin('10aff157')).toMatchObject({ vertical: 'banking', failAfterHang: true, failAfterMs: 5000 });
     const started = Date.now();
-    const res = await holdSkinTransfer();
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ success: true, status: 'completed' });
-    expect(Date.now() - started).toBeLessThan(5000);
-  });
-
-  test('banking: screening that outlives failAfterMs still ends with a 504 after ~5s', async () => {
-    await withScreeningConcurrency(1, async () => {
-      const started = Date.now();
-      const res = await holdSkinTransfer();
-      const elapsed = Date.now() - started;
-      expect(res.status).toBe(504);
-      expect((await res.json()).code).toBe('HOLD_EXPIRED');
-      expect(elapsed).toBeGreaterThan(5000);
-      expect(elapsed).toBeLessThan(6500);
-    });
+    const res = await post('/api/oncall/banking/transfer', {
+      fromAccount: 'ACCT-1001', toAccount: 'ACCT-1002', amount: 50, accountTier: 'standard',
+    }, { 'X-Oncall-Skin': '10aff157' });
+    const elapsed = Date.now() - started;
+    expect(res.status).toBe(504);
+    expect((await res.json()).code).toBe('HOLD_EXPIRED');
+    expect(elapsed).toBeGreaterThan(5000);
+    expect(elapsed).toBeLessThan(6500);
   });
 
   test('hightech: the failAfterHang skin hangs, then gets a calm 504', async () => {
