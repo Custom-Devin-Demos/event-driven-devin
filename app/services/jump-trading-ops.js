@@ -445,7 +445,7 @@ function followUpWithCapture(incident) {
 // Fix PR tracking (read-only GitHub lookup) and deploy dispatch
 
 function githubToken() {
-  return process.env.GITHUB_PAT || process.env.github_mcp_pat || process.env.GITHUB_TOKEN || '';
+  return process.env.JUMP_T2T_GITHUB_PAT || process.env.GITHUB_PAT || process.env.github_mcp_pat || process.env.GITHUB_TOKEN || '';
 }
 
 let prLookupAt = 0;

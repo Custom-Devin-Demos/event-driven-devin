@@ -90,6 +90,7 @@ jobs:
       #   MAIN_ONCALL_TEAMS_WEBHOOK_URL_HEALTHCARE -> ONCALL_TEAMS_WEBHOOK_URL_HEALTHCARE
       #     (PBM, payer, and life-sciences On-Call scenario alerts)
       #   MAIN_BNY_IOS_BOT_WEBHOOK_SECRET -> BNY_IOS_BOT_WEBHOOK_SECRET (BNY Android Engineer Bot webhook)
+      #   JUMP_T2T_GITHUB_PAT -> JUMP_T2T_GITHUB_PAT (Jump trading ops Deploy buttons: Actions write on COG-GTM/tick-to-trade)
       # deploy-ec2.sh applies them under the deploy lock, after its .env backup.
       # Skipped when neither secret is set.
       - name: Stage Teams webhooks for host .env
@@ -100,8 +101,12 @@ jobs:
           ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI: ${{ secrets.MAIN_ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI }}
           ONCALL_TEAMS_WEBHOOK_URL_HEALTHCARE: ${{ secrets.MAIN_ONCALL_TEAMS_WEBHOOK_URL_HEALTHCARE }}
           BNY_IOS_BOT_WEBHOOK_SECRET: ${{ secrets.MAIN_BNY_IOS_BOT_WEBHOOK_SECRET }}
+          JUMP_T2T_GITHUB_PAT: ${{ secrets.JUMP_T2T_GITHUB_PAT }}
         run: |
           sync=""
+          if [ -n "$JUMP_T2T_GITHUB_PAT" ]; then
+            sync+="JUMP_T2T_GITHUB_PAT=$JUMP_T2T_GITHUB_PAT"$'\n'
+          fi
           if [ -n "$ONCALL_TEAMS_WEBHOOK_URL" ]; then
             sync+="ONCALL_TEAMS_WEBHOOK_URL=$ONCALL_TEAMS_WEBHOOK_URL"$'\n'
           fi
