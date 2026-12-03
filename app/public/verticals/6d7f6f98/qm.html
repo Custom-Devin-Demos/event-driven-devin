@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Friction intelligence | Quantum Metric demo</title>
+<link rel="icon" href="/verticals/assets/6d7f6f98/favicon.ico">
+<style>
+  :root{--ink:#171934;--soft:#555b76;--brand:#5338ab;--line:#e3e4ee;--background:#f6f6fc}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--background);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+  header{background:#191532;color:#fff}
+  .bar{max-width:1240px;margin:auto;padding:16px 24px;display:flex;align-items:center;gap:14px}
+  .mark{display:grid;place-items:center;background:#7559da;border-radius:10px;width:37px;height:37px;font-size:21px;font-weight:800}
+  .badge{font-size:12px;font-weight:700;color:#e0d6ff;background:#3e3260;padding:4px 9px;border-radius:16px}
+  .bar a{margin-left:auto;color:inherit}
+  main{max-width:1240px;margin:auto;padding:36px 24px}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:36px;line-height:1.2}
+  h2{font-size:21px}
+  .intro{color:var(--soft);margin:10px 0 26px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;align-items:start;gap:20px}
+  section{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .section-head,.details{padding:20px}
+  .section-head p,.meta,.details p{color:var(--soft)}
+  table{width:100%;border-collapse:collapse;text-align:left}
+  th{background:#f3f1fa;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  th,td{padding:12px 14px;border-top:1px solid var(--line)}
+  td:nth-child(n+2){white-space:nowrap}
+  .selected{background:#f8f4ff}
+  a{color:var(--brand)}
+  .ref{color:var(--brand);font-size:12px;font-weight:750}
+  dl{margin:14px 0}
+  dt{color:var(--soft);font-size:13px}
+  dd{margin:0 0 9px;font-weight:650;overflow-wrap:anywhere}
+  ol{padding-left:20px}
+  .notice{font-size:13px;margin-top:26px;color:var(--soft)}
+  @media(max-width:850px){.layout{grid-template-columns:1fr}}
+  @media(max-width:520px){th,td{padding:8px}.bar{flex-wrap:wrap}.bar a{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="mark" aria-hidden="true">Q</span><strong>Quantum Metric</strong><span class="badge">Synthetic demo</span><a id="cart-link" href="/6d7f6f98">Open shopping cart ↗</a></div></header>
+<main>
+  <h1>Digital friction</h1>
+  <p class="intro">parts.cat.com · Illustrative 24-hour window · Ranked by estimated revenue at risk</p>
+  <div class="layout">
+    <section aria-labelledby="ranking-title">
+      <div class="section-head"><h2 id="ranking-title">Highest-impact friction</h2><p>Estimated business impact is separate from observed demo failures.</p></div>
+      <table><thead><tr><th scope="col">Friction / Journey</th><th scope="col">Revenue at risk</th><th scope="col">Est. sessions</th></tr></thead><tbody id="ranking"></tbody></table>
+    </section>
+    <section class="details" id="details" aria-label="Friction details" aria-live="polite"></section>
+  </div>
+  <p class="notice">No customer data or live Quantum Metric tenant is connected. After a real release, compare checkout conversion and revenue against a pre-release baseline; this demo does not calculate recovery.</p>
+</main>
+<script>
+  const endpoint = '/api/6d7f6f98/qm';
+  const params = new URLSearchParams(location.search);
+  const linkParams = new URLSearchParams();
+  if (params.has('reports')) {
+    const reports = params.get('reports') === 'on' ? 'on' : 'off';
+    linkParams.set('reports', reports);
+    if (reports === 'on' && params.get('sessionSecret')) linkParams.set('sessionSecret', params.get('sessionSecret'));
+    document.getElementById('cart-link').search = linkParams;
+  }
+  const ranking = document.getElementById('ranking');
+  const details = document.getElementById('details');
+  const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  function node(tag, text, className = '') {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = className;
+    return el;
+  }
+  async function read(query = '') {
+    const response = await fetch(endpoint + query);
+    if (!response.ok) throw new Error('This demo data is unavailable. Refresh the page to try again.');
+    return response.json();
+  }
+  async function load() {
+    const { frictions } = await read();
+    const id = location.hash.slice(1);
+    const current = frictions.find(friction => friction.frictionId === id) || frictions[0];
+    ranking.replaceChildren(...frictions.map(friction => {
+      const tr = node('tr', '', friction === current ? 'selected' : '');
+      const label = node('td', '');
+      const link = node('a', friction.headline);
+      link.href = '#' + friction.frictionId;
+      label.append(link, node('div', friction.journey, 'meta'));
+      tr.append(label, node('td', money.format(friction.revenueAtRiskUSD)), node('td', friction.estimatedAffectedSessions));
+      return tr;
+    }));
+    const data = await read('?friction_id=' + encodeURIComponent(current.frictionId));
+    const list = node('dl', '');
+    const fields = [
+      ['Estimated conversion drop', data.conversionDropPoints + ' percentage points'],
+      ['Observed demo failures', data.observedDemoFailures],
+      ['Latest API result', data.runtimeError ? data.status + ' · ' + data.runtimeError : undefined],
+      ['Request ID', data.requestIds[0]],
+    ];
+    for (const [label, value] of fields) if (value !== undefined) list.append(node('dt', label), node('dd', value));
+    details.replaceChildren(node('div', data.frictionId, 'ref'), node('h2', data.headline), list);
+    if (!data.sessionIds.length) {
+      details.append(node('p', data.observedDemoFailures === 0 ? 'Run checkout to capture a demo session replay.' : 'No session replay is available for this fixture.'));
+      return;
+    }
+    const replayLink = node('a', 'Open sample session replay');
+    const replayParams = new URLSearchParams(linkParams);
+    replayParams.set('session_id', data.sessionIds[0]);
+    replayLink.href = '?' + replayParams + '#' + data.frictionId;
+    details.append(replayLink);
+    const session = params.get('session_id');
+    if (session && data.sessionIds.includes(session)) {
+      const replay = await read('?session_id=' + encodeURIComponent(session));
+      const events = node('ol', '');
+      for (const event of replay.events) events.append(node('li', event.status ? event.label + ' · ' + event.status : event.label));
+      details.append(node('h3', 'Synthetic session replay'), events);
+    }
+  }
+  function refresh() {
+    load().catch(error => details.replaceChildren(node('p', error.message)));
+  }
+  window.addEventListener('hashchange', refresh);
+  refresh();
+</script>
+</body>
+</html>

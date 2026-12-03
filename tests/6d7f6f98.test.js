@@ -1,0 +1,183 @@
+const express = require('express');
+const { randomUUID } = require('crypto');
+
+jest.mock('../app/telemetry/logger', () => ({ info: jest.fn(), error: jest.fn(), warn: jest.fn() }));
+jest.mock('../app/telemetry/datadog', () => ({ incrementMetric: jest.fn(), recordTiming: jest.fn() }));
+jest.mock('../app/telemetry/sentry', () => ({ Sentry: { captureException: jest.fn() } }));
+jest.mock('../app/services/devin-session', () => ({
+  createSessionAndAlert: jest.fn(async () => {
+    const { currentAlertDestination } = jest.requireActual('../app/services/alert-destination');
+    return currentAlertDestination();
+  }),
+}));
+
+const router = require('../app/routes/verticals/6d7f6f98');
+const { resetCheckout } = require('../app/services/verticals/6d7f6f98');
+const { createSessionAndAlert } = require('../app/services/devin-session');
+const { Sentry } = require('../app/telemetry/sentry');
+
+const tokenEnv = 'QM_MCP_TOKEN_6D7F6F98';
+const secret = 'test-session-secret';
+const oldEnv = {
+  SESSION_SECRET: process.env.SESSION_SECRET,
+  [tokenEnv]: process.env[tokenEnv],
+  DOMAIN_NAME: process.env.DOMAIN_NAME,
+  ONCALL_DEMO_BASE_URL: process.env.ONCALL_DEMO_BASE_URL,
+};
+let server;
+let base;
+
+beforeAll(async () => {
+  const app = express();
+  app.use((req, res, next) => {
+    req.requestId = req.get('x-request-id') || randomUUID();
+    res.set('x-request-id', req.requestId);
+    next();
+  });
+  app.use(express.json(), router);
+  await new Promise(resolve => { server = app.listen(0, '127.0.0.1', resolve); });
+  base = `http://127.0.0.1:${server.address().port}/api/6d7f6f98`;
+});
+
+beforeEach(() => {
+  process.env.SESSION_SECRET = secret;
+  delete process.env[tokenEnv];
+  resetCheckout({ reports: true });
+  jest.clearAllMocks();
+});
+
+afterAll(async () => {
+  for (const [key, value] of Object.entries(oldEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  await new Promise(resolve => server.close(resolve));
+});
+
+const post = (url, body, headers = {}) => fetch(base + url, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
+});
+const rpc = (method, params, id = 1, headers = {}) => post('/qm/mcp', { jsonrpc: '2.0', id, method, params }, headers);
+const tool = async (name, args = {}) => {
+  const response = await rpc('tools/call', { name, arguments: args });
+  const { result } = await response.json();
+  expect(result.isError).toBeUndefined();
+  return JSON.parse(result.content[0].text);
+};
+
+test('negotiates MCP, lists three read-only tools, and accepts initialized notification', async () => {
+  const response = await rpc('initialize', { protocolVersion: '2025-06-18' }, 'init');
+  expect(await response.json()).toMatchObject({ jsonrpc: '2.0', id: 'init', result: { protocolVersion: '2025-06-18', capabilities: { tools: {} } } });
+  const { result } = await (await rpc('tools/list')).json();
+  expect(result.tools.map(t => t.name)).toEqual(['get_friction_ranking', 'get_friction_details', 'get_session_replay']);
+  expect(result.tools[1].inputSchema.required).toEqual(['friction_id']);
+  expect(result.tools.every(t => t.annotations.readOnlyHint)).toBe(true);
+  expect((await post('/qm/mcp', { jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
+  expect((await fetch(base + '/qm/mcp')).status).toBe(405);
+});
+
+test('MCP is ranked by synthetic revenue and correlates an actual failure to replay and dashboard', async () => {
+  const initial = await tool('get_friction_ranking');
+  expect(initial.frictions.map(f => f.revenueAtRiskUSD)).toEqual([48200, 12400, 5800]);
+  expect(initial.frictions[0]).toMatchObject({ observedDemoFailures: 0, runtimeError: null });
+  const response = await post('/checkout', { priceList: 'dealer' }, { 'x-request-id': 'checkout-evidence-request' });
+  expect(response.status).toBe(500);
+  const { requestId } = await response.json();
+  expect(response.headers.get('x-request-id')).toBe('checkout-evidence-request');
+  expect(requestId).toBe(response.headers.get('x-request-id'));
+  const details = await tool('get_friction_details', { friction_id: 'QM-4821' });
+  expect(details).toMatchObject({
+    synthetic: true, observedDemoFailures: 1, status: 500, endpoint: 'POST /api/6d7f6f98/checkout',
+    requestIds: [requestId], firstSeen: expect.any(String), lastSeen: expect.any(String), runtimeError: expect.stringContaining('TypeError'),
+  });
+  const replay = await tool('get_session_replay', { session_id: details.sessionIds[0] });
+  expect(replay).toMatchObject({
+    synthetic: true, requestId, events: [
+      { type: 'page' }, { type: 'click', label: 'Proceed to Checkout' },
+      { type: 'network', status: 500, requestId }, { type: 'error', label: details.runtimeError },
+    ],
+  });
+  expect(await (await fetch(base + '/qm?friction_id=QM-4821')).json()).toEqual(details);
+  expect(await (await fetch(base + '/cart')).json()).toMatchObject({ resetAvailable: true });
+  expect(await (await fetch(base + '/cart?reports=on')).json()).toMatchObject({ resetAvailable: false });
+  expect(createSessionAndAlert).not.toHaveBeenCalled();
+});
+
+test('MCP rejects bad parameters, foreign origins, and missing or invalid configured bearer auth', async () => {
+  expect((await rpc('tools/list', {}, 1, { Origin: 'https://example.com' })).status).toBe(403);
+  const missing = await rpc('tools/call', { name: 'get_session_replay' });
+  expect(await missing.json()).toMatchObject({ result: { isError: true } });
+  const unknown = await rpc('tools/call', { name: 'get_friction_details', arguments: { friction_id: 'missing' } });
+  expect(await unknown.json()).toMatchObject({ result: { isError: true } });
+  process.env[tokenEnv] = 'synthetic-test-token';
+  expect((await rpc('tools/list')).status).toBe(401);
+  expect((await rpc('tools/list', {}, 1, { Authorization: 'Bearer wrong' })).status).toBe(401);
+  expect((await rpc('tools/list', {}, 1, { Authorization: 'Bearer synthetic-test-token' })).status).toBe(200);
+});
+
+test('the retail control succeeds and synthetic or unauthorized runs do not dispatch', async () => {
+  const retail = await post('/checkout', { priceList: 'retail' });
+  expect(retail.status).toBe(200);
+  expect(await retail.json()).toMatchObject({ totalCents: 19210, currency: 'USD' });
+  const synthetic = await post('/checkout', { priceList: 'dealer', reports: 'on' }, { 'x-synthetic': '1' });
+  expect(synthetic.status).toBe(500);
+  expect((await post('/checkout', { priceList: 'dealer', reports: 'on' })).status).toBe(401);
+  expect(createSessionAndAlert).not.toHaveBeenCalled();
+  expect((await tool('get_friction_ranking')).frictions[0].observedDemoFailures).toBe(0);
+});
+
+test('only an authorized reset re-arms Teams delivery; the first alert carries a pointer instead of telemetry', async () => {
+  process.env.DOMAIN_NAME = 'demo.example.test';
+  delete process.env.ONCALL_DEMO_BASE_URL;
+  const headers = { 'x-session-secret': secret };
+  const fire = () => post('/checkout', { priceList: 'dealer', reports: 'on' }, headers);
+  const responses = await Promise.all([fire(), fire()]);
+  expect(responses.map(r => r.status)).toEqual([500, 500]);
+  expect(await (await fetch(base + '/cart?reports=on')).json()).toMatchObject({ resetAvailable: true });
+  expect(await (await fetch(base + '/cart')).json()).toMatchObject({ resetAvailable: false });
+  expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
+  expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(TypeError), expect.objectContaining({
+    tags: expect.objectContaining({ alert_path: 'instant' }),
+  }));
+  await expect(createSessionAndAlert.mock.results[0].value).resolves.toBe('teams');
+  const alert = createSessionAndAlert.mock.calls[0][0];
+  expect(alert).toMatchObject({
+    qmAlert: { id: 'QM-4821', headline: expect.any(String), dashboardUrl: 'https://demo.example.test/6d7f6f98/qm#QM-4821' },
+    slackMemberId: 'U0BDHHQUM24', skipVulnerablePr: true, promptAppendix: expect.stringContaining('get_session_replay'),
+  });
+  expect(alert).not.toHaveProperty('quantumMetric');
+  expect(alert).not.toHaveProperty('errorValue');
+  expect(alert.promptAppendix).toContain('https://demo.example.test/api/6d7f6f98/qm/mcp');
+  const { buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
+  const card = JSON.stringify(buildTeamsAlertCardForAlert(alert));
+  expect(card).toContain('Quantum Metric friction alert');
+  expect(card).toContain('QM-4821');
+  expect(card).toContain('get_friction_details');
+  expect(card).not.toContain('reading');
+  const alertSession = alert.promptAppendix.match(/this alert's session_id: (qm-[\w-]+)\./)[1];
+  const requestIds = responses.map(response => response.headers.get('x-request-id'));
+  expect(alertSession).toBe(`qm-${Sentry.captureException.mock.calls[0][1].extra.requestId}`);
+  expect(requestIds).toContain(alertSession.slice(3));
+  expect(card).toContain(alertSession);
+  const liveDetails = await tool('get_friction_details', { friction_id: 'QM-4821' });
+  const liveSession = liveDetails.sessionIds[0];
+  for (let i = 0; i < 21; i++) {
+    expect((await post('/checkout', { priceList: 'dealer' })).status).toBe(500);
+  }
+  const newest = await (await post('/checkout', { priceList: 'dealer' })).json();
+  const mixedDetails = await tool('get_friction_details', { friction_id: 'QM-4821' });
+  expect(mixedDetails.requestIds[0]).toBe(newest.requestId);
+  expect(mixedDetails.sessionIds[0]).toBe(`qm-${newest.requestId}`);
+  expect(await tool('get_session_replay', { session_id: liveSession })).toMatchObject({ sessionId: liveSession });
+  expect((await post('/checkout/reset', { reports: 'on' })).status).toBe(401);
+  expect((await post('/checkout/reset', { reports: 'on' }, headers)).status).toBe(200);
+  expect(await (await fetch(base + '/cart?reports=on')).json()).toMatchObject({ resetAvailable: false });
+  expect((await tool('get_friction_ranking')).frictions[0].observedDemoFailures).toBe(2);
+  expect(await tool('get_session_replay', { session_id: liveSession })).toMatchObject({ sessionId: liveSession });
+  const nextRun = await fire();
+  expect(nextRun.status).toBe(500);
+  expect(createSessionAndAlert).toHaveBeenCalledTimes(2);
+  expect(createSessionAndAlert.mock.calls[1][0].promptAppendix)
+    .toContain(`this alert's session_id: qm-${nextRun.headers.get('x-request-id')}.`);
+  expect(await tool('get_session_replay', { session_id: alertSession })).toMatchObject({ sessionId: alertSession });
+});

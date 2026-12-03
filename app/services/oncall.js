@@ -2974,6 +2974,7 @@ function isPlainObject(value) {
 }
 
 module.exports = {
+  DEMO_BASE_URL,
   ALERT_SCENARIOS,
   postOncallAlert,
   postOncallBugReport,

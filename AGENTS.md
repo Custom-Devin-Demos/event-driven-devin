@@ -8,6 +8,8 @@ A Node.js/Express application with integrated observability (Sentry + Datadog) a
 
 ## Industry Verticals
 
+**Dealer cart checkout** (`/6d7f6f98`, unlisted): archived public cart styling with a synthetic dealer-priced cart. **Proceed to Checkout** returns HTTP 500 for dealer pricing; retail succeeds. `GET /api/6d7f6f98/cart`, `POST /api/6d7f6f98/checkout`, and `POST /api/6d7f6f98/checkout/reset`. `?reports=on` opts into one Teams alert attempt per run (shared Slack fallback); authorized live reset re-arms the trigger. The alert carries a friction reference, and the synthetic dashboard (`/6d7f6f98/qm`) and read-only MCP (`/api/6d7f6f98/qm/mcp`) show the same fixture and correlated request IDs. See [setup](docs/6d7f6f98-qm-mcp.md). Keep the demo regression.
+
 **Dealer parts availability** (`/cfe13c8b`, unlisted): machine-down work order, Peoria lookup fails with HTTP 503 from the inventory feed, Decatur returns stock and pickup. Keep the fixture regression. `GET /api/cfe13c8b/work-order`, `POST /api/cfe13c8b/availability`, `POST /api/cfe13c8b/availability/reset`. Default page is rehearsal-only; `?reports=on` opts in to one alert attempt per run through Teams (shared Slack fallback); an authorized live reset re-arms it without fixing the data. No live provider or customer inventory involved.
 
 The app hosts 10 verticals, each accessible at its own URL:

@@ -248,6 +248,13 @@ function buildAlertBlocks(alertData, options = {}) {
 
   // Action buttons
   const actions = [];
+  if (alertData.qmAlert) {
+    actions.push({
+      type: 'button',
+      text: { type: 'plain_text', text: 'View friction dashboard' },
+      url: alertData.qmAlert.dashboardUrl,
+    });
+  }
   if (alertData.issueUrl) {
     actions.push({
       type: 'button',
