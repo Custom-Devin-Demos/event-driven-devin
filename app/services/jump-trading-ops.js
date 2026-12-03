@@ -219,7 +219,7 @@ function runStrategies(ev) {
   for (const st of strategies) {
     const books = st.symbols.map((sym) => bySym.get(sym)).filter(Boolean);
     st.quotes = books.map((b) => ({ sym: b.sym, bid: b.bid, ask: b.ask, ageMs: b.age_ms, stale: b.stale, frozen: b.frozen, frozenSeq: b.frozen_seq }));
-    if (!st.enabled) { st.status = 'off'; st.haltStreak = 0; continue; }
+    if (!st.enabled) { if (st.status === 'rejected') st.quotes = []; else st.status = 'off'; st.haltStreak = 0; continue; }
     if (st.status === 'halted') continue;
     const bad = books.filter((b) => b.stale);
     st.haltStreak = bad.length ? st.haltStreak + 1 : 0;
@@ -248,6 +248,22 @@ function setStrategy({ id, enabled, size } = {}) {
     if (!(n >= 1 && n <= 10000)) throw Object.assign(new Error('size must be 1-10000'), { status: 400 });
     st.size = n;
   }
+  if (enabled) {
+    const b = staleBookFor(st);
+    if (b) {
+      st.enabled = false;
+      st.status = 'rejected';
+      st.haltStreak = 0;
+      st.quotes = [];
+      st.halt = {
+        at: new Date().toISOString(), feedMs: state.latest.feed_ms, runId: state.deploy && state.deploy.runId, sym: b.sym,
+        ageMs: b.age_ms, frozen: Boolean(b.frozen), frozenSeq: b.frozen_seq, blocked: b.blocked, armRejected: true,
+        reason: `stale market data: ${b.sym} book ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}`,
+      };
+      if (!openIncident()) raiseIncident(state.latest, summarize(state.latest), st);
+      throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}. Feed on-call paged.`), { status: 409 });
+    }
+  }
   if (enabled !== undefined) {
     st.enabled = Boolean(enabled);
     st.status = st.enabled ? 'armed' : 'off';
@@ -255,6 +271,14 @@ function setStrategy({ id, enabled, size } = {}) {
     st.haltStreak = 0;
   }
   return publicStrategies();
+}
+
+// The pre-trade check on arming: a strategy will not start quoting a book that
+// is already stale or frozen in the current session.
+function staleBookFor(st) {
+  if (!state.latest || !state.deploy || state.latest.run_id !== undefined && String(state.latest.run_id) !== state.deploy.runId) return null;
+  const bad = (state.latest.symbols || []).filter((s) => st.symbols.includes(s.sym) && s.stale);
+  return bad.sort((x, y) => y.age_ms - x.age_ms)[0] || null;
 }
 
 function publicStrategies() {
@@ -306,7 +330,9 @@ function buildPage(incident) {
   const st = incident.strategy;
   return [
     st
-      ? `PAGE ${incident.id}: strategy ${st.name} halted on ${st.reason}. Its stale-data guard pulled all quotes (size ${st.size}). Root cause is on the feed handler (${CONFIG.repo}).`
+      ? (st.armRejected
+        ? `PAGE ${incident.id}: a trader tried to arm strategy ${st.name} (size ${st.size}) and it was rejected in the strategy console with "Can't arm ${st.name}: ${st.reason}". Root cause is on the feed handler (${CONFIG.repo}).`
+        : `PAGE ${incident.id}: strategy ${st.name} halted on ${st.reason}. Its stale-data guard pulled all quotes (size ${st.size}). Root cause is on the feed handler (${CONFIG.repo}).`)
       : `PAGE ${incident.id}: stale order books on the feed handler (market session, ${CONFIG.repo}).`,
     '',
     `Monitor: ${incident.staleSymbols.length} symbol(s) over the ${CONFIG.staleMs} ms book freshness limit for ${CONFIG.alertAfter}+ consecutive snapshots: ${stale}.`,
@@ -320,6 +346,7 @@ function buildPage(incident) {
     '2. Tie it to the deploy: read the commits between the previous and the deployed SHA (include/t2t, src).',
     '3. Reproduce from the captured packets: build t2t_replay_capture at the deployed SHA and at the previous SHA and replay the capture on both; report unrecovered gaps, rejected recovery packets and frozen books for each.',
     `4. Fix it on a branch, add failover regression coverage (line A loss recovered from line B) to tests/test_arbiter.cpp, confirm the same capture replays clean, run ctest, and open a fix PR against main that links the SEV and names ${incident.id} in its description. Post the PR in the SEV thread.`,
+    `5. Verify in the UI (docs/feed-oncall.md, "Verify in the strategy console"): run scripts/console.sh on the capture at the deployed SHA and record ${st ? st.name : 'the strategy'} failing to arm / halting on the stale book, then on your fix branch record the same capture with every book fresh and the strategy armed and quoting. Post both recordings in the SEV thread and on the fix PR.`,
     'Do not change t2t_bench, bench.yml or tick-to-trade p99: that belongs to Latency Bot. Real measurements only.',
   ].join('\n');
 }
@@ -332,7 +359,9 @@ function buildAlertCard(incident) {
   const alertData = {
     verticalLabel: 'Strategy Halted · Stale Market Data',
     issueTitle: incident.strategy
-      ? `StrategyHalted: ${incident.strategy.name} pulled quotes — ${incident.strategy.reason}`
+      ? (incident.strategy.armRejected
+        ? `StrategyArmRejected: Can't arm ${incident.strategy.name} — ${incident.strategy.reason}`
+        : `StrategyHalted: ${incident.strategy.name} pulled quotes — ${incident.strategy.reason}`)
       : `StaleOrderBook: ${incident.staleSymbols.length} book(s) over the ${CONFIG.staleMs} ms freshness limit`,
     level: 'critical',
     culprit: 'src/feed_session.cpp — FeedSession::apply',

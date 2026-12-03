@@ -57,6 +57,7 @@
   table.strat td { padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
   table.strat tr.halted td { background:rgba(240,82,82,.08); }
   table.strat input { width:80px; background:transparent; color:inherit; border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
+  .strat-error { background:rgba(239,68,68,.12); border:1px solid var(--red); color:var(--red); border-radius:6px; padding:10px 12px; margin:8px 0; font-weight:600; font-size:13px; }
   .halt-reason { color:var(--red); font-size:12px; margin-top:4px; }
 </style>
 </head>
@@ -79,7 +80,8 @@
     </div>
   </section>
   <section class="card" id="stratCard">
-    <h2><span>Strategy console</span><span class="msg" style="text-transform:none;letter-spacing:0">Stale-data guard: a strategy pulls its quotes and halts when a book it quotes is over the 50 ms freshness limit or frozen. A halt pages the feed on-call.</span></h2>
+    <h2><span>Strategy console</span><span class="msg" style="text-transform:none;letter-spacing:0">Stale-data guard: a strategy will not arm on, and halts on, a book over the 50 ms freshness limit or frozen. A rejected arm or a halt pages the feed on-call.</span></h2>
+    <div class="strat-error" id="stratError" role="alert" style="display:none"></div>
     <table class="strat"><thead><tr><th>Strategy</th><th>Status</th><th>Quotes</th><th>Size</th><th></th></tr></thead><tbody id="stratRows"><tr><td colspan="5" class="msg">Loading…</td></tr></tbody></table>
   </section>
 
@@ -152,21 +154,25 @@ function renderConfig(c) {
 }
 
 async function setStrategy(id, patch) {
-  await fetch('/api/jump-trading-ops/strategy', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id, ...patch }) });
+  const r = await fetch('/api/jump-trading-ops/strategy', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id, ...patch }) });
+  const body = await r.json().catch(() => ({}));
+  const el = $('stratError');
+  if (!r.ok) { el.textContent = body.error || `Request failed (${r.status})`; el.style.display = 'block'; }
+  else el.style.display = 'none';
   poll();
 }
 
-const STRAT_PILL = { quoting:['ok','Quoting'], armed:['idle','Armed · waiting for market data'], degraded:['warn','Book lagging'], halted:['bad','Halted'], off:['idle','Off'] };
+const STRAT_PILL = { quoting:['ok','Quoting'], armed:['idle','Armed · waiting for market data'], degraded:['warn','Book lagging'], halted:['bad','Halted'], rejected:['bad','Arm rejected'], off:['idle','Off'] };
 function renderStrategies(s) {
   const card = $('stratCard');
   if (!card || card.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
   $('stratRows').innerHTML = (s.strategies || []).map((st) => {
     const [cls, label] = STRAT_PILL[st.status] || ['idle', st.status];
-    const quotes = st.status === 'halted' ? '<span class="bad">Quotes pulled</span>'
+    const quotes = st.status === 'halted' || st.status === 'rejected' ? '<span class="bad">Quotes pulled</span>'
       : st.status === 'off' ? '<span class="idle">—</span>'
       : (st.quotes || []).map((q) => `<span class="mono">${esc(q.sym)} ${px(q.bid)} × ${px(q.ask)}</span>`).join('<br>') || '<span class="idle">—</span>';
     return `<tr class="${st.status === 'halted' ? 'halted' : ''}">
-      <td><b>${esc(st.name)}</b><div class="msg">${esc(st.symbols.join(', '))}</div>${st.halt ? `<div class="halt-reason">Halted ${ago(st.halt.at)}: ${esc(st.halt.reason)}</div>` : ''}</td>
+      <td><b>${esc(st.name)}</b><div class="msg">${esc(st.symbols.join(', '))}</div>${st.halt ? `<div class="halt-reason">${st.halt.armRejected ? 'Arm rejected' : 'Halted'} ${ago(st.halt.at)}: ${esc(st.halt.reason)}</div>` : ''}</td>
       <td><span class="pill ${cls}"><span class="dot"></span>${esc(label)}</span></td>
       <td>${quotes}</td>
       <td><input type="number" min="1" max="10000" step="100" value="${esc(st.size)}" data-size="${esc(st.id)}"> <button data-setsize="${esc(st.id)}">Set</button></td>

@@ -47,18 +47,34 @@ describe('jump trading ops monitor', () => {
     expect((await ops.getState()).incident).toBeNull();
   });
 
-  test('no page while the strategy quoting the stale book is off; enabling it halts it and pages', async () => {
+  test('no page while the strategy quoting the stale book is off; arming it on the stale book is rejected and pages', async () => {
     ops.setStrategy({ id: 'amd-mm', enabled: false });
     await ops.ingest({ type: 'deploy', run_id: '11', version: '1.8.4', sha: 'b'.repeat(40) });
     for (let i = 0; i < 3; i += 1) await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
     expect((await ops.getState()).incident).toBeNull();
-    ops.setStrategy({ id: 'amd-mm', enabled: true, size: 1000 });
-    for (let i = 0; i < 2; i += 1) await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
+    let err;
+    try { ops.setStrategy({ id: 'amd-mm', enabled: true, size: 1000 }); } catch (e) { err = e; }
+    expect(err.status).toBe(409);
+    expect(err.message).toContain("Can't arm AMD market maker: AMD book stale");
+    await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
     const s = await ops.getState();
     const amd = s.strategies.find((x) => x.id === 'amd-mm');
-    expect(amd.status).toBe('halted');
+    expect(amd.status).toBe('rejected');
+    expect(amd.size).toBe(1000);
     expect(amd.halt.reason).toContain('gap at seq 100004');
-    expect(s.incident.strategy.name).toBe('AMD market maker');
+    expect(s.incident.strategy.armRejected).toBe(true);
+    expect(s.incident.page).toContain("rejected in the strategy console");
+    expect(s.incident.page).toContain('scripts/console.sh');
+    expect(JSON.stringify(ops.buildAlertCard(s.incident).blocks)).toContain('StrategyArmRejected');
+  });
+
+  test('an armed strategy halts when its book goes stale and pages', async () => {
+    await ops.ingest({ type: 'deploy', run_id: '12', version: '1.8.4', sha: 'b'.repeat(40) });
+    await ops.ingest(snap('12', [{ ...fresh }, { ...frozen, frozen: false, stale: false, age_ms: 2 }]));
+    ops.setStrategy({ id: 'amd-mm', enabled: true, size: 1000 });
+    for (let i = 0; i < 2; i += 1) await ops.ingest(snap('12', [{ ...fresh }, { ...frozen }]));
+    const s = await ops.getState();
+    expect(s.strategies.find((x) => x.id === 'amd-mm').status).toBe('halted');
     expect(s.incident.page).toContain('strategy AMD market maker halted');
     expect(JSON.stringify(ops.buildAlertCard(s.incident).blocks)).toContain('StrategyHalted');
   });
