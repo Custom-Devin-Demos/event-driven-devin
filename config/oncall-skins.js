@@ -11580,7 +11580,9 @@ const ONCALL_SKINS = {
     company: 'Bitdefender',
     brandMark: 'B',
     vertical: 'hightech',
+    oncallOnly: true,
     failAfterHang: true,
+    alertDestination: 'slack',
     devinSession: {
       auto: true,
       onCallIsTriggerer: true,
