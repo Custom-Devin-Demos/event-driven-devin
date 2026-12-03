@@ -78,7 +78,7 @@
         <button class="btn btn--ghost" id="run-all" type="button">Draft all</button>
       </div>
       <ul class="claims" id="queue"><li class="sub">Loading claims&hellip;</li></ul>
-      <div class="tally"><span><b id="kpi-queue">&ndash;</b> open</span><span><b id="kpi-decided">0</b> drafted</span><span><b id="kpi-failed">0</b> failed</span></div>
+      <div class="tally"><span><b id="kpi-queue">&ndash;</b> open</span><span><b id="kpi-decided">0</b> decided</span><span><b id="kpi-failed">0</b> failed</span></div>
     </section>
 
     <div id="detail"><section class="card sub">Select a claim to see its analysis.</section></div>
@@ -115,7 +115,7 @@
         if (!s) return '<span class="badge">Needs decision</span>';
         if (s.running) return '<span class="badge badge--run">Drafting&hellip;</span>';
         if (s.error) return '<span class="badge badge--err">Draft failed</span>';
-        return '<span class="badge badge--ok">Draft ready</span>';
+        return '<span class="badge badge--ok">' + (s.data.letter ? 'Draft ready' : 'No reservation') + '</span>';
       }
       function renderQueue() {
         $('queue').innerHTML = cases.map(function (c) {
@@ -188,7 +188,7 @@
         var copy = e.target.closest('[data-copy]');
         if (copy && navigator.clipboard) {
           var letter = state[selected].data.letter;
-          navigator.clipboard.writeText(letter.title + '\n\n' + letter.body.join('\n\n')).then(function () { copy.textContent = 'Copied'; });
+          navigator.clipboard.writeText(letter.title + '\n\n' + letter.body.join('\n\n') + '\n\nCites: ' + letter.cites.map(function (ct) { return ct.form + ', p. ' + ct.page; }).join('; ')).then(function () { copy.textContent = 'Copied'; });
         }
       });
       $('run-all').addEventListener('click', function () {

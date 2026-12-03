@@ -94,14 +94,15 @@ describe('claims workspace on-call skin 563b53f4', () => {
   });
 
   test('claims with a digitally received policy draft with evidence-linked findings and a letter', async () => {
-    for (const caseId of ['CLM-26-7103', 'CLM-26-7118', 'CLM-26-7129', 'CLM-26-7141']) {
+    for (const [caseId, expected] of [['CLM-26-7103', 'RESERVATION_RECOMMENDED'], ['CLM-26-7118', 'RESERVATION_RECOMMENDED'], ['CLM-26-7129', 'NO_RESERVATION_NEEDED'], ['CLM-26-7141', 'NO_RESERVATION_NEEDED']]) {
       const response = await decide(caseId);
       expect(response.status).toBe(200);
       const data = await response.json();
       expect(data).toMatchObject({ success: true, caseId, model: 'extract-small-v4' });
       expect(data.findings).toHaveLength(4);
       expect(data.findings[0]).toEqual(expect.objectContaining({ ruleId: 'COV-01', evidence: expect.stringMatching(/^[A-Z]+-[A-Z]+-\d+ p\.\d+$/) }));
-      if (data.recommendation === 'RESERVATION_RECOMMENDED') {
+      expect(data.recommendation).toBe(expected);
+      if (expected === 'RESERVATION_RECOMMENDED') {
         expect(data.letter).toMatchObject({ status: 'Draft', title: expect.stringContaining('Reservation of Rights') });
         expect(data.letter.cites[0]).toEqual(expect.objectContaining({ form: expect.any(String), page: expect.any(Number) }));
       } else {
