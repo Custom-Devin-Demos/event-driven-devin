@@ -6,9 +6,10 @@ const { createSessionAndAlert } = require('../devin-session');
 const { DEMO_BASE_URL } = require('../oncall');
 const { runWithAlertDestination } = require('../alert-destination');
 const { PARTS, quoteCart } = require('./6d7f6f98-pricing');
-const { CHECKOUT_ID, CHECKOUT_TITLE, ROUTE, recordCheckoutFailure, resetRehearsalObservation } = require('./6d7f6f98-qm');
+const { CHECKOUT_ID, CHECKOUT_TITLE, DOMAIN, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionDetails } = require('./6d7f6f98-qm');
 
 const SERVICE = '6d7f6f98-api';
+const QM_SKILL = 'quantum-metric-friction-triage';
 let alertAttempted = false;
 let dispatching = false;
 let rehearsalFailed = false;
@@ -31,14 +32,21 @@ function reportFailure(error, context, presenter, sessionId) {
   alertAttempted = true;
   dispatching = true;
   const base = DEMO_BASE_URL();
-  const dashboardUrl = `${base}/6d7f6f98/qm#${CHECKOUT_ID}`;
+  const dashboard = new URL(`${base}/6d7f6f98/qm#${CHECKOUT_ID}`);
+  const dashboardUrl = dashboard.href;
+  dashboard.searchParams.set('session_id', sessionId);
+  const { revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen } = getFrictionDetails(CHECKOUT_ID);
   const mcpUrl = `${base}${ROUTE.replace('/checkout', '/qm/mcp')}`;
 
   Sentry.captureException(error, { tags: { service: SERVICE, alert_path: 'instant', route: ROUTE }, extra: context });
   logger.info('Posting alert and triggering Devin', { service: SERVICE, requestId: context.requestId, frictionId: CHECKOUT_ID });
   runWithAlertDestination('teams', () => createSessionAndAlert({
     issueTitle: `${CHECKOUT_ID} — ${CHECKOUT_TITLE}`,
-    qmAlert: { id: CHECKOUT_ID, headline: CHECKOUT_TITLE, dashboardUrl },
+    qmAlert: {
+      id: CHECKOUT_ID, headline: CHECKOUT_TITLE, domain: DOMAIN, dashboardUrl,
+      replayUrl: dashboard.href, sessionId, revenueAtRiskUSD, affectedSessions, conversionDropPoints, status, firstSeen,
+      responderText: `Devin On-call: use ${QM_SKILL} in COG-GTM/event-driven-devin. QM MCP only: get_friction_details ${CHECKOUT_ID}, get_session_replay ${sessionId}. Reply here with root cause and a Playwright fix PR; no merge or deploy.`,
+    },
     customer: '6d7f6f98',
     ...presenter,
     service: SERVICE,
@@ -46,7 +54,7 @@ function reportFailure(error, context, presenter, sessionId) {
     skipVulnerablePr: true,
     omitPlaybookMacro: true,
     omitDatadogLink: true,
-    promptAppendix: `Use the registered synthetic QM MCP server (${mcpUrl}). Call get_friction_ranking; then get_friction_details with friction_id ${CHECKOUT_ID}; then get_session_replay with this alert's session_id: ${sessionId}. Match the replay's request ID to ${SERVICE} logs and inspect the pricing and checkout code in COG-GTM/event-driven-devin. Report impact and root cause in this alert's thread. Open a reviewable fix PR with a Playwright regression for the dealer checkout journey in e2e/6d7f6f98-checkout.spec.js; also verify retail pricing. Reproduce without reports=on. No merge or deploy.`,
+    promptAppendix: `Use the ${QM_SKILL} skill and the registered synthetic QM MCP server (${mcpUrl}). Use QM as the only experience connector. Call get_friction_ranking; then get_friction_details with friction_id ${CHECKOUT_ID}; then get_session_replay with this alert's session_id: ${sessionId}. Match the replay's request ID to ${SERVICE} logs and inspect the pricing and checkout code in COG-GTM/event-driven-devin. Report impact and root cause in this alert's thread. Open a reviewable fix PR with a Playwright regression for the dealer checkout journey in e2e/6d7f6f98-checkout.spec.js; also verify retail pricing. Reproduce without reports=on. No merge or deploy.`,
   })).catch(err => logger.error('Checkout alert dispatch failed', { service: SERVICE, error: err.message }))
     .finally(() => { dispatching = false; });
 }

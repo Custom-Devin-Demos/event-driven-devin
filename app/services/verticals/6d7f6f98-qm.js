@@ -77,4 +77,4 @@ function getSessionReplay(sessionId) {
   };
 }
 
-module.exports = { CHECKOUT_ID, CHECKOUT_TITLE, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionRanking, getFrictionDetails, getSessionReplay };
+module.exports = { CHECKOUT_ID, CHECKOUT_TITLE, DOMAIN, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionRanking, getFrictionDetails, getSessionReplay };

@@ -110,6 +110,54 @@ function buildTeamsFieldCard({
   };
 }
 
+function buildTeamsQuantumMetricCard(qm) {
+  const revenue = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', maximumFractionDigits: 0,
+  }).format(qm.revenueAtRiskUSD);
+  const firstSeen = new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC',
+  }).format(new Date(qm.firstSeen));
+  return {
+    $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+    type: 'AdaptiveCard',
+    version: '1.4',
+    msteams: { width: 'Full' },
+    body: [
+      { type: 'Image', url: 'https://www.quantummetric.com/favicon.ico', altText: 'Quantum Metric logo', width: '32px', height: '32px' },
+      { type: 'TextBlock', text: 'Quantum Metric · Experience Alert', weight: 'Bolder', spacing: 'Small', wrap: true },
+      { type: 'TextBlock', text: 'Critical · Revenue impact', color: 'Attention', weight: 'Bolder', spacing: 'Small', wrap: true },
+      { type: 'TextBlock', text: qm.headline, weight: 'Bolder', size: 'Large', spacing: 'Small', wrap: true },
+      { type: 'TextBlock', text: `${qm.domain} · Checkout · Synthetic demo`, isSubtle: true, spacing: 'Small', wrap: true },
+      {
+        type: 'FactSet',
+        separator: true,
+        spacing: 'Medium',
+        facts: [
+          ['Friction ID', qm.id],
+          ['Estimated revenue at risk', revenue],
+          ['Affected sessions (est.)', qm.affectedSessions.toLocaleString('en-US')],
+          ['Checkout conversion', `−${qm.conversionDropPoints} pp`],
+          ['Error', `HTTP ${qm.status} on checkout`],
+          ['First seen', `${firstSeen} UTC`],
+          ['On-call owner', 'Devin On-call'],
+        ].map(([title, value]) => ({ title, value })),
+      },
+      {
+        type: 'ActionSet',
+        spacing: 'Medium',
+        actions: [
+          { type: 'Action.OpenUrl', title: 'View friction dashboard', url: qm.dashboardUrl },
+          { type: 'Action.OpenUrl', title: 'Watch session replay', url: qm.replayUrl },
+        ],
+      },
+      {
+        type: 'TextBlock', size: 'Small', isSubtle: true, wrap: true, spacing: 'Medium',
+        text: qm.responderText,
+      },
+    ],
+  };
+}
+
 /**
  * Amazon CloudWatch alarm notification as an Adaptive Card, laid out like the
  * SNS "ALARM: ... in <region>" message (Alarm Details / Threshold / Monitored
@@ -229,6 +277,8 @@ function teamsCardText(card) {
       block.items.forEach(walk);
     } else if (block.type === 'ActionSet') {
       block.actions.forEach((a) => lines.push(linkOf(a)));
+    } else if (block.type === 'Image') {
+      return;
     } else if (block.fontType === 'Monospace') {
       lines.push(`<code>${escapeHtml(block.text)}</code>`);
     } else if (block.weight === 'Bolder') {
@@ -275,5 +325,5 @@ async function postTeamsCard(webhookUrl, card) {
 
 module.exports = {
   buildTeamsCloudWatchAlarmCard,
-  buildTeamsAlertCard, buildTeamsFieldCard, isTeamsWebhookUrl, postTeamsCard, teamsCardText,
+  buildTeamsAlertCard, buildTeamsFieldCard, buildTeamsQuantumMetricCard, isTeamsWebhookUrl, postTeamsCard, teamsCardText,
 };

@@ -126,7 +126,7 @@ test('the retail control succeeds and synthetic or unauthorized runs do not disp
   expect((await tool('get_friction_ranking')).frictions[0].observedDemoFailures).toBe(0);
 });
 
-test('only an authorized reset re-arms Teams delivery; the first alert carries a pointer instead of telemetry', async () => {
+test('only an authorized reset re-arms Teams delivery; the Experience Alert shows impact and links to its replay', async () => {
   process.env.DOMAIN_NAME = 'demo.example.test';
   delete process.env.ONCALL_DEMO_BASE_URL;
   const headers = { 'x-session-secret': secret };
@@ -148,18 +148,54 @@ test('only an authorized reset re-arms Teams delivery; the first alert carries a
   expect(alert).not.toHaveProperty('quantumMetric');
   expect(alert).not.toHaveProperty('errorValue');
   expect(alert.promptAppendix).toContain('https://demo.example.test/api/6d7f6f98/qm/mcp');
-  const { buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
-  const card = JSON.stringify(buildTeamsAlertCardForAlert(alert));
-  expect(card).toContain('Quantum Metric friction alert');
+  const { buildPrompt, buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
+  expect(buildPrompt(alert)).toContain('quantum-metric-friction-triage');
+  expect(buildPrompt(alert)).not.toMatch(/sentry/i);
+  const adaptiveCard = buildTeamsAlertCardForAlert(alert);
+  const card = JSON.stringify(adaptiveCard);
+  expect(card).toContain('Quantum Metric · Experience Alert');
   expect(card).toContain('QM-4821');
   expect(card).toContain('get_friction_details');
   expect(card).not.toContain('reading');
+  expect(card).not.toContain('posted only to Microsoft Teams');
   const alertSession = alert.promptAppendix.match(/this alert's session_id: (qm-[\w-]+)\./)[1];
   const requestIds = responses.map(response => response.headers.get('x-request-id'));
   expect(alertSession).toBe(`qm-${Sentry.captureException.mock.calls[0][1].extra.requestId}`);
   expect(requestIds).toContain(alertSession.slice(3));
   expect(card).toContain(alertSession);
   const liveDetails = await tool('get_friction_details', { friction_id: 'QM-4821' });
+  expect(alert.qmAlert).toMatchObject({
+    revenueAtRiskUSD: liveDetails.revenueAtRiskUSD,
+    affectedSessions: liveDetails.affectedSessions,
+    conversionDropPoints: liveDetails.conversionDropPoints,
+    status: liveDetails.status,
+    firstSeen: liveDetails.firstSeen,
+  });
+  const facts = Object.fromEntries(adaptiveCard.body.find(block => block.type === 'FactSet').facts.map(({ title, value }) => [title, value]));
+  expect(facts).toMatchObject({
+    'Friction ID': 'QM-4821',
+    'Estimated revenue at risk': '$48,200',
+    'Affected sessions (est.)': '326',
+    'Checkout conversion': '−18.4 pp',
+    Error: 'HTTP 500 on checkout',
+    'First seen': expect.stringMatching(/UTC$/),
+    'On-call owner': 'Devin On-call',
+  });
+  const actions = adaptiveCard.body.find(block => block.type === 'ActionSet').actions;
+  expect(actions).toEqual([
+    { type: 'Action.OpenUrl', title: 'View friction dashboard', url: alert.qmAlert.dashboardUrl },
+    { type: 'Action.OpenUrl', title: 'Watch session replay', url: `https://demo.example.test/6d7f6f98/qm?session_id=${alertSession}#QM-4821` },
+  ]);
+  expect(adaptiveCard.body.at(-1)).toMatchObject({
+    type: 'TextBlock', size: 'Small', isSubtle: true, text: expect.stringContaining(alertSession),
+  });
+  const { teamsCardText } = require('../app/services/teams');
+  expect(teamsCardText(adaptiveCard)).toContain(alertSession);
+  expect(teamsCardText(adaptiveCard)).toContain('quantum-metric-friction-triage');
+  expect(teamsCardText(adaptiveCard)).toContain('QM MCP only');
+  expect(teamsCardText(adaptiveCard)).not.toMatch(/sentry/i);
+  expect(await (await fetch(base + '/qm?session_id=' + encodeURIComponent(alertSession))).json())
+    .toMatchObject({ sessionId: alertSession, requestId: alertSession.slice(3) });
   const liveSession = liveDetails.sessionIds[0];
   for (let i = 0; i < 21; i++) {
     expect((await post('/checkout', { priceList: 'dealer' })).status).toBe(500);
