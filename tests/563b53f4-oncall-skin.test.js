@@ -142,6 +142,7 @@ describe('claims workspace on-call skin 563b53f4', () => {
     expect(postMessage).toHaveBeenCalledTimes(1);
     const card = postMessage.mock.calls[0][2];
     expect(card).toContain('decision-engine-api');
+    expect(card).toContain('<@U0CL0U33L4S>');
     expect(card).toContain('POST /api/oncall/casedecisions/decisions');
     expect(card).not.toMatch(/TypeError|app\/services|fax|scan|EXTRACTION_ROUTES/);
     expect(createDevinSession).not.toHaveBeenCalled();

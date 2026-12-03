@@ -244,6 +244,7 @@ const ONCALL_SKINS = {
     vertical: 'casedecisions',
     oncallOnly: true,
     alertDestination: 'slack',
+    onCallSlackMemberId: 'U0CL0U33L4S',
     devinSession: {
       onCallIsTriggerer: true,
       promptAppendix: [
