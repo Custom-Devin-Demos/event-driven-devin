@@ -20,11 +20,16 @@ const fixture = {
   subject: 'incorrect-data',
   devinOrgId: 'demo-org',
 };
+const breachBudgetMs = 1;
 
 async function submit(data = fixture, options) {
   const pending = submitContactRequest(data, options);
   await jest.advanceTimersByTimeAsync(8000);
   return pending;
+}
+
+function submitBreach(data = fixture, options) {
+  return submit(data, { budgetMs: breachBudgetMs, ...options });
 }
 
 beforeEach(() => {
@@ -38,11 +43,10 @@ afterEach(() => jest.useRealTimers());
 
 describe('SumerSports contact support', () => {
   test('returns success for the over-budget data inquiry and launches only one investigation per org', async () => {
-    const result = await submit();
-    expect(result).toMatchObject({ success: true, queueCount: 14, budgetMs: 3000 });
-    expect(result.durationMs).toBeGreaterThan(3000);
+    const result = await submitBreach();
+    expect(result).toMatchObject({ success: true, queueCount: 14, budgetMs: breachBudgetMs });
     expect(Sentry.captureException).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'LatencyBudgetExceeded' }),
+      expect.objectContaining({ name: 'LatencyBudgetExceeded', message: expect.stringContaining('(budget 1ms)') }),
       expect.objectContaining({ level: 'warning' }),
     );
     expect(createSessionAndAlert).toHaveBeenCalledWith(expect.objectContaining({
@@ -51,31 +55,33 @@ describe('SumerSports contact support', () => {
       slackMemberId: '',
       extra: expect.objectContaining({ requestId: result.requestId }),
     }));
-    await submit();
+    await submitBreach();
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
-    await submit({ ...fixture, devinOrgId: 'other-demo-org' });
+    await submitBreach({ ...fixture, devinOrgId: 'other-demo-org' });
     expect(createSessionAndAlert).toHaveBeenCalledTimes(2);
   });
 
   test('a single-queue subject succeeds in under one second without alerting', async () => {
     const result = await submit({ ...fixture, subject: 'sign-in' });
-    expect(result).toMatchObject({ success: true, queueCount: 1 });
+    expect(result).toMatchObject({ success: true, queueCount: 1, budgetMs: 3000 });
     expect(result.durationMs).toBeLessThan(1000);
     expect(createSessionAndAlert).not.toHaveBeenCalled();
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });
 
-  test('report suppression preserves the slow success without dispatching', async () => {
-    expect(await submit(fixture, { alerts: false })).toMatchObject({ success: true, queueCount: 14 });
+  test('report suppression preserves an over-budget success without dispatching', async () => {
+    const result = await submitBreach(fixture, { alerts: false });
+    expect(result).toMatchObject({ success: true, queueCount: 14 });
+    expect(result.durationMs).toBeGreaterThan(result.budgetMs);
     expect(Sentry.captureException).not.toHaveBeenCalled();
     expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
 
   test('releases the claim when the dispatcher rejects or starts no investigation', async () => {
     createSessionAndAlert.mockRejectedValueOnce(new Error('dispatch failed')).mockResolvedValueOnce({});
-    await submit();
-    await submit();
-    await submit();
+    await submitBreach();
+    await submitBreach();
+    await submitBreach();
     expect(createSessionAndAlert).toHaveBeenCalledTimes(3);
   });
 

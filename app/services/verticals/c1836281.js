@@ -43,7 +43,7 @@ async function resolveSupportQueues(queues) {
 }
 
 async function reportLatencyBreach(data, extra) {
-  const error = new Error(`POST ${ROUTE} took ${extra.durationMs}ms (budget ${BUDGET_MS}ms)`);
+  const error = new Error(`POST ${ROUTE} took ${extra.durationMs}ms (budget ${extra.budgetMs}ms)`);
   error.name = 'LatencyBudgetExceeded';
   const tags = { route: ROUTE, service: SERVICE, alert_path: 'latency', subject: data.subject };
   Sentry.captureException(error, { level: 'warning', tags, extra });
@@ -94,7 +94,7 @@ async function reportLatencyBreach(data, extra) {
   }
 }
 
-async function submitContactRequest(data, { alerts = true } = {}) {
+async function submitContactRequest(data, { alerts = true, budgetMs = BUDGET_MS } = {}) {
   const queuesForSubject = typeof data.subject === 'string'
     && Object.hasOwn(QUEUES_BY_SUBJECT, data.subject) && QUEUES_BY_SUBJECT[data.subject];
   if (!queuesForSubject || !['firstname', 'lastname', 'description'].every((key) => (
@@ -113,8 +113,8 @@ async function submitContactRequest(data, { alerts = true } = {}) {
   incrementMetric('sumersports.contact.success', metricTags);
   recordTiming('sumersports.contact.latency', durationMs, metricTags);
 
-  const result = { success: true, requestId, durationMs, budgetMs: BUDGET_MS, queueCount: queues.length };
-  if (durationMs > BUDGET_MS) {
+  const result = { success: true, requestId, durationMs, budgetMs, queueCount: queues.length };
+  if (durationMs > budgetMs) {
     incrementMetric('sumersports.contact.latency_budget_breach', metricTags);
     logger.warn('SumerSports contact request exceeded latency budget', { ...metricTags, ...result, alerts });
     if (alerts) setImmediate(() => reportLatencyBreach(data, result));
