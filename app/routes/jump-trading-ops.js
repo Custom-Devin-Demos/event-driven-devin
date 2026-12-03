@@ -43,8 +43,8 @@ router.post('/api/jump-trading-ops/strategy', (req, res) => {
   }
 });
 
-router.post('/api/jump-trading-ops/reset', async (_req, res) => {
-  res.json(await ops.resetDemo());
+router.post('/api/jump-trading-ops/reset', async (req, res) => {
+  res.json(await ops.resetDemo({ showcase: Boolean(req.body && req.body.showcase) }));
 });
 
 module.exports = router;

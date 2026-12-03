@@ -42,12 +42,24 @@ const DEFAULT_ONCALL_SLACK_CHANNEL_ID = 'C0CP69157S8';
 // Hannah, the human on-call shown beside the Bot on the alert card.
 const DEFAULT_ONCALL_SLACK_MEMBER_ID = 'U0B2YAUPSHL';
 const HISTORY = 480;
+// Showcase staging (presenter Stage button): the UI plays the incident against
+// these already-worked Slack threads and posts and pages nothing.
+const SHOWCASE = {
+  sev: {
+    id: process.env.JUMP_OPS_SHOWCASE_SEV_ID || 'PAGE-MX7QIHBZ',
+    permalink: process.env.JUMP_OPS_SHOWCASE_SEV_URL || 'https://coggtm.slack.com/archives/C0CP69157S8/p1796313222796629',
+  },
+  armAlert: {
+    id: process.env.JUMP_OPS_SHOWCASE_ARM_ID || 'PAGE-MX7QM6QG',
+    permalink: process.env.JUMP_OPS_SHOWCASE_ARM_URL || 'https://coggtm.slack.com/archives/C0CP69157S8/p1796313395677359',
+  },
+};
 
 let state;
 const STRATEGY_DEFAULTS = [
   { id: 'amd-mm', name: 'AMD market maker', symbols: ['AMD'], enabled: false, size: 200, maxPosition: 5000, pagesOnCall: true },
   { id: 'nvda-mm', name: 'NVDA market maker', symbols: ['NVDA'], enabled: true, size: 300, maxPosition: 8000 },
-  { id: 'megacap-mm', name: 'Mega-cap basket MM', symbols: ['AAPL', 'MSFT', 'GOOGL'], enabled: true, size: 500, maxPosition: 20000 },
+  { id: 'megacap-mm', name: 'Mega-cap basket market maker', symbols: ['AAPL', 'MSFT', 'GOOGL'], enabled: true, size: 500, maxPosition: 20000 },
 ];
 let strategies = STRATEGY_DEFAULTS.map((s) => ({ ...s }));
 
@@ -68,6 +80,7 @@ function reset() {
     incident: null,
     lastDispatchAt: 0,
     pendingDispatch: null,
+    showcase: false,
   };
 }
 reset();
@@ -273,8 +286,7 @@ function setStrategy({ id, enabled, size } = {}) {
       const open = st.pagesOnCall && openIncident();
       if (st.pagesOnCall && !open) raiseIncident(state.latest, summarize(state.latest), st);
       else if (open && !open.armAlert) raiseArmAlert(open, st);
-      const tail = st.pagesOnCall ? '. Feed on-call paged.' : '';
-      throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}${tail}`), { status: 409 });
+      throw Object.assign(new Error(`Can't enable ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}`), { status: 409 });
     }
   }
   if (enabled !== undefined) {
@@ -345,7 +357,7 @@ function buildPage(incident) {
   return [
     st
       ? (st.armRejected
-        ? `PAGE ${incident.id}: a trader tried to arm strategy ${st.name} (size ${st.size}) and it was rejected in the strategy console with "Can't arm ${st.name}: ${st.reason}". Root cause is on the feed handler (${CONFIG.repo}).`
+        ? `PAGE ${incident.id}: a trader tried to enable strategy ${st.name} (size ${st.size}) and the strategy console blocked it with "Can't enable ${st.name}: ${st.reason}". Root cause is on the feed handler (${CONFIG.repo}).`
         : `PAGE ${incident.id}: strategy ${st.name} halted on ${st.reason}. Its stale-data guard pulled all quotes (size ${st.size}). Root cause is on the feed handler (${CONFIG.repo}).`)
       : `PAGE ${incident.id}: book freshness monitor: ${leadLine(incident)} on the feed handler (${CONFIG.repo}). ${strategies.filter((x) => x.pagesOnCall).map((x) => x.name).join(', ')} quote${strategies.filter((x) => x.pagesOnCall).length === 1 ? 's' : ''} off that book. Root cause is on the feed handler.`,
     '',
@@ -374,10 +386,10 @@ function buildAlertCard(incident) {
     .map((s) => `${s.sym} ${Math.round(s.age_ms)} ms${s.frozen ? ` (gap at seq ${s.frozen_seq})` : ''}`).join(', ');
   const lineB = (incident.lines || []).find((l) => l.line === 'B') || {};
   const alertData = {
-    verticalLabel: incident.strategy ? (incident.strategy.armRejected ? 'Strategy Arm Rejected · Stale Market Data' : 'Strategy Halted · Stale Market Data') : 'Stale Market Data',
+    verticalLabel: incident.strategy ? (incident.strategy.armRejected ? 'Strategy Enable Blocked · Stale Market Data' : 'Strategy Halted · Stale Market Data') : 'Stale Market Data',
     issueTitle: incident.strategy
       ? (incident.strategy.armRejected
-        ? `StrategyArmRejected: Can't arm ${incident.strategy.name} — ${incident.strategy.reason}`
+        ? `StrategyEnableBlocked: Can't enable ${incident.strategy.name} — ${incident.strategy.reason}`
         : `StrategyHalted: ${incident.strategy.name} pulled quotes — ${incident.strategy.reason}`)
       : `StaleOrderBook: ${leadLine(incident)}`,
     level: 'critical',
@@ -470,6 +482,7 @@ function raiseArmAlert(primary, st) {
   };
   alert.page = buildPage(alert);
   primary.armAlert = alert;
+  if (state.showcase) return showcased(alert, SHOWCASE.armAlert);
   logger.warn('Jump trading ops: arm rejected — paging on-call', { id: alert.id });
   postAlertCard(alert)
     .catch((err) => { logger.warn('Jump trading ops: arm alert card failed', { error: err.message }); return null; })
@@ -486,6 +499,17 @@ function raiseArmAlert(primary, st) {
       alert.status = 'page_failed';
       logger.warn('Jump trading ops: arm alert page failed', { error: err.message });
     });
+  return alert;
+}
+
+// Showcase: point the alert at its already-worked Slack thread instead of posting and paging.
+function showcased(alert, kept) {
+  const ts = (kept.permalink.match(/\/p(\d{10})(\d{6})/) || []).slice(1).join('.');
+  Object.assign(alert, {
+    id: kept.id,
+    status: 'paged',
+    slack: { channel: oncallConfig().slackChannelId, ts: ts || null, permalink: kept.permalink },
+  });
   return alert;
 }
 
@@ -511,6 +535,7 @@ function raiseIncident(snap, point, strategy) {
   };
   incident.page = buildPage(incident);
   state.incident = incident;
+  if (state.showcase) return showcased(incident, SHOWCASE.sev);
   logger.warn('Jump trading ops: stale books — paging on-call', { id: incident.id, stale: symbols.length });
   postAlertCard(incident)
     .catch((err) => { logger.warn('Jump trading ops: alert card failed', { error: err.message }); return null; })
@@ -559,7 +584,7 @@ async function refreshFixPr() {
       headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
       timeout: 5000,
     });
-    const pr = (data || []).find((p) => new Date(p.created_at) > new Date(incident.firedAt)
+    const pr = (data || []).find((p) => (state.showcase || new Date(p.created_at) > new Date(incident.firedAt))
       && `${p.title}\n${p.body || ''}`.includes(incident.id));
     if (pr) {
       incident.fixPr = { number: pr.number, url: pr.html_url, title: pr.title, state: pr.merged_at ? 'merged' : pr.state };
@@ -615,6 +640,7 @@ async function getState() {
     incident: state.incident,
     strategies: publicStrategies(),
     replay: replayStatus(),
+    showcase: state.showcase,
   };
 }
 
@@ -625,7 +651,7 @@ async function getState() {
 // session's healthy opening seconds and never pages. The presenter's Reset
 // (?ops=1) plays on into the stretch where AMD's book froze: the book freshness
 // monitor pages Feed On-call Bot on the stale AMD book, and a trader who then
-// tries to arm the AMD market maker gets a rejection that raises its own alert. A real deploy (e.g. Deploy main after the fix) takes over.
+// tries to enable the AMD market maker is blocked that raises its own alert. A real deploy (e.g. Deploy main after the fix) takes over.
 
 const REPLAY_FILE = path.join(__dirname, '..', 'fixtures', 'jump-trading-ops', 'v1.8.4-session.json');
 const BREAK_LEAD = 4; // snapshots of healthy stream shown between the break starting and AMD's book freezing
@@ -707,11 +733,14 @@ function morning() {
 // the last run's merged fix, so the Bot has to find and fix it again), then
 // replay from the top straight into the break, so the monitor pages the Bot on
 // the stale AMD book before the call starts.
-async function resetDemo() {
-  const replant = await dispatchReplant();
-  if (!startReplay()) { reset(); return { ok: true, replay: false, replant }; }
+// Showcase (Stage): same replay into the break, but no replant, and the SEV
+// and arm alert show the kept Slack threads (SHOWCASE) without posting or paging.
+async function resetDemo({ showcase = false } = {}) {
+  const replant = showcase ? 'skipped' : await dispatchReplant();
+  if (!startReplay()) { reset(); return { ok: true, replay: false, replant, showcase }; }
+  state.showcase = Boolean(showcase);
   breakReplay();
-  return { ok: true, replay: true, replant };
+  return { ok: true, replay: true, replant, showcase: state.showcase };
 }
 
 async function dispatchReplant() {

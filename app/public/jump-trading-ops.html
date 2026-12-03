@@ -27,7 +27,7 @@
   .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
   .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .kpi .v { font-size:28px; font-weight:700; } .kpi .s { color:var(--muted); font-size:12px; }
-  body:not(.ops) #releaseCard { display:none; }
+  body:not(.ops) #releaseCard, body:not(.ops) .ops-only { display:none; }
   .deploybar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
   .deploybar .info { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
   .deploybar .info div span { display:block; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
@@ -69,7 +69,7 @@
   <div class="brand">
     <!-- Official white wordmark from jumptrading.com; bundled locally for reliable demo rendering. -->
     <img class="logo" src="/jump-trading-logo-white.webp" width="366" height="160" alt="Jump Trading">
-    <div class="brand-copy"><h1>Trading Ops · Market Data</h1><p>NASDAQ TotalView-ITCH · US equities · feed handler on redundant lines A/B</p></div>
+    <div class="brand-copy"><h1>Trading Ops · Market Data</h1></div>
   </div>
   <div id="status" class="pill idle"><span class="dot"></span><span>No market session</span></div>
 </header>
@@ -115,12 +115,12 @@
       </div>
       <div class="card">
         <h2><span>Incident</span><span id="incPill"></span></h2>
-        <ul class="timeline" id="timeline"><li><div class="t">Monitoring</div><div class="d">Pages the feed handler on-call when a strategy's stale-data guard halts it (a book it quotes over 50 ms behind the feed or frozen for 2 consecutive snapshots).</div></li></ul>
+        <ul class="timeline" id="timeline"><li><div class="t">Monitoring</div><div class="d">Pages on-call when a book is older than 50 ms for 2 consecutive snapshots.</div></li></ul>
         <details id="pageDetails" style="display:none"><summary class="msg">Page sent to on-call</summary><pre id="pageText"></pre></details>
       </div>
     </div>
   </section>
-  <footer>Synthetic feed (COG-GTM/tick-to-trade). Every number is measured live from the feed handler in the market session. The on-call Bot opens the SEV in Slack and the fix PR.</footer>
+  <footer class="ops-only">Synthetic feed (COG-GTM/tick-to-trade). Every number is measured live from the feed handler in the market session. The on-call Bot opens the SEV in Slack and the fix PR.</footer>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -159,14 +159,15 @@ function renderConfig(c) {
   const releases = ops ? c.releases : [];
   $('deployButtons').innerHTML = releases.map((r) =>
     `<button data-ref="${esc(r.ref)}" title="${esc(r.note)}">${esc(r.label)}</button>`).join('') +
-    (ops ? `<button id="resetDemo" title="Back to v1.8.4 live with AMD's book stale, AMD off, no incident">Reset demo</button>
+    (ops ? `<button id="resetDemo" title="Replant the bug, replay into the break; the monitor posts a new SEV and pages the Bot">Reset demo</button>
+    <button id="stageDemo" title="Replay into the break against the kept Slack threads: posts nothing, pages no one">Stage for the call (no Slack)</button>
     <a href="${esc(c.workflowUrl)}" target="_blank" rel="noopener" style="align-self:center;font-size:12px">Run from GitHub</a>` : '');
   document.querySelectorAll('#deployButtons button[data-ref]').forEach((b) => b.addEventListener('click', () => deploy(b.dataset.ref)));
-  if (ops) $('resetDemo').addEventListener('click', async () => {
-    await fetch('/api/jump-trading-ops/reset', { method:'POST' });
+  if (ops) [['resetDemo', false], ['stageDemo', true]].forEach(([id, showcase]) => $(id).addEventListener('click', async () => {
+    await fetch('/api/jump-trading-ops/reset', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ showcase }) });
     $('stratError').style.display = 'none';
-    poll();
-  });
+    tick();
+  }));
 }
 
 async function setStrategy(id, patch) {
@@ -175,10 +176,10 @@ async function setStrategy(id, patch) {
   const el = $('stratError');
   if (!r.ok) { el.textContent = body.error || `Request failed (${r.status})`; el.style.display = 'block'; }
   else el.style.display = 'none';
-  poll();
+  tick();
 }
 
-const STRAT_PILL = { quoting:['ok','Quoting'], armed:['idle','Armed · waiting for market data'], degraded:['warn','Book lagging'], halted:['bad','Halted'], rejected:['bad','Arm rejected'], off:['idle','Off'] };
+const STRAT_PILL = { quoting:['ok','Quoting'], armed:['idle','Enabled · waiting for market data'], degraded:['warn','Book lagging'], halted:['bad','Halted'], rejected:['bad','Enable blocked'], off:['idle','Off'] };
 function renderStrategies(s) {
   const card = $('stratCard');
   if (!card || card.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
@@ -187,9 +188,8 @@ function renderStrategies(s) {
   if (rejected) {
     const inc = s.incident && s.incident.strategy && s.incident.strategy.name === rejected.name ? s.incident : null;
     const why = rejected.halt.reason.replace(/^stale market data: (\S+) book /, '$1 book stale, ');
-    const armAlert = s.incident && s.incident.armAlert && s.incident.armAlert.strategy.name === rejected.name;
     $('stratError').textContent = rejected.status === 'rejected'
-      ? `Can't arm ${rejected.name}: ${why}${inc || armAlert ? '. Feed on-call paged.' : ''}`
+      ? `Can't enable ${rejected.name}: ${why}`
       : `${rejected.name} halted, quotes pulled: ${why}.${inc ? ` Feed On-call Bot paged, SEV ${inc.id} open.` : ''}`;
     $('stratError').style.display = 'block';
   }
@@ -199,11 +199,11 @@ function renderStrategies(s) {
       : st.status === 'off' ? '<span class="idle">—</span>'
       : (st.quotes || []).map((q) => `<span class="mono">${esc(q.sym)} ${px(q.bid)} × ${px(q.ask)}</span>`).join('<br>') || '<span class="idle">—</span>';
     return `<tr class="${st.status === 'halted' ? 'halted' : ''}">
-      <td><b>${esc(st.name)}</b><div class="msg">${esc(st.symbols.join(', '))}</div>${st.halt ? `<div class="halt-reason">${st.halt.armRejected ? 'Arm rejected' : 'Halted'} ${ago(st.halt.at)}: ${esc(st.halt.reason)}</div>` : ''}</td>
+      <td><b>${esc(st.name)}</b><div class="msg">${esc(st.symbols.join(', '))}</div>${st.halt ? `<div class="halt-reason">${st.halt.armRejected ? 'Enable blocked' : 'Halted'} ${ago(st.halt.at)}: ${esc(st.halt.reason)}</div>` : ''}</td>
       <td><span class="pill ${cls}"><span class="dot"></span>${esc(label)}</span></td>
       <td>${quotes}</td>
       <td><input type="number" min="1" max="10000" step="100" value="${esc(st.size)}" data-size="${esc(st.id)}"> <button data-setsize="${esc(st.id)}">Set</button></td>
-      <td><button class="${st.enabled ? '' : 'primary'}" data-toggle="${esc(st.id)}" data-on="${st.enabled ? '0' : '1'}">${st.enabled ? (st.status === 'halted' ? 'Disable' : 'Disable') : 'Enable'}</button>${st.status === 'halted' ? ` <button data-rearm="${esc(st.id)}">Re-arm</button>` : ''}</td>
+      <td><button class="${st.enabled ? '' : 'primary'}" data-toggle="${esc(st.id)}" data-on="${st.enabled ? '0' : '1'}">${st.enabled ? 'Disable' : 'Enable'}</button>${st.status === 'halted' ? ` <button data-rearm="${esc(st.id)}">Re-enable</button>` : ''}</td>
     </tr>`;
   }).join('');
   card.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => setStrategy(b.dataset.toggle, { enabled: b.dataset.on === '1' })));
@@ -246,7 +246,7 @@ function renderKpis(s) {
   if (!l) return;
   const stale = l.symbols.filter((x) => x.stale);
   $('kStale').innerHTML = `<span class="${stale.length ? 'bad' : 'ok'}">${stale.length}</span> <span style="font-size:16px;color:var(--muted)">/ ${l.symbols.length}</span>`;
-  $('kStaleS').textContent = stale.length ? `oldest ${stale.map((x) => x.sym).slice(0, 3).join(', ')} · limit ${s.config.staleMs} ms` : `all under ${s.config.staleMs} ms`;
+  $('kStaleS').textContent = stale.length ? `oldest ${[...stale].sort((a, b) => b.age_ms - a.age_ms).map((x) => x.sym).slice(0, 3).join(', ')} · limit ${s.config.staleMs} ms` : `all under ${s.config.staleMs} ms`;
   const u = l.arbiter.unrecovered;
   $('kGaps').innerHTML = `<span class="${u ? 'bad' : 'ok'}">${fmtInt(u)}</span>`;
   $('kGapsS').textContent = l.arbiter.waiting_for ? `holding for seq ${fmtInt(l.arbiter.waiting_for)}` : `next expected seq ${fmtInt(l.arbiter.next_expected)}`;
@@ -314,28 +314,26 @@ function renderIncident(s) {
     $('incPill').innerHTML = s.latest ? '<span class="pill ok"><span class="dot"></span>No incident</span>' : '';
     $('pageDetails').style.display = 'none';
   } else {
-    if (!inc.strategy) items.push({ cls:'alert', t:`SEV ${esc(inc.id)}: stale ${esc((inc.staleSymbols.find((x) => (s.strategies || []).some((st) => st.pagesOnCall && st.symbols.includes(x.sym))) || inc.staleSymbols[0] || {}).sym || '')} book`, d:'Book freshness monitor paged Feed On-call Bot' });
-    if (inc.strategy) items.push({ cls:'alert', t:`${esc(inc.strategy.name)} ${inc.strategy.armRejected ? 'arm rejected' : 'halted'}: quotes pulled`, d:`${esc(inc.strategy.reason)} · ${(inc.strategy.feedMs / 1000).toFixed(1)} s into the session` });
-    items.push({ cls:'alert', t:`Monitor fired: ${inc.staleSymbols.length} stale book${inc.staleSymbols.length === 1 ? '' : 's'}`,
-      d:`${inc.staleSymbols.slice(0, 6).map((x) => x.sym).join(', ')} · ${fmtInt(inc.unrecovered)} unrecovered · ${(inc.feedMs / 1000).toFixed(1)} s into the session · ${ago(inc.firedAt)}` });
+    if (!inc.strategy) items.push({ cls:'alert', t:`SEV ${esc(inc.id)}: stale ${esc((inc.staleSymbols.find((x) => (s.strategies || []).some((st) => st.pagesOnCall && st.symbols.includes(x.sym))) || inc.staleSymbols[0] || {}).sym || '')} book`,
+      d:`Book freshness monitor: ${inc.staleSymbols.length} stale book${inc.staleSymbols.length === 1 ? '' : 's'} (${inc.staleSymbols.slice(0, 6).map((x) => x.sym).join(', ')}) · ${fmtInt(inc.unrecovered)} unrecovered · ${ago(inc.firedAt)}` });
+    if (inc.strategy) items.push({ cls:'alert', t:`${esc(inc.strategy.name)} ${inc.strategy.armRejected ? 'enable blocked' : 'halted'}: quotes pulled`, d:`${esc(inc.strategy.reason)} · ${(inc.strategy.feedMs / 1000).toFixed(1)} s into the session` });
     if (inc.slack) items.push({ cls:'done', t:`Alert posted to ${oncall.slackChannel || 'Slack'}`, d: inc.slack.permalink ? `<a href="${esc(inc.slack.permalink)}" target="_blank" rel="noopener">Open the alert thread</a>` : '' });
     const pageText = {
       paging: ['wait', 'Paging on-call…'],
-      paged: ['done', `On-call Bot paged${inc.paged && inc.paged.url ? '' : ''}`],
+      paged: ['done', 'Feed On-call Bot paged'],
       page_failed: ['alert', 'Page to on-call failed'],
       not_configured: ['wait', 'On-call Bot not configured on this host'],
     }[inc.status] || ['done', inc.status];
-    items.push({ cls: pageText[0], t: pageText[1], d: inc.status === 'paged' ? `Opens the SEV${oncall.slackChannel ? ` in ${oncall.slackChannel}` : ' in Slack'}, ties it to the deploy, replays the capture` : '' });
+    items.push({ cls: pageText[0], t: pageText[1], d: '' });
     if (inc.armAlert) {
       const a = inc.armAlert;
-      items.push({ cls:'alert', t:`Alert ${esc(a.id)}: ${esc(a.strategy.name)} arm rejected`, d: a.slack && a.slack.permalink ? `<a href="${esc(a.slack.permalink)}" target="_blank" rel="noopener">Open the alert</a>` : esc(a.status) });
+      items.push({ cls:'alert', t:`Alert ${esc(a.id)}: ${esc(a.strategy.name)} enable blocked`, d: a.slack && a.slack.permalink ? `<a href="${esc(a.slack.permalink)}" target="_blank" rel="noopener">Open the alert</a>` : esc(a.status) });
     }
-    items.push(inc.capture ? { cls:'done', t:'Packet capture uploaded', d: inc.capture.url ? `<a href="${esc(inc.capture.url)}" target="_blank" rel="noopener">${esc(inc.capture.artifact)}</a>` : esc(inc.capture.artifact) }
-      : { cls:'wait', t:'Packet capture', d:'Uploaded when the market session ends' });
+    if (inc.capture) items.push({ cls:'done', t:'Packet capture uploaded', d: inc.capture.url ? `<a href="${esc(inc.capture.url)}" target="_blank" rel="noopener">${esc(inc.capture.artifact)}</a>` : esc(inc.capture.artifact) });
     items.push(inc.fixPr ? { cls:'done', t:`Fix PR #${inc.fixPr.number} (${esc(inc.fixPr.state)})`, d:`<a href="${esc(inc.fixPr.url)}" target="_blank" rel="noopener">${esc(inc.fixPr.title)}</a>` }
-      : { cls:'wait', t:'Fix PR', d:'Waiting for on-call' });
+      : { cls:'wait', t:'Fix PR', d:'Feed On-call Bot investigating' });
     $('incPill').innerHTML = `<span class="pill ${inc.fixPr ? 'warn' : 'bad'}"><span class="dot"></span>${esc(inc.id)}</span>`;
-    $('pageDetails').style.display = '';
+    $('pageDetails').style.display = OPS ? '' : 'none';
     $('pageText').textContent = inc.page;
   }
   $('timeline').innerHTML = items.map((i) => `<li class="${i.cls}"><div class="t">${esc(i.t)}</div><div class="d">${/^<a href="[^"<>]*" target="_blank" rel="noopener">[^<>]*<\/a>$/.test(i.d || '') ? i.d : esc(i.d)}</div></li>`).join('');

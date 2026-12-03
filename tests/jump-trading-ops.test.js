@@ -56,7 +56,7 @@ describe('jump trading ops monitor', () => {
     let err;
     try { ops.setStrategy({ id: 'amd-mm', enabled: true, size: 1000 }); } catch (e) { err = e; }
     expect(err.status).toBe(409);
-    expect(err.message).toContain("Can't arm AMD market maker: AMD book stale");
+    expect(err.message).toContain("Can't enable AMD market maker: AMD book stale");
     await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
     const s = await ops.getState();
     const amd = s.strategies.find((x) => x.id === 'amd-mm');
@@ -64,9 +64,9 @@ describe('jump trading ops monitor', () => {
     expect(amd.size).toBe(1000);
     expect(amd.halt.reason).toContain('gap at seq 100004');
     expect(s.incident.strategy.armRejected).toBe(true);
-    expect(s.incident.page).toContain("rejected in the strategy console");
+    expect(s.incident.page).toContain("the strategy console blocked it");
     expect(s.incident.page).toContain('scripts/console.sh');
-    expect(JSON.stringify(ops.buildAlertCard(s.incident).blocks)).toContain('StrategyArmRejected');
+    expect(JSON.stringify(ops.buildAlertCard(s.incident).blocks)).toContain('StrategyEnableBlocked');
   });
 
   test('an armed strategy halts when its book goes stale and pages', async () => {
@@ -115,20 +115,20 @@ describe('jump trading ops monitor', () => {
 
       const sev = s.incident.id;
       jest.advanceTimersByTime(5);
-      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Can't arm AMD market maker: AMD book stale.*Feed on-call paged\.$/);
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/^Can't enable AMD market maker: AMD book stale, \d+ ms behind the feed \(gap at seq \d+\)$/);
       s = await ops.getState();
       expect(s.incident.id).toBe(sev);
       const armAlert = s.incident.armAlert;
       expect(armAlert).toMatchObject({ strategy: { name: 'AMD market maker', armRejected: true } });
       const card = ops.buildAlertCard(armAlert);
-      expect(card.text).toMatch(/StrategyArmRejected: Can't arm AMD market maker/);
+      expect(card.text).toMatch(/StrategyEnableBlocked: Can't enable AMD market maker/);
       for (const text of [card.text, JSON.stringify(card.blocks), armAlert.page]) {
         expect(text).not.toMatch(/linked|already investigating/i);
         expect(text).not.toContain(sev);
       }
       expect(armAlert.page).toMatch(/Market session: live since/);
       expect(armAlert.page).toMatch(/0\. Triage first/);
-      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Feed on-call paged/);
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Can't enable AMD market maker/);
       expect((await ops.getState()).incident.armAlert.id).toBe(armAlert.id);
 
       await ops.ingest({ type: 'deploy', run_id: '99', version: '1.8.5', sha: 'c'.repeat(40) });
@@ -138,6 +138,40 @@ describe('jump trading ops monitor', () => {
     } finally {
       ops.stopReplay();
       jest.useRealTimers();
+    }
+  });
+
+  test('Stage replays into the break against the kept Slack threads without posting, paging or replanting', async () => {
+    jest.useFakeTimers();
+    process.env.SLACK_BOT_TOKEN = 'xoxb-test';
+    process.env.JUMP_ONCALL_BOT_ID = 'bot-' + '0'.repeat(32);
+    process.env.JUMP_T2T_GITHUB_PAT = 'test';
+    const axios = require('axios');
+    const slack = require('../app/services/slack');
+    const pager = require('../app/services/bot-pager');
+    const post = jest.spyOn(axios, 'post');
+    const get = jest.spyOn(axios, 'get').mockResolvedValue({ data: [] });
+    const card = jest.spyOn(slack, 'postMessage');
+    const page = jest.spyOn(pager, 'pageBot');
+    try {
+      const res = await ops.resetDemo({ showcase: true });
+      expect(res).toMatchObject({ replay: true, replant: 'skipped', showcase: true });
+      jest.advanceTimersByTime(5000);
+      let s = await ops.getState();
+      expect(s.showcase).toBe(true);
+      expect(s.incident).toMatchObject({ id: 'PAGE-MX7QIHBZ', status: 'paged', slack: { ts: '1796313222.796629' } });
+      expect(s.strategies.map((x) => x.status)).toEqual(['off', 'quoting', 'quoting']);
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/^Can't enable AMD market maker: AMD book stale/);
+      s = await ops.getState();
+      expect(s.incident.armAlert).toMatchObject({ id: 'PAGE-MX7QM6QG', status: 'paged', slack: { permalink: expect.stringContaining('p1796313395677359') } });
+      await Promise.resolve();
+      expect(post).not.toHaveBeenCalled();
+      expect(card).not.toHaveBeenCalled();
+      expect(page).not.toHaveBeenCalled();
+    } finally {
+      ops.stopReplay();
+      jest.useRealTimers();
+      for (const m of [post, get, card, page]) m.mockRestore();
     }
   });
 
