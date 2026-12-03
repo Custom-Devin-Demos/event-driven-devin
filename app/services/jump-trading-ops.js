@@ -1,4 +1,6 @@
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const axios = require('axios');
 const logger = require('../telemetry/logger');
 const { pageBot } = require('./bot-pager');
@@ -16,6 +18,7 @@ const slack = require('./slack');
 const CONFIG = {
   repo: process.env.JUMP_OPS_REPO || 'COG-GTM/tick-to-trade',
   workflow: 'deploy-feed-handler.yml',
+  replantWorkflow: 'replant-demo.yml',
   audience: process.env.JUMP_OPS_OIDC_AUDIENCE || 'devindemos.com',
   issuer: 'https://token.actions.githubusercontent.com',
   dashboardUrl: process.env.JUMP_OPS_DASHBOARD_URL || 'https://devindemos.com',
@@ -61,6 +64,7 @@ function reset() {
     latest: null,
     history: [],
     staleStreak: 0,
+    watchStreak: 0,
     incident: null,
     lastDispatchAt: 0,
     pendingDispatch: null,
@@ -207,6 +211,12 @@ function onSnapshot(ev) {
   state.staleStreak = point.staleCount > 0 ? state.staleStreak + 1 : 0;
   const halted = runStrategies(ev);
   if (halted && !openIncident()) raiseIncident(ev, point, halted);
+  // Book freshness monitor: a book a paging strategy trades has been stale for
+  // CONFIG.alertAfter snapshots, whether or not anyone is quoting it yet.
+  const watched = new Set(strategies.filter((x) => x.pagesOnCall).flatMap((x) => x.symbols));
+  const watchedStale = (ev.symbols || []).some((x) => x.stale && watched.has(x.sym));
+  state.watchStreak = watchedStale ? (state.watchStreak || 0) + 1 : 0;
+  if (state.watchStreak >= CONFIG.alertAfter && !openIncident()) raiseIncident(ev, point, null);
   if (state.incident && state.incident.runId === state.deploy.runId) state.incident.lastSeen = point;
 }
 
@@ -260,8 +270,13 @@ function setStrategy({ id, enabled, size } = {}) {
         ageMs: b.age_ms, frozen: Boolean(b.frozen), frozenSeq: b.frozen_seq, blocked: b.blocked, armRejected: true,
         reason: `stale market data: ${b.sym} book ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}`,
       };
-      if (st.pagesOnCall && !openIncident()) raiseIncident(state.latest, summarize(state.latest), st);
-      throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}${st.pagesOnCall ? '. Feed on-call paged.' : ''}`), { status: 409 });
+      const open = st.pagesOnCall && openIncident();
+      if (st.pagesOnCall && !open) raiseIncident(state.latest, summarize(state.latest), st);
+      else if (open && !open.linked) raiseLinkedAlert(open, st);
+      const tail = open
+        ? `. Linked to open SEV ${open.id} (stale ${b.sym} book): Feed On-call Bot is already investigating.`
+        : (st.pagesOnCall ? '. Feed on-call paged.' : '');
+      throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}${tail}`), { status: 409 });
     }
   }
   if (enabled !== undefined) {
@@ -297,6 +312,7 @@ function onCapture(ev) {
 
 async function ingest(ev) {
   if (!ev || typeof ev !== 'object') throw Object.assign(new Error('expected a JSON object'), { status: 400 });
+  if (replay && ['deploy', 'snapshot', 'final'].includes(ev.type)) stopReplay();
   if (ev.type === 'deploy') onDeploy(ev);
   else if (ev.type === 'snapshot' || ev.type === 'final') onSnapshot(ev);
   else if (ev.type === 'capture') onCapture(ev);
@@ -333,7 +349,7 @@ function buildPage(incident) {
       ? (st.armRejected
         ? `PAGE ${incident.id}: a trader tried to arm strategy ${st.name} (size ${st.size}) and it was rejected in the strategy console with "Can't arm ${st.name}: ${st.reason}". Root cause is on the feed handler (${CONFIG.repo}).`
         : `PAGE ${incident.id}: strategy ${st.name} halted on ${st.reason}. Its stale-data guard pulled all quotes (size ${st.size}). Root cause is on the feed handler (${CONFIG.repo}).`)
-      : `PAGE ${incident.id}: stale order books on the feed handler (market session, ${CONFIG.repo}).`,
+      : `PAGE ${incident.id}: book freshness monitor: ${leadLine(incident)} on the feed handler (${CONFIG.repo}). ${strategies.filter((x) => x.pagesOnCall).map((x) => x.name).join(', ')} quote${strategies.filter((x) => x.pagesOnCall).length === 1 ? 's' : ''} off that book. Root cause is on the feed handler.`,
     '',
     `Monitor: ${incident.staleSymbols.length} symbol(s) over the ${CONFIG.staleMs} ms book freshness limit for ${CONFIG.alertAfter}+ consecutive snapshots: ${stale}.`,
     `Feed arbitration: ${incident.unrecovered} sequence(s) unrecovered; ${lines}. Waiting for seq ${incident.waitingFor || 'none'}. Hot-path processing p99 ${incident.procP99Ns || 'n/a'} ns.`,
@@ -357,12 +373,14 @@ function buildAlertCard(incident) {
     .map((s) => `${s.sym} ${Math.round(s.age_ms)} ms${s.frozen ? ` (gap at seq ${s.frozen_seq})` : ''}`).join(', ');
   const lineB = (incident.lines || []).find((l) => l.line === 'B') || {};
   const alertData = {
-    verticalLabel: 'Strategy Halted · Stale Market Data',
-    issueTitle: incident.strategy
+    verticalLabel: incident.linkedTo ? 'Linked Alert · Strategy Arm Rejected' : (incident.strategy ? 'Strategy Halted · Stale Market Data' : 'Stale Market Data'),
+    issueTitle: incident.linkedTo
+      ? `StrategyArmRejected: Can't arm ${incident.strategy.name} — LINKED to open SEV ${incident.linkedTo.id} (stale ${incident.strategy.sym} book, already under investigation)`
+      : incident.strategy
       ? (incident.strategy.armRejected
         ? `StrategyArmRejected: Can't arm ${incident.strategy.name} — ${incident.strategy.reason}`
         : `StrategyHalted: ${incident.strategy.name} pulled quotes — ${incident.strategy.reason}`)
-      : `StaleOrderBook: ${incident.staleSymbols.length} book(s) over the ${CONFIG.staleMs} ms freshness limit`,
+      : `StaleOrderBook: ${leadLine(incident)}`,
     level: 'critical',
     culprit: 'src/feed_session.cpp — FeedSession::apply',
     errorType: 'StaleOrderBook',
@@ -376,6 +394,18 @@ function buildAlertCard(incident) {
     omitDatadogLink: true,
   };
   const blocks = slack.buildAlertBlocks(alertData);
+  if (incident.linkedTo) {
+    const l = incident.linkedTo;
+    blocks.splice(1, 0, {
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `:link: *Linked to open SEV ${l.id}: same root cause.* ${incident.strategy.name} was rejected because the ${incident.strategy.sym} book is stale `
+          + `(${incident.strategy.reason.replace(/^stale market data: \S+ book /, '')}), the issue in ${l.permalink ? `<${l.permalink}|${l.id}: ${l.title}>` : `${l.id}: ${l.title}`}. `
+          + 'Feed On-call Bot is already investigating it in that thread; this alert adds the trading impact.',
+      },
+    });
+  }
   for (const b of blocks) {
     for (const f of b.fields || []) f.text = f.text.replace('Devin AI (auto-investigating)', 'Feed On-call Bot (auto-investigating)');
   }
@@ -418,6 +448,77 @@ async function sendPage(message) {
     message,
     context: { demo: 'jump-trading-ops', repo: CONFIG.repo },
   });
+}
+
+// "AMD book 881 ms behind the feed (gap at seq 102430) +23 more books over the 50 ms limit"
+function leadLine(incident) {
+  const watched = new Set(strategies.filter((x) => x.pagesOnCall).flatMap((x) => x.symbols));
+  const syms = incident.staleSymbols;
+  const lead = syms.find((x) => watched.has(x.sym)) || syms[0];
+  if (!lead) return 'no stale books';
+  const rest = syms.length - 1;
+  return `${lead.sym} book ${Math.round(lead.age_ms)} ms behind the feed${lead.frozen ? ` (gap at seq ${lead.frozen_seq})` : ''}`
+    + `${rest ? ` +${rest} more book${rest === 1 ? '' : 's'} over the ${CONFIG.staleMs} ms limit` : ''}`;
+}
+
+// A rejected arm while a SEV for the same stale book is open: a second alert
+// that says it is linked, a note in the SEV's thread pointing back at it, and
+// a page telling the Bot to tie the two together instead of starting over.
+function raiseLinkedAlert(primary, st) {
+  const snap = state.latest;
+  const point = summarize(snap);
+  const symbols = (snap.symbols || []).filter((x) => x.stale).sort((a, b) => b.age_ms - a.age_ms);
+  const linked = {
+    id: `PAGE-${Date.now().toString(36).toUpperCase()}`,
+    runId: state.deploy.runId,
+    status: 'paging',
+    linkedTo: { id: primary.id, title: `Stale market data: ${leadLine(primary)}`, permalink: primary.slack && primary.slack.permalink, channel: primary.slack && primary.slack.channel, ts: primary.slack && primary.slack.ts },
+    strategy: { id: st.id, name: st.name, size: st.size, ...st.halt },
+    firedAt: new Date().toISOString(),
+    feedMs: snap.feed_ms,
+    staleSymbols: symbols,
+    unrecovered: point.unrecovered,
+    lines: snap.lines,
+    slack: null,
+    paged: null,
+  };
+  primary.linked = linked;
+  logger.warn('Jump trading ops: arm rejected on an open SEV — linked alert', { id: linked.id, linkedTo: primary.id });
+  postAlertCard(linked)
+    .catch((err) => { logger.warn('Jump trading ops: linked alert card failed', { error: err.message }); return null; })
+    .then(async (card) => {
+      linked.slack = card;
+      const token = process.env.SLACK_BOT_TOKEN;
+      if (card && token && primary.slack && primary.slack.ts) {
+        await postThreadReply(token, primary.slack.channel, primary.slack.ts,
+          `:link: *Linked alert ${linked.id}:* a trader's arm of ${st.name} was just rejected on this stale ${st.halt.sym} book. Same root cause, now with trading impact: ${card.permalink ? `<${card.permalink}|${linked.id}>` : linked.id}.`)
+          .catch((err) => logger.warn('Jump trading ops: linked note failed', { error: err.message }));
+      }
+      linked.page = [
+        `PAGE ${linked.id}: LINKED to your open SEV ${primary.id} (${linked.linkedTo.title}). A trader tried to arm ${st.name} (size ${st.size}) and the strategy console rejected it: "Can't arm ${st.name}: ${st.halt.reason}".`,
+        `This is the same stale ${st.halt.sym} book you are already investigating under ${primary.id}${primary.slack ? ` (thread: ${primary.slack.permalink || primary.slack.ts}, channel ${primary.slack.channel}, thread_ts ${primary.slack.ts})` : ''}. Do not start a second investigation.`,
+        card ? `Reply in the new alert's thread (${card.permalink || card.ts}, channel ${card.channel}, thread_ts ${card.ts}): say plainly that it is linked to ${primary.id}, the same root cause (the ${st.halt.sym} book frozen${st.halt.frozenSeq ? ` at seq ${st.halt.frozenSeq}` : ''} on feed-handler ${state.deploy.version}), link the ${primary.id} thread and your fix PR if it is open, and say ${st.name} can be armed once the fix is deployed.` : 'Note the rejected arm in the SEV thread.',
+        `Add the trading impact (${st.name} can't arm) to the ${primary.id} SEV thread and to your fix PR description.`,
+      ].join('\n');
+      return sendPage(linked.page);
+    })
+    .then((res) => {
+      linked.paged = res;
+      linked.status = res ? 'paged' : (oncallConfig().configured ? 'page_failed' : 'not_configured');
+    })
+    .catch((err) => {
+      linked.status = 'page_failed';
+      logger.warn('Jump trading ops: linked page failed', { error: err.message });
+    });
+  return linked;
+}
+
+async function postThreadReply(token, channel, threadTs, text) {
+  const { data } = await axios.post('https://slack.com/api/chat.postMessage', { channel, thread_ts: threadTs, text }, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, timeout: 10000,
+  });
+  if (!data.ok) throw new Error(`Slack API error: ${data.error}`);
+  return data.ts;
 }
 
 function raiseIncident(snap, point, strategy) {
@@ -545,8 +646,127 @@ async function getState() {
     history: state.history,
     incident: state.incident,
     strategies: publicStrategies(),
+    replay: replayStatus(),
   };
 }
 
+// ---------------------------------------------------------------------------
+// Demo opening state: feed-handler v1.8.4 running since this morning. The host
+// replays the snapshot stream a real v1.8.4 deploy-feed-handler run recorded
+// (session.jsonl from its market-capture artifact). On boot it loops that
+// session's healthy opening seconds and never pages. The presenter's Reset
+// (?ops=1) plays on into the stretch where AMD's book froze: the book freshness
+// monitor pages Feed On-call Bot on the stale AMD book, and a trader who then
+// tries to arm the AMD market maker gets a rejection whose alert is linked to
+// that SEV. A real deploy (e.g. Deploy main after the fix) takes over.
+
+const REPLAY_FILE = path.join(__dirname, '..', 'fixtures', 'jump-trading-ops', 'v1.8.4-session.json');
+const BREAK_LEAD = 4; // snapshots of healthy stream shown between the break starting and AMD's book freezing
+let replay = null;
+
+function loadReplay() {
+  const rec = JSON.parse(fs.readFileSync(REPLAY_FILE, 'utf8'));
+  const snaps = rec.snapshots.map((x) => ({ ...x, type: 'snapshot', run_id: rec.deploy.run_id, version: rec.deploy.version }));
+  const amdStale = snaps.findIndex((x) => x.symbols.some((y) => y.sym === 'AMD' && y.stale));
+  if (amdStale < BREAK_LEAD) throw new Error('replay has no healthy stretch before AMD goes stale');
+  // After the break, loop the stretch after AMD froze and before any other
+  // strategy's book goes stale, so AMD stays halted and the rest keep quoting.
+  const otherSyms = STRATEGY_DEFAULTS.filter((x) => !x.pagesOnCall).flatMap((x) => x.symbols);
+  let end = snaps.findIndex((x) => x.symbols.some((y) => otherSyms.includes(y.sym) && y.stale));
+  if (end < 0) end = snaps.length;
+  const loopFrom = amdStale + CONFIG.alertAfter;
+  return { rec, snaps, amdStale, healthyTo: amdStale - 1, loopFrom, loopTo: Math.max(end - 1, loopFrom + 1) };
+}
+
+function stopReplay() {
+  if (replay) clearTimeout(replay.timer);
+  replay = null;
+}
+
+function replayTick() {
+  if (!replay) return;
+  const r = replay;
+  const prev = r.snaps[r.i];
+  if (r.phase === 'healthy') r.i = r.i >= r.healthyTo ? 0 : r.i + 1;
+  else r.i = r.i >= r.loopTo ? r.loopFrom : r.i + 1;
+  const next = r.snaps[r.i];
+  const wait = next.feed_ms > prev.feed_ms ? next.feed_ms - prev.feed_ms : 500;
+  r.timer = setTimeout(() => {
+    if (replay !== r) return;
+    onSnapshot({ ...r.snaps[r.i] });
+    replayTick();
+  }, Math.min(Math.max(wait, 100), 2000));
+  if (r.timer.unref) r.timer.unref();
+}
+
+function breakReplay() {
+  if (!replay || replay.phase !== 'healthy') return false;
+  replay.phase = 'break';
+  replay.i = replay.amdStale - BREAK_LEAD;
+  return true;
+}
+
+function startReplay() {
+  stopReplay();
+  reset();
+  let r;
+  try {
+    r = loadReplay();
+  } catch (err) {
+    logger.warn('Jump trading ops: replay unavailable', { error: err.message });
+    return false;
+  }
+  onDeploy(r.rec.deploy);
+  state.deploy.replay = true;
+  state.deploy.startedAt = r.rec.deploy.deployed_at || morning();
+  if (r.rec.capture) state.deploy.capture = { artifact: r.rec.capture.artifact, url: r.rec.capture.artifact_url || null };
+  onSnapshot({ ...r.snaps[0] });
+  replay = { ...r, phase: 'healthy', i: 0, timer: null };
+  replayTick();
+  return true;
+}
+
+// v1.8.4 "went out this morning": 06:12 New York time today.
+function morning() {
+  const d = new Date();
+  const ny = new Date(d.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const offset = d.getTime() - ny.getTime();
+  ny.setHours(6, 12, 0, 0);
+  return new Date(ny.getTime() + offset).toISOString();
+}
+
+// Presenter Reset: re-plant the 1.8.4 regression on tick-to-trade main (reverts
+// the last run's merged fix, so the Bot has to find and fix it again), then
+// replay from the top straight into the break, so the monitor pages the Bot on
+// the stale AMD book before the call starts.
+async function resetDemo() {
+  const replant = await dispatchReplant();
+  if (!startReplay()) { reset(); return { ok: true, replay: false, replant }; }
+  breakReplay();
+  return { ok: true, replay: true, replant };
+}
+
+async function dispatchReplant() {
+  const token = githubToken();
+  if (!token) return 'no_token';
+  try {
+    await axios.post(
+      `https://api.github.com/repos/${CONFIG.repo}/actions/workflows/${CONFIG.replantWorkflow}/dispatches`,
+      { ref: 'main' },
+      { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }, timeout: 10000 },
+    );
+    return 'requested';
+  } catch (err) {
+    logger.warn('Jump trading ops: replant dispatch failed', { error: err.message });
+    return 'failed';
+  }
+}
+
+function replayStatus() {
+  return replay ? { phase: replay.phase } : null;
+}
+
+if (process.env.NODE_ENV !== 'test' && process.env.JUMP_OPS_REPLAY !== 'off') startReplay();
+
 module.exports = {
-  buildAlertCard, CONFIG, reset, setStrategy, ingest, authorizeIngest, verifyOidcToken, dispatchDeploy, getState, buildPage };
+  buildAlertCard, CONFIG, reset, resetDemo, startReplay, stopReplay, breakReplay, replayStatus, setStrategy, ingest, authorizeIngest, verifyOidcToken, dispatchDeploy, getState, buildPage };

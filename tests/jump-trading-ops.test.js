@@ -1,4 +1,4 @@
-/* global describe, expect, test, beforeEach */
+/* global describe, expect, test, beforeEach, jest */
 const ops = require('../app/services/jump-trading-ops');
 
 function snap(runId, symbols, extra = {}) {
@@ -24,6 +24,7 @@ describe('jump trading ops monitor', () => {
     process.env.JUMP_ONCALL_BOT_ID = 'off';
     delete process.env.JUMP_ONCALL_WEBHOOK_URL;
     delete process.env.SLACK_BOT_TOKEN;
+    for (const k of ['JUMP_T2T_GITHUB_PAT', 'GITHUB_PAT', 'github_mcp_pat', 'GITHUB_TOKEN']) delete process.env[k];
   });
 
   test('fires once after two consecutive stale snapshots and ties the page to the deploy', async () => {
@@ -47,10 +48,10 @@ describe('jump trading ops monitor', () => {
     expect((await ops.getState()).incident).toBeNull();
   });
 
-  test('no page while the strategy quoting the stale book is off; arming it on the stale book is rejected and pages', async () => {
+  test('arming a strategy on a stale book before the monitor fires is rejected and pages', async () => {
     ops.setStrategy({ id: 'amd-mm', enabled: false });
     await ops.ingest({ type: 'deploy', run_id: '11', version: '1.8.4', sha: 'b'.repeat(40) });
-    for (let i = 0; i < 3; i += 1) await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
+    await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
     expect((await ops.getState()).incident).toBeNull();
     let err;
     try { ops.setStrategy({ id: 'amd-mm', enabled: true, size: 1000 }); } catch (e) { err = e; }
@@ -87,6 +88,52 @@ describe('jump trading ops monitor', () => {
     const s = await ops.getState();
     expect(s.strategies.find((x) => x.id === 'megacap-mm').status).toBe('halted');
     expect(s.incident).toBeNull();
+  });
+
+  test('demo boots healthy on the recorded v1.8.4 session and never pages; Reset plays into the break, the monitor pages on the stale AMD book, and arming AMD raises a linked alert', async () => {
+    jest.useFakeTimers();
+    try {
+      ops.reset();
+      expect(ops.startReplay()).toBe(true);
+      let s = await ops.getState();
+      expect(s.deploy).toMatchObject({ runId: '47111815406', version: '1.8.4', replay: true });
+      expect(s.deploy.capture.artifact).toBe('market-capture-1.8.4-47111815406');
+      jest.advanceTimersByTime(30000);
+      s = await ops.getState();
+      expect(s.latest.symbols.filter((x) => x.stale)).toEqual([]);
+      expect(s.strategies.map((x) => x.status)).toEqual(['off', 'quoting', 'quoting']);
+      expect(s.incident).toBeNull();
+
+      await ops.resetDemo();
+      jest.advanceTimersByTime(5000);
+      s = await ops.getState();
+      expect(s.replay.phase).toBe('break');
+      expect(s.incident.strategy).toBeNull();
+      expect(s.incident.page).toMatch(/book freshness monitor: AMD book \d+ ms behind the feed \(gap at seq \d+\)/);
+      expect(ops.buildAlertCard(s.incident).text).toMatch(/StaleOrderBook: AMD book/);
+      expect(s.strategies.map((x) => x.status)).toEqual(['off', 'quoting', 'quoting']);
+
+      const sev = s.incident.id;
+      jest.advanceTimersByTime(5);
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(new RegExp(`Can't arm AMD market maker: AMD book stale.*Linked to open SEV ${sev}`));
+      s = await ops.getState();
+      expect(s.incident.id).toBe(sev);
+      expect(s.incident.linked).toMatchObject({ linkedTo: { id: sev }, strategy: { name: 'AMD market maker', armRejected: true } });
+      const card = ops.buildAlertCard(s.incident.linked);
+      expect(card.text).toMatch(new RegExp(`LINKED to open SEV ${sev}`));
+      expect(JSON.stringify(card.blocks)).toMatch(new RegExp(`Linked to open SEV ${sev}: same root cause`));
+      const linkedId = s.incident.linked.id;
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Linked to open SEV/);
+      expect((await ops.getState()).incident.linked.id).toBe(linkedId);
+
+      await ops.ingest({ type: 'deploy', run_id: '99', version: '1.8.5', sha: 'c'.repeat(40) });
+      s = await ops.getState();
+      expect(s.deploy.runId).toBe('99');
+      expect(s.replay).toBeNull();
+    } finally {
+      ops.stopReplay();
+      jest.useRealTimers();
+    }
   });
 
   test('alert card matches the Automated Alerts layout', async () => {
