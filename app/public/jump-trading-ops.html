@@ -97,7 +97,7 @@
       <h2><span>Order books</span><span class="legend" id="bookCount"></span></h2>
       <div class="tablewrap"><table>
         <thead><tr><th>Symbol</th><th>Book age</th><th style="width:22%"></th><th>Status</th><th>Bid</th><th>Ask</th><th>Updates</th><th>Blocked</th></tr></thead>
-        <tbody id="books"><tr><td colspan="8" class="empty">Deploy a release to start a market session.</td></tr></tbody>
+        <tbody id="books"><tr><td colspan="8" class="empty">Waiting for the market session.</td></tr></tbody>
       </table></div>
     </div>
     <div class="grid" style="align-content:start">
@@ -116,7 +116,7 @@
       </div>
     </div>
   </section>
-  <footer>Synthetic feed (COG-GTM/tick-to-trade). Every number is measured live from the feed handler running in the <span class="mono">deploy feed-handler</span> GitHub Actions job. The on-call Bot opens the SEV in Slack and the fix PR.</footer>
+  <footer>Synthetic feed (COG-GTM/tick-to-trade). Every number is measured live from the feed handler in the market session. The on-call Bot opens the SEV in Slack and the fix PR.</footer>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -128,6 +128,8 @@ const ago = (iso) => (iso ? new Date(iso).toLocaleTimeString() : '');
 let cfg = null;
 const skeleton = document.querySelector('main').innerHTML;
 let shownRun = null;
+
+const OPS = new URLSearchParams(location.search).has('ops');
 
 async function deploy(ref) {
   $('deployMsg').textContent = `Requesting deploy of ${ref}…`;
@@ -147,10 +149,9 @@ async function deploy(ref) {
 function renderConfig(c) {
   if (cfg) return;
   cfg = c;
-  // The call opens with v1.8.4 already live; only the recovery redeploy is on screen.
-  // ?ops=1 is the presenter panel: every release plus Reset demo.
-  const ops = new URLSearchParams(location.search).has('ops');
-  const releases = ops ? c.releases : c.releases.filter((r) => r.ref === 'main');
+  // No deploy controls on the trading view; ?ops=1 is the presenter panel: every release plus Reset demo.
+  const ops = OPS;
+  const releases = ops ? c.releases : [];
   $('deployButtons').innerHTML = releases.map((r) =>
     `<button data-ref="${esc(r.ref)}" title="${esc(r.note)}">${esc(r.label)}</button>`).join('') +
     (ops ? `<button id="resetDemo" title="Back to v1.8.4 live with AMD's book stale, AMD off, no incident">Reset demo</button>
@@ -211,15 +212,15 @@ function renderStrategies(s) {
 function renderDeploy(s) {
   const d = s.deploy;
   if (!d) {
-    $('deployInfo').innerHTML = `<div><span>Feed handler</span><b>No session yet</b></div>${s.pendingDispatch ? `<div><span>Requested</span><b>${esc(s.pendingDispatch.release)}</b></div>` : ''}`;
+    $('deployInfo').innerHTML = `<div><span>Feed handler</span><b>No session yet</b></div>${OPS && s.pendingDispatch ? `<div><span>Requested</span><b>${esc(s.pendingDispatch.release)}</b></div>` : ''}`;
     return;
   }
   $('deployInfo').innerHTML = `
     <div><span>Feed handler</span><b class="mono">v${esc(d.version)}</b></div>
     <div><span>Commit</span>${d.sha ? `<a class="mono" href="https://github.com/${esc(s.config.repo)}/commit/${esc(d.sha)}" target="_blank" rel="noopener">${short(d.sha)}</a>` : '—'} <span style="display:inline;color:var(--muted)">${esc(d.subject)}</span></div>
-    <div><span>Previous deploy</span><b class="mono">${short(d.previousSha)}</b>${d.compareUrl ? ` <a href="${esc(d.compareUrl)}" target="_blank" rel="noopener" style="font-size:12px">diff</a>` : ''}</div>
-    <div><span>Session</span><b>${d.status === 'running' ? 'Live' : 'Ended'}</b>${d.runUrl ? ` <a href="${esc(d.runUrl)}" target="_blank" rel="noopener" style="font-size:12px">run</a>` : ''}</div>
-    ${s.pendingDispatch ? `<div><span>Requested</span><b>${esc(s.pendingDispatch.release)}</b></div>` : ''}`;
+    ${OPS ? `<div><span>Previous deploy</span><b class="mono">${short(d.previousSha)}</b>${d.compareUrl ? ` <a href="${esc(d.compareUrl)}" target="_blank" rel="noopener" style="font-size:12px">diff</a>` : ''}</div>` : ''}
+    <div><span>Session</span><b>${d.status === 'running' ? 'Live' : 'Ended'}</b>${OPS && d.runUrl ? ` <a href="${esc(d.runUrl)}" target="_blank" rel="noopener" style="font-size:12px">run</a>` : ''}</div>
+    ${OPS && s.pendingDispatch ? `<div><span>Requested</span><b>${esc(s.pendingDispatch.release)}</b></div>` : ''}`;
 }
 
 function renderStatus(s) {
@@ -302,7 +303,7 @@ function renderChart(s) {
 function renderIncident(s) {
   const inc = s.incident, d = s.deploy, oncall = s.config.oncall;
   const items = [];
-  if (d) items.push({ cls:'done', t:`Deploy feed-handler v${d.version}`, d:`${short(d.sha)} ${d.subject || ''} · ${ago(d.startedAt)}` });
+  if (d) items.push({ cls:'done', t:`Feed handler v${d.version} live`, d:`${short(d.sha)} ${d.subject || ''} · ${ago(d.startedAt)}` });
   if (!inc || !d || inc.runId !== d.runId) {
     items.push({ cls: s.latest ? 'done' : '', t:'Monitoring', d:`Pages on-call when a book is older than ${s.config.staleMs} ms for 2 consecutive snapshots.` });
     $('incPill').innerHTML = s.latest ? '<span class="pill ok"><span class="dot"></span>No incident</span>' : '';
