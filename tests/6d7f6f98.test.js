@@ -1,5 +1,8 @@
 const express = require('express');
 const { randomUUID } = require('crypto');
+const { readFileSync } = require('fs');
+const { join } = require('path');
+const vm = require('vm');
 
 jest.mock('../app/telemetry/logger', () => ({ info: jest.fn(), error: jest.fn(), warn: jest.fn() }));
 jest.mock('../app/telemetry/datadog', () => ({ incrementMetric: jest.fn(), recordTiming: jest.fn() }));
@@ -64,6 +67,44 @@ const tool = async (name, args = {}) => {
   expect(result.isError).toBeUndefined();
   return JSON.parse(result.content[0].text);
 };
+
+test.each([
+  ['qm-earlier', 'earlier'],
+  ['qm-missing', 'The requested session replay is no longer available.'],
+])('replay URL %s shows its own request ID or an unavailable message', async (session, expected) => {
+  const makeNode = () => ({
+    children: [], textContent: '',
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  const details = makeNode();
+  const html = readFileSync(join(__dirname, '../app/public/verticals/6d7f6f98/qm.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const render = new Promise(resolve => {
+    const replaceChildren = details.replaceChildren;
+    details.replaceChildren = function (...children) {
+      replaceChildren.apply(this, children);
+      resolve();
+    };
+  });
+  const friction = { frictionId: 'QM-4821', requestIds: ['latest', 'earlier'], sessionIds: ['qm-latest', 'qm-earlier'] };
+  vm.runInNewContext(script, {
+    document: { getElementById: id => id === 'details' ? details : makeNode(), createElement: makeNode },
+    window: { addEventListener() {} },
+    location: { search: '?session_id=' + session, hash: '#QM-4821' },
+    URLSearchParams,
+    fetch: async url => {
+      if (url.endsWith('qm-missing')) return { status: 404, ok: false };
+      return { ok: true, json: async () => url.endsWith('qm-earlier')
+        ? { frictionId: 'QM-4821', requestId: 'earlier', events: [] }
+        : url.includes('?') ? friction : { frictions: [friction] } };
+    },
+  });
+  await render;
+  const text = node => [node.textContent, ...node.children.flatMap(text)];
+  expect(text(details)).toContain(expected);
+  expect(text(details)).not.toContain('latest');
+});
 
 test('negotiates MCP, lists three read-only tools, and accepts initialized notification', async () => {
   const response = await rpc('initialize', { protocolVersion: '2025-06-18' }, 'init');
