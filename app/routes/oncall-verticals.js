@@ -4,6 +4,7 @@ const { processTransfer } = require('../services/oncall-verticals/banking');
 const { processCashTransfer } = require('../services/oncall-verticals/statestreet-transfers');
 const { submitOrder: submitWealthOrder } = require('../services/oncall-verticals/wealthorders');
 const { changePlan: changeInternetPlan } = require('../services/oncall-verticals/internetupgrades');
+const { listCases: listDecisionCases, runDecision: runCaseDecision } = require('../services/oncall-verticals/casedecisions');
 const { ACCOUNTS: REGIONS_ACCOUNTS, processCashTransfer: processRegionsTransfer } = require('../services/oncall-verticals/regions-transfers');
 const { upgradePlan } = require('../services/oncall-verticals/telco');
 const { provisionLicense } = require('../services/oncall-verticals/hightech');
@@ -119,6 +120,26 @@ router.post('/api/oncall/internetupgrades/orders', async (req, res) => {
       success: false,
       code: error.code || 'PLAN_CHANGE_FAILED',
       error: invalid ? error.message : 'We couldn\u2019t update your plan.',
+      errorClass: error.name,
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.get('/api/oncall/casedecisions/cases', (_req, res) => {
+  res.json({ cases: listDecisionCases() });
+});
+
+router.post('/api/oncall/casedecisions/decisions', async (req, res) => {
+  try {
+    res.json(await runCaseDecision(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_DECISION_REQUEST';
+    if (!invalid) logger.error('Coverage decision failed', { error: error.message, errorClass: error.name });
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: error.code || 'DECISION_FAILED',
+      error: invalid ? error.message : 'The Decision Engine could not draft a coverage position for this claim.',
       errorClass: error.name,
       requestId: req.requestId,
     });
