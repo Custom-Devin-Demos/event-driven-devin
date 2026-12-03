@@ -364,6 +364,7 @@ function buildPage(incident) {
     `4. Fix it on a branch, add failover regression coverage (line A loss recovered from line B) to tests/test_arbiter.cpp, confirm the same capture replays clean, run ctest, and open a fix PR against main that links the SEV and names ${incident.id} in its description. Post the PR in the SEV thread.`,
     `5. Verify in the UI (docs/feed-oncall.md, "Verify in the strategy console"): run scripts/console.sh on the capture at the deployed SHA and record ${st ? st.name : 'the strategy'} failing to arm / halting on the stale book, then on your fix branch record the same capture with every book fresh and the strategy armed and quoting. Post both recordings in the SEV thread and on the fix PR.`,
     'Do not change t2t_bench, bench.yml or tick-to-trade p99: that belongs to Latency Bot. Real measurements only.',
+    `This is the first occurrence of this incident (docs/feed-oncall.md, "Each page is a new incident"): in Slack and on the PR, do not mention other PAGE ids, earlier SEV threads, earlier or closed fix PRs, or "demo reset" commits, and open a new fix PR for ${incident.id} from main.`,
   ].join('\n');
 }
 
