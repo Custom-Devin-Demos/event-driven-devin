@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Ops · Market Data — Jump Trading demo</title>
+<style>
+  :root { --bg:#0b0f14; --panel:#121821; --panel2:#18202b; --line:#253041; --text:#e6edf3; --muted:#8b98a9;
+          --green:#2fbf71; --red:#f05252; --amber:#f0b429; --blue:#4c9aff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 Inter, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 24px; border-bottom:1px solid var(--line); background:#0e131a; position:sticky; top:0; z-index:5; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#1f6feb,#0b3d91); display:grid; place-items:center; font-weight:800; letter-spacing:-1px; }
+  .brand h1 { font-size:16px; margin:0; } .brand p { margin:0; color:var(--muted); font-size:12px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--line); }
+  .pill .dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .ok { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); } .idle { color:var(--muted); }
+  main { max-width:1460px; margin:0 auto; padding:20px 24px 40px; display:grid; gap:16px; }
+  .grid { display:grid; gap:16px; }
+  .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); } .g2 { grid-template-columns: 3fr 2fr; }
+  @media (max-width: 1000px) { .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); } .g2 { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; min-width:0; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 12px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .kpi .v { font-size:28px; font-weight:700; } .kpi .s { color:var(--muted); font-size:12px; }
+  .deploybar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+  .deploybar .info { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+  .deploybar .info div span { display:block; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  button { font:inherit; font-weight:600; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--text); padding:8px 14px; cursor:pointer; }
+  button:hover:not(:disabled) { border-color:var(--blue); } button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:#1f6feb; border-color:#1f6feb; }
+  .msg { color:var(--muted); font-size:12px; margin-top:8px; min-height:16px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:6px 8px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--panel); }
+  td { padding:6px 8px; border-bottom:1px solid #1b2430; } tr.stale td { background:rgba(240,82,82,.07); }
+  .tablewrap { max-height:520px; overflow:auto; }
+  .bar { height:6px; border-radius:3px; background:#223; overflow:hidden; } .bar i { display:block; height:100%; }
+  .lines { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .line { background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .line h3 { margin:0 0 8px; font-size:14px; display:flex; justify-content:space-between; }
+  .kv { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; padding:2px 0; } .kv b { color:var(--text); font-weight:600; }
+  .timeline { list-style:none; margin:0; padding:0; }
+  .timeline li { position:relative; padding:0 0 14px 22px; border-left:2px solid var(--line); margin-left:6px; }
+  .timeline li:last-child { border-left-color:transparent; }
+  .timeline li::before { content:""; position:absolute; left:-7px; top:2px; width:12px; height:12px; border-radius:50%; background:var(--line); }
+  .timeline li.done::before { background:var(--green); } .timeline li.alert::before { background:var(--red); } .timeline li.wait::before { background:var(--amber); }
+  .timeline .t { font-weight:600; } .timeline .d { color:var(--muted); font-size:12px; }
+  details pre { white-space:pre-wrap; background:#0b1017; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:12px; max-height:320px; overflow:auto; }
+  svg { width:100%; height:120px; display:block; }
+  .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); } .legend i { display:inline-block; width:10px; height:3px; margin-right:5px; vertical-align:middle; }
+  .empty { color:var(--muted); padding:24px; text-align:center; }
+  footer { color:var(--muted); font-size:12px; text-align:center; padding:12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">J</div>
+    <div><h1>Trading Ops · Market Data</h1><p>NASDAQ TotalView-ITCH · US equities · feed handler on redundant lines A/B</p></div>
+  </div>
+  <div id="status" class="pill idle"><span class="dot"></span><span>No market session</span></div>
+</header>
+<main>
+  <section class="card">
+    <div class="deploybar">
+      <div class="info" id="deployInfo"><div><span>Feed handler</span><b>No session yet</b></div></div>
+      <div>
+        <div id="deployButtons" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <div class="msg" id="deployMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid g4">
+    <div class="card kpi"><h2>Stale books</h2><div class="v" id="kStale">—</div><div class="s" id="kStaleS">freshness limit 50 ms</div></div>
+    <div class="card kpi"><h2>Unrecovered sequences</h2><div class="v" id="kGaps">—</div><div class="s" id="kGapsS">gaps neither line filled</div></div>
+    <div class="card kpi"><h2>Line B recovery</h2><div class="v" id="kRec">—</div><div class="s" id="kRecS">gap packets recovered / rejected</div></div>
+    <div class="card kpi"><h2>Processing p99</h2><div class="v" id="kP99">—</div><div class="s" id="kP99S">per message: parse, arbitration, book</div></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card">
+      <h2><span>Order books</span><span class="legend" id="bookCount"></span></h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Symbol</th><th>Book age</th><th style="width:22%"></th><th>Status</th><th>Bid</th><th>Ask</th><th>Updates</th><th>Blocked</th></tr></thead>
+        <tbody id="books"><tr><td colspan="8" class="empty">Deploy a release to start a market session.</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <h2><span>Feed lines</span><span class="mono" id="arbWait"></span></h2>
+        <div class="lines" id="lines"><div class="empty" style="grid-column:1/-1">No feed yet.</div></div>
+      </div>
+      <div class="card">
+        <h2><span>Session</span><span class="legend"><span><i style="background:var(--red)"></i>stale books</span><span><i style="background:var(--blue)"></i>max healthy age (ms)</span></span></h2>
+        <svg id="chart" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="card">
+        <h2><span>Incident</span><span id="incPill"></span></h2>
+        <ul class="timeline" id="timeline"><li><div class="t">Monitoring</div><div class="d">Pages the feed handler on-call when any book is older than 50 ms for 2 consecutive snapshots.</div></li></ul>
+        <details id="pageDetails" style="display:none"><summary class="msg">Page sent to on-call</summary><pre id="pageText"></pre></details>
+      </div>
+    </div>
+  </section>
+  <footer>Synthetic feed (COG-GTM/tick-to-trade). Every number is measured live from the feed handler running in the <span class="mono">deploy feed-handler</span> GitHub Actions job. The on-call Bot opens the SEV in Slack and the fix PR.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const fmtInt = (n) => (n ?? 0).toLocaleString('en-US');
+const px = (p) => (p ? (p / 10000).toFixed(2) : '—');
+const short = (s) => (s ? String(s).slice(0, 7) : '—');
+const ago = (iso) => (iso ? new Date(iso).toLocaleTimeString() : '');
+let cfg = null;
+const skeleton = document.querySelector('main').innerHTML;
+let shownRun = null;
+
+async function deploy(ref) {
+  $('deployMsg').textContent = `Requesting deploy of ${ref}…`;
+  document.querySelectorAll('#deployButtons button').forEach((b) => (b.disabled = true));
+  try {
+    const r = await fetch('/api/jump-trading-ops/deploy', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ release: ref }) });
+    const body = await r.json();
+    if (!r.ok) {
+      $('deployMsg').innerHTML = `${esc(body.error)}${body.workflowUrl ? ` <a href="${esc(body.workflowUrl)}" target="_blank" rel="noopener">Open the workflow</a>` : ''}`;
+    } else {
+      $('deployMsg').innerHTML = `Deploy of ${esc(ref)} requested. The runner builds it and the session starts streaming in about a minute. <a href="${esc(body.workflowUrl)}" target="_blank" rel="noopener">Actions</a>`;
+    }
+  } catch (e) { $('deployMsg').textContent = `Deploy request failed: ${e.message}`; }
+  setTimeout(() => document.querySelectorAll('#deployButtons button').forEach((b) => (b.disabled = false)), 5000);
+}
+
+function renderConfig(c) {
+  if (cfg) return;
+  cfg = c;
+  $('deployButtons').innerHTML = c.releases.map((r) =>
+    `<button class="${r.version === '1.8.4' ? 'primary' : ''}" data-ref="${esc(r.ref)}" title="${esc(r.note)}">${esc(r.label)}</button>`).join('') +
+    `<a href="${esc(c.workflowUrl)}" target="_blank" rel="noopener" style="align-self:center;font-size:12px">Run from GitHub</a>`;
+  document.querySelectorAll('#deployButtons button').forEach((b) => b.addEventListener('click', () => deploy(b.dataset.ref)));
+}
+
+function renderDeploy(s) {
+  const d = s.deploy;
+  if (!d) {
+    $('deployInfo').innerHTML = `<div><span>Feed handler</span><b>No session yet</b></div>${s.pendingDispatch ? `<div><span>Requested</span><b>${esc(s.pendingDispatch.release)}</b></div>` : ''}`;
+    return;
+  }
+  $('deployInfo').innerHTML = `
+    <div><span>Feed handler</span><b class="mono">v${esc(d.version)}</b></div>
+    <div><span>Commit</span>${d.sha ? `<a class="mono" href="https://github.com/${esc(s.config.repo)}/commit/${esc(d.sha)}" target="_blank" rel="noopener">${short(d.sha)}</a>` : '—'} <span style="display:inline;color:var(--muted)">${esc(d.subject)}</span></div>
+    <div><span>Previous deploy</span><b class="mono">${short(d.previousSha)}</b>${d.compareUrl ? ` <a href="${esc(d.compareUrl)}" target="_blank" rel="noopener" style="font-size:12px">diff</a>` : ''}</div>
+    <div><span>Session</span><b>${d.status === 'running' ? 'Live' : 'Ended'}</b>${d.runUrl ? ` <a href="${esc(d.runUrl)}" target="_blank" rel="noopener" style="font-size:12px">run</a>` : ''}</div>
+    ${s.pendingDispatch ? `<div><span>Requested</span><b>${esc(s.pendingDispatch.release)}</b></div>` : ''}`;
+}
+
+function renderStatus(s) {
+  const el = $('status');
+  const latest = s.latest;
+  const stale = latest ? latest.symbols.filter((x) => x.stale).length : 0;
+  let cls = 'idle', text = 'No market session';
+  if (latest) {
+    if (stale) { cls = 'bad'; text = `Stale books: ${stale}`; }
+    else { cls = 'ok'; text = s.deploy && s.deploy.status === 'running' ? 'Books fresh' : 'Session ended · books fresh'; }
+  }
+  el.className = `pill ${cls}`;
+  el.innerHTML = `<span class="dot"></span><span>${esc(text)}</span>`;
+}
+
+function renderKpis(s) {
+  const l = s.latest;
+  if (!l) return;
+  const stale = l.symbols.filter((x) => x.stale);
+  $('kStale').innerHTML = `<span class="${stale.length ? 'bad' : 'ok'}">${stale.length}</span> <span style="font-size:16px;color:var(--muted)">/ ${l.symbols.length}</span>`;
+  $('kStaleS').textContent = stale.length ? `oldest ${stale.map((x) => x.sym).slice(0, 3).join(', ')} · limit ${s.config.staleMs} ms` : `all under ${s.config.staleMs} ms`;
+  const u = l.arbiter.unrecovered;
+  $('kGaps').innerHTML = `<span class="${u ? 'bad' : 'ok'}">${fmtInt(u)}</span>`;
+  $('kGapsS').textContent = l.arbiter.waiting_for ? `holding for seq ${fmtInt(l.arbiter.waiting_for)}` : `next expected seq ${fmtInt(l.arbiter.next_expected)}`;
+  const b = l.lines.find((x) => x.line === 'B') || {};
+  $('kRec').innerHTML = `<span class="ok">${fmtInt(b.recovered)}</span> / <span class="${b.recovery_rejected ? 'bad' : 'ok'}">${fmtInt(b.recovery_rejected)}</span>`;
+  const p99s = s.history.map((h) => h.procP99Ns).filter(Boolean);
+  const p99 = l.proc_p99_ns || p99s[p99s.length - 1];
+  $('kP99').textContent = p99 ? `${fmtInt(p99)} ns` : '—';
+}
+
+function renderBooks(s) {
+  const l = s.latest;
+  if (!l) return;
+  const rows = [...l.symbols].sort((a, b) => (b.stale - a.stale) || (b.age_ms - a.age_ms) || a.sym.localeCompare(b.sym));
+  const lim = s.config.staleMs;
+  $('bookCount').textContent = `${rows.length} symbols`;
+  $('books').innerHTML = rows.map((r) => {
+    const pct = Math.min(100, (r.age_ms / lim) * 100);
+    const color = r.stale ? 'var(--red)' : pct > 60 ? 'var(--amber)' : 'var(--green)';
+    const status = r.frozen ? `<span class="bad">Stale · gap at seq ${fmtInt(r.frozen_seq)}</span>` : r.stale ? '<span class="warn">Late</span>' : '<span class="ok">Current</span>';
+    const age = r.age_ms >= 1000 ? `${(r.age_ms / 1000).toFixed(1)} s` : `${r.age_ms.toFixed(1)} ms`;
+    return `<tr class="${r.stale ? 'stale' : ''}"><td class="mono"><b>${esc(r.sym)}</b></td><td class="mono ${r.stale ? 'bad' : ''}">${age}</td>
+      <td><div class="bar"><i style="width:${pct}%;background:${color}"></i></div></td><td>${status}</td>
+      <td class="mono">${px(r.bid)}</td><td class="mono">${px(r.ask)}</td><td class="mono">${fmtInt(r.updates)}</td><td class="mono ${r.blocked ? 'bad' : ''}">${fmtInt(r.blocked)}</td></tr>`;
+  }).join('');
+}
+
+function renderLines(s) {
+  const l = s.latest;
+  if (!l) return;
+  $('arbWait').textContent = l.arbiter.waiting_for ? `waiting for seq ${fmtInt(l.arbiter.waiting_for)}` : `seq ${fmtInt(l.seq)}`;
+  $('lines').innerHTML = l.lines.map((x) => {
+    const bad = x.line === 'A' ? x.gaps > 0 && l.arbiter.unrecovered > 0 : x.recovery_rejected > 0;
+    const state = x.line === 'A'
+      ? (x.gaps ? `<span class="${bad ? 'bad' : 'warn'}">${fmtInt(x.gaps)} gap${x.gaps === 1 ? '' : 's'} detected</span>` : '<span class="ok">Receiving</span>')
+      : (x.recovery_rejected ? '<span class="bad">Recovery packets rejected</span>' : '<span class="ok">Receiving</span>');
+    return `<div class="line"><h3><span>Line ${esc(x.line)} ${x.line === 'A' ? '· primary' : '· redundant'}</span>${state}</h3>
+      <div class="kv">Packets<b class="mono">${fmtInt(x.packets)}</b></div>
+      <div class="kv">Delivered first<b class="mono">${fmtInt(x.delivered)}</b></div>
+      <div class="kv">Duplicates dropped<b class="mono">${fmtInt(x.duplicates)}</b></div>
+      <div class="kv">Gap packets recovered<b class="mono">${fmtInt(x.recovered)}</b></div>
+      <div class="kv">Recovery rejected<b class="mono ${x.recovery_rejected ? 'bad' : ''}">${fmtInt(x.recovery_rejected)}</b></div></div>`;
+  }).join('');
+}
+
+function renderChart(s) {
+  const h = s.history;
+  if (h.length < 2) { $('chart').innerHTML = ''; return; }
+  const W = 600, H = 120, n = h.length;
+  const maxStale = Math.max(1, ...h.map((p) => p.staleCount));
+  const maxAge = Math.max(s.config.staleMs, ...h.map((p) => p.maxHealthyAgeMs));
+  const path = (f, max) => h.map((p, i) => `${i ? 'L' : 'M'}${((i / (n - 1)) * W).toFixed(1)},${(H - 6 - (f(p) / max) * (H - 12)).toFixed(1)}`).join(' ');
+  const limY = (H - 6 - (s.config.staleMs / maxAge) * (H - 12)).toFixed(1);
+  $('chart').innerHTML = `<line x1="0" x2="${W}" y1="${limY}" y2="${limY}" stroke="#f0b42966" stroke-dasharray="4 4"/>
+    <path d="${path((p) => p.maxHealthyAgeMs, maxAge)}" fill="none" stroke="#4c9aff" stroke-width="1.5"/>
+    <path d="${path((p) => p.staleCount, maxStale)}" fill="none" stroke="#f05252" stroke-width="2"/>`;
+}
+
+function renderIncident(s) {
+  const inc = s.incident, d = s.deploy, oncall = s.config.oncall;
+  const items = [];
+  if (d) items.push({ cls:'done', t:`Deploy feed-handler v${d.version}`, d:`${short(d.sha)} ${d.subject || ''} · ${ago(d.startedAt)}` });
+  if (!inc || !d || inc.runId !== d.runId) {
+    items.push({ cls: s.latest ? 'done' : '', t:'Monitoring', d:`Pages on-call when a book is older than ${s.config.staleMs} ms for 2 consecutive snapshots.` });
+    $('incPill').innerHTML = s.latest ? '<span class="pill ok"><span class="dot"></span>No incident</span>' : '';
+    $('pageDetails').style.display = 'none';
+  } else {
+    items.push({ cls:'alert', t:`Monitor fired: ${inc.staleSymbols.length} stale book${inc.staleSymbols.length === 1 ? '' : 's'}`,
+      d:`${inc.staleSymbols.slice(0, 6).map((x) => x.sym).join(', ')} · ${fmtInt(inc.unrecovered)} unrecovered · ${(inc.feedMs / 1000).toFixed(1)} s into the session · ${ago(inc.firedAt)}` });
+    if (inc.slack) items.push({ cls:'done', t:`Alert posted to ${oncall.slackChannel || 'Slack'}`, d: inc.slack.permalink ? `<a href="${esc(inc.slack.permalink)}" target="_blank" rel="noopener">Open the alert thread</a>` : '' });
+    const pageText = {
+      paging: ['wait', 'Paging on-call…'],
+      paged: ['done', `On-call Bot paged${inc.paged && inc.paged.url ? '' : ''}`],
+      page_failed: ['alert', 'Page to on-call failed'],
+      not_configured: ['wait', 'On-call Bot not configured on this host'],
+    }[inc.status] || ['done', inc.status];
+    items.push({ cls: pageText[0], t: pageText[1], d: inc.status === 'paged' ? `Opens the SEV${oncall.slackChannel ? ` in ${oncall.slackChannel}` : ' in Slack'}, ties it to the deploy, replays the capture` : '' });
+    items.push(inc.capture ? { cls:'done', t:'Packet capture uploaded', d: inc.capture.url ? `<a href="${esc(inc.capture.url)}" target="_blank" rel="noopener">${esc(inc.capture.artifact)}</a>` : esc(inc.capture.artifact) }
+      : { cls:'wait', t:'Packet capture', d:'Uploaded when the market session ends' });
+    items.push(inc.fixPr ? { cls:'done', t:`Fix PR #${inc.fixPr.number} (${esc(inc.fixPr.state)})`, d:`<a href="${esc(inc.fixPr.url)}" target="_blank" rel="noopener">${esc(inc.fixPr.title)}</a>` }
+      : { cls:'wait', t:'Fix PR', d:'Waiting for on-call' });
+    $('incPill').innerHTML = `<span class="pill ${inc.fixPr ? 'warn' : 'bad'}"><span class="dot"></span>${esc(inc.id)}</span>`;
+    $('pageDetails').style.display = '';
+    $('pageText').textContent = inc.page;
+  }
+  $('timeline').innerHTML = items.map((i) => `<li class="${i.cls}"><div class="t">${esc(i.t)}</div><div class="d">${/^<a href="[^"<>]*" target="_blank" rel="noopener">[^<>]*<\/a>$/.test(i.d || '') ? i.d : esc(i.d)}</div></li>`).join('');
+}
+
+async function tick() {
+  try {
+    const s = await (await fetch('/api/jump-trading-ops/state', { cache:'no-store' })).json();
+    const run = s.deploy && s.deploy.runId;
+    if (shownRun && run !== shownRun && !s.latest) { document.querySelector('main').innerHTML = skeleton; cfg = null; shownRun = null; }
+    if (s.latest) shownRun = run;
+    renderConfig(s.config); renderDeploy(s); renderStatus(s); renderKpis(s); renderBooks(s); renderLines(s); renderChart(s); renderIncident(s);
+  } catch (e) { /* keep last view */ }
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

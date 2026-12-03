@@ -135,6 +135,7 @@ app.use(devinUsersRoutes);
 app.use(webinarRoutes);
 app.use(oncallRoutes);
 app.use(require('./routes/pershing-kpis'));
+app.use(require('./routes/jump-trading-ops'));
 app.use(oncallVerticalRoutes);
 app.use('/api/oncall/assessmentscheduling', oncallVerticalRoutes.assessmentSchedulingBodyErrorHandler);
 app.use(internalJobsRoutes);
