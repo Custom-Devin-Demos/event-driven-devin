@@ -90,7 +90,7 @@ describe('jump trading ops monitor', () => {
     expect(s.incident).toBeNull();
   });
 
-  test('demo boots healthy on the recorded v1.8.4 session and never pages; Reset plays into the break, the monitor pages on the stale AMD book, and arming AMD raises a linked alert', async () => {
+  test('demo boots healthy on the recorded v1.8.4 session and never pages; Reset plays into the break, the monitor pages on the stale AMD book, and arming AMD raises its own plain alert', async () => {
     jest.useFakeTimers();
     try {
       ops.reset();
@@ -115,16 +115,21 @@ describe('jump trading ops monitor', () => {
 
       const sev = s.incident.id;
       jest.advanceTimersByTime(5);
-      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(new RegExp(`Can't arm AMD market maker: AMD book stale.*Linked to open SEV ${sev}`));
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Can't arm AMD market maker: AMD book stale.*Feed on-call paged\.$/);
       s = await ops.getState();
       expect(s.incident.id).toBe(sev);
-      expect(s.incident.linked).toMatchObject({ linkedTo: { id: sev }, strategy: { name: 'AMD market maker', armRejected: true } });
-      const card = ops.buildAlertCard(s.incident.linked);
-      expect(card.text).toMatch(new RegExp(`LINKED to open SEV ${sev}`));
-      expect(JSON.stringify(card.blocks)).toMatch(new RegExp(`Linked to open SEV ${sev}: same root cause`));
-      const linkedId = s.incident.linked.id;
-      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Linked to open SEV/);
-      expect((await ops.getState()).incident.linked.id).toBe(linkedId);
+      const armAlert = s.incident.armAlert;
+      expect(armAlert).toMatchObject({ strategy: { name: 'AMD market maker', armRejected: true } });
+      const card = ops.buildAlertCard(armAlert);
+      expect(card.text).toMatch(/StrategyArmRejected: Can't arm AMD market maker/);
+      for (const text of [card.text, JSON.stringify(card.blocks), armAlert.page]) {
+        expect(text).not.toMatch(/linked|already investigating/i);
+        expect(text).not.toContain(sev);
+      }
+      expect(armAlert.page).toMatch(/Market session: live since/);
+      expect(armAlert.page).toMatch(/0\. Triage first/);
+      expect(() => ops.setStrategy({ id: 'amd-mm', enabled: true })).toThrow(/Feed on-call paged/);
+      expect((await ops.getState()).incident.armAlert.id).toBe(armAlert.id);
 
       await ops.ingest({ type: 'deploy', run_id: '99', version: '1.8.5', sha: 'c'.repeat(40) });
       s = await ops.getState();

@@ -272,10 +272,8 @@ function setStrategy({ id, enabled, size } = {}) {
       };
       const open = st.pagesOnCall && openIncident();
       if (st.pagesOnCall && !open) raiseIncident(state.latest, summarize(state.latest), st);
-      else if (open && !open.linked) raiseLinkedAlert(open, st);
-      const tail = open
-        ? `. Linked to open SEV ${open.id} (stale ${b.sym} book): Feed On-call Bot is already investigating.`
-        : (st.pagesOnCall ? '. Feed on-call paged.' : '');
+      else if (open && !open.armAlert) raiseArmAlert(open, st);
+      const tail = st.pagesOnCall ? '. Feed on-call paged.' : '';
       throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}${tail}`), { status: 409 });
     }
   }
@@ -354,17 +352,19 @@ function buildPage(incident) {
     `Monitor: ${incident.staleSymbols.length} symbol(s) over the ${CONFIG.staleMs} ms book freshness limit for ${CONFIG.alertAfter}+ consecutive snapshots: ${stale}.`,
     `Feed arbitration: ${incident.unrecovered} sequence(s) unrecovered; ${lines}. Waiting for seq ${incident.waitingFor || 'none'}. Hot-path processing p99 ${incident.procP99Ns || 'n/a'} ns.`,
     `Deploy: feed-handler ${d.version} (${short(d.sha)}${d.subject ? ` "${d.subject}"` : ''}), started ${d.startedAt}; previous deployment ${short(d.previousSha) || 'unknown'}. Diff: ${compareUrl(d) || 'n/a'}. Run: ${d.runUrl || 'n/a'}.`,
+    `Market session: live since ${d.sessionStartedAt || d.startedAt}.`,
     `Packet capture: artifact market-capture-${d.version}-${d.runId} on that run (uploaded when the session ends; gh run download ${d.runId} -R ${CONFIG.repo} -n market-capture-${d.version}-${d.runId}).`,
     `Dashboard: ${CONFIG.dashboardUrl}/jump-trading-ops`,
     '',
     'You are the feed handler on-call. Follow docs/feed-oncall.md in the repo:',
+    `0. Triage first (docs/feed-oncall.md, "Is it already open?"): check ${channel || 'the on-call channel'} for a feed-handler alert posted since this market session started that is still open. If this page has the same cause (same book, same frozen sequence, same feed-handler release), it is the same incident: don't open a SEV or start a second investigation; reply in this alert's thread with the evidence that matches and a link to the open SEV thread, as the runbook says. Otherwise this is the first occurrence: go on with step 1.`,
     `1. Open a SEV in Slack${channel ? ` (${channel})` : ''}: symptom, affected symbols, and that it started with this deploy. Keep the thread updated.`,
     '2. Tie it to the deploy: read the commits between the previous and the deployed SHA (include/t2t, src).',
     '3. Reproduce from the captured packets: build t2t_replay_capture at the deployed SHA and at the previous SHA and replay the capture on both; report unrecovered gaps, rejected recovery packets and frozen books for each.',
     `4. Fix it on a branch, add failover regression coverage (line A loss recovered from line B) to tests/test_arbiter.cpp, confirm the same capture replays clean, run ctest, and open a fix PR against main whose title ends with (${incident.id}) and that links the SEV. Post the PR in the SEV thread. Merging it (squash) redeploys the feed handler.`,
     `5. Verify in the UI (docs/feed-oncall.md, "Verify in the strategy console"): run scripts/console.sh on the capture at the deployed SHA and record ${st ? st.name : 'the strategy'} failing to arm / halting on the stale book, then on your fix branch record the same capture with every book fresh and the strategy armed and quoting. Post both recordings in the SEV thread and on the fix PR.`,
     'Do not change t2t_bench, bench.yml or tick-to-trade p99: that belongs to Latency Bot. Real measurements only.',
-    `This is the first occurrence of this incident (docs/feed-oncall.md, "Each page is a new incident"): in Slack and on the PR, do not mention other PAGE ids, earlier SEV threads, earlier or closed fix PRs, or "demo reset" commits, and open a new fix PR for ${incident.id} from main.`,
+    `Apart from an open SEV from this market session that you link in step 0, treat this as the first occurrence (docs/feed-oncall.md, "Each page is a new incident"): in Slack and on the PR, do not mention other PAGE ids, earlier SEV threads, earlier or closed fix PRs, or "demo reset" commits, and open a new fix PR for ${incident.id} from main.`,
   ].join('\n');
 }
 
@@ -374,10 +374,8 @@ function buildAlertCard(incident) {
     .map((s) => `${s.sym} ${Math.round(s.age_ms)} ms${s.frozen ? ` (gap at seq ${s.frozen_seq})` : ''}`).join(', ');
   const lineB = (incident.lines || []).find((l) => l.line === 'B') || {};
   const alertData = {
-    verticalLabel: incident.linkedTo ? 'Linked Alert · Strategy Arm Rejected' : (incident.strategy ? 'Strategy Halted · Stale Market Data' : 'Stale Market Data'),
-    issueTitle: incident.linkedTo
-      ? `StrategyArmRejected: Can't arm ${incident.strategy.name} — LINKED to open SEV ${incident.linkedTo.id} (stale ${incident.strategy.sym} book, already under investigation)`
-      : incident.strategy
+    verticalLabel: incident.strategy ? (incident.strategy.armRejected ? 'Strategy Arm Rejected · Stale Market Data' : 'Strategy Halted · Stale Market Data') : 'Stale Market Data',
+    issueTitle: incident.strategy
       ? (incident.strategy.armRejected
         ? `StrategyArmRejected: Can't arm ${incident.strategy.name} — ${incident.strategy.reason}`
         : `StrategyHalted: ${incident.strategy.name} pulled quotes — ${incident.strategy.reason}`)
@@ -395,18 +393,6 @@ function buildAlertCard(incident) {
     omitDatadogLink: true,
   };
   const blocks = slack.buildAlertBlocks(alertData);
-  if (incident.linkedTo) {
-    const l = incident.linkedTo;
-    blocks.splice(1, 0, {
-      type: 'section',
-      text: {
-        type: 'mrkdwn',
-        text: `:link: *Linked to open SEV ${l.id}: same root cause.* ${incident.strategy.name} was rejected because the ${incident.strategy.sym} book is stale `
-          + `(${incident.strategy.reason.replace(/^stale market data: \S+ book /, '')}), the issue in ${l.permalink ? `<${l.permalink}|${l.id}: ${l.title}>` : `${l.id}: ${l.title}`}. `
-          + 'Feed On-call Bot is already investigating it in that thread; this alert adds the trading impact.',
-      },
-    });
-  }
   for (const b of blocks) {
     for (const f of b.fields || []) f.text = f.text.replace('Devin AI (auto-investigating)', 'Feed On-call Bot (auto-investigating)');
   }
@@ -462,64 +448,45 @@ function leadLine(incident) {
     + `${rest ? ` +${rest} more book${rest === 1 ? '' : 's'} over the ${CONFIG.staleMs} ms limit` : ''}`;
 }
 
-// A rejected arm while a SEV for the same stale book is open: a second alert
-// that says it is linked, a note in the SEV's thread pointing back at it, and
-// a page telling the Bot to tie the two together instead of starting over.
-function raiseLinkedAlert(primary, st) {
+// A rejected arm while a SEV is open: its own plain alert and page. Whether it
+// is the same problem as the open SEV is for the on-call to work out.
+function raiseArmAlert(primary, st) {
   const snap = state.latest;
   const point = summarize(snap);
-  const symbols = (snap.symbols || []).filter((x) => x.stale).sort((a, b) => b.age_ms - a.age_ms);
-  const linked = {
+  const alert = {
     id: `PAGE-${Date.now().toString(36).toUpperCase()}`,
     runId: state.deploy.runId,
     status: 'paging',
-    linkedTo: { id: primary.id, title: `Stale market data: ${leadLine(primary)}`, permalink: primary.slack && primary.slack.permalink, channel: primary.slack && primary.slack.channel, ts: primary.slack && primary.slack.ts },
     strategy: { id: st.id, name: st.name, size: st.size, ...st.halt },
     firedAt: new Date().toISOString(),
     feedMs: snap.feed_ms,
-    staleSymbols: symbols,
+    staleSymbols: (snap.symbols || []).filter((x) => x.stale).sort((a, b) => b.age_ms - a.age_ms),
     unrecovered: point.unrecovered,
+    waitingFor: snap.arbiter && snap.arbiter.waiting_for,
+    procP99Ns: point.procP99Ns,
     lines: snap.lines,
     slack: null,
     paged: null,
   };
-  primary.linked = linked;
-  logger.warn('Jump trading ops: arm rejected on an open SEV — linked alert', { id: linked.id, linkedTo: primary.id });
-  postAlertCard(linked)
-    .catch((err) => { logger.warn('Jump trading ops: linked alert card failed', { error: err.message }); return null; })
-    .then(async (card) => {
-      linked.slack = card;
-      const token = process.env.SLACK_BOT_TOKEN;
-      if (card && token && primary.slack && primary.slack.ts) {
-        await postThreadReply(token, primary.slack.channel, primary.slack.ts,
-          `:link: *Linked alert ${linked.id}:* a trader's arm of ${st.name} was just rejected on this stale ${st.halt.sym} book. Same root cause, now with trading impact: ${card.permalink ? `<${card.permalink}|${linked.id}>` : linked.id}.`)
-          .catch((err) => logger.warn('Jump trading ops: linked note failed', { error: err.message }));
-      }
-      linked.page = [
-        `PAGE ${linked.id}: LINKED to your open SEV ${primary.id} (${linked.linkedTo.title}). A trader tried to arm ${st.name} (size ${st.size}) and the strategy console rejected it: "Can't arm ${st.name}: ${st.halt.reason}".`,
-        `This is the same stale ${st.halt.sym} book you are already investigating under ${primary.id}${primary.slack ? ` (thread: ${primary.slack.permalink || primary.slack.ts}, channel ${primary.slack.channel}, thread_ts ${primary.slack.ts})` : ''}. Do not start a second investigation.`,
-        card ? `Reply in the new alert's thread (${card.permalink || card.ts}, channel ${card.channel}, thread_ts ${card.ts}): say plainly that it is linked to ${primary.id}, the same root cause (the ${st.halt.sym} book frozen${st.halt.frozenSeq ? ` at seq ${st.halt.frozenSeq}` : ''} on feed-handler ${state.deploy.version}), link the ${primary.id} thread and your fix PR if it is open, and say ${st.name} can be armed once the fix is deployed.` : 'Note the rejected arm in the SEV thread.',
-        `Add the trading impact (${st.name} can't arm) to the ${primary.id} SEV thread and to your fix PR description.`,
-      ].join('\n');
-      return sendPage(linked.page);
+  alert.page = buildPage(alert);
+  primary.armAlert = alert;
+  logger.warn('Jump trading ops: arm rejected — paging on-call', { id: alert.id });
+  postAlertCard(alert)
+    .catch((err) => { logger.warn('Jump trading ops: arm alert card failed', { error: err.message }); return null; })
+    .then((card) => {
+      alert.slack = card;
+      if (card) alert.page += `\n\nAlert card: ${card.permalink || `channel ${card.channel}, ts ${card.ts}`} (channel ${card.channel}, thread_ts ${card.ts}). Reply in that thread.`;
+      return sendPage(alert.page);
     })
     .then((res) => {
-      linked.paged = res;
-      linked.status = res ? 'paged' : (oncallConfig().configured ? 'page_failed' : 'not_configured');
+      alert.paged = res;
+      alert.status = res ? 'paged' : (oncallConfig().configured ? 'page_failed' : 'not_configured');
     })
     .catch((err) => {
-      linked.status = 'page_failed';
-      logger.warn('Jump trading ops: linked page failed', { error: err.message });
+      alert.status = 'page_failed';
+      logger.warn('Jump trading ops: arm alert page failed', { error: err.message });
     });
-  return linked;
-}
-
-async function postThreadReply(token, channel, threadTs, text) {
-  const { data } = await axios.post('https://slack.com/api/chat.postMessage', { channel, thread_ts: threadTs, text }, {
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, timeout: 10000,
-  });
-  if (!data.ok) throw new Error(`Slack API error: ${data.error}`);
-  return data.ts;
+  return alert;
 }
 
 function raiseIncident(snap, point, strategy) {
@@ -658,8 +625,7 @@ async function getState() {
 // session's healthy opening seconds and never pages. The presenter's Reset
 // (?ops=1) plays on into the stretch where AMD's book froze: the book freshness
 // monitor pages Feed On-call Bot on the stale AMD book, and a trader who then
-// tries to arm the AMD market maker gets a rejection whose alert is linked to
-// that SEV. A real deploy (e.g. Deploy main after the fix) takes over.
+// tries to arm the AMD market maker gets a rejection that raises its own alert. A real deploy (e.g. Deploy main after the fix) takes over.
 
 const REPLAY_FILE = path.join(__dirname, '..', 'fixtures', 'jump-trading-ops', 'v1.8.4-session.json');
 const BREAK_LEAD = 4; // snapshots of healthy stream shown between the break starting and AMD's book freezing
@@ -720,6 +686,7 @@ function startReplay() {
   onDeploy(r.rec.deploy);
   state.deploy.replay = true;
   state.deploy.startedAt = r.rec.deploy.deployed_at || morning();
+  state.deploy.sessionStartedAt = new Date().toISOString();
   if (r.rec.capture) state.deploy.capture = { artifact: r.rec.capture.artifact, url: r.rec.capture.artifact_url || null };
   onSnapshot({ ...r.snaps[0] });
   replay = { ...r, phase: 'healthy', i: 0, timer: null };

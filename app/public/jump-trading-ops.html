@@ -184,9 +184,9 @@ function renderStrategies(s) {
   if (rejected) {
     const inc = s.incident && s.incident.strategy && s.incident.strategy.name === rejected.name ? s.incident : null;
     const why = rejected.halt.reason.replace(/^stale market data: (\S+) book /, '$1 book stale, ');
-    const linked = s.incident && s.incident.linked && s.incident.linked.strategy && s.incident.linked.strategy.name === rejected.name ? s.incident : null;
+    const armAlert = s.incident && s.incident.armAlert && s.incident.armAlert.strategy.name === rejected.name;
     $('stratError').textContent = rejected.status === 'rejected'
-      ? `Can't arm ${rejected.name}: ${why}${linked ? `. Linked to open SEV ${linked.id} (stale ${rejected.halt.sym} book): Feed On-call Bot is already investigating.` : (inc ? '. Feed on-call paged.' : '')}`
+      ? `Can't arm ${rejected.name}: ${why}${inc || armAlert ? '. Feed on-call paged.' : ''}`
       : `${rejected.name} halted, quotes pulled: ${why}.${inc ? ` Feed On-call Bot paged, SEV ${inc.id} open.` : ''}`;
     $('stratError').style.display = 'block';
   }
@@ -323,9 +323,9 @@ function renderIncident(s) {
       not_configured: ['wait', 'On-call Bot not configured on this host'],
     }[inc.status] || ['done', inc.status];
     items.push({ cls: pageText[0], t: pageText[1], d: inc.status === 'paged' ? `Opens the SEV${oncall.slackChannel ? ` in ${oncall.slackChannel}` : ' in Slack'}, ties it to the deploy, replays the capture` : '' });
-    if (inc.linked) {
-      const l = inc.linked;
-      items.push({ cls:'alert', t:`Linked alert ${esc(l.id)}: ${esc(l.strategy.name)} arm rejected, same stale ${esc(l.strategy.sym)} book`, d: l.slack && l.slack.permalink ? `<a href="${esc(l.slack.permalink)}" target="_blank" rel="noopener">Open the linked alert</a>` : `Linked to ${esc(inc.id)} · ${esc(l.status)}` });
+    if (inc.armAlert) {
+      const a = inc.armAlert;
+      items.push({ cls:'alert', t:`Alert ${esc(a.id)}: ${esc(a.strategy.name)} arm rejected`, d: a.slack && a.slack.permalink ? `<a href="${esc(a.slack.permalink)}" target="_blank" rel="noopener">Open the alert</a>` : esc(a.status) });
     }
     items.push(inc.capture ? { cls:'done', t:'Packet capture uploaded', d: inc.capture.url ? `<a href="${esc(inc.capture.url)}" target="_blank" rel="noopener">${esc(inc.capture.artifact)}</a>` : esc(inc.capture.artifact) }
       : { cls:'wait', t:'Packet capture', d:'Uploaded when the market session ends' });
