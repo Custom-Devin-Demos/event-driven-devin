@@ -166,6 +166,8 @@ const STRAT_PILL = { quoting:['ok','Quoting'], armed:['idle','Armed · waiting f
 function renderStrategies(s) {
   const card = $('stratCard');
   if (!card || card.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const rejected = (s.strategies || []).find((st) => st.status === 'rejected' && st.halt);
+  if (rejected) { $('stratError').textContent = `Can't arm ${rejected.name}: ${rejected.halt.reason.replace(/^stale market data: /, '')}`; $('stratError').style.display = 'block'; }
   $('stratRows').innerHTML = (s.strategies || []).map((st) => {
     const [cls, label] = STRAT_PILL[st.status] || ['idle', st.status];
     const quotes = st.status === 'halted' || st.status === 'rejected' ? '<span class="bad">Quotes pulled</span>'

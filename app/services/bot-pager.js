@@ -7,6 +7,7 @@ async function pageBot({
   message,
   webhookUrl,
   webhookSecret,
+  bearerSecret = false,
   identity,
   context = {},
   payload = {},
@@ -23,6 +24,7 @@ async function pageBot({
         headers: {
           'Content-Type': 'application/json',
           ...(webhookSecret ? { 'X-Webhook-Secret': webhookSecret } : {}),
+          ...(webhookSecret && bearerSecret ? { Authorization: `Bearer ${webhookSecret}` } : {}),
         },
         timeout: 15000,
       });

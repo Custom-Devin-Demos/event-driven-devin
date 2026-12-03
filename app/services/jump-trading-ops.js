@@ -42,7 +42,7 @@ const HISTORY = 480;
 
 let state;
 const STRATEGY_DEFAULTS = [
-  { id: 'amd-mm', name: 'AMD market maker', symbols: ['AMD'], enabled: false, size: 200, maxPosition: 5000 },
+  { id: 'amd-mm', name: 'AMD market maker', symbols: ['AMD'], enabled: false, size: 200, maxPosition: 5000, pagesOnCall: true },
   { id: 'nvda-mm', name: 'NVDA market maker', symbols: ['NVDA'], enabled: true, size: 300, maxPosition: 8000 },
   { id: 'megacap-mm', name: 'Mega-cap basket MM', symbols: ['AAPL', 'MSFT', 'GOOGL'], enabled: true, size: 500, maxPosition: 20000 },
 ];
@@ -232,7 +232,7 @@ function runStrategies(ev) {
         reason: `stale market data: ${b.sym} book ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}`,
       };
       st.quotes = [];
-      if (!newlyHalted) newlyHalted = st;
+      if (!newlyHalted && st.pagesOnCall) newlyHalted = st;
     } else {
       st.status = bad.length ? 'degraded' : 'quoting';
     }
@@ -260,8 +260,8 @@ function setStrategy({ id, enabled, size } = {}) {
         ageMs: b.age_ms, frozen: Boolean(b.frozen), frozenSeq: b.frozen_seq, blocked: b.blocked, armRejected: true,
         reason: `stale market data: ${b.sym} book ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}`,
       };
-      if (!openIncident()) raiseIncident(state.latest, summarize(state.latest), st);
-      throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}. Feed on-call paged.`), { status: 409 });
+      if (st.pagesOnCall && !openIncident()) raiseIncident(state.latest, summarize(state.latest), st);
+      throw Object.assign(new Error(`Can't arm ${st.name}: ${b.sym} book stale, ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}${st.pagesOnCall ? '. Feed on-call paged.' : ''}`), { status: 409 });
     }
   }
   if (enabled !== undefined) {
@@ -414,6 +414,7 @@ async function sendPage(message) {
     botId: cfg.botId,
     webhookUrl: cfg.webhookUrl,
     webhookSecret: process.env.JUMP_ONCALL_WEBHOOK_SECRET || undefined,
+    bearerSecret: true,
     message,
     context: { demo: 'jump-trading-ops', repo: CONFIG.repo },
   });

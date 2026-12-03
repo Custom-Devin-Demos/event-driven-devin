@@ -79,6 +79,16 @@ describe('jump trading ops monitor', () => {
     expect(JSON.stringify(ops.buildAlertCard(s.incident).blocks)).toContain('StrategyHalted');
   });
 
+  test('only the AMD market maker opens the incident; other strategies halt without paging', async () => {
+    ops.setStrategy({ id: 'amd-mm', enabled: false });
+    const msft = { ...frozen, sym: 'MSFT' };
+    await ops.ingest({ type: 'deploy', run_id: '13', version: '1.8.4', sha: 'b'.repeat(40) });
+    for (let i = 0; i < 3; i += 1) await ops.ingest(snap('13', [{ ...fresh }, { ...msft }]));
+    const s = await ops.getState();
+    expect(s.strategies.find((x) => x.id === 'megacap-mm').status).toBe('halted');
+    expect(s.incident).toBeNull();
+  });
+
   test('alert card matches the Automated Alerts layout', async () => {
     await ops.ingest({ type: 'deploy', run_id: '9', version: '1.8.4', sha: 'b'.repeat(40), previous_sha: 'a'.repeat(40), run_url: 'https://github.com/x/runs/9' });
     for (let i = 0; i < 2; i += 1) await ops.ingest(snap('9', [{ ...fresh }, { ...frozen }]));
