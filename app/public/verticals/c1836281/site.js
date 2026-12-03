@@ -35,7 +35,11 @@
         }),
       });
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || 'Could not submit request.');
+      if (response.status === 400 && typeof result?.error === 'string' && result.error.trim()) {
+        status.textContent = result.error;
+        return;
+      }
+      if (!response.ok || !result?.success) throw new Error('Could not submit request.');
       status.textContent = 'Thanks! Your support request has been received.';
     } catch {
       status.textContent = 'Could not submit your support request. Please try again.';

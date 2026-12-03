@@ -7,6 +7,8 @@ jest.mock('../app/telemetry/sentry', () => ({
   Sentry: { captureException: jest.fn() },
 }));
 
+const fs = require('fs');
+const vm = require('vm');
 const { submitContactRequest } = require('../app/services/verticals/c1836281');
 const { createSessionAndAlert } = require('../app/services/devin-session');
 const { resetLatencyAlertCooldowns } = require('../app/services/latency-alert-cooldown');
@@ -103,5 +105,37 @@ describe('SumerSports contact support', () => {
       ...fixture,
       email: 'demo-fan@mail..example.com',
     })).rejects.toMatchObject({ statusCode: 400 });
+  });
+});
+
+describe('SumerSports contact form errors', () => {
+  const source = fs.readFileSync(require.resolve('../app/public/verticals/c1836281/site.js'), 'utf8');
+  const genericError = 'Could not submit your support request. Please try again.';
+  const validationError = 'Enter your name, a valid email, a subject, and a description.';
+
+  test.each([
+    [400, { error: validationError }, validationError],
+    [400, {}, genericError],
+    [500, { error: 'Internal failure' }, genericError],
+  ])('displays the appropriate inline error on HTTP %s', async (statusCode, body, expected) => {
+    const button = { disabled: false, textContent: 'Submit' };
+    const status = { textContent: '' };
+    const form = {
+      action: '/api/c1836281/contact-requests',
+      addEventListener: jest.fn(),
+      querySelector: selector => (selector === 'button' ? button : status),
+    };
+    vm.runInNewContext(source, {
+      URLSearchParams,
+      window: { location: { search: '' } },
+      document: { getElementById: () => form },
+      FormData: jest.fn(() => []),
+      localStorage: { getItem: () => null },
+      fetch: async () => ({ status: statusCode, ok: false, json: async () => body }),
+    });
+    const [, submitForm] = form.addEventListener.mock.calls[0];
+    await submitForm({ preventDefault() {} });
+    expect(status.textContent).toBe(expected);
+    expect(button).toEqual({ disabled: false, textContent: 'Submit' });
   });
 });
