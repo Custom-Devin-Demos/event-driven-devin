@@ -20,6 +20,7 @@ const frozen = { sym: 'AMD', age_ms: 900, updates: 10, blocked: 4, frozen: true,
 describe('jump trading ops monitor', () => {
   beforeEach(() => {
     ops.reset();
+    ops.setStrategy({ id: 'amd-mm', enabled: true });
     process.env.JUMP_ONCALL_BOT_ID = 'off';
     delete process.env.JUMP_ONCALL_WEBHOOK_URL;
     delete process.env.SLACK_BOT_TOKEN;
@@ -44,6 +45,22 @@ describe('jump trading ops monitor', () => {
     const stalled = [{ ...fresh, age_ms: 120 }, { ...fresh, sym: 'MSFT', age_ms: 140 }];
     for (let i = 0; i < 3; i += 1) await ops.ingest(snap('8', stalled.map((x) => ({ ...x }))));
     expect((await ops.getState()).incident).toBeNull();
+  });
+
+  test('no page while the strategy quoting the stale book is off; enabling it halts it and pages', async () => {
+    ops.setStrategy({ id: 'amd-mm', enabled: false });
+    await ops.ingest({ type: 'deploy', run_id: '11', version: '1.8.4', sha: 'b'.repeat(40) });
+    for (let i = 0; i < 3; i += 1) await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
+    expect((await ops.getState()).incident).toBeNull();
+    ops.setStrategy({ id: 'amd-mm', enabled: true, size: 1000 });
+    for (let i = 0; i < 2; i += 1) await ops.ingest(snap('11', [{ ...fresh }, { ...frozen }]));
+    const s = await ops.getState();
+    const amd = s.strategies.find((x) => x.id === 'amd-mm');
+    expect(amd.status).toBe('halted');
+    expect(amd.halt.reason).toContain('gap at seq 100004');
+    expect(s.incident.strategy.name).toBe('AMD market maker');
+    expect(s.incident.page).toContain('strategy AMD market maker halted');
+    expect(JSON.stringify(ops.buildAlertCard(s.incident).blocks)).toContain('StrategyHalted');
   });
 
   test('alert card matches the Automated Alerts layout', async () => {

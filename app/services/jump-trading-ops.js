@@ -41,7 +41,20 @@ const DEFAULT_ONCALL_SLACK_MEMBER_ID = 'U0B2YAUPSHL';
 const HISTORY = 480;
 
 let state;
+const STRATEGY_DEFAULTS = [
+  { id: 'amd-mm', name: 'AMD market maker', symbols: ['AMD'], enabled: false, size: 200, maxPosition: 5000 },
+  { id: 'nvda-mm', name: 'NVDA market maker', symbols: ['NVDA'], enabled: true, size: 300, maxPosition: 8000 },
+  { id: 'megacap-mm', name: 'Mega-cap basket MM', symbols: ['AAPL', 'MSFT', 'GOOGL'], enabled: true, size: 500, maxPosition: 20000 },
+];
+let strategies = STRATEGY_DEFAULTS.map((s) => ({ ...s }));
+
+function resetStrategyRuntime() {
+  for (const st of strategies) Object.assign(st, { status: st.enabled ? 'armed' : 'off', haltStreak: 0, halt: null, quotes: [] });
+}
+
 function reset() {
+  strategies = STRATEGY_DEFAULTS.map((s) => ({ ...s }));
+  resetStrategyRuntime();
   state = {
     deploy: null, // the release running (or last run) on the market session
     previousDeploy: null,
@@ -129,6 +142,7 @@ function short(sha) {
 
 function onDeploy(ev) {
   if (state.deploy && state.deploy.runId !== String(ev.run_id)) state.previousDeploy = state.deploy;
+  if (!state.deploy || state.deploy.runId !== String(ev.run_id)) resetStrategyRuntime();
   state.deploy = {
     runId: String(ev.run_id || ''),
     version: ev.version || 'unknown',
@@ -191,8 +205,60 @@ function onSnapshot(ev) {
   if (state.history.length > HISTORY) state.history.shift();
   if (ev.type === 'final') state.deploy.status = 'complete';
   state.staleStreak = point.staleCount > 0 ? state.staleStreak + 1 : 0;
-  if (state.staleStreak >= CONFIG.alertAfter && !openIncident()) raiseIncident(ev, point);
+  const halted = runStrategies(ev);
+  if (halted && !openIncident()) raiseIncident(ev, point, halted);
   if (state.incident && state.incident.runId === state.deploy.runId) state.incident.lastSeen = point;
+}
+
+// Each enabled strategy quotes off its books; its stale-data guard pulls the
+// quotes and halts it when a book it quotes is stale or frozen for
+// CONFIG.alertAfter consecutive snapshots. The halt is what pages on-call.
+function runStrategies(ev) {
+  const bySym = new Map((ev.symbols || []).map((s) => [s.sym, s]));
+  let newlyHalted = null;
+  for (const st of strategies) {
+    const books = st.symbols.map((sym) => bySym.get(sym)).filter(Boolean);
+    st.quotes = books.map((b) => ({ sym: b.sym, bid: b.bid, ask: b.ask, ageMs: b.age_ms, stale: b.stale, frozen: b.frozen, frozenSeq: b.frozen_seq }));
+    if (!st.enabled) { st.status = 'off'; st.haltStreak = 0; continue; }
+    if (st.status === 'halted') continue;
+    const bad = books.filter((b) => b.stale);
+    st.haltStreak = bad.length ? st.haltStreak + 1 : 0;
+    if (st.haltStreak >= CONFIG.alertAfter) {
+      const b = bad.sort((x, y) => y.age_ms - x.age_ms)[0];
+      st.status = 'halted';
+      st.halt = {
+        at: new Date().toISOString(), feedMs: ev.feed_ms, runId: state.deploy && state.deploy.runId, sym: b.sym,
+        ageMs: b.age_ms, frozen: Boolean(b.frozen), frozenSeq: b.frozen_seq, blocked: b.blocked,
+        reason: `stale market data: ${b.sym} book ${Math.round(b.age_ms)} ms behind the feed${b.frozen ? ` (gap at seq ${b.frozen_seq})` : ''}`,
+      };
+      st.quotes = [];
+      if (!newlyHalted) newlyHalted = st;
+    } else {
+      st.status = bad.length ? 'degraded' : 'quoting';
+    }
+  }
+  return newlyHalted;
+}
+
+function setStrategy({ id, enabled, size } = {}) {
+  const st = strategies.find((s) => s.id === id);
+  if (!st) throw Object.assign(new Error('unknown strategy'), { status: 404 });
+  if (size !== undefined) {
+    const n = Math.round(Number(size));
+    if (!(n >= 1 && n <= 10000)) throw Object.assign(new Error('size must be 1-10000'), { status: 400 });
+    st.size = n;
+  }
+  if (enabled !== undefined) {
+    st.enabled = Boolean(enabled);
+    st.status = st.enabled ? 'armed' : 'off';
+    st.halt = null;
+    st.haltStreak = 0;
+  }
+  return publicStrategies();
+}
+
+function publicStrategies() {
+  return strategies.map(({ haltStreak: _haltStreak, ...rest }) => rest);
 }
 
 function onCapture(ev) {
@@ -237,8 +303,11 @@ function buildPage(incident) {
     .map((l) => `line ${l.line}: ${l.packets} packets, ${l.gaps} gaps, ${l.recovered} recovered, ${l.recovery_rejected} recovery packets rejected`)
     .join('; ');
   const channel = oncallConfig().slackChannel;
+  const st = incident.strategy;
   return [
-    `PAGE ${incident.id}: stale order books on the feed handler (market session, ${CONFIG.repo}).`,
+    st
+      ? `PAGE ${incident.id}: strategy ${st.name} halted on ${st.reason}. Its stale-data guard pulled all quotes (size ${st.size}). Root cause is on the feed handler (${CONFIG.repo}).`
+      : `PAGE ${incident.id}: stale order books on the feed handler (market session, ${CONFIG.repo}).`,
     '',
     `Monitor: ${incident.staleSymbols.length} symbol(s) over the ${CONFIG.staleMs} ms book freshness limit for ${CONFIG.alertAfter}+ consecutive snapshots: ${stale}.`,
     `Feed arbitration: ${incident.unrecovered} sequence(s) unrecovered; ${lines}. Waiting for seq ${incident.waitingFor || 'none'}. Hot-path processing p99 ${incident.procP99Ns || 'n/a'} ns.`,
@@ -261,8 +330,10 @@ function buildAlertCard(incident) {
     .map((s) => `${s.sym} ${Math.round(s.age_ms)} ms${s.frozen ? ` (gap at seq ${s.frozen_seq})` : ''}`).join(', ');
   const lineB = (incident.lines || []).find((l) => l.line === 'B') || {};
   const alertData = {
-    verticalLabel: 'Feed Handler Stale Books',
-    issueTitle: `StaleOrderBook: ${incident.staleSymbols.length} book(s) over the ${CONFIG.staleMs} ms freshness limit`,
+    verticalLabel: 'Strategy Halted · Stale Market Data',
+    issueTitle: incident.strategy
+      ? `StrategyHalted: ${incident.strategy.name} pulled quotes — ${incident.strategy.reason}`
+      : `StaleOrderBook: ${incident.staleSymbols.length} book(s) over the ${CONFIG.staleMs} ms freshness limit`,
     level: 'critical',
     culprit: 'src/feed_session.cpp — FeedSession::apply',
     errorType: 'StaleOrderBook',
@@ -319,13 +390,14 @@ async function sendPage(message) {
   });
 }
 
-function raiseIncident(snap, point) {
+function raiseIncident(snap, point, strategy) {
   const symbols = (snap.symbols || []).filter((s) => s.stale);
   symbols.sort((a, b) => b.age_ms - a.age_ms);
   const incident = {
     id: `PAGE-${Date.now().toString(36).toUpperCase()}`,
     runId: state.deploy.runId,
     status: 'paging',
+    strategy: strategy ? { id: strategy.id, name: strategy.name, size: strategy.size, ...strategy.halt } : null,
     firedAt: new Date().toISOString(),
     feedMs: snap.feed_ms,
     staleSymbols: symbols,
@@ -442,8 +514,9 @@ async function getState() {
     latest: state.latest,
     history: state.history,
     incident: state.incident,
+    strategies: publicStrategies(),
   };
 }
 
 module.exports = {
-  buildAlertCard, CONFIG, reset, ingest, authorizeIngest, verifyOidcToken, dispatchDeploy, getState, buildPage };
+  buildAlertCard, CONFIG, reset, setStrategy, ingest, authorizeIngest, verifyOidcToken, dispatchDeploy, getState, buildPage };

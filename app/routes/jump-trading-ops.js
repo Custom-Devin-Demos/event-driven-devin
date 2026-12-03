@@ -35,4 +35,12 @@ router.post('/api/jump-trading-ops/deploy', async (req, res) => {
   }
 });
 
+router.post('/api/jump-trading-ops/strategy', (req, res) => {
+  try {
+    res.json({ strategies: ops.setStrategy(req.body || {}) });
+  } catch (err) {
+    res.status(err.status || 400).json({ error: err.message });
+  }
+});
+
 module.exports = router;

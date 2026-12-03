@@ -52,6 +52,12 @@
   .legend { display:flex; gap:14px; font-size:12px; color:var(--muted); } .legend i { display:inline-block; width:10px; height:3px; margin-right:5px; vertical-align:middle; }
   .empty { color:var(--muted); padding:24px; text-align:center; }
   footer { color:var(--muted); font-size:12px; text-align:center; padding:12px; }
+  table.strat { width:100%; border-collapse:collapse; font-size:13px; }
+  table.strat th { text-align:left; color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; padding:6px 8px; border-bottom:1px solid var(--line); }
+  table.strat td { padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  table.strat tr.halted td { background:rgba(240,82,82,.08); }
+  table.strat input { width:80px; background:transparent; color:inherit; border:1px solid var(--line); border-radius:6px; padding:4px 6px; }
+  .halt-reason { color:var(--red); font-size:12px; margin-top:4px; }
 </style>
 </head>
 <body>
@@ -71,6 +77,10 @@
         <div class="msg" id="deployMsg"></div>
       </div>
     </div>
+  </section>
+  <section class="card" id="stratCard">
+    <h2><span>Strategy console</span><span class="msg" style="text-transform:none;letter-spacing:0">Stale-data guard: a strategy pulls its quotes and halts when a book it quotes is over the 50 ms freshness limit or frozen. A halt pages the feed on-call.</span></h2>
+    <table class="strat"><thead><tr><th>Strategy</th><th>Status</th><th>Quotes</th><th>Size</th><th></th></tr></thead><tbody id="stratRows"><tr><td colspan="5" class="msg">Loading…</td></tr></tbody></table>
   </section>
 
   <section class="grid g4">
@@ -99,7 +109,7 @@
       </div>
       <div class="card">
         <h2><span>Incident</span><span id="incPill"></span></h2>
-        <ul class="timeline" id="timeline"><li><div class="t">Monitoring</div><div class="d">Pages the feed handler on-call when any book is older than 50 ms for 2 consecutive snapshots.</div></li></ul>
+        <ul class="timeline" id="timeline"><li><div class="t">Monitoring</div><div class="d">Pages the feed handler on-call when a strategy's stale-data guard halts it (a book it quotes over 50 ms behind the feed or frozen for 2 consecutive snapshots).</div></li></ul>
         <details id="pageDetails" style="display:none"><summary class="msg">Page sent to on-call</summary><pre id="pageText"></pre></details>
       </div>
     </div>
@@ -139,6 +149,36 @@ function renderConfig(c) {
     `<button class="${r.version === '1.8.4' ? 'primary' : ''}" data-ref="${esc(r.ref)}" title="${esc(r.note)}">${esc(r.label)}</button>`).join('') +
     `<a href="${esc(c.workflowUrl)}" target="_blank" rel="noopener" style="align-self:center;font-size:12px">Run from GitHub</a>`;
   document.querySelectorAll('#deployButtons button').forEach((b) => b.addEventListener('click', () => deploy(b.dataset.ref)));
+}
+
+async function setStrategy(id, patch) {
+  await fetch('/api/jump-trading-ops/strategy', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ id, ...patch }) });
+  poll();
+}
+
+const STRAT_PILL = { quoting:['ok','Quoting'], armed:['idle','Armed · waiting for market data'], degraded:['warn','Book lagging'], halted:['bad','Halted'], off:['idle','Off'] };
+function renderStrategies(s) {
+  const card = $('stratCard');
+  if (!card || card.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  $('stratRows').innerHTML = (s.strategies || []).map((st) => {
+    const [cls, label] = STRAT_PILL[st.status] || ['idle', st.status];
+    const quotes = st.status === 'halted' ? '<span class="bad">Quotes pulled</span>'
+      : st.status === 'off' ? '<span class="idle">—</span>'
+      : (st.quotes || []).map((q) => `<span class="mono">${esc(q.sym)} ${px(q.bid)} × ${px(q.ask)}</span>`).join('<br>') || '<span class="idle">—</span>';
+    return `<tr class="${st.status === 'halted' ? 'halted' : ''}">
+      <td><b>${esc(st.name)}</b><div class="msg">${esc(st.symbols.join(', '))}</div>${st.halt ? `<div class="halt-reason">Halted ${ago(st.halt.at)}: ${esc(st.halt.reason)}</div>` : ''}</td>
+      <td><span class="pill ${cls}"><span class="dot"></span>${esc(label)}</span></td>
+      <td>${quotes}</td>
+      <td><input type="number" min="1" max="10000" step="100" value="${esc(st.size)}" data-size="${esc(st.id)}"> <button data-setsize="${esc(st.id)}">Set</button></td>
+      <td><button class="${st.enabled ? '' : 'primary'}" data-toggle="${esc(st.id)}" data-on="${st.enabled ? '0' : '1'}">${st.enabled ? (st.status === 'halted' ? 'Disable' : 'Disable') : 'Enable'}</button>${st.status === 'halted' ? ` <button data-rearm="${esc(st.id)}">Re-arm</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+  card.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => setStrategy(b.dataset.toggle, { enabled: b.dataset.on === '1' })));
+  card.querySelectorAll('[data-rearm]').forEach((b) => b.addEventListener('click', () => setStrategy(b.dataset.rearm, { enabled: true })));
+  card.querySelectorAll('[data-setsize]').forEach((b) => b.addEventListener('click', () => {
+    const v = card.querySelector(`[data-size="${b.dataset.setsize}"]`).value;
+    setStrategy(b.dataset.setsize, { size: Number(v) });
+  }));
 }
 
 function renderDeploy(s) {
@@ -241,6 +281,7 @@ function renderIncident(s) {
     $('incPill').innerHTML = s.latest ? '<span class="pill ok"><span class="dot"></span>No incident</span>' : '';
     $('pageDetails').style.display = 'none';
   } else {
+    if (inc.strategy) items.push({ cls:'alert', t:`${esc(inc.strategy.name)} halted: quotes pulled`, d:`${esc(inc.strategy.reason)} · ${(inc.strategy.feedMs / 1000).toFixed(1)} s into the session` });
     items.push({ cls:'alert', t:`Monitor fired: ${inc.staleSymbols.length} stale book${inc.staleSymbols.length === 1 ? '' : 's'}`,
       d:`${inc.staleSymbols.slice(0, 6).map((x) => x.sym).join(', ')} · ${fmtInt(inc.unrecovered)} unrecovered · ${(inc.feedMs / 1000).toFixed(1)} s into the session · ${ago(inc.firedAt)}` });
     if (inc.slack) items.push({ cls:'done', t:`Alert posted to ${oncall.slackChannel || 'Slack'}`, d: inc.slack.permalink ? `<a href="${esc(inc.slack.permalink)}" target="_blank" rel="noopener">Open the alert thread</a>` : '' });
@@ -268,7 +309,7 @@ async function tick() {
     const run = s.deploy && s.deploy.runId;
     if (shownRun && run !== shownRun && !s.latest) { document.querySelector('main').innerHTML = skeleton; cfg = null; shownRun = null; }
     if (s.latest) shownRun = run;
-    renderConfig(s.config); renderDeploy(s); renderStatus(s); renderKpis(s); renderBooks(s); renderLines(s); renderChart(s); renderIncident(s);
+    renderConfig(s.config); renderDeploy(s); renderStrategies(s); renderStatus(s); renderKpis(s); renderBooks(s); renderLines(s); renderChart(s); renderIncident(s);
   } catch (e) { /* keep last view */ }
 }
 tick();
