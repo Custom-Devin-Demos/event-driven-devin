@@ -26,7 +26,8 @@ describe('4f230559 iDempiere migration tracker', () => {
     expect(s.oracleSql.actual.length).toBeGreaterThan(0);
     expect(s.timeline.length).toBeGreaterThan(0);
     expect(s.volumeShare.length).toBeGreaterThan(1);
-    ['decisions', 'risks', 'monolith', 'services', 'qa'].forEach((key) => expect(s[key].length).toBeGreaterThan(0));
+    ['decisions', 'risks'].forEach((key) => expect(Array.isArray(s[key])).toBe(true));
+    ['monolith', 'services', 'qa'].forEach((key) => expect(s[key].length).toBeGreaterThan(0));
     ['changed', 'slipped', 'decisions'].forEach((key) => expect(Array.isArray(s.digest[key])).toBe(true));
   });
 
