@@ -10,15 +10,23 @@ const { CHECKOUT_ID, CHECKOUT_TITLE, DOMAIN, ROUTE, recordCheckoutFailure, reset
 
 const SERVICE = '6d7f6f98-api';
 const QM_SKILL = 'quantum-metric-friction-triage';
+const DEALERS = [
+  { id: 'peoria', name: 'Prairie Equipment · Peoria' },
+  { id: 'decatur', name: 'Heartland Machinery · Decatur' },
+  { id: 'springfield', name: 'Capital Tractor · Springfield' },
+];
+const SHIPPING_CENTS = { ship: 1595, pickup: 0 };
 let alertAttempted = false;
 let dispatching = false;
 let rehearsalFailed = false;
 
 function getCart({ reports = false } = {}) {
   return {
-    lines: PARTS.map(({ sku, name, quantity, dealerCents }) => ({ sku, name, quantity, unitCents: dealerCents })),
+    lines: PARTS.map(({ sku, name, quantity, dealerCents, listCents }) => ({ sku, name, quantity, unitCents: dealerCents, listCents })),
     subtotalCents: PARTS.reduce((total, part) => total + part.dealerCents * part.quantity, 0),
     currency: 'USD',
+    dealers: DEALERS,
+    shippingCents: SHIPPING_CENTS,
     resetAvailable: reports ? alertAttempted : rehearsalFailed,
   };
 }
@@ -76,23 +84,55 @@ function reportFailure(error, context, presenter, sessionId) {
     .finally(() => { dispatching = false; });
 }
 
-function checkout({ priceList, reports, synthetic, presenter, requestId = uuidv4() }) {
+function readOrder(order, priceList) {
+  if (order === undefined) return { parts: PARTS, shippingCents: 0, journey: [] };
+  if (!order || !Array.isArray(order.lines) || !order.lines.length || order.lines.length > PARTS.length) return null;
+  const dealer = DEALERS.find(item => item.id === order.dealerId);
+  if (!dealer || typeof order.delivery !== 'string' || !Object.hasOwn(SHIPPING_CENTS, order.delivery)
+    || !['account', 'card'].includes(order.payment)
+    || (priceList === 'retail' && order.payment === 'account')) return null;
+  const seen = new Set();
+  const parts = [];
+  for (const line of order.lines) {
+    const part = PARTS.find(item => item.sku === line?.sku);
+    if (!part || seen.has(part.sku) || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) return null;
+    seen.add(part.sku);
+    parts.push({ ...part, quantity: line.quantity });
+  }
+  const journey = [
+    { type: 'cart', label: 'Dealer selected: ' + dealer.name },
+    ...PARTS.flatMap(part => {
+      const selected = parts.find(item => item.sku === part.sku);
+      if (!selected) return [{ type: 'cart', label: `Removed ${part.sku}` }];
+      return selected.quantity === part.quantity ? [] : [{ type: 'cart', label: `Changed ${part.sku} quantity from ${part.quantity} to ${selected.quantity}` }];
+    }),
+    ...(order.hasPo === true ? [{ type: 'cart', label: 'Purchase order number entered' }] : []),
+    { type: 'delivery', label: order.delivery === 'pickup' ? 'Selected pickup at dealer' : 'Selected shipping' },
+    { type: 'payment', label: order.payment === 'account' ? 'Selected dealer account (Net 30)' : 'Selected demo card' },
+    { type: 'page', label: 'Reviewed order' },
+  ];
+  return { parts, shippingCents: SHIPPING_CENTS[order.delivery], journey };
+}
+
+function checkout({ priceList, order, reports, synthetic, presenter, requestId = uuidv4() }) {
   if (!['dealer', 'retail'].includes(priceList)) {
     return { status: 400, body: { error: 'Choose a valid price list.' } };
   }
+  const submitted = readOrder(order, priceList);
+  if (!submitted) return { status: 400, body: { error: 'Review your cart, delivery and payment selections.' } };
 
   const started = Date.now();
   const context = { requestId, priceList };
   try {
-    const quote = quoteCart(PARTS, priceList);
-    const totalCents = priceCheckout(quote);
+    const quote = quoteCart(submitted.parts, priceList);
+    const totalCents = priceCheckout(quote) + submitted.shippingCents;
     incrementMetric('6d7f6f98.checkout.success', { service: SERVICE, priceList });
-    return { status: 200, body: { requestId, totalCents, currency: quote.currency } };
+    return { status: 200, body: { requestId, orderNumber: `CAT-${uuidv4().slice(0, 8).toUpperCase()}`, totalCents, currency: quote.currency } };
   } catch (error) {
     logger.error('Checkout pricing failed', { service: SERVICE, ...context, error: error.message, stack: error.stack });
     incrementMetric('6d7f6f98.checkout.failure', { service: SERVICE, priceList });
     if (!synthetic) {
-      const sessionId = recordCheckoutFailure({ requestId, message: `${error.name}: ${error.message}`, at: new Date().toISOString(), reports });
+      const sessionId = recordCheckoutFailure({ requestId, message: `${error.name}: ${error.message}`, at: new Date().toISOString(), reports, journey: submitted.journey });
       if (reports) reportFailure(error, context, presenter, sessionId);
       else rehearsalFailed = true;
     }

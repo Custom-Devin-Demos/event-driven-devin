@@ -121,7 +121,11 @@ test('MCP is ranked by synthetic revenue and correlates an actual failure to rep
   const initial = await tool('get_friction_ranking');
   expect(initial.frictions.map(f => f.revenueAtRiskUSD)).toEqual([48200, 12400, 5800]);
   expect(initial.frictions[0]).toMatchObject({ observedDemoFailures: 0, runtimeError: null });
-  const response = await post('/checkout', { priceList: 'dealer' }, { 'x-request-id': 'checkout-evidence-request' });
+  const order = {
+    dealerId: 'decatur', lines: [{ sku: '1R-0750', quantity: 3 }], hasPo: true,
+    delivery: 'pickup', payment: 'account', address: 'Not replay evidence', po: 'Not replay evidence',
+  };
+  const response = await post('/checkout', { priceList: 'dealer', order }, { 'x-request-id': 'checkout-evidence-request' });
   expect(response.status).toBe(500);
   const { requestId } = await response.json();
   expect(response.headers.get('x-request-id')).toBe('checkout-evidence-request');
@@ -134,10 +138,19 @@ test('MCP is ranked by synthetic revenue and correlates an actual failure to rep
   const replay = await tool('get_session_replay', { session_id: details.sessionIds[0] });
   expect(replay).toMatchObject({
     synthetic: true, requestId, events: [
-      { type: 'page' }, { type: 'click', label: 'Proceed to Checkout' },
+      { type: 'page' },
+      { type: 'cart', label: 'Dealer selected: Heartland Machinery · Decatur' },
+      { type: 'cart', label: 'Changed 1R-0750 quantity from 2 to 3' },
+      { type: 'cart', label: 'Removed 1R-1807' },
+      { type: 'cart', label: 'Purchase order number entered' },
+      { type: 'delivery', label: 'Selected pickup at dealer' },
+      { type: 'payment', label: 'Selected dealer account (Net 30)' },
+      { type: 'page', label: 'Reviewed order' },
+      { type: 'click', label: 'Place Order' },
       { type: 'network', status: 500, requestId }, { type: 'error', label: details.runtimeError },
     ],
   });
+  expect(JSON.stringify(replay)).not.toContain('Not replay evidence');
   expect(await (await fetch(base + '/qm?friction_id=QM-4821')).json()).toEqual(details);
   expect(await (await fetch(base + '/cart')).json()).toMatchObject({ resetAvailable: true });
   expect(await (await fetch(base + '/cart?reports=on')).json()).toMatchObject({ resetAvailable: false });
@@ -165,6 +178,15 @@ test('the retail control succeeds and synthetic or unauthorized runs do not disp
   expect((await post('/checkout', { priceList: 'dealer', reports: 'on' })).status).toBe(401);
   expect(createSessionAndAlert).not.toHaveBeenCalled();
   expect((await tool('get_friction_ranking')).frictions[0].observedDemoFailures).toBe(0);
+});
+
+test('submitted retail orders price the selected quantities and shipping and reject invalid lines', async () => {
+  const order = { dealerId: 'decatur', lines: [{ sku: '1R-0750', quantity: 3 }], delivery: 'ship', payment: 'card' };
+  const retail = await post('/checkout', { priceList: 'retail', order });
+  expect(retail.status).toBe(200);
+  expect(await retail.json()).toMatchObject({ totalCents: 19175, orderNumber: expect.stringMatching(/^CAT-[A-F0-9]{8}$/) });
+  const invalid = await post('/checkout', { priceList: 'retail', order: { ...order, lines: [{ sku: '1R-0750', quantity: 0 }] } });
+  expect(invalid.status).toBe(400);
 });
 
 test('only an authorized reset re-arms Teams delivery; the Experience Alert shows impact and links to its replay', async () => {

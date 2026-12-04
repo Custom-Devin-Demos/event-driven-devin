@@ -22,9 +22,10 @@ const stringOrUndefined = value => typeof value === 'string' && value ? value : 
 router.get('/6d7f6f98/qm', (_req, res) => res.sendFile(path.join(__dirname, '../../public/verticals/6d7f6f98/qm.html')));
 router.get(BASE + '/cart', (req, res) => res.set('Cache-Control', 'no-store').json(getCart({ reports: req.query.reports === 'on' })));
 router.post(BASE + '/checkout', authorizeReports, (req, res) => {
-  const { priceList, devinOrgId, devinUserId, devinEmail } = req.body || {};
+  const { priceList, order, devinOrgId, devinUserId, devinEmail } = req.body || {};
   const { status, body } = checkout({
     priceList,
+    order,
     requestId: req.requestId,
     reports: reportsEnabled(req),
     synthetic: Boolean(req.get('x-synthetic')),
