@@ -39,6 +39,13 @@ const LIMITS = {
   n: [1.3, 3, 'Saturation exponent n'],
 };
 
+const SATURATION_MODELS = { archie: 'Archie', simandoux: 'Simandoux' };
+
+const SHALE_LIMITS = {
+  vsh: [0, 0.6, 'Shale volume Vsh'],
+  rsh: [0.1, 200, 'Shale resistivity Rsh'],
+};
+
 function requestError(message, field) {
   const err = new Error(message);
   err.code = 'INVALID_REQUEST';
@@ -51,18 +58,26 @@ function text(value, max = 120) {
   return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-function normalizeRequest(body) {
-  const unitSystem = text(body.unitSystem, 10).toLowerCase();
-  if (!UNIT_SYSTEMS[unitSystem]) throw requestError('Select a unit system.', 'unitSystem');
-  const request = { well: text(body.well), zone: text(body.zone, 60), unitSystem };
-  if (!request.well) throw requestError('Well name is required.', 'well');
-  for (const [field, [min, max, label]] of Object.entries(LIMITS)) {
+function readNumbers(body, limits, request) {
+  for (const [field, [min, max, label]] of Object.entries(limits)) {
     const raw = body[field];
     const value = typeof raw === 'number' ? raw : Number(text(raw, 20));
-    if (raw === '' || raw == null || !Number.isFinite(value)) throw requestError(`${label} is required.`, field);
+    const blank = raw === '' || raw == null || (limits === SHALE_LIMITS && text(raw) === '');
+    if (blank || !Number.isFinite(value)) throw requestError(`${label} is required.`, field);
     if (value < min || value > max) throw requestError(`${label} must be between ${min} and ${max}.`, field);
     request[field] = value;
   }
+}
+
+function normalizeRequest(body) {
+  const unitSystem = text(body.unitSystem, 10).toLowerCase();
+  if (!UNIT_SYSTEMS[unitSystem]) throw requestError('Select a unit system.', 'unitSystem');
+  const saturationModel = body.saturationModel == null || body.saturationModel === '' ? 'archie' : text(body.saturationModel, 20).toLowerCase();
+  if (!Object.hasOwn(SATURATION_MODELS, saturationModel)) throw requestError('Select a saturation model (Archie or Simandoux).', 'saturationModel');
+  const request = { well: text(body.well), zone: text(body.zone, 60), unitSystem, saturationModel };
+  if (!request.well) throw requestError('Well name is required.', 'well');
+  readNumbers(body, LIMITS, request);
+  if (saturationModel === 'simandoux') readNumbers(body, SHALE_LIMITS, request);
   if (request.formationDepth > request.totalDepth) throw requestError('Formation depth must not exceed total depth.', 'formationDepth');
   if (request.bottomHoleTemp <= request.surfaceTemp) throw requestError('Bottomhole temperature must exceed surface temperature.', 'bottomHoleTemp');
   return request;
@@ -71,6 +86,29 @@ function normalizeRequest(body) {
 function round(value, digits) {
   const f = 10 ** digits;
   return Math.round(value * f) / f;
+}
+
+/**
+ * Simandoux (1963) shaly-sand saturation: solves
+ * 1/Rt = (phi^m / (a Rw)) Sw^n + (Vsh / Rsh) Sw for Sw by bisection. The left
+ * side increases with Sw, and the clean-sand (Archie) Sw bounds the root.
+ */
+function simandouxSw({ phi, rw, rt, a, m, n, vsh, rsh }, archieSw) {
+  if (vsh === 0) return archieSw;
+  const clean = phi ** m / (a * rw);
+  const shale = vsh / rsh;
+  const excess = (sw) => clean * sw ** n + shale * sw - 1 / rt;
+  let lo = 0;
+  let hi = archieSw;
+  for (let i = 0; i < 100 && hi - lo > 1e-12; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (excess(mid) > 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function interpret(sw) {
+  return sw < 0.5 ? 'Hydrocarbon-bearing' : sw < 0.7 ? 'Transition / evaluate further' : 'Water-bearing';
 }
 
 function evaluateZone(request) {
@@ -90,11 +128,17 @@ function evaluateZone(request) {
   const rw = rwe > 0.12 ? rwe : (77 * rwe + 5) / (146 - 377 * rwe);
   // Archie water saturation.
   const phi = request.porosity / 100;
-  const sw = Math.min(1, ((request.a * rw) / (phi ** request.m * request.rt)) ** (1 / request.n));
-  if (!(rmfe > 0) || !(rw > 0) || !Number.isFinite(sw)) {
+  const archieRaw = ((request.a * rw) / (phi ** request.m * request.rt)) ** (1 / request.n);
+  if (!(rmfe > 0) || !(rw > 0) || !Number.isFinite(archieRaw)) {
     throw requestError('These readings fall outside the SP-1 and SP-2 chart range. Check Rmf and SSP.', rmfe > 0 ? 'ssp' : 'rmf');
   }
+  const archieSw = Math.min(1, archieRaw);
+  const shaly = request.saturationModel === 'simandoux';
+  const simandoux = shaly ? Math.min(1, simandouxSw({ ...request, phi, rw }, archieRaw)) : null;
+  const sw = shaly ? simandoux : archieSw;
   return {
+    saturationModel: request.saturationModel,
+    ...(shaly ? { vsh: request.vsh, rsh: request.rsh } : {}),
     units: { temperature: tempUnit === 'degF' ? '\u00b0F' : '\u00b0C', depth: depthUnit },
     formationTemperature: round(formationTemp, 1),
     rmfAtFormation: round(rmfAtFormation, 4),
@@ -102,16 +146,18 @@ function evaluateZone(request) {
     k: round(k, 1),
     rwe: round(rwe, 4),
     rw: round(rw, 4),
+    archieSw: round(archieSw, 3),
+    ...(shaly ? { simandouxSw: round(simandoux, 3) } : {}),
     sw: round(sw, 3),
     hydrocarbonSaturation: round(1 - sw, 3),
-    interpretation: sw < 0.5 ? 'Hydrocarbon-bearing' : sw < 0.7 ? 'Transition / evaluate further' : 'Water-bearing',
+    interpretation: interpret(sw),
   };
 }
 
 async function evaluateLog(body = {}) {
   const started = Date.now();
   const request = normalizeRequest(body);
-  const tags = [`route:${ROUTE}`, `unit_system:${request.unitSystem}`];
+  const tags = [`route:${ROUTE}`, `unit_system:${request.unitSystem}`, `saturation_model:${request.saturationModel}`];
   try {
     const result = evaluateZone(request);
     incrementMetric('loginterp.evaluate.success', tags);
@@ -138,4 +184,4 @@ async function evaluateLog(body = {}) {
   }
 }
 
-module.exports = { evaluateLog, UNIT_SYSTEMS };
+module.exports = { evaluateLog, UNIT_SYSTEMS, SATURATION_MODELS };
