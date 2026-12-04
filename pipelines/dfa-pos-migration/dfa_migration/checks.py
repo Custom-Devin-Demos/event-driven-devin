@@ -159,4 +159,6 @@ def description_truncation(ctx):
 
 def run_checks(ctx, selected="all"):
     names = list(CHECKS) if selected == "all" else list(selected)
+    if not names:
+        raise ValueError("rollout selects no reconciliation checks")
     return [CHECKS[n][1](ctx) for n in names]
