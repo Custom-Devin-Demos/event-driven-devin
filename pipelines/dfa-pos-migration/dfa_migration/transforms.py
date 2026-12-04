@@ -53,6 +53,8 @@ def apply_transforms(value, steps, lookups, warnings):
             except InvalidOperation as exc:
                 raise TransformError(f"not a decimal: {value!r}") from exc
         elif name == "minor_units":
+            if not Decimal(value).is_finite():
+                raise TransformError(f"not a finite price: {value!r}")
             value = int((Decimal(value) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         elif name == "date":
             try:
