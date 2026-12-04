@@ -31,6 +31,7 @@
 .lic-field input,.lic-field select{width:100%;height:48px;border:1px solid var(--slb-grey-4);padding:0 14px;font:inherit;font-size:16px;color:#000;background:#fff;border-radius:0}
 .lic-field input:focus,.lic-field select:focus{outline:2px solid var(--slb-blue);outline-offset:-1px}
 .lic-field .is-invalid{border-color:var(--slb-red-error);outline:1px solid var(--slb-red-error)}
+.lic-field .is-invalid:focus{outline:2px solid var(--slb-red-error)}
 .lic-actions{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0 0}
 .lic-btn{border:none;height:50px;background:var(--slb-blue);color:#fff;font:inherit;font-size:16px;font-weight:500;padding:0 30px;cursor:pointer;display:inline-flex;align-items:center;gap:16px}
 .lic-btn:hover{background:var(--slb-deep-blue)}
@@ -505,6 +506,7 @@ alt="" />
   function setModel() {
     var shaly = form.elements.saturationModel.value === 'simandoux';
     form.querySelectorAll('[data-model="simandoux"]').forEach(function (el) { el.hidden = !shaly; });
+    if (!shaly && SHALE_FIELDS.some(function (name) { return form.elements[name].classList.contains('is-invalid'); })) errorEl.hidden = true;
     SHALE_FIELDS.forEach(function (name) { form.elements[name].required = shaly; if (!shaly) form.elements[name].classList.remove('is-invalid'); });
   }
   form.elements.saturationModel.addEventListener('change', setModel);
