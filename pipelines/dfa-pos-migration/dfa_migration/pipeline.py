@@ -2,7 +2,6 @@
 import csv
 import json
 import re
-import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -26,8 +25,10 @@ def run(rollout_path, out_root=None):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", rollout.rollout):
         raise ValueError(f"rollout id must be letters, digits, '-' or '_': {rollout.rollout!r}")
     out = Path(out_root or REPO_ROOT / "out") / rollout.rollout
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir(parents=True)
+    out.mkdir(parents=True, exist_ok=True)
+    for stale in [*out.glob("load_*.csv"), *(out / n for n in ("target_pos.sqlite", "reconciliation.json", "exceptions.csv",
+                                                               "conversion_log.csv", "load_rejects.csv", "report.html"))]:
+        stale.unlink(missing_ok=True)
 
     conversion = convert(rollout)
     conn, loaded, rejects = test_load(conversion, out / "target_pos.sqlite")
