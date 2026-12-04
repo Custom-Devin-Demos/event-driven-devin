@@ -33,10 +33,10 @@ def _source_rows(rollout, entity, cache):
         return rows
     by_key = {}
     for r in get(join["source"]):
-        by_key.setdefault(r[join["by"]], []).append(r)
+        by_key.setdefault(r[join["by"]].strip(), []).append(r)
     joined = []
     for r in rows:
-        for other in by_key.get(r[join["by"]], []):
+        for other in by_key.get(r[join["by"]].strip(), []):
             merged = dict(r)
             merged.update({f"{join['source']}.{k}": v for k, v in other.items()})
             joined.append(merged)
