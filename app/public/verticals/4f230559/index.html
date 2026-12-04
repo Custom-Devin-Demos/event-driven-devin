@@ -237,9 +237,9 @@ function render(S){
 
   // Gantt
   (function(){const rows=S.timeline;const W=1176,L=200,R=10,top=28,rh=34;const dates=rows.flatMap(r=>[r.planStart,r.planEnd,r.start,r.end]).map(d=>new Date(d));
-  const start=new Date(Math.min(...dates));start.setDate(1);const end=new Date(Math.max(...dates));end.setMonth(end.getMonth()+1,0);const span=end-start;const x=d=>L+(W-L-R)*(new Date(d)-start)/span;
+  const start=new Date(Math.min(...dates));start.setUTCDate(1);const end=new Date(Math.max(...dates));end.setUTCMonth(end.getUTCMonth()+1,0);const span=end-start;const x=d=>L+(W-L-R)*(new Date(d)-start)/span;
   const H=top+rows.length*rh+20;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
-  for(let m=new Date(start);m<=end;m.setMonth(m.getMonth()+1)){const X=x(m);s+=`<line x1="${X}" y1="${top-6}" x2="${X}" y2="${H-14}" stroke="${C.rule2}"/>`;s+=`<text x="${X+3}" y="${top-12}" font-size="10" fill="${C.mute}">${m.toLocaleString('en',{month:'short'})}${m.getMonth()==0||+m==+start?" '"+String(m.getFullYear()).slice(2):''}</text>`;}
+  for(let m=new Date(start);m<=end;m.setUTCMonth(m.getUTCMonth()+1)){const X=x(m);s+=`<line x1="${X}" y1="${top-6}" x2="${X}" y2="${H-14}" stroke="${C.rule2}"/>`;s+=`<text x="${X+3}" y="${top-12}" font-size="10" fill="${C.mute}">${m.toLocaleString('en',{month:'short',timeZone:'UTC'})}${m.getUTCMonth()==0||+m==+start?" '"+String(m.getUTCFullYear()).slice(2):''}</text>`;}
   const today=x(asOf);
   rows.forEach((r,i)=>{const y=top+i*rh;const late=new Date(r.end)>new Date(r.planEnd);s+=`<text x="0" y="${y+18}" font-size="12.5" fill="${C.ink}">${esc(r.name)}</text>`;
   s+=`<rect x="${x(r.planStart)}" y="${y+6}" width="${x(r.planEnd)-x(r.planStart)}" height="16" fill="none" stroke="${C.grey}" stroke-width="1.2"/>`;
