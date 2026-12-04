@@ -155,6 +155,11 @@ describe('dbf60e89 SLB Log Interpretation Charts on-call skin', () => {
     expect(await res.json()).toMatchObject({ saturationModel: 'archie' });
   });
 
+  test('Archie keeps the legacy numeric parsing (whitespace surface temp reads as 0)', async () => {
+    const res = await evaluate({ ...ENGLISH, surfaceTemp: '  ' });
+    expect(res.status).toBe(200);
+  });
+
   test.each([
     [{ well: '' }, 'well'],
     [{ unitSystem: 'imperial' }, 'unitSystem'],

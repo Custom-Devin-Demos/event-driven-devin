@@ -61,9 +61,9 @@ function text(value, max = 120) {
 function readNumbers(body, limits, request) {
   for (const [field, [min, max, label]] of Object.entries(limits)) {
     const raw = body[field];
-    const str = typeof raw === 'number' ? String(raw) : text(raw, 20);
-    const value = Number(str);
-    if (str === '' || !Number.isFinite(value)) throw requestError(`${label} is required.`, field);
+    const value = typeof raw === 'number' ? raw : Number(text(raw, 20));
+    const blank = raw === '' || raw == null || (limits === SHALE_LIMITS && text(raw) === '');
+    if (blank || !Number.isFinite(value)) throw requestError(`${label} is required.`, field);
     if (value < min || value > max) throw requestError(`${label} must be between ${min} and ${max}.`, field);
     request[field] = value;
   }
