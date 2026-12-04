@@ -31,7 +31,7 @@
   .util a { color: var(--text); min-height: 44px; display: inline-flex; align-items: center; }
   .util .login { border: 1px solid var(--line); padding: 0 14px; border-radius: 2px; color: var(--green); }
   .brandrow { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 18px; gap: 16px; }
-  .logo { display: inline-flex; align-items: flex-end; gap: 10px; color: var(--green); }
+  .logo { display: inline-flex; align-items: flex-end; gap: 10px; min-height: 44px; color: var(--green); }
   .logo:hover { text-decoration: none; }
   .logo .word { display: flex; flex-direction: column; line-height: 1; }
   .logo .word b { font-size: 25px; font-weight: 700; letter-spacing: 1.2px; }
@@ -200,7 +200,7 @@
           <div class="fg">
             <label for="accountTier">Payment date</label>
             <select id="accountTier">
-              <option value="standard">Dec 12, 2026 (next payment)</option>
+              <option value="standard">Dec 12, 2026</option>
               <option value="basic">Dec 26, 2026</option>
             </select>
           </div>
@@ -271,7 +271,7 @@
   form.addEventListener('reset', () => {
     result.className = 'result-box';
     result.textContent = '';
-    setTimeout(renderReview, 0);
+    setTimeout(() => { tier.selectedIndex = 0; renderReview(); }, 0);
   });
   renderReview();
 
@@ -292,7 +292,7 @@
     if (!(v >= 100)) { showError('Enter an amount of at least $100.', ''); amount.focus(); return; }
     if (!/^\d+(\.\d{1,2})?$/.test(amount.value.trim())) { showError('Enter the amount in dollars and cents, for example 2500.00.', ''); amount.focus(); return; }
     if (v > ALLOWANCE) { showError('This amount is more than your remaining lump sum privilege.', ' You have ' + cad(ALLOWANCE) + ' available this anniversary year.'); amount.focus(); return; }
-    const when = tier.options[tier.selectedIndex].textContent.replace(' (next payment)', '');
+    const when = tier.options[tier.selectedIndex].textContent;
     const label = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Submitting your prepayment…';
