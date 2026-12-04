@@ -107,7 +107,6 @@ describe('Sentry customer identity mapping', () => {
     'reportLatencyBreach(app/services/verticals/7137d615)',
     'reportLatencyBreach(app/services/verticals/ea983805)',
     'reportLatencyBreach(app/services/verticals/6f1c41ee)',
-    'reportLatencyBreach(app/services/verticals/4a59074c)',
     'loadPortfolioSummary(app/services/verticals/0166f378)',
   ])('recognizes a tagless latency-breach issue webhook by culprit %p', (culprit) => {
     expect(isInstantPathEvent({ culprit, tags: [] })).toBe(true);
@@ -116,6 +115,13 @@ describe('Sentry customer identity mapping', () => {
   test('does not treat a non-latency Definity culprit as direct-alerted', () => {
     expect(isInstantPathEvent({
       culprit: 'quoteCoverage(app/services/verticals/2fbca1a9)',
+      tags: [],
+    })).toBe(false);
+  });
+
+  test('does not suppress non-latency Red Rover errors by culprit', () => {
+    expect(isInstantPathEvent({
+      culprit: 'submitDemoRequest(app/services/verticals/4a59074c)',
       tags: [],
     })).toBe(false);
   });
