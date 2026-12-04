@@ -1,6 +1,8 @@
 """Field map -> conversion -> test load -> reconciliation -> report, for one rollout."""
 import csv
 import json
+import re
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,8 +23,11 @@ def _write_csv(path, rows, fields):
 
 def run(rollout_path, out_root=None):
     rollout = load_rollout(rollout_path)
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", rollout.rollout):
+        raise ValueError(f"rollout id must be letters, digits, '-' or '_': {rollout.rollout!r}")
     out = Path(out_root or REPO_ROOT / "out") / rollout.rollout
-    out.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
 
     conversion = convert(rollout)
     conn, loaded, rejects = test_load(conversion, out / "target_pos.sqlite")
