@@ -1,6 +1,6 @@
 """Diebold Nixdorf item/price export: one pipe-delimited ITEMPRICE.DAT row per store x item."""
 import csv
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from . import SourceExtract
 
@@ -21,5 +21,8 @@ def extract(rollout) -> SourceExtract:
         if (r["EAN"].strip(), key) not in seen_barcodes:
             seen_barcodes.add((r["EAN"].strip(), key))
             ex.barcodes.append((r["EAN"].strip(), key))
-        ex.prices[(store, key)] = Decimal(r["PRICE"].strip())
+        try:
+            ex.prices[(store, key)] = Decimal(r["PRICE"].strip())
+        except InvalidOperation:
+            continue
     return ex
