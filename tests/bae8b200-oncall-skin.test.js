@@ -41,12 +41,13 @@ const draft = (body) => fetch(`${baseUrl}/api/oncall/reportdraft/drafts`, {
 });
 
 describe('bae8b200 Harrison.Rad 2 on-call skin', () => {
-  test('is a native, unlisted reportdraft skin alerting to Teams only on a failed draft', () => {
+  test('is a native, unlisted reportdraft skin alerting to Slack only on a failed draft', () => {
     const skin = getOncallSkin('bae8b200');
     expect(skin).toMatchObject({
-      company: 'Harrison.ai', vertical: 'reportdraft', oncallOnly: true, teamsAlerts: true, alertDestination: 'teams',
+      company: 'Harrison.ai', vertical: 'reportdraft', oncallOnly: true, alertDestination: 'slack',
       paths: ['/harrison-rad', '/harrison-rad2'], page: { file: 'bae8b200.html', title: TITLE }, theme: { '--cta': '#0972F1' },
     });
+    expect(skin.teamsAlerts).toBeUndefined();
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY A HARRISON\.AI SITE/);
     expect(skin.alertCard).toMatchObject({ title: '5xx rate \u2014 Harrison.Rad 2: Draft report', release: 'rad2-web@2026.12.3', team: 'rad2-reporting-oncall' });
     expect(skin.devinSession.promptAppendix).toContain('cc @Priya Raman (rad2-reporting-oncall)');
