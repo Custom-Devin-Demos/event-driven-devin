@@ -1320,6 +1320,25 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A SHINSEGAE SITE — internal demo only, not affiliated with, endorsed by, or a real Shinsegae product.',
   },
+  'bc6c3462': {
+    slug: 'bc6c3462',
+    company: 'Singapore Airlines',
+    brandMark: 'S',
+    vertical: 'banking',
+    triggerWhen: { accountTier: 'standard' },
+    page: {
+      file: 'bc6c3462.html',
+      title: 'Book Flights | Singapore Airlines',
+    },
+    theme: {
+      '--accent': '#00266B',
+      '--ink': '#222222',
+      '--surface': '#ffffff',
+      '--chrome-bg': '#00266B',
+      '--chrome-text': '#ffffff',
+    },
+    disclaimer: 'NOT ACTUALLY A SINGAPORE AIRLINES SITE — internal demo only, not affiliated with, endorsed by, or a real Singapore Airlines product.',
+  },
   'c65bd444': {
     slug: 'c65bd444',
     company: 'Korean Air',
