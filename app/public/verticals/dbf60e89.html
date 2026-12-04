@@ -26,6 +26,7 @@
 .lic-fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:639px){.lic-fields,.lic-fields.three{grid-template-columns:1fr}}
 .lic-field label{display:block;font-size:14px;font-weight:400;color:#000;margin:0 0 6px}
+.lic-field[hidden],.lic-chain li[hidden]{display:none}
 .lic-field label small{color:var(--slb-grey-5);font-size:13px;margin-left:4px}
 .lic-field input,.lic-field select{width:100%;height:48px;border:1px solid var(--slb-grey-4);padding:0 14px;font:inherit;font-size:16px;color:#000;background:#fff;border-radius:0}
 .lic-field input:focus,.lic-field select:focus{outline:2px solid var(--slb-blue);outline-offset:-1px}
@@ -238,7 +239,7 @@
 <div class="lic-grid" id="chart-calculator">
 <form class="lic-card" id="lic-form" novalidate>
 <h2>Openhole zone evaluation</h2>
-<p class="lic-sub">Enter the log readings for one clean, water-wet sand interval.</p>
+<p class="lic-sub">Enter the log readings for one water-wet sand interval. Use Simandoux for shaly sands.</p>
 
 <fieldset class="lic-fieldset"><legend>Well and units</legend>
 <div class="lic-fields three">
@@ -276,6 +277,13 @@
 <div class="lic-field"><label for="a">Tortuosity factor a</label><input id="a" name="a" type="number" step="any" required value="1"></div>
 <div class="lic-field"><label for="m">Cementation exponent m</label><input id="m" name="m" type="number" step="any" required value="2"></div>
 <div class="lic-field"><label for="n">Saturation exponent n</label><input id="n" name="n" type="number" step="any" required value="2"></div>
+<div class="lic-field"><label for="saturationModel">Saturation model</label>
+<select id="saturationModel" name="saturationModel">
+<option value="archie" selected>Archie (clean sand)</option>
+<option value="simandoux">Simandoux (shaly sand)</option>
+</select></div>
+<div class="lic-field" data-model="simandoux" hidden><label for="vsh">Shale volume V<sub>sh</sub> <small>v/v, 0&ndash;0.6</small></label><input id="vsh" name="vsh" type="number" step="any" min="0" max="0.6" value="0.2"></div>
+<div class="lic-field" data-model="simandoux" hidden><label for="rsh">Shale resistivity R<sub>sh</sub> <small>ohm&middot;m</small></label><input id="rsh" name="rsh" type="number" step="any" value="2.5"></div>
 </div>
 </fieldset>
 
@@ -288,10 +296,10 @@
 
 <aside class="lic-card lic-results" id="lic-results" aria-live="polite">
 <h3>Chart results</h3>
-<p class="lic-empty" id="lic-empty">Run <b>Evaluate zone</b> to chain Charts Gen-6, Gen-9, SP-1 and SP-2 into an Archie water saturation for this interval.</p>
+<p class="lic-empty" id="lic-empty">Run <b>Evaluate zone</b> to chain Charts Gen-6, Gen-9, SP-1 and SP-2 into an Archie or Simandoux water saturation for this interval.</p>
 <div id="lic-output" hidden>
 <div class="lic-sw">
-<div class="lic-sw-label">Water saturation S<sub>w</sub> (Archie)</div>
+<div class="lic-sw-label">Water saturation S<sub>w</sub> (<span data-out="modelName">Archie</span>)</div>
 <div class="lic-sw-value" data-out="sw">&ndash;</div>
 <div class="lic-sw-bar"><div class="lic-sw-fill" id="lic-sw-fill" style="width:0"></div></div>
 <div class="lic-sw-interp" data-out="interpretation">&ndash;</div>
@@ -303,7 +311,10 @@
 <li><span><b>SP-1</b>Coefficient K</span><span data-out="k">&ndash;</span></li>
 <li><span><b>SP-1</b>R<sub>we</sub></span><span data-out="rwe">&ndash;</span></li>
 <li><span><b>SP-2</b>R<sub>w</sub></span><span data-out="rw">&ndash;</span></li>
-<li><span><b>Archie</b>Hydrocarbon saturation S<sub>hc</sub></span><span data-out="hydrocarbonSaturation">&ndash;</span></li>
+<li><span><b>Archie</b>Water saturation S<sub>w</sub></span><span data-out="archieSw">&ndash;</span></li>
+<li data-row="simandoux" hidden><span><b>Simandoux</b>Shale V<sub>sh</sub> / R<sub>sh</sub></span><span data-out="shale">&ndash;</span></li>
+<li data-row="simandoux" hidden><span><b>Simandoux</b>Water saturation S<sub>w</sub></span><span data-out="simandouxSw">&ndash;</span></li>
+<li><span><b data-out="modelTag">Archie</b>Hydrocarbon saturation S<sub>hc</sub></span><span data-out="hydrocarbonSaturation">&ndash;</span></li>
 </ul>
 <p class="lic-meta" data-out="meta"></p>
 </div>
@@ -460,11 +471,13 @@ alt="" />
   var errorText = errorEl.querySelector('.lic-error-text');
   var output = document.getElementById('lic-output');
   var empty = document.getElementById('lic-empty');
-  var FIELDS = ['well', 'zone', 'unitSystem', 'surfaceTemp', 'bottomHoleTemp', 'totalDepth', 'formationDepth', 'rmf', 'rmfTemp', 'ssp', 'rt', 'porosity', 'a', 'm', 'n'];
+  var FIELDS = ['well', 'zone', 'unitSystem', 'surfaceTemp', 'bottomHoleTemp', 'totalDepth', 'formationDepth', 'rmf', 'rmfTemp', 'ssp', 'rt', 'porosity', 'a', 'm', 'n', 'saturationModel'];
+  var SHALE_FIELDS = ['vsh', 'rsh'];
+  var MODEL_NAMES = { archie: 'Archie', simandoux: 'Simandoux' };
   var TEMPS = ['surfaceTemp', 'bottomHoleTemp', 'rmfTemp'];
   var DEPTHS = ['totalDepth', 'formationDepth'];
   var EXAMPLES = {
-    metric: { well: 'Brage A-14', zone: 'Ness Fm, 2,640\u20132,662 m', surfaceTemp: 4, bottomHoleTemp: 110, totalDepth: 3100, formationDepth: 2650, rmf: 0.9, rmfTemp: 20, ssp: -90, rt: 20, porosity: 22, a: 1, m: 2, n: 2 },
+    metric: { well: 'Brage A-14', zone: 'Ness Fm, 2,640\u20132,662 m', surfaceTemp: 4, bottomHoleTemp: 110, totalDepth: 3100, formationDepth: 2650, rmf: 0.9, rmfTemp: 20, ssp: -90, rt: 20, porosity: 22, a: 1, m: 2, n: 2, saturationModel: 'archie', vsh: 0.2, rsh: 2.5 },
   };
   var unit = form.elements.unitSystem.value;
   var busy = false;
@@ -489,6 +502,13 @@ alt="" />
     setUnitLabels(next);
   });
 
+  function setModel() {
+    var shaly = form.elements.saturationModel.value === 'simandoux';
+    form.querySelectorAll('[data-model="simandoux"]').forEach(function (el) { el.hidden = !shaly; });
+    SHALE_FIELDS.forEach(function (name) { form.elements[name].required = shaly; if (!shaly) form.elements[name].classList.remove('is-invalid'); });
+  }
+  form.elements.saturationModel.addEventListener('change', setModel);
+  setModel();
   function showError(message, field) {
     errorText.textContent = message;
     errorEl.hidden = false;
@@ -512,6 +532,7 @@ alt="" />
     clearErrors();
     var body = {};
     FIELDS.forEach(function (name) { body[name] = form.elements[name].value.trim(); });
+    if (body.saturationModel === 'simandoux') SHALE_FIELDS.forEach(function (name) { body[name] = form.elements[name].value.trim(); });
     var missing = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
     if (missing.length) {
       missing.forEach(function (el) { el.classList.add('is-invalid'); });
@@ -536,7 +557,15 @@ alt="" />
           return;
         }
         var d = r.data;
-        out('sw', Math.round(d.sw * 1000) / 10 + ' %');
+        var pct = function (v) { return Math.round(v * 1000) / 10 + ' %'; };
+        var modelName = MODEL_NAMES[d.saturationModel] || 'Archie';
+        out('modelName', modelName);
+        out('modelTag', modelName);
+        out('sw', pct(d.sw));
+        out('archieSw', pct(d.archieSw));
+        var shaly = d.saturationModel === 'simandoux';
+        output.querySelectorAll('[data-row="simandoux"]').forEach(function (el) { el.hidden = !shaly; });
+        if (shaly) { out('simandouxSw', pct(d.simandouxSw)); out('shale', d.vsh + ' / ' + d.rsh + ' ohm\u00b7m'); }
         out('interpretation', d.interpretation);
         document.getElementById('lic-sw-fill').style.width = Math.round(d.sw * 100) + '%';
         out('formationTemperature', d.formationTemperature + ' ' + d.units.temperature);
@@ -560,6 +589,7 @@ alt="" />
     unit = 'metric';
     setUnitLabels('metric');
     Object.keys(ex).forEach(function (name) { form.elements[name].value = ex[name]; });
+    setModel();
     clearErrors();
     output.hidden = true;
     empty.hidden = false;

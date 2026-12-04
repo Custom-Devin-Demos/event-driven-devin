@@ -106,6 +106,53 @@ describe('dbf60e89 SLB Log Interpretation Charts on-call skin', () => {
     expect(data.sw).toBeGreaterThan(0.1);
     expect(data.sw).toBeLessThan(0.5);
     expect(data.hydrocarbonSaturation).toBeCloseTo(1 - data.sw, 3);
+    expect(data).toMatchObject({ saturationModel: 'archie', archieSw: data.sw });
+    expect(data).not.toHaveProperty('simandouxSw');
+  });
+
+  test('the page offers a saturation model picker with Simandoux Vsh and Rsh inputs in the Archie fieldset', async () => {
+    const html = await (await fetch(`${baseUrl}/slb-log-charts`)).text();
+    const archie = html.slice(html.indexOf('<legend>Archie'), html.indexOf('</fieldset>', html.indexOf('<legend>Archie')));
+    expect(archie).toContain('<select id="saturationModel" name="saturationModel">');
+    expect(archie).toMatch(/<option value="archie" selected>Archie/);
+    expect(archie).toMatch(/<option value="simandoux">Simandoux/);
+    expect(archie).toMatch(/<input id="vsh" name="vsh"[^>]*max="0\.6"/);
+    expect(archie).toMatch(/<input id="rsh" name="rsh"/);
+  });
+
+  test('Simandoux with Vsh = 0 matches the Archie Sw for the same zone', async () => {
+    const archie = await (await evaluate(ENGLISH)).json();
+    const res = await evaluate({ ...ENGLISH, saturationModel: 'simandoux', vsh: '0', rsh: '2.5' });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data).toMatchObject({ saturationModel: 'simandoux', vsh: 0, rsh: 2.5, interpretation: archie.interpretation });
+    expect(Math.abs(data.simandouxSw - archie.sw)).toBeLessThanOrEqual(0.001);
+    expect(Math.abs(data.sw - archie.sw)).toBeLessThanOrEqual(0.001);
+    expect(data.archieSw).toBe(archie.sw);
+  });
+
+  test('Simandoux in a shaly sand returns both saturations and drives Sw, Shc and the interpretation', async () => {
+    const res = await evaluate({ ...ENGLISH, saturationModel: 'Simandoux', vsh: 0.3, rsh: 2, rt: 4 });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    const phiM = 0.22 ** 2;
+    const k = data.rw / phiM;
+    const ratio = 0.3 / 2;
+    const quadratic = (k / 2) * (Math.sqrt(ratio ** 2 + 4 / (k * 4)) - ratio);
+    expect(data.saturationModel).toBe('simandoux');
+    expect(data.simandouxSw).toBeCloseTo(quadratic, 2);
+    expect(data.sw).toBe(data.simandouxSw);
+    expect(data.archieSw).toBeGreaterThan(data.simandouxSw + 0.05);
+    expect(data.hydrocarbonSaturation).toBeCloseTo(1 - data.simandouxSw, 3);
+    expect(data.archieSw).toBeGreaterThanOrEqual(0.5);
+    expect(data.simandouxSw).toBeLessThan(0.5);
+    expect(data.interpretation).toBe('Hydrocarbon-bearing');
+  });
+
+  test('Archie ignores Vsh and Rsh, so existing requests are unchanged', async () => {
+    const res = await evaluate({ ...ENGLISH, vsh: '9', rsh: '' });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ saturationModel: 'archie' });
   });
 
   test.each([
@@ -118,6 +165,13 @@ describe('dbf60e89 SLB Log Interpretation Charts on-call skin', () => {
     [{ bottomHoleTemp: '30' }, 'bottomHoleTemp'],
     [{ rmf: '0.005' }, 'rmf'],
     [{ rmf: '0.01' }, 'rmf'],
+    [{ saturationModel: 'indonesia' }, 'saturationModel'],
+    [{ saturationModel: 'simandoux', rsh: '2.5' }, 'vsh'],
+    [{ saturationModel: 'simandoux', vsh: '0.7', rsh: '2.5' }, 'vsh'],
+    [{ saturationModel: 'simandoux', vsh: '-0.1', rsh: '2.5' }, 'vsh'],
+    [{ saturationModel: 'simandoux', vsh: 'abc', rsh: '2.5' }, 'vsh'],
+    [{ saturationModel: 'simandoux', vsh: '0.2', rsh: '' }, 'rsh'],
+    [{ saturationModel: 'simandoux', vsh: '0.2', rsh: '0' }, 'rsh'],
   ])('invalid request %j returns 400 for %s', async (overrides, field) => {
     const res = await evaluate({ ...ENGLISH, ...overrides });
     expect(res.status).toBe(400);

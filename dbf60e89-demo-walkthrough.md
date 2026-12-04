@@ -22,6 +22,7 @@ fonts, icons and imagery under `app/public/verticals/dbf60e89/`. The premium-gat
 | 3 | SP-1 | Rmfe, electrochemical coefficient K and Rwe = Rmfe / 10^(-SSP/K) |
 | 4 | SP-2 | Rw from Rwe |
 | 5 | Archie | Sw = (a Rw / (φ^m Rt))^(1/n), Shc = 1 − Sw |
+| 5b | Simandoux (optional, shaly sand) | Solves 1/Rt = (φ^m / (a Rw)) Sw^n + (Vsh / Rsh) Sw for Sw; equals Archie at Vsh = 0 |
 
 ## Demo flow
 
@@ -33,6 +34,10 @@ fonts, icons and imagery under `app/public/verticals/dbf60e89/`. The premium-gat
    responder starts the Devin investigation.
 3. Healthy path: switch **Unit system** to English (°F, ft). The inputs convert in place (39.2 °F, 230 °F, 10,171 ft,
    8,694 ft, 68 °F). **Evaluate zone** returns Tf ≈ 202 °F, Rw ≈ 0.051 ohm·m and Sw ≈ 23 % (Hydrocarbon-bearing).
+4. Shaly sand: set **Saturation model** to Simandoux (in the Archie fieldset); Vsh (0–0.6 v/v) and Rsh (ohm·m) appear.
+   With Vsh 0.2 and Rsh 2.5 ohm·m, Chart results shows Archie Sw 23 % and Simandoux Sw ≈ 19 %; the gauge, Shc and
+   interpretation follow the selected model. With Rt 4, Vsh 0.3, Rsh 2 the call flips from Transition (Archie ≈ 51 %)
+   to Hydrocarbon-bearing (Simandoux ≈ 44 %).
 
 ## Planted defect (keep it)
 
@@ -45,9 +50,11 @@ TypeError), so the metric evaluation returns the same Sw as the English one for 
 
 ## Jira demo (feature build)
 
-Jira story: add the Simandoux shaly-sand water saturation model to the calculator (Vsh and Rsh inputs, model picker,
-Simandoux Sw beside Archie Sw). Start a Devin session from the ticket; it builds the feature in this page and service
-and opens a PR.
+Jira story MP-89 added the Simandoux shaly-sand water saturation model (model picker, Vsh and Rsh inputs, Simandoux Sw
+beside Archie Sw). API: `POST /api/oncall/loginterp/evaluate` takes optional `saturationModel` (`archie` default,
+`simandoux`) and, for Simandoux, `vsh` (0–0.6) and `rsh` (0.1–200 ohm·m); invalid values return 400 with `field`.
+Responses add `saturationModel` and `archieSw`, plus `simandouxSw`, `vsh` and `rsh` for Simandoux; `sw`, `hydrocarbonSaturation` and
+`interpretation` use the selected model. The metric-units failure is unchanged.
 
 ## Local testing without alerts
 
