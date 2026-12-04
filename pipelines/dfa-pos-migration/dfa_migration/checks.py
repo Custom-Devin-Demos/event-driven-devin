@@ -4,6 +4,7 @@ Every check compares the target POS test load with the source extract and return
 CheckResult. Checks know nothing about a particular source system, so the same set runs
 on every rollout; a rollout file can pick a subset by name.
 """
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -126,7 +127,7 @@ def invalid_prices(ctx):
 def duplicate_barcodes(ctx):
     owners = defaultdict(set)
     for barcode, key in ctx.source.barcodes:
-        owners["".join(ch for ch in barcode if ch.isdigit())].add(key)
+        owners[re.sub(r"\D", "", barcode)].add(key)
     target = set(ctx.conn.execute("SELECT barcode, item_id FROM item_barcode"))
     loaded_items = {r[0] for r in ctx.conn.execute("SELECT item_id FROM item")}
     shared = [{"key": ", ".join(sorted(keys)), "detail": f"barcode {bc} on {len(keys)} items"}
