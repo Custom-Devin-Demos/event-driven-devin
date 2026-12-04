@@ -33,7 +33,7 @@ def extract(rollout) -> SourceExtract:
         if key not in ex.items:
             continue
         try:
-            price = Decimal(p["PRECIO"].strip().replace(".", "").replace(",", "."))
+            price = Decimal((p["PRECIO"] or "").strip().replace(".", "").replace(",", "."))
         except InvalidOperation:
             continue
         for store in stores_by_tariff.get(p["IDTARIFA"].strip(), []):

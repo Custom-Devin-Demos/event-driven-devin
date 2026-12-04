@@ -22,7 +22,7 @@ def extract(rollout) -> SourceExtract:
             seen_barcodes.add((r["EAN"].strip(), key))
             ex.barcodes.append((r["EAN"].strip(), key))
         try:
-            ex.prices[(store, key)] = Decimal(r["PRICE"].strip())
+            ex.prices[(store, key)] = Decimal((r["PRICE"] or "").strip())
         except InvalidOperation:
             continue
     return ex
