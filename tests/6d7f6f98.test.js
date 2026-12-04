@@ -1,5 +1,8 @@
 const express = require('express');
 const { randomUUID } = require('crypto');
+const { readFileSync } = require('fs');
+const { join } = require('path');
+const vm = require('vm');
 
 jest.mock('../app/telemetry/logger', () => ({ info: jest.fn(), error: jest.fn(), warn: jest.fn() }));
 jest.mock('../app/telemetry/datadog', () => ({ incrementMetric: jest.fn(), recordTiming: jest.fn() }));
@@ -65,6 +68,44 @@ const tool = async (name, args = {}) => {
   return JSON.parse(result.content[0].text);
 };
 
+test.each([
+  ['qm-earlier', 'earlier'],
+  ['qm-missing', 'The requested session replay is no longer available.'],
+])('replay URL %s shows its own request ID or an unavailable message', async (session, expected) => {
+  const makeNode = () => ({
+    children: [], textContent: '',
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+  });
+  const details = makeNode();
+  const html = readFileSync(join(__dirname, '../app/public/verticals/6d7f6f98/qm.html'), 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const render = new Promise(resolve => {
+    const replaceChildren = details.replaceChildren;
+    details.replaceChildren = function (...children) {
+      replaceChildren.apply(this, children);
+      resolve();
+    };
+  });
+  const friction = { frictionId: 'QM-4821', requestIds: ['latest', 'earlier'], sessionIds: ['qm-latest', 'qm-earlier'] };
+  vm.runInNewContext(script, {
+    document: { getElementById: id => id === 'details' ? details : makeNode(), createElement: makeNode },
+    window: { addEventListener() {} },
+    location: { search: '?session_id=' + session, hash: '#QM-4821' },
+    URLSearchParams,
+    fetch: async url => {
+      if (url.endsWith('qm-missing')) return { status: 404, ok: false };
+      return { ok: true, json: async () => url.endsWith('qm-earlier')
+        ? { frictionId: 'QM-4821', requestId: 'earlier', events: [] }
+        : url.includes('?') ? friction : { frictions: [friction] } };
+    },
+  });
+  await render;
+  const text = node => [node.textContent, ...node.children.flatMap(text)];
+  expect(text(details)).toContain(expected);
+  expect(text(details)).not.toContain('latest');
+});
+
 test('negotiates MCP, lists three read-only tools, and accepts initialized notification', async () => {
   const response = await rpc('initialize', { protocolVersion: '2025-06-18' }, 'init');
   expect(await response.json()).toMatchObject({ jsonrpc: '2.0', id: 'init', result: { protocolVersion: '2025-06-18', capabilities: { tools: {} } } });
@@ -126,9 +167,12 @@ test('the retail control succeeds and synthetic or unauthorized runs do not disp
   expect((await tool('get_friction_ranking')).frictions[0].observedDemoFailures).toBe(0);
 });
 
-test('only an authorized reset re-arms Teams delivery; the first alert carries a pointer instead of telemetry', async () => {
+test('only an authorized reset re-arms Teams delivery; the Experience Alert shows impact and links to its replay', async () => {
   process.env.DOMAIN_NAME = 'demo.example.test';
   delete process.env.ONCALL_DEMO_BASE_URL;
+  const { recordCheckoutFailure } = require('../app/services/verticals/6d7f6f98-qm');
+  const rehearsalAt = '2026-01-01T00:00:00.000Z';
+  recordCheckoutFailure({ requestId: 'earlier-rehearsal', message: 'Rehearsal error', at: rehearsalAt, reports: false });
   const headers = { 'x-session-secret': secret };
   const fire = () => post('/checkout', { priceList: 'dealer', reports: 'on' }, headers);
   const responses = await Promise.all([fire(), fire()]);
@@ -148,18 +192,59 @@ test('only an authorized reset re-arms Teams delivery; the first alert carries a
   expect(alert).not.toHaveProperty('quantumMetric');
   expect(alert).not.toHaveProperty('errorValue');
   expect(alert.promptAppendix).toContain('https://demo.example.test/api/6d7f6f98/qm/mcp');
-  const { buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
-  const card = JSON.stringify(buildTeamsAlertCardForAlert(alert));
-  expect(card).toContain('Quantum Metric friction alert');
+  const { buildPrompt, buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
+  expect(buildPrompt(alert)).toContain('quantum-metric-friction-triage');
+  expect(buildPrompt(alert)).not.toMatch(/sentry/i);
+  const adaptiveCard = buildTeamsAlertCardForAlert(alert);
+  const card = JSON.stringify(adaptiveCard);
+  expect(card).toContain('Quantum Metric · Experience Alert');
   expect(card).toContain('QM-4821');
   expect(card).toContain('get_friction_details');
   expect(card).not.toContain('reading');
+  expect(card).not.toContain('posted only to Microsoft Teams');
   const alertSession = alert.promptAppendix.match(/this alert's session_id: (qm-[\w-]+)\./)[1];
   const requestIds = responses.map(response => response.headers.get('x-request-id'));
   expect(alertSession).toBe(`qm-${Sentry.captureException.mock.calls[0][1].extra.requestId}`);
   expect(requestIds).toContain(alertSession.slice(3));
   expect(card).toContain(alertSession);
   const liveDetails = await tool('get_friction_details', { friction_id: 'QM-4821' });
+  expect(alert.qmAlert).toMatchObject({
+    revenueAtRiskUSD: liveDetails.revenueAtRiskUSD,
+    affectedSessions: liveDetails.affectedSessions,
+    conversionDropPoints: liveDetails.conversionDropPoints,
+    status: liveDetails.status,
+  });
+  const triggeringReplay = await tool('get_session_replay', { session_id: alertSession });
+  expect(alert.qmAlert.firstSeen).toBe(triggeringReplay.events.find(event => event.type === 'click').at);
+  expect(liveDetails.firstSeen).toBe(rehearsalAt);
+  const facts = Object.fromEntries(adaptiveCard.body.find(block => block.type === 'FactSet').facts.map(({ title, value }) => [title, value]));
+  expect(facts).toMatchObject({
+    'Friction ID': 'QM-4821',
+    'Estimated revenue at risk': '$48,200',
+    'Affected sessions (est.)': '326',
+    'Checkout conversion': '−18.4 pp',
+    Error: 'HTTP 500 on checkout',
+    'First seen': expect.stringMatching(/UTC$/),
+    'On-call owner': 'Devin On-call',
+  });
+  const actions = adaptiveCard.body.find(block => block.type === 'ActionSet').actions;
+  expect(actions).toEqual([
+    { type: 'Action.OpenUrl', title: 'View friction dashboard', url: alert.qmAlert.dashboardUrl },
+    { type: 'Action.OpenUrl', title: 'Watch session replay', url: `https://demo.example.test/6d7f6f98/qm?session_id=${alertSession}#QM-4821` },
+  ]);
+  expect(adaptiveCard.body.at(-1)).toMatchObject({
+    type: 'TextBlock', size: 'Small', isSubtle: true, text: expect.stringContaining(alertSession),
+  });
+  const { teamsCardText } = require('../app/services/teams');
+  expect(teamsCardText(adaptiveCard)).toContain(alertSession);
+  expect(teamsCardText(adaptiveCard)).toContain('quantum-metric-friction-triage');
+  expect(teamsCardText(adaptiveCard)).toContain('QM MCP only');
+  expect(teamsCardText(adaptiveCard)).not.toMatch(/sentry/i);
+  expect(adaptiveCard.body.at(-1).text).toContain('$48,200 at risk · 326 affected sessions (est.)');
+  expect(adaptiveCard.body.at(-1).text).toContain(alert.qmAlert.dashboardUrl);
+  expect(adaptiveCard.body.at(-1).text).not.toMatch(/[\r\n]/);
+  expect(await (await fetch(base + '/qm?session_id=' + encodeURIComponent(alertSession))).json())
+    .toMatchObject({ sessionId: alertSession, requestId: alertSession.slice(3) });
   const liveSession = liveDetails.sessionIds[0];
   for (let i = 0; i < 21; i++) {
     expect((await post('/checkout', { priceList: 'dealer' })).status).toBe(500);
@@ -180,4 +265,25 @@ test('only an authorized reset re-arms Teams delivery; the first alert carries a
   expect(createSessionAndAlert.mock.calls[1][0].promptAppendix)
     .toContain(`this alert's session_id: qm-${nextRun.headers.get('x-request-id')}.`);
   expect(await tool('get_session_replay', { session_id: alertSession })).toMatchObject({ sessionId: alertSession });
+});
+
+test('an invalid demo base URL omits links without leaving live Reset locked', async () => {
+  const previousBase = process.env.ONCALL_DEMO_BASE_URL;
+  process.env.ONCALL_DEMO_BASE_URL = 'not a valid URL';
+  try {
+    const headers = { 'x-session-secret': secret };
+    const response = await post('/checkout', { priceList: 'dealer', reports: 'on' }, headers);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toMatchObject({ code: 'CHECKOUT_PRICING_FAILED' });
+    const alert = createSessionAndAlert.mock.calls[0][0];
+    const { buildTeamsAlertCardForAlert } = jest.requireActual('../app/services/devin-session');
+    expect(buildTeamsAlertCardForAlert(alert).body.some(block => block.type === 'ActionSet')).toBe(false);
+    expect(require('../app/telemetry/logger').warn).toHaveBeenCalledWith(
+      'Invalid demo base URL; omitting checkout alert links', { service: '6d7f6f98-api' },
+    );
+    expect((await post('/checkout/reset', { reports: 'on' }, headers)).status).toBe(200);
+  } finally {
+    if (previousBase === undefined) delete process.env.ONCALL_DEMO_BASE_URL;
+    else process.env.ONCALL_DEMO_BASE_URL = previousBase;
+  }
 });

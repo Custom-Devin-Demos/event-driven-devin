@@ -74,8 +74,9 @@
     el.className = className;
     return el;
   }
-  async function read(query = '') {
+  async function read(query = '', allowMissing = false) {
     const response = await fetch(endpoint + query);
+    if (allowMissing && response.status === 404) return null;
     if (!response.ok) throw new Error('This demo data is unavailable. Refresh the page to try again.');
     return response.json();
   }
@@ -87,21 +88,34 @@
       const tr = node('tr', '', friction === current ? 'selected' : '');
       const label = node('td', '');
       const link = node('a', friction.headline);
-      link.href = '#' + friction.frictionId;
+      link.href = (params.has('session_id') ? '?' + linkParams : '') + '#' + friction.frictionId;
       label.append(link, node('div', friction.journey, 'meta'));
       tr.append(label, node('td', money.format(friction.revenueAtRiskUSD)), node('td', friction.estimatedAffectedSessions));
       return tr;
     }));
     const data = await read('?friction_id=' + encodeURIComponent(current.frictionId));
+    const session = params.get('session_id');
+    const replay = session ? await read('?session_id=' + encodeURIComponent(session), true) : null;
+    const selectedReplay = replay?.frictionId === data.frictionId ? replay : null;
     const list = node('dl', '');
     const fields = [
       ['Estimated conversion drop', data.conversionDropPoints + ' percentage points'],
       ['Observed demo failures', data.observedDemoFailures],
       ['Latest API result', data.runtimeError ? data.status + ' · ' + data.runtimeError : undefined],
-      ['Request ID', data.requestIds[0]],
+      ['Request ID', session ? selectedReplay?.requestId : data.requestIds[0]],
     ];
     for (const [label, value] of fields) if (value !== undefined) list.append(node('dt', label), node('dd', value));
     details.replaceChildren(node('div', data.frictionId, 'ref'), node('h2', data.headline), list);
+    if (session) {
+      if (!selectedReplay) {
+        details.append(node('p', 'The requested session replay is no longer available.'));
+        return;
+      }
+      const events = node('ol', '');
+      for (const event of selectedReplay.events) events.append(node('li', event.status ? event.label + ' · ' + event.status : event.label));
+      details.append(node('h3', 'Synthetic session replay'), events);
+      return;
+    }
     if (!data.sessionIds.length) {
       details.append(node('p', data.observedDemoFailures === 0 ? 'Run checkout to capture a demo session replay.' : 'No session replay is available for this fixture.'));
       return;
@@ -111,13 +125,6 @@
     replayParams.set('session_id', data.sessionIds[0]);
     replayLink.href = '?' + replayParams + '#' + data.frictionId;
     details.append(replayLink);
-    const session = params.get('session_id');
-    if (session && data.sessionIds.includes(session)) {
-      const replay = await read('?session_id=' + encodeURIComponent(session));
-      const events = node('ol', '');
-      for (const event of replay.events) events.append(node('li', event.status ? event.label + ' · ' + event.status : event.label));
-      details.append(node('h3', 'Synthetic session replay'), events);
-    }
   }
   function refresh() {
     load().catch(error => details.replaceChildren(node('p', error.message)));

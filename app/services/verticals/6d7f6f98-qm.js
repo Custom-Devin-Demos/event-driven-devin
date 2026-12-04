@@ -28,6 +28,7 @@ function resetRehearsalObservation() {
 }
 
 const newestFirst = (a, b) => b.sequence - a.sequence;
+const getLiveCheckoutFirstSeen = () => live.firstSeen;
 
 function getFrictionRanking() {
   const latest = [live.samples[0], rehearsal.samples[0]].filter(Boolean).sort(newestFirst)[0];
@@ -77,4 +78,4 @@ function getSessionReplay(sessionId) {
   };
 }
 
-module.exports = { CHECKOUT_ID, CHECKOUT_TITLE, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionRanking, getFrictionDetails, getSessionReplay };
+module.exports = { CHECKOUT_ID, CHECKOUT_TITLE, DOMAIN, ROUTE, recordCheckoutFailure, resetRehearsalObservation, getFrictionRanking, getFrictionDetails, getSessionReplay, getLiveCheckoutFirstSeen };

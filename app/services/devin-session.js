@@ -13,7 +13,7 @@ const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { legacyAlertsSuppressed } = require('./oncall-suppression');
 const { currentAlertDestination } = require('./alert-destination');
 const {
-  buildTeamsAlertCard, buildTeamsFieldCard, buildTeamsCloudWatchAlarmCard, postTeamsCard, isTeamsWebhookUrl,
+  buildTeamsAlertCard, buildTeamsFieldCard, buildTeamsCloudWatchAlarmCard, buildTeamsQuantumMetricCard, postTeamsCard, isTeamsWebhookUrl,
 } = require('./teams');
 const { alertStrings, alertLocale } = require('./alert-locale');
 
@@ -132,18 +132,7 @@ function newRelicFooter(nr) {
 
 function buildTeamsAlertCardForAlert(alertData) {
   if (alertData.cloudwatch) return buildTeamsCloudWatchCardForAlert(alertData);
-  if (alertData.qmAlert) {
-    const { id, headline, dashboardUrl } = alertData.qmAlert;
-    return buildTeamsFieldCard({
-      title: 'Quantum Metric friction alert',
-      sections: [{ note: {
-        label: 'Responder instructions',
-        text: `${TEAMS_THREAD_NOTE}\n\n${alertData.promptAppendix || ''}`,
-      } }],
-      actions: [{ title: 'View friction dashboard', url: dashboardUrl }],
-      footer: `${id} — ${headline} | ${dashboardUrl}`,
-    });
-  }
+  if (alertData.qmAlert) return buildTeamsQuantumMetricCard(alertData.qmAlert);
   const config = alertData.customerConfig || getCustomerConfig(alertData.customer);
   const owner = typeof alertData.devinEmail === 'string' && EMAIL_RE.test(alertData.devinEmail)
     ? alertData.devinEmail
@@ -262,7 +251,7 @@ function buildPrompt(alertData) {
       cw.logGroup ? `*Log group:* \`${cw.logGroup}\`` : null,
     );
   }
-  if (alertData.qmAlert) {
+  if (alertData.qmAlert?.dashboardUrl) {
     lines.push(`*Friction dashboard:* ${alertData.qmAlert.dashboardUrl}`);
   }
   if (alertData.quantumMetric) {
