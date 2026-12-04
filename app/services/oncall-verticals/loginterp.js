@@ -1,0 +1,137 @@
+const crypto = require('crypto');
+const logger = require('../../telemetry/logger');
+const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
+const { Sentry } = require('../../telemetry/sentry');
+
+const ROUTE = '/api/oncall/loginterp/evaluate';
+
+/**
+ * Unit systems offered by the chart calculator. Each carries the temperature
+ * unit its inputs are entered in and the depth unit used for the gradient.
+ */
+const UNIT_SYSTEMS = {
+  english: { tempUnit: 'degF', depthUnit: 'ft', label: 'English (\u00b0F, ft)' },
+  metric: { tempUnit: 'degC', depthUnit: 'm', label: 'Metric (\u00b0C, m)' },
+};
+
+/**
+ * Chart Gen-9 (Arps) resistivity-temperature constants and Chart SP-1
+ * electrochemical coefficient per temperature unit, from the
+ * chartbook-sync@2026.12.02 chart constants import.
+ */
+const CHART_CONSTANTS = {
+  degF: { arpsOffset: 6.77, spK0: 61, spKSlope: 0.133 },
+  DEGC: { arpsOffset: 21.5, spK0: 65, spKSlope: 0.24 },
+};
+
+const LIMITS = {
+  surfaceTemp: [-40, 120, 'Surface temperature'],
+  bottomHoleTemp: [0, 500, 'Bottomhole temperature'],
+  totalDepth: [1, 40000, 'Total depth'],
+  formationDepth: [1, 40000, 'Formation depth'],
+  rmf: [0.005, 20, 'Rmf'],
+  rmfTemp: [-40, 500, 'Rmf measurement temperature'],
+  ssp: [-250, 100, 'SSP'],
+  rt: [0.05, 2000, 'Rt'],
+  porosity: [1, 45, 'Porosity'],
+  a: [0.5, 1.5, 'Tortuosity factor a'],
+  m: [1.3, 3, 'Cementation exponent m'],
+  n: [1.3, 3, 'Saturation exponent n'],
+};
+
+function requestError(message, field) {
+  const err = new Error(message);
+  err.code = 'INVALID_REQUEST';
+  err.status = 400;
+  err.field = field;
+  return err;
+}
+
+function text(value, max = 120) {
+  return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, max);
+}
+
+function normalizeRequest(body) {
+  const unitSystem = text(body.unitSystem, 10).toLowerCase();
+  if (!UNIT_SYSTEMS[unitSystem]) throw requestError('Select a unit system.', 'unitSystem');
+  const request = { well: text(body.well), zone: text(body.zone, 60), unitSystem };
+  if (!request.well) throw requestError('Well name is required.', 'well');
+  for (const [field, [min, max, label]] of Object.entries(LIMITS)) {
+    const raw = body[field];
+    const value = typeof raw === 'number' ? raw : Number(text(raw, 20));
+    if (raw === '' || raw == null || !Number.isFinite(value)) throw requestError(`${label} is required.`, field);
+    if (value < min || value > max) throw requestError(`${label} must be between ${min} and ${max}.`, field);
+    request[field] = value;
+  }
+  if (request.formationDepth > request.totalDepth) throw requestError('Formation depth must not exceed total depth.', 'formationDepth');
+  if (request.bottomHoleTemp <= request.surfaceTemp) throw requestError('Bottomhole temperature must exceed surface temperature.', 'bottomHoleTemp');
+  return request;
+}
+
+function round(value, digits) {
+  const f = 10 ** digits;
+  return Math.round(value * f) / f;
+}
+
+function evaluateZone(request) {
+  const { tempUnit, depthUnit } = UNIT_SYSTEMS[request.unitSystem];
+  const constants = CHART_CONSTANTS[tempUnit];
+  const offset = constants.arpsOffset;
+  // Chart Gen-6: linear geothermal gradient between surface and TD.
+  const formationTemp = request.surfaceTemp
+    + ((request.bottomHoleTemp - request.surfaceTemp) * request.formationDepth) / request.totalDepth;
+  // Chart Gen-9: Arps resistivity-temperature conversion.
+  const rmfAtFormation = (request.rmf * (request.rmfTemp + offset)) / (formationTemp + offset);
+  // Chart SP-1: equivalent resistivities and the electrochemical coefficient K.
+  const rmfe = rmfAtFormation > 0.1 ? 0.85 * rmfAtFormation : (146 * rmfAtFormation - 5) / (337 * rmfAtFormation + 77);
+  const k = constants.spK0 + constants.spKSlope * formationTemp;
+  const rwe = rmfe / 10 ** (-request.ssp / k);
+  // Chart SP-2: Rw from Rwe.
+  const rw = rwe > 0.12 ? rwe : (77 * rwe + 5) / (146 - 377 * rwe);
+  // Archie water saturation.
+  const phi = request.porosity / 100;
+  const sw = Math.min(1, ((request.a * rw) / (phi ** request.m * request.rt)) ** (1 / request.n));
+  return {
+    units: { temperature: tempUnit === 'degF' ? '\u00b0F' : '\u00b0C', depth: depthUnit },
+    formationTemperature: round(formationTemp, 1),
+    rmfAtFormation: round(rmfAtFormation, 4),
+    rmfe: round(rmfe, 4),
+    k: round(k, 1),
+    rwe: round(rwe, 4),
+    rw: round(rw, 4),
+    sw: round(sw, 3),
+    hydrocarbonSaturation: round(1 - sw, 3),
+    interpretation: sw < 0.5 ? 'Hydrocarbon-bearing' : sw < 0.7 ? 'Transition / evaluate further' : 'Water-bearing',
+  };
+}
+
+async function evaluateLog(body = {}) {
+  const started = Date.now();
+  const request = normalizeRequest(body);
+  const tags = [`route:${ROUTE}`, `unit_system:${request.unitSystem}`];
+  try {
+    const result = evaluateZone(request);
+    incrementMetric('loginterp.evaluate.success', tags);
+    logger.info('Log interpretation evaluated', { route: ROUTE, well: request.well, unitSystem: request.unitSystem });
+    return {
+      success: true,
+      evaluationId: `LIC-${crypto.randomInt(100000, 1000000)}`,
+      well: request.well,
+      zone: request.zone || null,
+      unitSystem: request.unitSystem,
+      ...result,
+    };
+  } catch (error) {
+    incrementMetric('loginterp.evaluate.error', tags);
+    logger.error('Log interpretation failed', { route: ROUTE, well: request.well, unitSystem: request.unitSystem, error: error.message });
+    Sentry.captureException(error, {
+      tags: { vertical: 'loginterp', route: ROUTE },
+      extra: { well: request.well, unitSystem: request.unitSystem },
+    });
+    throw error;
+  } finally {
+    recordTiming('loginterp.evaluate.duration', Date.now() - started, tags);
+  }
+}
+
+module.exports = { evaluateLog, UNIT_SYSTEMS };

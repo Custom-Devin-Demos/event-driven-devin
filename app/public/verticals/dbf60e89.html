@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+<title>Log Interpretation Charts | SLB</title>
+<meta name="description" content="The SLB log interpretation chartbook was initially developed to correct raw wireline and LWD measurements to account for environmental effects and to interpret the corrected measurements." />
+<link rel="icon" type="image/png" sizes="32x32" href="/verticals/dbf60e89/img/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/verticals/dbf60e89/img/favicon-16x16.png">
+<link rel="stylesheet" href="/verticals/dbf60e89/css/slb-style.css" />
+<link rel="stylesheet" href="/verticals/dbf60e89/css/slb-overrides.css" media="all" />
+<style>
+.lic-intro{max-width:880px;font-size:18px;line-height:28px;font-weight:300;color:#000;margin:0 0 40px}
+.lic-intro p{margin:0 0 16px}
+.lic-steps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 32px;padding:0;list-style:none}
+.lic-steps li{border:1px solid var(--slb-grey-3);padding:6px 14px;font-size:14px;color:var(--slb-deep-blue);background:#fff}
+.lic-steps li b{color:var(--slb-blue);font-weight:500;margin-right:6px}
+.lic-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;margin:0 0 96px}
+@media (max-width:1023px){.lic-grid{grid-template-columns:1fr}}
+.lic-card{background:#fff;border:1px solid var(--slb-grey-2);padding:32px}
+.lic-card h2{font-size:28px;line-height:36px;font-weight:300;margin:0 0 8px;color:#000}
+.lic-card .lic-sub{color:var(--slb-grey-5);font-size:15px;margin:0 0 24px}
+.lic-fieldset{border:0;border-top:1px solid var(--slb-grey-2);margin:0 0 8px;padding:20px 0 4px}
+.lic-fieldset legend{font-size:14px;font-weight:500;color:var(--slb-blue);text-transform:uppercase;letter-spacing:.06em;padding:0 8px 0 0}
+.lic-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.lic-fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:639px){.lic-fields,.lic-fields.three{grid-template-columns:1fr}}
+.lic-field label{display:block;font-size:14px;font-weight:400;color:#000;margin:0 0 6px}
+.lic-field label small{color:var(--slb-grey-5);font-size:13px;margin-left:4px}
+.lic-field input,.lic-field select{width:100%;height:48px;border:1px solid var(--slb-grey-4);padding:0 14px;font:inherit;font-size:16px;color:#000;background:#fff;border-radius:0}
+.lic-field input:focus,.lic-field select:focus{outline:2px solid var(--slb-blue);outline-offset:-1px}
+.lic-field .is-invalid{border-color:var(--slb-red-error);outline:1px solid var(--slb-red-error)}
+.lic-actions{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0 0}
+.lic-btn{border:none;height:50px;background:var(--slb-blue);color:#fff;font:inherit;font-size:16px;font-weight:500;padding:0 30px;cursor:pointer;display:inline-flex;align-items:center;gap:16px}
+.lic-btn:hover{background:var(--slb-deep-blue)}
+.lic-btn[aria-busy=true]{opacity:.7;cursor:progress}
+.lic-btn.secondary{background:#fff;color:var(--slb-blue);border:1px solid var(--slb-blue)}
+.lic-btn.secondary:hover{background:var(--slb-grey-1)}
+.lic-error{display:flex;gap:12px;align-items:flex-start;background:#fbeaea;border-left:4px solid var(--slb-red-error);color:#5a0505;padding:14px 18px;margin:20px 0 0;font-size:15px}
+.lic-error[hidden]{display:none}
+.lic-results h3{font-size:14px;font-weight:500;color:var(--slb-blue);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+.lic-empty{color:var(--slb-grey-5);font-size:15px;line-height:24px}
+.lic-chain{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--slb-grey-2)}
+.lic-chain li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--slb-grey-2);font-size:15px}
+.lic-chain li span:first-child{color:var(--slb-grey-5)}
+.lic-chain li span:first-child b{color:var(--slb-deep-blue);font-weight:500;margin-right:6px}
+.lic-chain li span:last-child{font-weight:500;color:#000;font-variant-numeric:tabular-nums}
+.lic-sw{background:var(--slb-deep-blue);color:#fff;padding:24px;margin:0 0 16px}
+.lic-sw .lic-sw-label{font-size:14px;opacity:.8}
+.lic-sw .lic-sw-value{font-size:48px;font-weight:200;line-height:56px}
+.lic-sw .lic-sw-bar{height:10px;background:rgba(255,255,255,.2);margin:16px 0 8px;position:relative}
+.lic-sw .lic-sw-fill{position:absolute;left:0;top:0;bottom:0;background:var(--slb-aqua-blue)}
+.lic-sw .lic-sw-interp{font-size:16px;font-weight:500}
+.lic-meta{font-size:13px;color:var(--slb-grey-5)}
+.lic-hero-tag{display:inline-block;margin-left:8px;background:var(--slb-aqua-blue);color:var(--slb-deep-blue);font-size:12px;font-weight:500;padding:2px 10px;border-radius:999px;vertical-align:middle}
+</style>
+</head>
+<body class="">
+<div class="root-container">
+<header>
+<nav class="js-mobile-global-nav bg-slb-blue md:hidden">
+<div class="js-menu-bar h-[56px] flex justify-between items-center border-solid border-0 border-b border-[#f0f0f04d] relative">
+<a class="px-6 bg-slb-blue" href="#">
+<img loading="lazy" class="h-[34px] w-[60px]" src="/verticals/dbf60e89/img/rgb_slb_100_logo_tm_reduced_white.svg" alt="" />
+</a>
+<div class="h-full w-[267px] flex justify-end">
+<div class="h-full flex xxs:w-[180px] xs:w-[194px] justify-evenly js-dropdown-container">
+<a class="flex items-center justify-center js-dropdown-btn bg-slb-blue border-solid border-0 border-l border-[#f0f0f04d] text-[22px] w-full h-full hidden xxs:block" data-dropdown-id="dropdown-list-contact-mobile" href="#" target="" aria-label="open contact us menu">
+<span class="icon-font-envelope-white before:content-['\e939'] pointer-events-none flex items-center justify-center" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">
+</span>
+</a>
+<button class="flex items-center justify-center js-dropdown-btn bg-slb-blue border-solid border-0 border-l border-[#f0f0f04d] text-[22px] w-full h-full hidden xxs:block" data-dropdown-id="dropdown-list-languages" aria-label="Open language selector">
+<span class="icon-font-language-icon-white before:content-['\e99f'] pointer-events-none"></span>
+<span class="pl-[3px] text-slb-white text-[14px] tracking-[0.09px] pointer-events-none relative top-[-4px] lang-selector-btn" data-current-language-code="en">En</span>
+</button>
+<button class="js-dropdown-btn bg-slb-blue border-solid border-0 border-l border-[#f0f0f04d] text-[22px] w-[64px] xxs:w-full h-full" data-dropdown-id="dropdown-list-search-mobile" aria-label="Open search menu">
+<span class="icon-font-search-white before:content-['\e982'] pointer-events-none"></span>
+</button>
+</div>
+<button class="js-toggle bg-slb-blue border-solid border-0 border-l border-[#f0f0f04d] text-xl w-[73px] h-full" aria-label="Toggle Menu">
+<span class="icon-font-menu-hamburger-white pointer-events-none"></span>
+</button>
+</div>
+</div>
+</nav>
+<nav class="js-desktop-global-nav bg-slb-blue hidden md:block relative z-[100]">
+<a class="group h-[112px] w-[120px] bg-slb-white absolute z-20 flex justify-center items-center hover:bg-slb-blue border-solid border-0 border-r border-b border-slb-grey-2" href="#">
+<img loading="lazy" class="pointer-events-none w-[71px] group-hover:hidden" src="/verticals/dbf60e89/img/rgb_slb_100_logo_tm_reduced_blue.svg" alt="" />
+<img loading="lazy" class="pointer-events-none w-[71px] hidden group-hover:block" src="/verticals/dbf60e89/img/rgb_slb_100_logo_tm_reduced_white.svg" alt="" />
+</a>
+<div class="js-menu-bar h-[56px] flex justify-between items-center border-solid border-0 border-b border-slb-white relative">
+<!-- global menu links -->
+<ul class="h-full w-fit flex list-none relative left-[120px]">
+<li class="h-full border-solid border-0 border-r border-[#f0f0f04d]" data-global-menu="Home-menu">
+<a class="js-dropdown-btn h-full flex items-center px-6 text-slb-white no-underline md:hover:bg-slb-deep-blue" href="#" data-dropdown-id="dropdown-list-default">
+<span class="pointer-events-none text-slb-white text-[16px] text-slb-white">Home</span>
+</a>
+</li>
+<li class="h-full border-solid border-0 border-r border-[#f0f0f04d]" data-global-menu="Careers-menu">
+<a class=" h-full flex items-center px-6 text-slb-white no-underline md:hover:bg-slb-deep-blue" href="#" data-dropdown-id="dropdown-list-careers">
+<span class="pointer-events-none text-slb-white text-[16px] text-slb-white">Careers</span>
+</a>
+</li>
+<li class="h-full border-solid border-0 border-r border-[#f0f0f04d]" data-global-menu="Investors-menu">
+<a class=" h-full flex items-center px-6 text-slb-white no-underline md:hover:bg-slb-deep-blue" href="#" data-dropdown-id="dropdown-list-investors">
+<span class="pointer-events-none text-slb-white text-[16px] text-slb-white">Investors</span>
+</a>
+</li>
+<li class="h-full border-solid border-0 border-r border-[#f0f0f04d]" data-global-menu="Partners-menu">
+<a class="js-dropdown-btn h-full flex items-center px-6 text-slb-white no-underline md:hover:bg-slb-deep-blue" href="#" data-dropdown-id="dropdown-list-partners">
+<span class="pointer-events-none text-slb-white text-[16px] text-slb-white">Partners</span>
+</a>
+</li>
+</ul>
+<!-- Contact, Account & Search Buttons -->
+<div class="h-full js-dropdown-container justify-end">
+<div class="flex h-full justify-evenly">
+<div class="group hover:bg-slb-blue">
+<a class="js-dropdown-btn h-full flex items-center px-6 text-slb-white no-underline md:hover:bg-slb-deep-blue" href="#" target="" data-dropdown-id="dropdown-list-contact">
+<span class="pointer-events-none text-slb-white text-[16px] text-slb-white">Contact</span>
+</a>
+</div>
+<button class="DelfiAccount bg-slb-blue md:hover:bg-slb-deep-blue border-solid border-0 border-l border-[#f0f0f04d] text-[22px]  w-fit h-full hidden xs:block px-5" aria-label="Open account menu">
+<span class="icon-font-log-in before:content-['\e9b7'] pointer-events-none before:relative before:bottom-[-4px]"></span>
+<span class="text-element pl-[5px] text-slb-white text-base font-light tracking-[0.09px] pointer-events-none">Log In</span>
+</button>
+<div class="relative inline-block">
+<button class="flex items-center justify-center js-simple-dropdown-btn bg-slb-blue md:hover:bg-slb-deep-blue border-solid border-0 border-l border-[#f0f0f04d] text-[24px] w-[85px] h-full hidden xs:block xxs:block" data-menu-id="LanguageList" aria-label="Open language selector">
+<span class="icon-font-language-icon-white before:content-['\e99f'] pointer-events-none before:relative before:bottom-[-4px]"></span>
+<span class="pl-[5px] text-slb-white text-base tracking-[0.09px] pointer-events-none lang-selector-btn" data-current-language-code="en">En</span>
+</button>
+<ul class="js-simple-dropdown-list bg-slb-white absolute top-[56px] !left-0 w-max z-10 list-none opacity-0 max-h-0 transition-[max-height] duration-1000 ease-in-out overflow-hidden" data-menu-id="LanguageList">
+<li class="group hover:bg-slb-blue">
+<a class="py-4 mx-6 font-light block group-hover:text-slb-white" href="#" data-language-code="en">
+<span class="pointer-events-none text-[16px] leading-5.5">English</span>
+</a>
+</li>
+<li class="group hover:bg-slb-blue">
+<a class="py-4 mx-6 font-light block group-hover:text-slb-white" href="#" data-language-code="zh-CN">
+<span class="pointer-events-none text-[16px] leading-5.5">中文(中国)</span>
+</a>
+</li>
+</ul>
+</div>
+<button class="js-dropdown-btn bg-slb-blue md:hover:bg-slb-deep-blue border-solid border-0 border-l border-[#f0f0f04d] text-[22px] w-[70px] h-full" data-dropdown-id="dropdown-list-search" aria-label="Open search menu">
+<span class="icon-font-search-white before:content-['\e982'] pointer-events-none before:relative before:bottom-[-4px]"></span>
+</button>
+</div>
+</div>
+</div>
+<div class="js-menu-list h-[56px] w-full bg-slb-white text-slb-blue border-solid border-0 border-b border-slb-grey-2 relative"><ul class="js-dropdown-list h-full w-fit flex list-none relative left-[120px] ml-1 items-center" data-dropdown-id="dropdown-list-default">
+<li class="h-full px-5 flex items-center">
+<button class="js-menu-btn h-full w-full border-solid border-0 bg-slb-white text-[16px] text-slb-blue hover:underline hover:underline-offset-[20px] hover:decoration-4" data-menu-id="mega-menu-1-1" data-submenutitle-id="Solutions" aria-label="mega-menu-1-1">
+<span class="pointer-events-none font-['SLBSans'] font-light">Solutions</span>
+</button>
+</li>
+<li class="h-full px-5 flex items-center">
+<button class="js-menu-btn h-full w-full border-solid border-0 bg-slb-white text-[16px] text-slb-blue hover:underline hover:underline-offset-[20px] hover:decoration-4" data-menu-id="mega-menu-1-2" data-submenutitle-id="Products and Services" aria-label="mega-menu-1-2">
+<span class="pointer-events-none font-['SLBSans'] font-light">Products and Services</span>
+</button>
+</li>
+<li class="h-full px-5 flex items-center">
+<button class="js-menu-btn h-full w-full border-solid border-0 bg-slb-white text-[16px] text-slb-blue hover:underline hover:underline-offset-[20px] hover:decoration-4" data-menu-id="mega-menu-1-3" data-submenutitle-id="Sustainability" aria-label="mega-menu-1-3">
+<span class="pointer-events-none font-['SLBSans'] font-light">Sustainability</span>
+</button>
+</li>
+<li class="h-full px-5 flex items-center">
+<button class="js-menu-btn h-full w-full border-solid border-0 bg-slb-white text-[16px] text-slb-blue hover:underline hover:underline-offset-[20px] hover:decoration-4" data-menu-id="mega-menu-1-4" data-submenutitle-id="News and Insights" aria-label="mega-menu-1-4">
+<span class="pointer-events-none font-['SLBSans'] font-light">News and Insights</span>
+</button>
+</li>
+<li class="h-full px-5 flex items-center">
+<button class="js-menu-btn h-full w-full border-solid border-0 bg-slb-white text-[16px] text-slb-blue hover:underline hover:underline-offset-[20px] hover:decoration-4" data-menu-id="mega-menu-1-5" data-submenutitle-id="About Us" aria-label="mega-menu-1-5">
+<span class="pointer-events-none font-['SLBSans'] font-light">About Us</span>
+</button>
+</li>
+</ul></div></nav>
+</header>
+<div role="main">
+<div class="breadcrumb__wrapper">
+<div class="row" itemscope itemtype="https://schema.org/BreadcrumbList">
+<div class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a class="breadcrumb" itemprop="item" href="#">
+<span itemprop="name">Home</span>
+</a>
+<meta itemprop="position" content="1" />
+</div>
+<div class="breadcrumb__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a class="breadcrumb" itemprop="item" href="#">
+<span itemprop="name">Resource Library</span>
+</a>
+<meta itemprop="position" content="2" />
+</div>
+<div class="breadcrumb__item is-active" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+<a class="breadcrumb is-active pointer-events-none" itemprop="item" href="#">
+<span itemprop="name">Log Interpretation Charts</span>
+</a>
+<meta itemprop="position" content="3" />
+</div>
+</div>
+</div>
+<section class="bg-grey-1 relative mb-[56px] border-y-grey-2">
+<div class="hidden sm:flex h-full w-full items-center">
+<section class="grid grid-cols-4 gap-x-4 mx-6 sm:grid-cols-12 sm:gap-x-6 sm:mx-14 md:mx-24 max-w-theme lg:mx-auto w-full">
+<div class="sm:col-start-1 sm:col-span-6">
+<div class="md:py-20 sm:py-[120px] py-[90px]">
+<label class="text-blue font-medium text-[14px]">Book <span class="lic-hero-tag">Interactive</span></label>
+<h1 class="text-black font-extralight text-[40px] md:text-[54px] pb-6 mt-6">Log Interpretation Charts</h1>
+<p class="text-grey-5">Published: 12/09/2013 &middot; Interactive edition updated 12/02/2026</p>
+</div>
+</div>
+<div class="sm:col-start-7 sm:col-span-6">
+<img fetchpriority="high" class="w-[49.2%] h-full absolute right-0 top-0 object-cover align-top" src="/verticals/dbf60e89/img/blue-texture-case-study-hero.png" alt="Blue hero texture">
+</div>
+</section>
+</div>
+<div class="sm:hidden p-6 pt-[56px] pb-[32px]">
+<label class="text-blue font-medium text-[14px]">Book <span class="lic-hero-tag">Interactive</span></label>
+<h1 class="text-black font-extralight text-[40px] pb-6 mt-6">Log Interpretation Charts</h1>
+<p class="text-grey-5">Published: 12/09/2013 &middot; Interactive edition updated 12/02/2026</p>
+</div>
+</section>
+
+<section class="grid grid-cols-4 gap-x-4 mx-6 sm:grid-cols-12 sm:gap-x-6 sm:mx-14 md:mx-24 max-w-theme lg:mx-auto">
+<div class="col-span-4 sm:col-span-12">
+<div class="lic-intro">
+<p>The SLB log interpretation chartbook was initially developed to correct raw wireline and LWD measurements to account for environmental effects and to interpret the corrected measurements.</p>
+<p>The interactive edition chains the openhole charts for a clean-sand zone: estimate formation temperature, convert mud filtrate resistivity to formation temperature, derive formation water resistivity from the static SP, and compute Archie water saturation.</p>
+</div>
+<ul class="lic-steps" aria-label="Charts used">
+<li><b>Gen-6</b>Formation temperature</li>
+<li><b>Gen-9</b>Resistivity vs. temperature</li>
+<li><b>SP-1</b>R<sub>we</sub> from SSP</li>
+<li><b>SP-2</b>R<sub>w</sub> from R<sub>we</sub></li>
+<li><b>Archie</b>Water saturation</li>
+</ul>
+
+<div class="lic-grid" id="chart-calculator">
+<form class="lic-card" id="lic-form" novalidate>
+<h2>Openhole zone evaluation</h2>
+<p class="lic-sub">Enter the log readings for one clean, water-wet sand interval.</p>
+
+<fieldset class="lic-fieldset"><legend>Well and units</legend>
+<div class="lic-fields three">
+<div class="lic-field"><label for="well">Well</label><input id="well" name="well" required value="Brage A-14"></div>
+<div class="lic-field"><label for="zone">Zone</label><input id="zone" name="zone" value="Ness Fm, 2,640&ndash;2,662 m"></div>
+<div class="lic-field"><label for="unitSystem">Unit system</label>
+<select id="unitSystem" name="unitSystem">
+<option value="metric" selected>Metric (&deg;C, m)</option>
+<option value="english">English (&deg;F, ft)</option>
+</select></div>
+</div>
+</fieldset>
+
+<fieldset class="lic-fieldset"><legend>Chart Gen-6 &middot; Temperature gradient</legend>
+<div class="lic-fields">
+<div class="lic-field"><label for="surfaceTemp">Mean surface temperature <small data-unit="temp">&deg;C</small></label><input id="surfaceTemp" name="surfaceTemp" type="number" step="any" required value="4"></div>
+<div class="lic-field"><label for="bottomHoleTemp">Bottomhole temperature (BHT) <small data-unit="temp">&deg;C</small></label><input id="bottomHoleTemp" name="bottomHoleTemp" type="number" step="any" required value="110"></div>
+<div class="lic-field"><label for="totalDepth">Total depth (TD) <small data-unit="depth">m</small></label><input id="totalDepth" name="totalDepth" type="number" step="any" required value="3100"></div>
+<div class="lic-field"><label for="formationDepth">Formation depth <small data-unit="depth">m</small></label><input id="formationDepth" name="formationDepth" type="number" step="any" required value="2650"></div>
+</div>
+</fieldset>
+
+<fieldset class="lic-fieldset"><legend>Charts Gen-9, SP-1, SP-2 &middot; Mud filtrate and SP</legend>
+<div class="lic-fields three">
+<div class="lic-field"><label for="rmf">R<sub>mf</sub> <small>ohm&middot;m</small></label><input id="rmf" name="rmf" type="number" step="any" required value="0.9"></div>
+<div class="lic-field"><label for="rmfTemp">R<sub>mf</sub> measured at <small data-unit="temp">&deg;C</small></label><input id="rmfTemp" name="rmfTemp" type="number" step="any" required value="20"></div>
+<div class="lic-field"><label for="ssp">Static SP (SSP) <small>mV</small></label><input id="ssp" name="ssp" type="number" step="any" required value="-90"></div>
+</div>
+</fieldset>
+
+<fieldset class="lic-fieldset"><legend>Archie &middot; Resistivity and porosity</legend>
+<div class="lic-fields three">
+<div class="lic-field"><label for="rt">True resistivity R<sub>t</sub> <small>ohm&middot;m</small></label><input id="rt" name="rt" type="number" step="any" required value="20"></div>
+<div class="lic-field"><label for="porosity">Porosity &phi; <small>p.u.</small></label><input id="porosity" name="porosity" type="number" step="any" required value="22"></div>
+<div class="lic-field"><label for="a">Tortuosity factor a</label><input id="a" name="a" type="number" step="any" required value="1"></div>
+<div class="lic-field"><label for="m">Cementation exponent m</label><input id="m" name="m" type="number" step="any" required value="2"></div>
+<div class="lic-field"><label for="n">Saturation exponent n</label><input id="n" name="n" type="number" step="any" required value="2"></div>
+</div>
+</fieldset>
+
+<div class="lic-error" id="lic-error" role="alert" hidden><span class="icon-font-close-white" aria-hidden="true"></span><span class="lic-error-text"></span></div>
+<div class="lic-actions">
+<button type="submit" class="lic-btn" id="lic-submit"><span class="lic-btn-label">Evaluate zone</span><span class="icon-font-arrow-right-white"></span></button>
+<button type="button" class="lic-btn secondary" id="lic-reset">Reset example</button>
+</div>
+</form>
+
+<aside class="lic-card lic-results" id="lic-results" aria-live="polite">
+<h3>Chart results</h3>
+<p class="lic-empty" id="lic-empty">Run <b>Evaluate zone</b> to chain Charts Gen-6, Gen-9, SP-1 and SP-2 into an Archie water saturation for this interval.</p>
+<div id="lic-output" hidden>
+<div class="lic-sw">
+<div class="lic-sw-label">Water saturation S<sub>w</sub> (Archie)</div>
+<div class="lic-sw-value" data-out="sw">&ndash;</div>
+<div class="lic-sw-bar"><div class="lic-sw-fill" id="lic-sw-fill" style="width:0"></div></div>
+<div class="lic-sw-interp" data-out="interpretation">&ndash;</div>
+</div>
+<ul class="lic-chain">
+<li><span><b>Gen-6</b>Formation temperature T<sub>f</sub></span><span data-out="formationTemperature">&ndash;</span></li>
+<li><span><b>Gen-9</b>R<sub>mf</sub> at T<sub>f</sub></span><span data-out="rmfAtFormation">&ndash;</span></li>
+<li><span><b>SP-1</b>R<sub>mfe</sub></span><span data-out="rmfe">&ndash;</span></li>
+<li><span><b>SP-1</b>Coefficient K</span><span data-out="k">&ndash;</span></li>
+<li><span><b>SP-1</b>R<sub>we</sub></span><span data-out="rwe">&ndash;</span></li>
+<li><span><b>SP-2</b>R<sub>w</sub></span><span data-out="rw">&ndash;</span></li>
+<li><span><b>Archie</b>Hydrocarbon saturation S<sub>hc</sub></span><span data-out="hydrocarbonSaturation">&ndash;</span></li>
+</ul>
+<p class="lic-meta" data-out="meta"></p>
+</div>
+</aside>
+</div>
+</div>
+</section>
+</div>
+<div class="footer-outer-wrapper root-container " role="contentinfo">
+<div class="footer-container">
+<div class="footer-content lg:max-w-theme plr-0">
+<div class="logo-text-button-area">
+<div class="logo-container">
+<a href="#">
+<img loading="lazy" class="footer-logo"
+src="/verticals/dbf60e89/img/rgb_slb_100_logo_tm_reduced_white.svg"
+alt="" />
+</a>
+</div>
+<div class="content-text-sign-up">
+<div class="footer-content-text-area">
+<div class="footer-content-text-area-heading">Access premium content</div>
+<div class="footer-content-text-area-content">Register for free to access technical papers and technology news tailored to your interests.</div>
+</div>
+<div class="sign-up-button">
+<a href="#">
+<div class="sign-up-button-label">Sign up</div>
+<span class="sign-up-no-hover icon-font-arrow-right-white"></span>
+<span class="sign-up-on-hover icon-font-arrow-right-blue"></span>
+</a>
+</div>
+</div>
+</div>
+<hr class="section-divider" />
+<div class="helpful-links-section">
+<div class="helpful-links-section-header">
+<span class="helpful-links-label">Helpful links</span>
+<div class="helpful-links-tray-toggle">
+<div class="helpful-links-tray-show">
+<span class="icon-font-plus-white text-[14px]"></span>
+</div>
+<div class="helpful-links-tray-hide">
+<span class="icon-font-minus-white">
+<span class="path2 text-[2px]"></span>
+</span>
+</div>
+</div>
+</div>
+<div class="helpful-links-section-options-tray">
+<ul>
+<li><a href="#">Contact</a></li>
+<li><a href="#">Software Support</a></li>
+<li><a href="#">Incident Report</a></li>
+<li><a href="#">Resources</a></li>
+<li><a href="#">SLB Patents</a></li>
+<li><a href="#">Events</a></li>
+<li><a href="#">Alumni</a></li>
+<li><a href="#">Glossary</a></li>
+</ul>
+</div>
+</div>
+<hr class="section-divider" />
+<div class="about-section">
+<div class="about-section-header">
+<span class="about-label">About SLB</span>
+<div class="about-tray-toggle">
+<div class="about-tray-show">
+<span class="icon-font-plus-white text-[14px]"></span>
+</div>
+<div class="about-tray-hide">
+<span class="icon-font-minus-white">
+<span class="path2 text-[2px]"></span>
+</span>
+</div>
+</div>
+</div>
+<div class="about-section-options-tray">
+<ul>
+<li><a href="#">Careers</a></li>
+<li><a href="#">Newsroom</a></li>
+<li><a href="#">Investor Relations</a></li>
+<li><a href="#">Other Industries</a></li>
+<li><a href="#">Governance</a></li>
+</ul>
+</div>
+</div>
+<hr class="section-divider" />
+<div class="social-links-ticker-area">
+<div class="social-links-section">
+<div class="social-links-section-label">Follow us</div>
+<ul>
+<li>
+<a href="#" aria-label="Visit SLB's LinkedIn profile">
+<span class="icon-font-linkedin-white text-[25px]" />
+</a>
+</li>
+<li>
+<a href="#" aria-label="Visit SLB's Youtube profile">
+<span class="icon-font-youtube-white text-[25px]" />
+</a>
+</li>
+<li>
+<a href="#" aria-label="Visit SLB's Facebook profile">
+<span class="icon-font-facebook-logo-secondary text-[25px]" />
+</a>
+</li>
+<li>
+<a href="#" aria-label="Visit SLB's Instagram profile">
+<span class="icon-font-instagram-white text-[25px]" />
+</a>
+</li>
+</ul>
+</div>
+<hr class="section-divider" />
+<div class="ticker-section">
+<span class="ticker-symbol">SLB</span>
+<span class="vertical-separator"></span>
+<span class="ticker-last-trade">49.91</span>
+<span class="vertical-separator"></span>
+<span class="ticker-direction-down icon-font-stock-ticker-down-white !text-[12px] pt-[3px]"></span>
+<span class="ticker-delta">0.00</span>
+</div>
+</div>
+</div>
+<div class="footer-copyright-gutter">
+<div class="footer-gutter-content-wrapper lg:max-w-theme plr-0">
+<div class="footer-gutter-links">
+<div class="Privacy"><a href="#">Privacy</a></div>
+<div class="Terms of Service"><a href="#">Terms of Service</a></div>
+<div class="Preferences"><a href="#">Preferences</a></div>
+<div class="Sitemap"><a href="#">Sitemap</a></div>
+</div>
+<hr class="copyright-section-divider" />
+<div class="copyright-text copyright-text-primary">Copyright © 2026 SLB. All rights reserved.</div>
+<div class="print-footer flex justify-between items-center hidden">
+<div class="footer-published-date text-grey-5">Published date</div>
+<div class="copyright-text-secondary">Copyright © 2026 SLB. All rights reserved.</div>
+<a class="px-6 bg-slb-blue" href="#">
+<img loading="lazy" class="h-[34px] w-[60px]" src="/verticals/dbf60e89/img/slb_logo_white_tm.svg" alt="White SLB company logo">
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+(function () {
+  var API = '/api/dbf60e89/evaluate';
+  var form = document.getElementById('lic-form');
+  var submit = document.getElementById('lic-submit');
+  var label = submit.querySelector('.lic-btn-label');
+  var errorEl = document.getElementById('lic-error');
+  var errorText = errorEl.querySelector('.lic-error-text');
+  var output = document.getElementById('lic-output');
+  var empty = document.getElementById('lic-empty');
+  var FIELDS = ['well', 'zone', 'unitSystem', 'surfaceTemp', 'bottomHoleTemp', 'totalDepth', 'formationDepth', 'rmf', 'rmfTemp', 'ssp', 'rt', 'porosity', 'a', 'm', 'n'];
+  var TEMPS = ['surfaceTemp', 'bottomHoleTemp', 'rmfTemp'];
+  var DEPTHS = ['totalDepth', 'formationDepth'];
+  var EXAMPLES = {
+    metric: { well: 'Brage A-14', zone: 'Ness Fm, 2,640\u20132,662 m', surfaceTemp: 4, bottomHoleTemp: 110, totalDepth: 3100, formationDepth: 2650, rmf: 0.9, rmfTemp: 20, ssp: -90, rt: 20, porosity: 22, a: 1, m: 2, n: 2 },
+  };
+  var unit = form.elements.unitSystem.value;
+  var busy = false;
+
+  function round(v, d) { var f = Math.pow(10, d); return Math.round(v * f) / f; }
+  function setUnitLabels(u) {
+    form.querySelectorAll('[data-unit="temp"]').forEach(function (el) { el.textContent = u === 'metric' ? '\u00b0C' : '\u00b0F'; });
+    form.querySelectorAll('[data-unit="depth"]').forEach(function (el) { el.textContent = u === 'metric' ? 'm' : 'ft'; });
+  }
+  form.elements.unitSystem.addEventListener('change', function () {
+    var next = form.elements.unitSystem.value;
+    if (next === unit) return;
+    TEMPS.forEach(function (name) {
+      var el = form.elements[name]; var v = parseFloat(el.value);
+      if (!isNaN(v)) el.value = next === 'english' ? round(v * 9 / 5 + 32, 1) : round((v - 32) * 5 / 9, 1);
+    });
+    DEPTHS.forEach(function (name) {
+      var el = form.elements[name]; var v = parseFloat(el.value);
+      if (!isNaN(v)) el.value = next === 'english' ? Math.round(v * 3.28084) : Math.round(v / 3.28084);
+    });
+    unit = next;
+    setUnitLabels(next);
+  });
+
+  function showError(message, field) {
+    errorText.textContent = message;
+    errorEl.hidden = false;
+    if (field && form.elements[field]) { form.elements[field].classList.add('is-invalid'); form.elements[field].focus(); }
+  }
+  function clearErrors() {
+    errorEl.hidden = true;
+    form.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
+  }
+  function setBusy(next) {
+    busy = next;
+    submit.disabled = next;
+    submit.setAttribute('aria-busy', String(next));
+    label.textContent = next ? 'Evaluating\u2026' : 'Evaluate zone';
+  }
+  function out(name, value) { output.querySelector('[data-out="' + name + '"]').textContent = value; }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    clearErrors();
+    var body = {};
+    FIELDS.forEach(function (name) { body[name] = form.elements[name].value.trim(); });
+    var missing = Array.prototype.filter.call(form.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
+    if (missing.length) {
+      missing.forEach(function (el) { el.classList.add('is-invalid'); });
+      missing[0].focus();
+      showError('Please complete the required fields.');
+      return;
+    }
+    setBusy(true);
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+      })
+      .then(function (r) {
+        if (!r.ok || !r.data.success) {
+          var msg = r.data.error || "We couldn't evaluate this zone. Please try again later.";
+          if (r.data.requestId && r.data.code !== 'INVALID_REQUEST') msg += ' Reference: ' + r.data.requestId;
+          showError(msg, r.data.field);
+          output.hidden = true;
+          empty.hidden = false;
+          return;
+        }
+        var d = r.data;
+        out('sw', Math.round(d.sw * 1000) / 10 + ' %');
+        out('interpretation', d.interpretation);
+        document.getElementById('lic-sw-fill').style.width = Math.round(d.sw * 100) + '%';
+        out('formationTemperature', d.formationTemperature + ' ' + d.units.temperature);
+        out('rmfAtFormation', d.rmfAtFormation + ' ohm\u00b7m');
+        out('rmfe', d.rmfe + ' ohm\u00b7m');
+        out('k', d.k);
+        out('rwe', d.rwe + ' ohm\u00b7m');
+        out('rw', d.rw + ' ohm\u00b7m');
+        out('hydrocarbonSaturation', Math.round(d.hydrocarbonSaturation * 1000) / 10 + ' %');
+        out('meta', d.evaluationId + ' \u00b7 ' + d.well + (d.zone ? ' \u00b7 ' + d.zone : ''));
+        empty.hidden = true;
+        output.hidden = false;
+      })
+      .catch(function () { showError("We couldn't evaluate this zone. Please try again later."); })
+      .then(function () { setBusy(false); });
+  });
+  form.addEventListener('input', function (e) { e.target.classList.remove('is-invalid'); });
+  document.getElementById('lic-reset').addEventListener('click', function () {
+    var ex = EXAMPLES.metric;
+    form.elements.unitSystem.value = 'metric';
+    unit = 'metric';
+    setUnitLabels('metric');
+    Object.keys(ex).forEach(function (name) { form.elements[name].value = ex[name]; });
+    clearErrors();
+    output.hidden = true;
+    empty.hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
