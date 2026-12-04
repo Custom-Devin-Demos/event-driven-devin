@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harrison.Rad 2 — Draft report | Harrison.ai</title>
+<meta name="description" content="Harrison.Rad 2 drafts reports in which each finding links to an image so you can verify it immediately.">
+<link rel="icon" href="/verticals/bae8b200/img/favicon.ico" sizes="64x64" type="image/x-icon">
+<style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400 600;font-display:swap;src:url(/verticals/bae8b200/fonts/Inter-Latin.woff2) format("woff2")}
+@font-face{font-family:rules;src:url(/verticals/bae8b200/fonts/Rules-Medium.woff2) format("woff2");font-display:swap;font-weight:500}
+@font-face{font-family:pixelSans;src:url(/verticals/bae8b200/fonts/PixelSans-Medium.woff2) format("woff2");font-display:swap;font-weight:500}
+:root{--navy:#000F5B;--blue:#0972F1;--blue-dk:#0055BD;--bg:#F1F1F1;--line:#000;--muted:#535354;--soft:#D9D9DE;--red:#DC2626}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,textarea{font:inherit}
+.hr-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:1px solid var(--soft);background:var(--bg)}
+.hr-logo{font-family:rules,Arial,sans-serif;font-size:22px;color:var(--navy);text-decoration:none;letter-spacing:-.01em}
+.hr-logo span{font-family:pixelSans,Arial,sans-serif}
+.hr-product{font-size:13px;color:var(--muted);margin-left:12px;padding-left:12px;border-left:1px solid var(--soft)}
+.hr-badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;border:1px solid var(--navy);padding:4px 8px;white-space:nowrap}
+.hr-wrap{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(320px,420px);gap:24px;padding:24px;max-width:1440px;margin:0 auto}
+.hr-h{font-family:rules,Arial,sans-serif;font-weight:500;font-size:34px;line-height:1.05;margin:0 0 10px}
+.hr-h span{font-family:pixelSans,Arial,sans-serif}
+.hr-lede{font-family:rules,Arial,sans-serif;font-size:16px;line-height:1.3;margin:0 0 20px}
+.hr-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.hr-studies{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+.hr-study{width:100%;text-align:left;background:#fff;border:1px solid var(--soft);padding:12px;cursor:pointer;color:var(--navy);min-height:44px}
+.hr-study[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 3px 0 0 var(--blue)}
+.hr-study b{display:block;font-weight:600;font-size:14px}
+.hr-study small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.hr-mod{display:inline-block;font-size:11px;background:var(--navy);color:#fff;padding:1px 6px;margin-right:6px}
+.hr-ind{width:100%;min-height:64px;border:1px solid var(--soft);background:#fff;padding:8px;color:var(--navy);resize:vertical}
+.hr-viewer{background:#000;position:relative;display:flex;flex-direction:column;min-height:520px}
+.hr-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hr-imgbox{position:relative;max-width:100%;max-height:600px;aspect-ratio:1/1;height:100%}
+.hr-imgbox img{display:block;width:100%;height:100%;object-fit:contain}
+.hr-mark{position:absolute;border:2px solid #4CC3FF;box-shadow:0 0 0 9999px rgba(0,0,0,.25);pointer-events:none;transition:all .2s}
+.hr-overlay{position:absolute;color:#cfd3ff;font:12px/1.4 "Geist Mono",ui-monospace,monospace;padding:10px;pointer-events:none}
+.hr-overlay.tl{top:0;left:0}.hr-overlay.tr{top:0;right:0;text-align:right}.hr-overlay.bl{bottom:0;left:0}
+.hr-scrub{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#0f0f11;color:#d9d9de;font-size:12px}
+.hr-scrub input{flex:1;accent-color:var(--blue)}
+.hr-panel{background:#fff;border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;min-height:520px}
+.hr-cta{background:var(--blue);color:#fff;border:0;padding:12px 18px;min-height:44px;cursor:pointer;font-size:16px;align-self:flex-start}
+.hr-cta:hover{background:var(--blue-dk)}.hr-cta[disabled]{opacity:.6;cursor:progress}
+.hr-meta{font-size:12px;color:var(--muted);margin:12px 0 0}
+.hr-error{display:none;margin:16px 0 0;border:1px solid var(--red);background:#FEF2F2;color:#991B1B;padding:12px;font-size:14px}
+.hr-error.show{display:block}
+.hr-empty{color:var(--muted);font-size:14px;margin-top:20px;line-height:1.5}
+.hr-report{margin-top:20px;overflow:auto}
+.hr-report h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:500;margin:18px 0 6px}
+.hr-find{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid transparent;padding:6px 8px;margin:0 0 4px;color:#0f0f11;font-size:15px;line-height:1.45;cursor:pointer}
+.hr-find:hover,.hr-find.on{border-left-color:var(--blue);background:#EEF4FE}
+.hr-find i{font-style:normal;font-size:11px;color:var(--blue);margin-left:6px;white-space:nowrap}
+.hr-imp{font-size:15px;line-height:1.45;margin:0;padding-left:18px}
+.hr-foot{padding:16px 24px;font-size:12px;color:var(--muted)}
+@media (max-width:1100px){.hr-wrap{grid-template-columns:240px minmax(0,1fr)}.hr-panel{grid-column:1/-1}}
+@media (max-width:720px){.hr-wrap{grid-template-columns:1fr;padding:16px;gap:16px}.hr-viewer,.hr-panel{min-height:0}.hr-stage{min-height:320px}.hr-product{display:none}.hr-h{font-size:28px}}
+</style>
+</head>
+<body>
+<header class="hr-top">
+  <div><a class="hr-logo" href="#"><span>h</span>arrison.ai</a><span class="hr-product">Harrison.Rad 2</span></div>
+  <span class="hr-badge">Research use only</span>
+</header>
+<main class="hr-wrap">
+  <section aria-label="Worklist">
+    <h1 class="hr-h"><span>D</span>raft report</h1>
+    <p class="hr-lede">Pick a study. Harrison.Rad 2 drafts the report and links each finding to the image it describes.</p>
+    <p class="hr-label">Worklist</p>
+    <ul class="hr-studies" id="hr-studies">
+      <li><button type="button" class="hr-study" data-study="RAD2-CTB-0412" aria-pressed="true"><b><span class="hr-mod">CT</span>CT Brain non-contrast</b><small>RAD2-CTB-0412 · Westmead Emergency · 121 slices</small></button></li>
+      <li><button type="button" class="hr-study" data-study="RAD2-CXR-0388" aria-pressed="false"><b><span class="hr-mod">DX</span>Chest X-ray PA</b><small>RAD2-CXR-0388 · Royal North Shore Outpatients · 1 image</small></button></li>
+    </ul>
+    <label class="hr-label" for="hr-ind">Clinical indication</label>
+    <textarea id="hr-ind" class="hr-ind" maxlength="200">Sudden onset severe headache, GCS 13.</textarea>
+  </section>
+  <section class="hr-viewer" aria-label="Image viewer">
+    <div class="hr-stage">
+      <div class="hr-imgbox" id="hr-imgbox"><img id="hr-img" alt="Study image" src="/verticals/bae8b200/img/ct-brain/slice-44.png"><div class="hr-mark" id="hr-mark" hidden></div></div>
+      <div class="hr-overlay tl" id="hr-ov-tl">RAD2-CTB-0412<br>CT Brain non-contrast</div>
+      <div class="hr-overlay tr" id="hr-ov-tr">W 80 / L 40<br>Axial</div>
+      <div class="hr-overlay bl" id="hr-ov-bl">Im 45 / 121</div>
+    </div>
+    <div class="hr-scrub" id="hr-scrub"><span>Slice</span><input id="hr-slice" type="range" min="0" max="120" step="4" value="44" aria-label="Slice"><span id="hr-slice-n">45</span></div>
+  </section>
+  <section class="hr-panel" aria-label="Report">
+    <button type="button" class="hr-cta" id="hr-draft">Draft report</button>
+    <div class="hr-error" id="hr-error" role="alert"></div>
+    <p class="hr-empty" id="hr-empty">No draft yet. Select <b>Draft report</b> to generate the findings for this study; select a finding to jump to its image.</p>
+    <div class="hr-report" id="hr-report" hidden></div>
+  </section>
+</main>
+<footer class="hr-foot">Harrison.Rad 2 drafts are for research use and must be reviewed by a radiologist. Synthetic worklist.</footer>
+<script>
+(function () {
+  var API = '/api/bae8b200/drafts';
+  var IMG = '/verticals/bae8b200/img/';
+  var STUDIES = {
+    'RAD2-CTB-0412': { label: 'CT Brain non-contrast', view: ['W 80 / L 40', 'Axial'], slices: 121, indication: 'Sudden onset severe headache, GCS 13.' },
+    'RAD2-CXR-0388': { label: 'Chest X-ray PA', view: ['W 2048 / L 1024', 'PA erect'], slices: 1, indication: 'Pre-operative chest X-ray.' }
+  };
+  var studyId = 'RAD2-CTB-0412';
+  var img = document.getElementById('hr-img');
+  var mark = document.getElementById('hr-mark');
+  var slider = document.getElementById('hr-slice');
+  var btn = document.getElementById('hr-draft');
+  var errorEl = document.getElementById('hr-error');
+  var emptyEl = document.getElementById('hr-empty');
+  var reportEl = document.getElementById('hr-report');
+  var ind = document.getElementById('hr-ind');
+  function show(slice, box) {
+    var ct = STUDIES[studyId].slices > 1;
+    if (ct) {
+      var s = Math.max(0, Math.min(120, Math.round(slice / 4) * 4));
+      img.src = IMG + 'ct-brain/slice-' + s + '.png';
+      slider.value = s;
+      document.getElementById('hr-slice-n').textContent = s + 1;
+      document.getElementById('hr-ov-bl').textContent = 'Im ' + (s + 1) + ' / 121';
+    } else {
+      img.src = IMG + 'cxr-pa.jpg';
+      document.getElementById('hr-ov-bl').textContent = 'Im 1 / 1';
+    }
+    mark.hidden = !box;
+    if (box) { mark.style.left = box[0] + '%'; mark.style.top = box[1] + '%'; mark.style.width = box[2] + '%'; mark.style.height = box[3] + '%'; }
+  }
+  function reset() {
+    errorEl.classList.remove('show');
+    reportEl.hidden = true;
+    reportEl.innerHTML = '';
+    emptyEl.hidden = false;
+  }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  document.getElementById('hr-studies').addEventListener('click', function (e) {
+    var b = e.target.closest('.hr-study');
+    if (!b) return;
+    studyId = b.getAttribute('data-study');
+    document.querySelectorAll('.hr-study').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    var st = STUDIES[studyId];
+    document.getElementById('hr-scrub').style.display = st.slices > 1 ? '' : 'none';
+    document.getElementById('hr-imgbox').style.aspectRatio = st.slices > 1 ? '1/1' : '856/1030';
+    document.getElementById('hr-ov-tl').innerHTML = '';
+    document.getElementById('hr-ov-tl').append(studyId, document.createElement('br'), st.label);
+    document.getElementById('hr-ov-tr').innerHTML = '';
+    document.getElementById('hr-ov-tr').append(st.view[0], document.createElement('br'), st.view[1]);
+    ind.value = st.indication;
+    show(44, null);
+    reset();
+  });
+  slider.addEventListener('input', function () { show(Number(slider.value), null); });
+  btn.addEventListener('click', function () {
+    reset();
+    btn.disabled = true;
+    btn.textContent = 'Drafting…';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studyId: studyId, indication: ind.value }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (r) {
+        if (!r.ok || !r.data.success) {
+          var msg = r.data.error || "We couldn't draft a report for this study. Please try again.";
+          if (r.data.requestId && r.data.code !== 'INVALID_REQUEST') msg += ' Reference: ' + r.data.requestId;
+          errorEl.textContent = msg;
+          errorEl.classList.add('show');
+          return;
+        }
+        var d = r.data;
+        reportEl.appendChild(el('p', 'hr-label', d.title + ' · ' + d.model));
+        d.sections.forEach(function (sec) {
+          reportEl.appendChild(el('h3', null, sec.title));
+          sec.findings.forEach(function (f) {
+            var b = el('button', 'hr-find', f.text);
+            b.type = 'button';
+            b.appendChild(el('i', null, d.modality === 'CT' ? 'Im ' + (f.image.slice + 1) : 'Image'));
+            b.addEventListener('click', function () {
+              reportEl.querySelectorAll('.hr-find').forEach(function (x) { x.classList.toggle('on', x === b); });
+              show(f.image.slice, f.image.box);
+            });
+            reportEl.appendChild(b);
+          });
+        });
+        reportEl.appendChild(el('h3', null, 'Impression'));
+        var ol = el('ol', 'hr-imp');
+        d.impression.forEach(function (t) { ol.appendChild(el('li', null, t)); });
+        reportEl.appendChild(ol);
+        reportEl.appendChild(el('p', 'hr-meta', d.draftId + ' · ' + d.linkedFindings + ' linked findings · ' + d.studyId));
+        emptyEl.hidden = true;
+        reportEl.hidden = false;
+        var first = reportEl.querySelector('.hr-find');
+        if (first) first.click();
+      })
+      .catch(function () { errorEl.textContent = "We couldn't draft a report for this study. Please try again."; errorEl.classList.add('show'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Draft report'; });
+  });
+})();
+</script>
+</body>
+</html>
