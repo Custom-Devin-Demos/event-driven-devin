@@ -17,8 +17,8 @@ beforeAll(async () => {
 afterAll(() => new Promise((resolve) => { server.close(resolve); }));
 
 describe('DFA POS migration reports', () => {
-  test('/dfa and /duty-free-americas redirect to the report index', async () => {
-    for (const entry of ['/dfa', '/duty-free-americas']) {
+  test('/dfa and /duty-free-americas(/) redirect to the report index', async () => {
+    for (const entry of ['/dfa', '/duty-free-americas', '/duty-free-americas/']) {
       const res = await get(entry);
       expect(res.status).toBe(302);
       expect(res.headers.get('location')).toBe('/dfa/');
