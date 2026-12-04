@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: install demo mia texas test data clean
+.PHONY: install demo mia texas test data publish clean
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -19,6 +19,9 @@ test:
 
 data:            ## regenerate the fictional sample exports (deterministic)
 	$(PY) scripts/generate_sample_data.py
+
+publish:         ## regenerate the reports served at /dfa
+	$(PY) scripts/publish_reports.py
 
 clean:
 	rm -rf out
