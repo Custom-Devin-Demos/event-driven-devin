@@ -506,8 +506,9 @@ alt="" />
   function setModel() {
     var shaly = form.elements.saturationModel.value === 'simandoux';
     form.querySelectorAll('[data-model="simandoux"]').forEach(function (el) { el.hidden = !shaly; });
-    if (!shaly && SHALE_FIELDS.some(function (name) { return form.elements[name].classList.contains('is-invalid'); })) errorEl.hidden = true;
+    var shaleError = !shaly && SHALE_FIELDS.some(function (name) { return form.elements[name].classList.contains('is-invalid'); });
     SHALE_FIELDS.forEach(function (name) { form.elements[name].required = shaly; if (!shaly) form.elements[name].classList.remove('is-invalid'); });
+    if (shaleError && !form.querySelector('.is-invalid')) errorEl.hidden = true;
   }
   form.elements.saturationModel.addEventListener('change', setModel);
   setModel();
