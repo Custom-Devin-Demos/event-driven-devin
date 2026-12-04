@@ -29,7 +29,7 @@ const LIMITS = {
   bottomHoleTemp: [0, 650, 'Bottomhole temperature'],
   totalDepth: [1, 50000, 'Total depth'],
   formationDepth: [1, 50000, 'Formation depth'],
-  rmf: [0.04, 20, 'Rmf'],
+  rmf: [0.01, 20, 'Rmf'],
   rmfTemp: [-40, 650, 'Rmf measurement temperature'],
   ssp: [-250, 100, 'SSP'],
   rt: [0.05, 2000, 'Rt'],
@@ -91,8 +91,8 @@ function evaluateZone(request) {
   // Archie water saturation.
   const phi = request.porosity / 100;
   const sw = Math.min(1, ((request.a * rw) / (phi ** request.m * request.rt)) ** (1 / request.n));
-  if (!(rw > 0) || !Number.isFinite(sw)) {
-    throw requestError('These readings fall outside the SP-1 and SP-2 chart range. Check Rmf and SSP.', 'ssp');
+  if (!(rmfe > 0) || !(rw > 0) || !Number.isFinite(sw)) {
+    throw requestError('These readings fall outside the SP-1 and SP-2 chart range. Check Rmf and SSP.', rmfe > 0 ? 'ssp' : 'rmf');
   }
   return {
     units: { temperature: tempUnit === 'degF' ? '\u00b0F' : '\u00b0C', depth: depthUnit },
@@ -125,6 +125,7 @@ async function evaluateLog(body = {}) {
       ...result,
     };
   } catch (error) {
+    if (error.code === 'INVALID_REQUEST') throw error;
     incrementMetric('loginterp.evaluate.error', tags);
     logger.error('Log interpretation failed', { route: ROUTE, well: request.well, unitSystem: request.unitSystem, error: error.message });
     Sentry.captureException(error, {
