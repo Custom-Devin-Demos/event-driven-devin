@@ -166,6 +166,8 @@ describe('dbf60e89 SLB Log Interpretation Charts on-call skin', () => {
     [{ rmf: '0.005' }, 'rmf'],
     [{ rmf: '0.01' }, 'rmf'],
     [{ saturationModel: 'indonesia' }, 'saturationModel'],
+    [{ saturationModel: 'constructor' }, 'saturationModel'],
+    [{ saturationModel: 'simandoux', vsh: '   ', rsh: '2.5' }, 'vsh'],
     [{ saturationModel: 'simandoux', rsh: '2.5' }, 'vsh'],
     [{ saturationModel: 'simandoux', vsh: '0.7', rsh: '2.5' }, 'vsh'],
     [{ saturationModel: 'simandoux', vsh: '-0.1', rsh: '2.5' }, 'vsh'],
