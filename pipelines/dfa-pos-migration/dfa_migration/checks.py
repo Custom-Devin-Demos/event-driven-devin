@@ -126,15 +126,15 @@ def invalid_prices(ctx):
 def duplicate_barcodes(ctx):
     owners = defaultdict(set)
     for barcode, key in ctx.source.barcodes:
-        owners[barcode].add(key)
-    target = {r[0] for r in ctx.conn.execute("SELECT barcode FROM item_barcode")}
+        owners["".join(ch for ch in barcode if ch.isdigit())].add(key)
+    target = set(ctx.conn.execute("SELECT barcode, item_id FROM item_barcode"))
     loaded_items = {r[0] for r in ctx.conn.execute("SELECT item_id FROM item")}
     shared = [{"key": ", ".join(sorted(keys)), "detail": f"barcode {bc} on {len(keys)} items"}
               for bc, keys in sorted(owners.items()) if len(keys) > 1]
-    lost = [{"key": key, "detail": f"barcode {bc} missing in target"} for bc, (key,) in
+    lost = [{"key": key, "detail": f"barcode {bc} not loaded on this item"} for bc, (key,) in
             ((bc, tuple(keys)) for bc, keys in sorted(owners.items()) if len(keys) == 1)
-            if bc not in target and key in loaded_items]
-    summary = f"{len(shared)} barcodes shared by more than one item" + (f", {len(lost)} missing in target" if lost else "")
+            if (bc, key) not in target and key in loaded_items]
+    summary = f"{len(shared)} barcodes shared by more than one item" + (f", {len(lost)} missing or on another item in target" if lost else "")
     return CheckResult("duplicate_barcodes", CHECKS["duplicate_barcodes"][0], FAIL if shared or lost else PASS,
                        len(ctx.source.barcodes), len(target), summary, shared + lost)
 
