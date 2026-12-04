@@ -792,6 +792,17 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A MYOB SITE — internal demo only, not affiliated with, endorsed by, or a real MYOB product.',
   },
+  'adc93492': {
+    slug: 'adc93492',
+    company: 'Texas Capital Bank',
+    vertical: 'banking',
+    failAfterHang: true,
+    page: {
+      file: 'adc93492.html',
+      title: 'TCB Online Banking',
+    },
+    disclaimer: 'NOT ACTUALLY A TEXAS CAPITAL BANK SITE — internal demo only, not affiliated with, endorsed by, or a real Texas Capital Bank product.',
+  },
   '8bdcfab6': {
     slug: '8bdcfab6',
     company: 'Robinhood',
