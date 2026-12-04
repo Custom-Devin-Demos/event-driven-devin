@@ -108,7 +108,7 @@ def missing_prices(ctx):
     for key in sorted(loaded_items & set(ctx.source.items)):
         for store in ctx.rollout.stores:
             if (store, key) not in tgt:
-                where = "no price in source export" if (store, key) not in ctx.source.prices else "price dropped before target"
+                where = "no valid price in source export" if (store, key) not in ctx.source.prices else "price dropped before target"
                 exc.append({"key": key, "store": store, "detail": where, "source": ctx.source.items[key]["description"]})
     return CheckResult("missing_prices", CHECKS["missing_prices"][0], FAIL if exc else PASS,
                        len(loaded_items) * len(ctx.rollout.stores), len(tgt), f"{len(exc)} item/store prices missing", exc)
@@ -122,16 +122,21 @@ def invalid_prices(ctx):
                        f"{len(rows)} zero/negative prices", exc)
 
 
-@check("duplicate_barcodes", "No barcode is shared by two items")
+@check("duplicate_barcodes", "Barcodes are unique and all loaded")
 def duplicate_barcodes(ctx):
     owners = defaultdict(set)
     for barcode, key in ctx.source.barcodes:
         owners[barcode].add(key)
-    exc = [{"key": ", ".join(sorted(keys)), "detail": f"barcode {bc} on {len(keys)} items"}
-           for bc, keys in sorted(owners.items()) if len(keys) > 1]
-    loaded = ctx.conn.execute("SELECT count(*) FROM item_barcode").fetchone()[0]
-    return CheckResult("duplicate_barcodes", CHECKS["duplicate_barcodes"][0], FAIL if exc else PASS,
-                       len(ctx.source.barcodes), loaded, f"{len(exc)} barcodes shared by more than one item", exc)
+    target = {r[0] for r in ctx.conn.execute("SELECT barcode FROM item_barcode")}
+    loaded_items = {r[0] for r in ctx.conn.execute("SELECT item_id FROM item")}
+    shared = [{"key": ", ".join(sorted(keys)), "detail": f"barcode {bc} on {len(keys)} items"}
+              for bc, keys in sorted(owners.items()) if len(keys) > 1]
+    lost = [{"key": key, "detail": f"barcode {bc} missing in target"} for bc, (key,) in
+            ((bc, tuple(keys)) for bc, keys in sorted(owners.items()) if len(keys) == 1)
+            if bc not in target and key in loaded_items]
+    summary = f"{len(shared)} barcodes shared by more than one item" + (f", {len(lost)} missing in target" if lost else "")
+    return CheckResult("duplicate_barcodes", CHECKS["duplicate_barcodes"][0], FAIL if shared or lost else PASS,
+                       len(ctx.source.barcodes), len(target), summary, shared + lost)
 
 
 @check("duplicate_source_keys", "No item code appears twice in the source")
