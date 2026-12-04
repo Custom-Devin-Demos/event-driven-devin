@@ -29,13 +29,30 @@
   h1{font-size:40px;line-height:48px}
   h1::after{content:"";display:block;background:var(--v-yellow);width:56px;height:4px;margin-top:7px}
   h2{font-size:24px;line-height:30px}
-  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:24px;margin-top:30px;align-items:start}
+  .steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:8px;margin:24px 0 16px}
+  .steps li{border-top:4px solid var(--v-border);padding:8px 4px;font-size:14px;font-weight:700}
+  .steps [aria-current=step]{border-color:var(--v-yellow);color:#000}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:24px;align-items:start}
+  [hidden]{display:none!important}
   .card{border:1px solid var(--v-border);border-radius:8px;background:#fff}
   .cart-header{padding:20px 22px;border-bottom:1px solid var(--v-border);display:flex;justify-content:space-between;gap:10px}
   .cart-header span{font-size:14px}
-  .line{display:grid;grid-template-columns:100px minmax(130px,1fr) 105px 110px;align-items:center;gap:20px;padding:20px 22px}
+  .line{display:grid;grid-template-columns:80px minmax(0,1fr) 80px 80px;align-items:center;gap:16px;padding:20px 22px}
   .line+.line{border-top:1px solid var(--v-border)}
-  .line img{width:100px;height:100px;object-fit:contain}
+  .line img{width:80px;height:80px;object-fit:contain}
+  .fields,.panel-content{padding:20px 22px}
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .fields label,.quantity{display:grid;align-content:start;gap:4px;font-size:14px;font-weight:600}
+  .fields .wide{grid-column:1/-1}
+  input:not([type=radio],[type=checkbox]),select{width:100%;min-width:0;padding:8px;border:1px solid #aaa;border-radius:3px;font:inherit;color:#222;background:#fff}
+  fieldset{min-width:0;border:0;margin:0;padding:0}
+  legend{font-weight:700;margin-bottom:6px}
+  .fields .choice{display:flex;align-items:center;gap:7px}
+  .remove,.back{background:none;border:0;color:#555;text-decoration:underline;cursor:pointer;padding:4px 0;font:inherit}
+  .back{margin-top:8px}
+  .review{margin:0;overflow-wrap:anywhere}
+  .review dt{font-weight:700;color:#222;margin-top:10px}
+  .review dd{margin:0}
   .label{font-size:14px;color:#555}
   .product,.amount{color:var(--v-ink);font-weight:700}
   .amount{text-align:right}
@@ -55,6 +72,7 @@
   .toast span{font-size:14px}
   @media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
   @media(max-width:780px){.line{grid-template-columns:64px minmax(0,1fr) 75px;gap:12px}.line img{width:64px;height:64px}.line .quantity{grid-column:2}.product{overflow-wrap:anywhere}.amount{grid-column:3;grid-row:1 / span 2}.top{gap:12px}.top-link.sign,.nav .end{display:none}.foot{align-items:flex-start;flex-direction:column}}
+  @media(max-width:480px){.fields{grid-template-columns:1fr}.steps li{font-size:12px;line-height:18px}.search{font-size:12px}.nav{gap:12px}}
 </style>
 </head>
 <body>
@@ -81,19 +99,64 @@
 <main>
   <div class="wrap">
     <h1>Shopping Cart</h1>
+    <ol class="steps" id="steps" aria-label="Checkout progress">
+      <li aria-current="step">1 · Cart</li><li>2 · Delivery</li><li>3 · Payment</li><li>4 · Review &amp; Place Order</li>
+    </ol>
     <div class="grid">
-      <section class="card" aria-label="Cart items">
-        <div class="cart-header"><h2>Parts in your cart</h2><span>Dealer pricing applied</span></div>
-        <div id="lines"></div>
-      </section>
+      <form class="card" id="order-form" autocomplete="off">
+        <section id="step-cart" data-testid="step-cart" aria-labelledby="cart-title">
+          <div class="cart-header"><h2 id="cart-title" tabindex="-1">Parts in your cart</h2><span id="pricing-note">Dealer pricing</span></div>
+          <div class="fields">
+            <label>Dealer<select id="dealer" data-testid="dealer" required></select></label>
+            <label>Pricing<select id="pricing" data-testid="pricing"><option value="dealer">Dealer account pricing</option><option value="retail">Retail list pricing</option></select></label>
+            <label class="wide">Purchase order number (optional)<input id="po" data-testid="po" maxlength="40" placeholder="e.g. WO-41872"></label>
+          </div>
+          <div id="lines"></div>
+        </section>
+        <section id="step-delivery" data-testid="step-delivery" aria-labelledby="delivery-title" hidden>
+          <div class="cart-header"><h2 id="delivery-title" tabindex="-1">Delivery</h2></div>
+          <div class="fields">
+            <fieldset class="wide"><legend>Delivery method</legend>
+              <label class="choice"><input type="radio" name="delivery" value="ship" data-testid="ship" checked> Ship to site</label>
+              <label class="choice"><input type="radio" name="delivery" value="pickup" data-testid="pickup"> Pickup at dealer</label>
+            </fieldset>
+            <label class="wide" id="shipping-address">Shipping address<input id="address" data-testid="address" maxlength="120" value="80 Demo Yard Road, Peoria, IL 61602" required></label>
+            <label><span id="date-label">Delivery date</span><input id="delivery-date" data-testid="delivery-date" type="date" required></label>
+          </div>
+        </section>
+        <section id="step-payment" data-testid="step-payment" aria-labelledby="payment-title" hidden>
+          <div class="cart-header"><h2 id="payment-title" tabindex="-1">Payment</h2></div>
+          <div class="fields">
+            <fieldset class="wide"><legend>Payment method</legend>
+              <label class="choice"><input type="radio" name="payment" value="account" data-testid="pay-account" checked> Dealer account · Net 30</label>
+              <label class="choice"><input type="radio" name="payment" value="card" data-testid="pay-card"> Demo card</label>
+            </fieldset>
+            <fieldset id="card-fields" class="wide" hidden><legend>Demo card details · No charge</legend>
+              <label>Card number<input id="card-number" data-testid="card-number" value="4242 4242 4242 4242" readonly></label>
+              <label>Expiry date<input id="card-expiry" data-testid="card-expiry" value="12 / 35" readonly></label>
+            </fieldset>
+            <label class="choice wide" id="same-billing-choice"><input id="same-billing" data-testid="same-billing" type="checkbox" checked> Billing same as shipping</label>
+            <label class="wide" id="billing-address" hidden>Billing address<input id="billing" data-testid="billing-address" maxlength="120" value="80 Demo Yard Road, Peoria, IL 61602" required></label>
+          </div>
+        </section>
+        <section id="step-review" data-testid="step-review" aria-labelledby="review-title" hidden>
+          <div class="cart-header"><h2 id="review-title" tabindex="-1">Review &amp; Place Order</h2></div>
+          <div class="panel-content"><dl id="review" class="review"></dl><p id="order-error" role="alert" hidden></p></div>
+        </section>
+        <section id="step-confirmation" data-testid="step-confirmation" aria-labelledby="confirmation-title" hidden>
+          <div class="cart-header"><h2 id="confirmation-title" tabindex="-1">Order confirmed</h2></div>
+          <div class="panel-content"><p>Order number: <strong id="order-number" data-testid="order-number"></strong></p><p>Total: <strong id="confirmed-total" data-testid="confirmed-total"></strong></p><p>This is a demo. No order was sent and no payment was collected.</p></div>
+        </section>
+      </form>
       <aside class="card summary" aria-label="Order summary">
         <h2>Order Summary</h2>
-        <div class="row"><span>Subtotal</span><strong id="subtotal">—</strong></div>
-        <div class="row"><span>Shipping &amp; tax</span><span>Calculated at checkout</span></div>
-        <div class="row total"><span>Estimated Total</span><span id="total">—</span></div>
-        <button class="checkout" id="checkout" type="button" disabled>Proceed to Checkout</button>
-        <p class="fine">USD · Availability and pickup are confirmed at checkout.</p>
-        <button class="reset" id="reset" type="button" title="Clear demo state and re-arm this run" hidden>Reset</button>
+        <div class="row"><span>Subtotal</span><strong id="subtotal" data-testid="subtotal">—</strong></div>
+        <div class="row"><span>Shipping</span><span id="shipping" data-testid="shipping">—</span></div>
+        <div class="row total"><span>Estimated Total</span><span id="total" data-testid="total">—</span></div>
+        <button class="checkout" id="checkout" data-testid="checkout-next" type="button" disabled>Continue to Delivery</button>
+        <button class="back" id="back" data-testid="checkout-back" type="button" hidden>Back</button>
+        <p class="fine">USD · Synthetic pricing and fulfillment. Use only demo details.</p>
+        <button class="reset" id="reset" data-testid="reset" type="button" title="Clear demo state and re-arm this run" hidden>Reset</button>
       </aside>
     </div>
   </div>
@@ -117,7 +180,11 @@
   const button = byId('checkout');
   const reset = byId('reset');
   const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
-  let timer;
+  const form = byId('order-form');
+  const steps = ['cart', 'delivery', 'payment', 'review', 'confirmation'];
+  const nextLabels = ['Continue to Delivery', 'Continue to Payment', 'Review Order', 'Place Order'];
+  const selection = name => form.querySelector(`[name="${name}"]:checked`).value;
+  let timer, cart, lines, step = 0, busy = false;
 
   function showToast(title, copy) {
     byId('toast-title').textContent = title;
@@ -134,23 +201,123 @@
     return el;
   }
 
-  function render(cart) {
-    byId('lines').replaceChildren(...cart.lines.map(line => {
+  function unitPrice(line) {
+    return byId('pricing').value === 'retail' ? line.listCents : line.unitCents;
+  }
+
+  function updateSummary() {
+    const subtotal = lines.reduce((sum, line) => sum + unitPrice(line) * line.quantity, 0);
+    const shipping = cart.shippingCents[selection('delivery')];
+    byId('subtotal').textContent = money(subtotal);
+    byId('shipping').textContent = money(shipping);
+    byId('total').textContent = money(subtotal + shipping);
+    byId('count').textContent = lines.reduce((sum, line) => sum + line.quantity, 0);
+    button.disabled = busy || !lines.length;
+    byId('back').disabled = busy;
+    reset.disabled = busy;
+  }
+
+  function drawLines() {
+    byId('lines').replaceChildren(...lines.map(line => {
       const wrapper = node('article', 'line', '');
       const image = document.createElement('img');
       image.src = '/verticals/assets/6d7f6f98/' + line.sku.toLowerCase() + '.webp';
       image.alt = line.name;
       image.onerror = () => { image.onerror = null; image.src = '/verticals/assets/6d7f6f98/favicon.ico'; };
       const part = node('div', '', '');
-      part.append(node('div', 'product', line.sku + ': ' + line.name), node('div', 'label', money(line.unitCents) + ' each'));
-      wrapper.append(image, part, node('div', 'label quantity', 'Qty: ' + line.quantity), node('div', 'amount', money(line.unitCents * line.quantity)));
+      const remove = node('button', 'remove', 'Remove');
+      remove.type = 'button';
+      remove.dataset.testid = 'remove-' + line.sku;
+      remove.setAttribute('aria-label', 'Remove ' + line.sku);
+      remove.addEventListener('click', () => {
+        lines = lines.filter(item => item !== line);
+        drawLines();
+        updateSummary();
+        byId('dealer').focus();
+      });
+      part.append(node('div', 'product', line.sku + ': ' + line.name), node('div', 'label', money(unitPrice(line)) + ' each'), remove);
+      const quantity = node('label', 'quantity', 'Qty');
+      const input = document.createElement('input');
+      Object.assign(input, { type: 'number', min: 1, max: 99, step: 1, required: true, value: line.quantity });
+      input.dataset.testid = 'qty-' + line.sku;
+      input.setAttribute('aria-label', 'Quantity for ' + line.sku);
+      const amount = node('div', 'amount', money(unitPrice(line) * line.quantity));
+      amount.dataset.testid = 'line-total-' + line.sku;
+      input.addEventListener('input', () => {
+        line.quantity = input.validity.valid ? input.valueAsNumber : 0;
+        amount.textContent = money(unitPrice(line) * line.quantity);
+        updateSummary();
+      });
+      quantity.append(input);
+      wrapper.append(image, part, quantity, amount);
       return wrapper;
     }));
-    byId('subtotal').textContent = byId('total').textContent = money(cart.subtotalCents);
-    byId('count').textContent = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
-    reset.hidden = !cart.resetAvailable;
-    button.disabled = false;
+    if (!lines.length) byId('lines').append(node('p', 'panel-content', 'Your cart is empty. Use Reset to restore the sample cart.'));
   }
+
+  function updateOptions() {
+    const retail = byId('pricing').value === 'retail';
+    form.querySelector('[value=account]').disabled = retail;
+    if (retail) form.querySelector('[value=card]').checked = true;
+    byId('pricing-note').textContent = retail ? 'Retail list pricing' : 'Dealer account pricing';
+    const ship = selection('delivery') === 'ship';
+    byId('shipping-address').hidden = !ship;
+    byId('date-label').textContent = ship ? 'Delivery date' : 'Pickup date';
+    byId('same-billing-choice').hidden = !ship;
+    byId('billing-address').hidden = ship && byId('same-billing').checked;
+    byId('card-fields').hidden = selection('payment') !== 'card';
+    updateSummary();
+  }
+
+  function showStep(next, focus = true) {
+    step = next;
+    for (const [index, name] of steps.entries()) byId('step-' + name).hidden = index !== step;
+    for (const [index, item] of Array.from(byId('steps').children).entries()) {
+      if (index === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+    }
+    button.hidden = step === 4;
+    button.textContent = nextLabels[step] || '';
+    byId('back').hidden = step === 0 || step === 4;
+    if (step === 3) {
+      const ship = selection('delivery') === 'ship';
+      const billing = ship && byId('same-billing').checked ? byId('address').value : byId('billing').value;
+      const rows = [
+        ['Parts', lines.map(line => `${line.quantity} × ${line.sku} · ${money(unitPrice(line) * line.quantity)}`).join(' / ')],
+        ['Dealer', byId('dealer').selectedOptions[0].textContent],
+        ['Pricing', byId('pricing-note').textContent],
+        ['Purchase order', byId('po').value || 'Not provided'],
+        ['Delivery', ship ? 'Ship to ' + byId('address').value : 'Pickup at selected dealer'],
+        [ship ? 'Delivery date' : 'Pickup date', byId('delivery-date').value],
+        ['Payment', selection('payment') === 'account' ? 'Dealer account · Net 30' : 'Demo card ending in 4242'],
+        ['Billing address', billing],
+      ];
+      byId('review').replaceChildren(...rows.flatMap(([label, value]) => [node('dt', '', label), node('dd', '', value)]));
+      byId('order-error').hidden = true;
+    }
+    if (focus) byId(steps[step] + '-title').focus();
+  }
+
+  function render(data) {
+    cart = data;
+    lines = cart.lines.map(line => ({ ...line }));
+    form.reset();
+    byId('dealer').replaceChildren(...cart.dealers.map(dealer => new Option(dealer.name, dealer.id)));
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    byId('delivery-date').value = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+    drawLines();
+    updateOptions();
+    reset.hidden = false;
+    showStep(0, false);
+  }
+
+  form.addEventListener('submit', event => event.preventDefault());
+  form.addEventListener('change', event => {
+    if (event.target.id === 'pricing') drawLines();
+    if (cart) updateOptions();
+  });
+  byId('back').addEventListener('click', () => showStep(step - 1));
 
   const identity = (async () => {
     try {
@@ -172,25 +339,43 @@
   }
 
   button.addEventListener('click', async () => {
-    button.disabled = true;
+    for (const control of byId('step-' + steps[step]).querySelectorAll('input,select')) {
+      if (!control.closest('[hidden]') && !control.reportValidity()) return;
+    }
+    if (step < 3) {
+      showStep(step + 1);
+      return;
+    }
+    busy = true;
+    updateSummary();
+    byId('order-error').hidden = true;
     try {
-      const response = await post('/checkout', { priceList: 'dealer', ...(reports === 'on' ? await identity : {}) });
+      const order = {
+        dealerId: byId('dealer').value,
+        lines: lines.map(({ sku, quantity }) => ({ sku, quantity })),
+        hasPo: Boolean(byId('po').value.trim()),
+        delivery: selection('delivery'),
+        payment: selection('payment'),
+      };
+      const response = await post('/checkout', { priceList: byId('pricing').value, order, ...(reports === 'on' ? await identity : {}) });
       const data = await response.json();
-      if (!response.ok) {
-        reset.hidden = false;
-        showToast('Checkout unavailable', data.error || 'Please try again.');
-      } else {
-        showToast('Checkout ready', 'Your dealer pricing has been confirmed.');
-      }
-    } catch {
-      showToast('Checkout unavailable', 'Please try again.');
+      if (!response.ok) throw new Error(data.error || 'Please try again.');
+      byId('order-number').textContent = data.orderNumber;
+      byId('confirmed-total').textContent = money(data.totalCents);
+      showStep(4);
+    } catch (error) {
+      byId('order-error').textContent = error.message;
+      byId('order-error').hidden = false;
+      showToast('Checkout unavailable', error.message);
     } finally {
-      button.disabled = false;
+      busy = false;
+      updateSummary();
     }
   });
 
   reset.addEventListener('click', async () => {
-    reset.disabled = button.disabled = true;
+    busy = true;
+    updateSummary();
     try {
       const response = await post('/checkout/reset', {});
       const data = await response.json();
@@ -200,7 +385,8 @@
     } catch (error) {
       showToast('Couldn’t reset', error.message);
     } finally {
-      reset.disabled = button.disabled = false;
+      busy = false;
+      updateSummary();
     }
   });
 

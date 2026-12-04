@@ -1,9 +1,9 @@
 const CHECKOUT_ID = 'QM-4821';
-const CHECKOUT_TITLE = 'Dealer carts fail at Proceed to Checkout';
+const CHECKOUT_TITLE = 'Dealer orders fail at Place Order';
 const DOMAIN = 'parts.cat.com';
 const ROUTE = '/api/6d7f6f98/checkout';
 const RANKING = [
-  { frictionId: CHECKOUT_ID, headline: CHECKOUT_TITLE, journey: 'Cart → Checkout', revenueAtRiskUSD: 48200, estimatedAffectedSessions: 326, conversionDropPoints: 18.4 },
+  { frictionId: CHECKOUT_ID, headline: CHECKOUT_TITLE, journey: 'Cart → Delivery → Payment → Review & Place Order', revenueAtRiskUSD: 48200, estimatedAffectedSessions: 326, conversionDropPoints: 18.4 },
   { frictionId: 'QM-4822', headline: 'Zero results on common part searches', journey: 'Search → Product', revenueAtRiskUSD: 12400, estimatedAffectedSessions: 208, conversionDropPoints: 6.2 },
   { frictionId: 'QM-4823', headline: 'Dealer selection abandoned on mobile', journey: 'Product → Dealer selection', revenueAtRiskUSD: 5800, estimatedAffectedSessions: 97, conversionDropPoints: 3.1 },
 ];
@@ -13,12 +13,12 @@ const live = emptyHistory();
 let rehearsal = emptyHistory();
 let observationSequence = 0;
 
-function recordCheckoutFailure({ requestId, message, at, reports }) {
+function recordCheckoutFailure({ requestId, message, at, reports, journey = [] }) {
   const history = reports ? live : rehearsal;
   const sessionId = `qm-${encodeURIComponent(requestId)}`;
   history.count += 1;
   history.firstSeen ||= at;
-  history.samples.unshift({ sessionId, requestId, message, at, sequence: ++observationSequence });
+  history.samples.unshift({ sessionId, requestId, message, at, journey, sequence: ++observationSequence });
   if (history.samples.length > SAMPLE_LIMIT) history.samples.pop();
   return sessionId;
 }
@@ -71,7 +71,8 @@ function getSessionReplay(sessionId) {
     requestId: sample.requestId,
     events: [
       { type: 'page', label: 'Opened Shopping Cart with dealer pricing' },
-      { type: 'click', label: 'Proceed to Checkout', at: sample.at },
+      ...sample.journey,
+      { type: 'click', label: 'Place Order', at: sample.at },
       { type: 'network', label: `POST ${ROUTE}`, status: 500, requestId: sample.requestId },
       { type: 'error', label: sample.message },
     ],
