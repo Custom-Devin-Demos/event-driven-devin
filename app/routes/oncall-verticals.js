@@ -29,6 +29,7 @@ const { generateQuote } = require('../services/oncall-verticals/softwarequote');
 const { enterOrder: enterBookbuildOrder } = require('../services/oncall-verticals/bookbuild');
 const { quoteRates } = require('../services/oncall-verticals/shippingrates');
 const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
+const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
 const { lookupEsn } = require('../services/oncall-verticals/esnlookup');
@@ -1217,6 +1218,26 @@ router.post('/api/oncall/shippingrates/rates', async (req, res) => {
       error: error.code === 'INVALID_SHIPMENT' ? error.message : 'Rates are unavailable right now.',
       errorClass: error.name,
       code: error.code || 'RATE_QUOTE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/loginterp/evaluate — SLB Log Interpretation Charts
+ * openhole zone evaluation (Gen-6, Gen-9, SP-1, SP-2, Archie)
+ */
+router.post('/api/oncall/loginterp/evaluate', async (req, res) => {
+  try {
+    res.json(await evaluateLog(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't evaluate this zone. Please try again later.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'ZONE_EVALUATION_FAILED',
       requestId: req.requestId,
     });
   }

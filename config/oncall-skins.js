@@ -6149,6 +6149,41 @@ const ONCALL_SKINS = {
     disclaimer: 'NOT ACTUALLY A FEDEX SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real FedEx product.',
   },
 
+  dbf60e89: {
+    slug: 'dbf60e89',
+    company: 'SLB',
+    brandMark: 'S',
+    vertical: 'loginterp',
+    oncallOnly: true,
+    teamsAlerts: true,
+    alertDestination: 'teams',
+    paths: ['/slb-log-charts', '/log-interpretation-charts'],
+    devinSession: {
+      auto: true,
+      promptAppendix: [
+        'Customer-facing context: this alert comes from the SLB Log Interpretation Charts page linked above (the interactive edition of the public slb.com resource-library chartbook). Its "Openhole zone evaluation" form chains Charts Gen-6, Gen-9, SP-1 and SP-2 into an Archie water saturation and posts to the endpoint above, so that endpoint is the backend of this incident.',
+        'In the alert thread the incident reads "5xx rate \u2014 SLB Log Interpretation Charts: Evaluate zone", release chartbook-web@2026.12.2, owner team chartbook-oncall: every evaluation entered in metric units (\u00b0C, m), such as Brage A-14 in the Ness Formation, fails immediately with HTTP 500, while the same zone in English units (\u00b0F, ft) returns Rw and Sw normally.',
+        'Use "SLB", "Log Interpretation Charts" and "Evaluate zone" in your thread replies, PR title and PR description. Show the corrected Rw and Sw for the Brage A-14 example in both unit systems in the PR description. Post your findings and the PR link back in the alert thread and cc the on-call engineer as plain text: "cc @Ingrid Solberg (chartbook-oncall)". Ingrid Solberg is fictional; never resolve them to a real user. Do not deploy or merge.',
+      ].join('\n'),
+    },
+    page: { file: 'dbf60e89.html', title: 'Log Interpretation Charts | SLB' },
+    theme: {
+      '--accent': '#0014DC',
+      '--ink': '#000000',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#051464',
+      '--chrome-text': '#FFFFFF',
+      '--cta': '#0014DC',
+    },
+    alertCard: {
+      title: '5xx rate \u2014 SLB Log Interpretation Charts: Evaluate zone',
+      release: 'chartbook-web@2026.12.2',
+      team: 'chartbook-oncall',
+      symptom: 'Evaluate zone fails immediately with HTTP 500 for metric (\u00b0C, m) inputs, e.g. Brage A-14, Ness Fm; no Rw or Sw is returned. The same zone in English units (\u00b0F, ft) evaluates normally. Latency is normal.',
+      impact: "Petrophysicists working in metric units can't get Rw or Archie water saturation from the interactive chartbook; the page shows \"We couldn't evaluate this zone.\"",
+    },
+    disclaimer: 'NOT ACTUALLY AN SLB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real SLB product.',
+  },
   '82f029ca': {
     slug: '82f029ca',
     company: 'Boeing Global Services',
