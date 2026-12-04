@@ -25,12 +25,12 @@ const CHART_CONSTANTS = {
 };
 
 const LIMITS = {
-  surfaceTemp: [-40, 120, 'Surface temperature'],
-  bottomHoleTemp: [0, 500, 'Bottomhole temperature'],
-  totalDepth: [1, 40000, 'Total depth'],
-  formationDepth: [1, 40000, 'Formation depth'],
-  rmf: [0.005, 20, 'Rmf'],
-  rmfTemp: [-40, 500, 'Rmf measurement temperature'],
+  surfaceTemp: [-40, 140, 'Surface temperature'],
+  bottomHoleTemp: [0, 650, 'Bottomhole temperature'],
+  totalDepth: [1, 50000, 'Total depth'],
+  formationDepth: [1, 50000, 'Formation depth'],
+  rmf: [0.04, 20, 'Rmf'],
+  rmfTemp: [-40, 650, 'Rmf measurement temperature'],
   ssp: [-250, 100, 'SSP'],
   rt: [0.05, 2000, 'Rt'],
   porosity: [1, 45, 'Porosity'],
@@ -91,6 +91,9 @@ function evaluateZone(request) {
   // Archie water saturation.
   const phi = request.porosity / 100;
   const sw = Math.min(1, ((request.a * rw) / (phi ** request.m * request.rt)) ** (1 / request.n));
+  if (!(rw > 0) || !Number.isFinite(sw)) {
+    throw requestError('These readings fall outside the SP-1 and SP-2 chart range. Check Rmf and SSP.', 'ssp');
+  }
   return {
     units: { temperature: tempUnit === 'degF' ? '\u00b0F' : '\u00b0C', depth: depthUnit },
     formationTemperature: round(formationTemp, 1),

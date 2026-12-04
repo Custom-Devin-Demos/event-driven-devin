@@ -114,7 +114,10 @@ describe('dbf60e89 SLB Log Interpretation Charts on-call skin', () => {
     [{ porosity: '0' }, 'porosity'],
     [{ rt: '' }, 'rt'],
     [{ formationDepth: '20000' }, 'formationDepth'],
+    [{ totalDepth: '60000', formationDepth: '42651' }, 'totalDepth'],
     [{ bottomHoleTemp: '30' }, 'bottomHoleTemp'],
+    [{ rmf: '0.01' }, 'rmf'],
+    [{ rmf: '0.04', ssp: '100' }, 'ssp'],
   ])('invalid request %j returns 400 for %s', async (overrides, field) => {
     const res = await evaluate({ ...ENGLISH, ...overrides });
     expect(res.status).toBe(400);
