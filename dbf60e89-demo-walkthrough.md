@@ -9,7 +9,9 @@ fonts, icons and imagery under `app/public/verticals/dbf60e89/`. The premium-gat
 - Frontend: `app/public/verticals/dbf60e89.html`
 - API: page calls `POST /api/dbf60e89/evaluate`; the on-call shim reroutes it to `POST /api/oncall/loginterp/evaluate`
 - Backend: `app/services/oncall-verticals/loginterp.js`
-- Alerts: Microsoft Teams (`teamsAlerts`, `alertDestination: 'teams'`, `ONCALL_TEAMS_WEBHOOK_URL`) on HTTP 500 only
+- Alerts: Microsoft Teams (`teamsAlerts`, `alertDestination: 'teams'`, `ONCALL_TEAMS_WEBHOOK_URL`) on HTTP 500 only; the app
+  starts no session for Teams-only alerts, so the Teams channel responder (the same one the Boeing AOG skin uses) must be
+  on that channel to start the investigation
 
 ## Charts chained
 
@@ -27,9 +29,10 @@ fonts, icons and imagery under `app/public/verticals/dbf60e89/`. The premium-gat
    Brage A-14, Ness Fm, surface 4 °C, BHT 110 °C at TD 3,100 m, formation 2,650 m, Rmf 0.9 ohm·m at 20 °C,
    SSP −90 mV, Rt 20 ohm·m, φ 22 p.u., a = 1, m = 2, n = 2.
 2. Click **Evaluate zone**. It fails immediately with "We couldn't evaluate this zone. Please try again later." (HTTP 500).
-   The shim posts the Teams alert ("5xx rate — SLB Log Interpretation Charts: Evaluate zone") and a Devin session starts.
+   The shim posts the Teams alert ("5xx rate — SLB Log Interpretation Charts: Evaluate zone") and the Teams channel
+   responder starts the Devin investigation.
 3. Healthy path: switch **Unit system** to English (°F, ft). The inputs convert in place (39.2 °F, 230 °F, 10,171 ft,
-   8,694 ft, 68 °F). **Evaluate zone** returns Tf ≈ 202 °F, Rw ≈ 0.04 ohm·m and Sw ≈ 22 % (Hydrocarbon-bearing).
+   8,694 ft, 68 °F). **Evaluate zone** returns Tf ≈ 202 °F, Rw ≈ 0.051 ohm·m and Sw ≈ 23 % (Hydrocarbon-bearing).
 
 ## Planted defect (keep it)
 
