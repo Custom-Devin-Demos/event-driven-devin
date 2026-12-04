@@ -6239,7 +6239,7 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY AN SLB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real SLB product.',
   },
-  bae8b200: {
+  'bae8b200': {
     slug: 'bae8b200',
     company: 'Harrison.ai',
     brandMark: 'H',
