@@ -10,18 +10,18 @@ const SNAPSHOTS = {
 };
 
 function getSnapshot(tenant) {
-  const snapshot = SNAPSHOTS[String(tenant || '').toLowerCase()];
-  if (!snapshot) {
+  const key = String(tenant || '').toLowerCase();
+  if (!Object.hasOwn(SNAPSHOTS, key)) {
     const error = new Error(`Unknown tenant: ${tenant}`);
     error.status = 404;
     throw error;
   }
-  return snapshot;
+  return SNAPSHOTS[key];
 }
 
 function renderPage(tenant) {
   const json = JSON.stringify(getSnapshot(tenant)).replace(/</g, '\\u003c');
-  return fs.readFileSync(PAGE_FILE, 'utf8').replace(SNAPSHOT_PLACEHOLDER, json);
+  return fs.readFileSync(PAGE_FILE, 'utf8').replace(SNAPSHOT_PLACEHOLDER, () => json);
 }
 
 module.exports = { SNAPSHOTS, getSnapshot, renderPage };

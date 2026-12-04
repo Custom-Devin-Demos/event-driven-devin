@@ -27,7 +27,9 @@ describe('4f230559 iDempiere migration tracker', () => {
 
   test('tenant lookup is case-insensitive and rejects unknown tenants', () => {
     expect(getSnapshot('NOUF')).toBe(getSnapshot('nouf'));
-    expect(() => getSnapshot('someone-else')).toThrow(expect.objectContaining({ status: 404 }));
+    ['someone-else', 'constructor', 'toString', '__proto__'].forEach((tenant) => {
+      expect(() => getSnapshot(tenant)).toThrow(expect.objectContaining({ status: 404 }));
+    });
   });
 
   test('page is served with the tenant snapshot injected', async () => {
@@ -43,11 +45,12 @@ describe('4f230559 iDempiere migration tracker', () => {
   });
 
   test('injected JSON cannot close the script tag', () => {
-    SNAPSHOTS.probe = { note: '</script><img src=x>' };
+    SNAPSHOTS.probe = { note: '</script><img src=x>', cost: '$$ and $&' };
     try {
       const html = renderPage('probe');
       expect(html).toContain('\\u003c/script>');
       expect(html.match(/<\/script>/g)).toHaveLength(1);
+      expect(html).toContain('"cost":"$$ and $&"');
     } finally { delete SNAPSHOTS.probe; }
   });
 
