@@ -1,6 +1,6 @@
 """ICG FrontRetail export: articulos / codigos_barras / tarifas / tiendas (; delimited, decimal comma)."""
 import csv
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from . import SourceExtract
 
@@ -32,7 +32,10 @@ def extract(rollout) -> SourceExtract:
         key = p["CODARTICULO"].strip()
         if key not in ex.items:
             continue
-        price = Decimal(p["PRECIO"].strip().replace(".", "").replace(",", "."))
+        try:
+            price = Decimal(p["PRECIO"].strip().replace(".", "").replace(",", "."))
+        except InvalidOperation:
+            continue
         for store in stores_by_tariff.get(p["IDTARIFA"].strip(), []):
             ex.prices[(store, key)] = price
     return ex
