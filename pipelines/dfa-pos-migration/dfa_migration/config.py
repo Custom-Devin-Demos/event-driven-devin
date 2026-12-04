@@ -36,7 +36,7 @@ def load_rollout(path) -> Rollout:
         source_dir=base / raw["source_dir"],
         encoding=raw.get("encoding", "utf-8"),
         field_map_path=base / raw["field_map"],
-        stores=list(raw["stores"]),
+        stores=[str(s) for s in raw["stores"]],
         checks=raw.get("checks", "all"),
     )
     rollout.field_map = yaml.safe_load(rollout.field_map_path.read_text())

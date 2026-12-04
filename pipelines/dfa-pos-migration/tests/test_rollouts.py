@@ -43,3 +43,23 @@ def test_same_map_and_checks_pass_on_a_clean_store_group(tmp_path):
     summary, _ = run("rollouts/texas-border.yaml", tmp_path)
     assert summary["ready_for_cutover"]
     assert {c["name"] for c in summary["checks"]} == set(CHECKS)
+
+
+def test_diebold_nixdorf_adapter_reads_california_export():
+    from dfa_migration.adapters import get_adapter
+    from dfa_migration.config import REPO_ROOT, Rollout
+
+    rollout = Rollout("california-dn", "California", "Diebold Nixdorf", "diebold_nixdorf",
+                      REPO_ROOT / "data/source/california-dn", "utf-8", REPO_ROOT, ["4101", "4102", "4203"])
+    source = get_adapter("diebold_nixdorf")(rollout)
+    assert sorted(source.stores) == ["4101", "4102", "4203"]
+    assert len(source.items) == 260 and len(source.prices) == 780
+
+
+def test_unquoted_store_ids_are_read_as_strings(tmp_path):
+    from dfa_migration.config import load_rollout
+
+    text = open("rollouts/texas-border.yaml").read()
+    path = tmp_path / "numeric.yaml"
+    path.write_text(text + "\nstores: [4101, 4102]\n")
+    assert load_rollout(path).stores == ["4101", "4102"]
