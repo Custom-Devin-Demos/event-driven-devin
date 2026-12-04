@@ -1,0 +1,106 @@
+{
+  "programme": "iDempiere modernization: Oracle monolith to PostgreSQL services",
+  "repo": "COG-GTM/idempiere",
+  "asOf": "2026-12-04",
+  "week": 23,
+  "totalWeeks": 78,
+  "status": "amber",
+  "headline": "On budget, three weeks behind on one journey.",
+  "summary": [
+    "The first service carved out of the monolith, Order-to-Cash allocation posting, is running on PostgreSQL in shadow mode with 100% ledger parity across 41,800 postings.",
+    "Procure-to-Pay is the risk: invoice matching (Doc_MatchInv, 2,878 lines) relies on Oracle SQL the converter cannot translate safely, which pushes its cutover from 22 Feb to 15 Mar 2027."
+  ],
+  "decisions": [
+    { "title": "Approve a 6-hour dual-write window for Invoicing cutover", "meta": "Sat 16 Jan, 02:00–08:00 UTC · Revenue Platform + CAB · blocks Phase 3" },
+    { "title": "Freeze Oracle-side schema changes for Record-to-Report from 15 Jan", "meta": "Stops the 1,099 × 2 dual-authored scripts drifting · Finance Systems" },
+    { "title": "Replace the 5 Jasper reports with Power BI, or keep Jasper on PostgreSQL", "meta": "Power BI parity already 99.98% on trial balance · CFO office" }
+  ],
+  "kpis": [
+    { "label": "Programme complete", "value": "34%", "detail": "plan 36%", "delta": "▼ 2 pts", "trend": "down" },
+    { "label": "Journeys cut over", "value": "0 / 5", "detail": "1 service live in shadow" },
+    { "label": "Oracle SQL retired", "value": "97 / 247", "delta": "▲ 18", "detail": "this week", "trend": "up" },
+    { "label": "Ledger parity", "value": "99.98%", "detail": "target ≥ 99.95%" },
+    { "label": "Downstream systems tested", "value": "2 / 6", "detail": "contract tests passing" },
+    { "label": "Budget spent", "value": "$4.1M", "detail": "of $11.8M · 35%" }
+  ],
+  "journeys": [
+    { "name": "Order-to-Cash", "flow": "Sales order → shipment → invoice → payment → GL", "approach": "Rewrite", "stage": 2, "pct": 41, "parity": "100%", "next": "Invoicing service build starts · 4 Jan", "rag": "green", "owner": "Revenue Platform", "epic": "L8N2-27",
+      "week": "Allocation posting service passed 41,800 shadow postings with balanced ledgers.", "risk": "Cutover downtime on C_Invoice / Fact_Acct volumes.", "code": "MOrder 3,287 · MInvoice 3,662 · MPayment 3,388 lines" },
+    { "name": "Procure-to-Pay", "flow": "Requisition → PO → receipt → match → vendor invoice", "approach": "Refactor", "stage": 1, "pct": 28, "parity": "—", "next": "Cutover · 15 Mar (was 22 Feb)", "rag": "amber", "owner": "Procurement Platform", "epic": "L8N2-46",
+      "week": "Sprint 1: 4 of 6 stories done. L8N2-71 (matching SQL) re-estimated from 3 to 8 days.", "risk": "Doc_MatchInv SQL the converter cannot translate safely.", "code": "Doc_MatchInv 2,878 · MMatchPO 1,480 lines" },
+    { "name": "Record-to-Report", "flow": "GL journal → Fact_Acct → financial reports", "approach": "Carry forward", "stage": 2, "pct": 62, "parity": "99.98%", "next": "Power BI sign-off by Finance · 18 Dec", "rag": "green", "owner": "Finance Systems", "epic": "L8N2-47",
+      "week": "Trial balance, P&L and aging moved to Power BI; one period differs by $12.40.", "risk": "Jasper vs Power BI decision outstanding.", "code": "TrialBalance, FinReport, Aging" },
+    { "name": "Inventory & movement", "flow": "Movements, counts, internal use", "approach": "Carry forward", "stage": 1, "pct": 22, "parity": "—", "next": "Schema conversion complete · 29 Jan", "rag": "green", "owner": "Supply Chain Systems", "epic": "L8N2-52",
+      "week": "Schema converted for M_Movement and M_Inventory; M_Transaction backfill sizing done.", "risk": "Large M_Transaction table drives downtime window.", "code": "MMovement 1,230 · MInventory 1,354 lines" },
+    { "name": "Manufacturing", "flow": "Production → BOM issue / receipt", "approach": "Refactor", "stage": 0, "pct": 6, "parity": "—", "next": "Assessment complete · 15 Jan", "rag": "green", "owner": "Plant Systems", "epic": "L8N2-58",
+      "week": "Journey assessment drafted; low priority until P2P lands.", "risk": "Shares matching logic with P2P.", "code": "MProduction 1,100 lines" }
+  ],
+  "timeline": [
+    { "name": "Phase 0 · Foundation", "planStart": "2026-07-01", "planEnd": "2026-09-30", "start": "2026-07-01", "end": "2026-09-30" },
+    { "name": "Record-to-Report", "planStart": "2026-10-01", "planEnd": "2027-01-31", "start": "2026-10-01", "end": "2027-02-10", "cutover": true },
+    { "name": "Inventory & movement", "planStart": "2026-11-01", "planEnd": "2027-04-15", "start": "2026-11-15", "end": "2027-04-30", "cutover": true },
+    { "name": "Procure-to-Pay", "planStart": "2026-11-15", "planEnd": "2027-02-22", "start": "2026-11-15", "end": "2027-03-15", "cutover": true },
+    { "name": "Manufacturing", "planStart": "2027-01-01", "planEnd": "2027-05-31", "start": "2027-01-10", "end": "2027-06-10", "cutover": true },
+    { "name": "Order-to-Cash", "planStart": "2026-09-01", "planEnd": "2027-09-30", "start": "2026-09-01", "end": "2027-10-15", "cutover": true },
+    { "name": "Phase 4 · Switch off Oracle", "planStart": "2027-10-01", "planEnd": "2027-11-24", "start": "2027-10-15", "end": "2027-12-15", "cutover": true }
+  ],
+  "oracleSql": {
+    "baseline": 247,
+    "breakdown": { "NVL": 217, "outerJoinPlus": 19, "SYSDATE": 11 },
+    "planZeroWeek": 66,
+    "forecastZeroWeek": 69,
+    "actual": [[0,247],[4,247],[8,244],[12,236],[14,228],[16,210],[18,192],[20,178],[21,174],[22,168],[23,150]]
+  },
+  "volumeShare": [
+    { "month": "Jul", "live": 0, "shadow": 0 }, { "month": "Aug", "live": 0, "shadow": 0 }, { "month": "Sep", "live": 0, "shadow": 0 },
+    { "month": "Oct", "live": 0, "shadow": 3 }, { "month": "Nov", "live": 2, "shadow": 9 }, { "month": "Dec", "live": 4, "shadow": 14 },
+    { "month": "Jan", "live": 6, "shadow": 18, "forecast": true }, { "month": "Feb", "live": 14, "shadow": 16, "forecast": true },
+    { "month": "Mar", "live": 22, "shadow": 20, "forecast": true }, { "month": "Apr", "live": 30, "shadow": 22, "forecast": true },
+    { "month": "May", "live": 38, "shadow": 22, "forecast": true }, { "month": "Jun", "live": 46, "shadow": 20, "forecast": true }
+  ],
+  "monolith": [
+    { "name": "Allocation & GL posting", "when": "moving", "moving": true },
+    { "name": "Record-to-Report reports", "when": "moving", "moving": true },
+    { "name": "Invoicing", "when": "Q1 27" },
+    { "name": "Procurement & matching", "when": "Q1 27" },
+    { "name": "Inventory & movement", "when": "Q2 27" },
+    { "name": "Manufacturing", "when": "Q2 27" },
+    { "name": "Web services, replication, 2Pack", "when": "Q3 27" },
+    { "name": "ZK web UI", "when": "Q3 27" }
+  ],
+  "services": [
+    { "name": "O2C allocation & GL posting", "note": "shadow · 41,800 postings matched", "state": "shadow" },
+    { "name": "R2R reporting (Power BI)", "note": "trial balance at 99.98% parity", "state": "build" },
+    { "name": "Invoicing service", "note": "starts 4 Jan", "state": "planned" },
+    { "name": "Procurement & matching", "note": "sprint 1 of 4 in flight", "state": "planned" },
+    { "name": "Inventory / movement", "note": "carry-forward behind adapter", "state": "planned" },
+    { "name": "Integration edge", "note": "wrapped, last to move", "state": "planned" }
+  ],
+  "risks": [
+    { "text": "Invoice-matching SQL can't be auto-translated; needs hand rewrite", "journey": "P2P", "rag": "red", "trend": "▲ worse" },
+    { "text": "Downtime on high-volume cutover (C_Invoice, Fact_Acct)", "journey": "O2C", "rag": "amber", "trend": "▬ flat" },
+    { "text": "4 downstream consumers (tax, CRM, treasury, rev-rec) untested", "journey": "O2C", "rag": "amber", "trend": "▼ better" },
+    { "text": "Oracle and PostgreSQL scripts drift during dual running", "journey": "All", "rag": "amber", "trend": "▬ flat" },
+    { "text": "FX rounding differences in realised gain / loss", "journey": "O2C", "rag": "green", "trend": "▼ closed" }
+  ],
+  "digest": {
+    "channel": "migration-steerco",
+    "postedAt": "Mon 30 Nov, 09:00",
+    "title": "iDempiere modernization · week 23 · AMBER (was GREEN)",
+    "line": "34% complete (plan 36%) · $4.1M of $11.8M spent",
+    "changed": [
+      "O2C allocation service passed 41,800 shadow postings at 100% ledger parity",
+      "18 Oracle-only SQL statements retired (97 of 247)",
+      "R2R trial balance in Power BI at 99.98% parity, one period off by $12.40"
+    ],
+    "slipped": ["P2P cutover moves 22 Feb → 15 Mar: invoice matching needs hand-rewritten SQL (L8N2-71)"],
+    "decisions": ["Dual-write window for Invoicing, Sat 16 Jan 02:00–08:00", "Oracle schema freeze for R2R from 15 Jan"]
+  },
+  "qa": [
+    { "q": "Are we going to hit the Nov 2027 Oracle switch-off?", "a": "Not on the current forecast. Oracle switch-off is forecast for 15 Dec 2027, 3 weeks after the 24 Nov plan. The slip comes from Procure-to-Pay invoice matching (L8N2-71) and carries through Order-to-Cash. Recovering it needs one extra engineer on P2P for 4 weeks, or Manufacturing moved after O2C.", "sources": "Jira L8N2 epics, timeline baseline v3" },
+    { "q": "Why did we go amber this week?", "a": "One trigger: Procure-to-Pay cutover moved from 22 Feb to 15 Mar. Doc_MatchInv (2,878 lines) uses Oracle outer-join SQL the PostgreSQL converter cannot translate safely, so 3 queries need rewriting by hand. Budget and parity remain green.", "sources": "Jira L8N2-71, GitHub COG-GTM/idempiere" },
+    { "q": "Is the new allocation service safe to make live?", "a": "On ledger accuracy, yes: 41,800 shadow postings matched Oracle exactly, including multi-currency gains and losses. Two gates remain before it becomes the system of record: contract tests for the tax engine and the treasury cash feed (2 of 4 consumers done).", "sources": "parity run #212, downstream registry" },
+    { "q": "How much of the work is Devin doing?", "a": "This week Devin opened 23 of the 31 merged migration PRs (74%), mostly SQL rewrites and parity tests. Engineers reviewed every one; the SonarCloud quality gate passed on all 31.", "sources": "Devin API (tag oracle-migration), GitHub, SonarCloud" },
+    { "q": "What do you need from me?", "a": "Two decisions this month: (1) approve the Sat 16 Jan dual-write window for Invoicing; (2) agree to freeze Oracle schema changes for Record-to-Report from 15 Jan. A third, Jasper vs Power BI, can wait until the 18 Dec Finance sign-off.", "sources": "steering-committee decision log" }
+  ]
+}
