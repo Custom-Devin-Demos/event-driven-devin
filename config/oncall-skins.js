@@ -1314,6 +1314,7 @@ const ONCALL_SKINS = {
     company: 'Singapore Airlines',
     brandMark: 'S',
     vertical: 'banking',
+    triggerWhen: { accountTier: 'standard' },
     page: {
       file: 'bc6c3462.html',
       title: 'Book Flights | Singapore Airlines',
