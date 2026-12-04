@@ -30,6 +30,7 @@ const { enterOrder: enterBookbuildOrder } = require('../services/oncall-vertical
 const { quoteRates } = require('../services/oncall-verticals/shippingrates');
 const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
 const { evaluateLog } = require('../services/oncall-verticals/loginterp');
+const { createDraft } = require('../services/oncall-verticals/reportdraft');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
 const { lookupEsn } = require('../services/oncall-verticals/esnlookup');
@@ -1238,6 +1239,26 @@ router.post('/api/oncall/loginterp/evaluate', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'ZONE_EVALUATION_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/reportdraft/drafts — Harrison.Rad 2 draft report with
+ * findings linked to images
+ */
+router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
+  try {
+    res.json(await createDraft(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't draft a report for this study. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'REPORT_DRAFT_FAILED',
       requestId: req.requestId,
     });
   }
