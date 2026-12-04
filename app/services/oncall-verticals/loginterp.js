@@ -73,7 +73,7 @@ function normalizeRequest(body) {
   const unitSystem = text(body.unitSystem, 10).toLowerCase();
   if (!UNIT_SYSTEMS[unitSystem]) throw requestError('Select a unit system.', 'unitSystem');
   const saturationModel = body.saturationModel == null || body.saturationModel === '' ? 'archie' : text(body.saturationModel, 20).toLowerCase();
-  if (!SATURATION_MODELS[saturationModel]) throw requestError('Select a saturation model (Archie or Simandoux).', 'saturationModel');
+  if (!Object.hasOwn(SATURATION_MODELS, saturationModel)) throw requestError('Select a saturation model (Archie or Simandoux).', 'saturationModel');
   const request = { well: text(body.well), zone: text(body.zone, 60), unitSystem, saturationModel };
   if (!request.well) throw requestError('Well name is required.', 'well');
   readNumbers(body, LIMITS, request);
