@@ -23,6 +23,11 @@ describe('4f230559 iDempiere migration tracker', () => {
       expect(['green', 'amber', 'red']).toContain(j.rag);
     });
     s.timeline.forEach((r) => expect(new Date(r.end) >= new Date(r.start)).toBe(true));
+    expect(s.oracleSql.actual.length).toBeGreaterThan(0);
+    expect(s.timeline.length).toBeGreaterThan(0);
+    expect(s.volumeShare.length).toBeGreaterThan(1);
+    ['decisions', 'risks', 'monolith', 'services', 'qa'].forEach((key) => expect(s[key].length).toBeGreaterThan(0));
+    ['changed', 'slipped', 'decisions'].forEach((key) => expect(Array.isArray(s.digest[key])).toBe(true));
   });
 
   test('tenant lookup is case-insensitive and rejects unknown tenants', () => {
