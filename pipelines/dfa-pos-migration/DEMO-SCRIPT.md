@@ -33,6 +33,9 @@ Prompt Devin:
 Expected: Devin adds `"99": ACCS` to the department lookup; item count and price-rows-per-store now pass (482/482 items,
 1,916 prices). The 5 checks still failing (27 exceptions) are source data fixes for merchandising, not mapping work.
 
+After the demo, restore the seeded map so tests and the next run start from the baseline:
+`git checkout mappings/icg_to_target_pos.yaml`.
+
 ## 4 · Reuse on the next rollout (2 min)
 Prompt Devin:
 > Run the Texas border store group.
