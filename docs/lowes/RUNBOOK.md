@@ -21,8 +21,11 @@ option does not enable, disable or otherwise change server-side alert delivery.
 
 1. Open baseline /lowes?ops=1 for rehearsal controls (use /lowes for the shopper view). Show Central Charlotte and the refrigerator + DEWALT kit.
 2. Delivery → Continue to checkout: success, demo confirmation only.
-3. Switch to Pickup → Continue: real HTTP 500, cart retained.
-4. Open Teams alert preview: actual standard checkout Adaptive Card JSON.
+3. The toolbar's "Checkout failure drives" switch defaults to Devin Oncall (Grafana
+   alert through the mock Vanguard, see below); choose Automated responder now for
+   the standard checkout Adaptive Card. Switch to Pickup → Continue: real HTTP 500,
+   cart retained.
+4. Open the alert preview: the card and JSON for the selected mode.
    In rehearsal nothing is sent and no alert-created session exists.
 5. Explain root cause: `FULFILLMENT.pickup` lacks `bulky`; `quoteCart` dereferences
    its missing fee. Tools-only pickup still works.
@@ -112,10 +115,11 @@ creator/run-as metadata, then verify the actual resulting session separately.
 
 The standard Watch Devin button links to an automation page, not the actual
 investigation session. Use the new session link posted in the Teams thread.
-The superseded oncall-demo responder proposal must remain unapproved.
 
 ### Live verification
 
+This verifies the Automated responder mode: select it on `/lowes?ops=1` first,
+because the default Devin Oncall mode does not post to eashan-demo.
 Only after the target, enabled automation and runtime revision are verified,
 exercise one explicitly authorized synthetic checkout through the actual cart.
 Do not manually post a Teams message as a substitute. Confirm the alert in
@@ -129,6 +133,66 @@ Real Sentry capture should be exercised only after the duplicate-webhook fix
 is deployed: an older hosted issue-webhook handler can lack the Lowe’s culprit
 suppression. Unit tests mock Sentry and all transports; ordinary UI rehearsal
 must remain local/test/dry-run and must never send externally.
+
+## Grafana → Vanguard → Teams / Devin Oncall webhook
+
+A second alert path models Lowe’s flow (Grafana → Vanguard → GoAlert / Teams /
+Email / Remedy). The path above is unchanged, but only one of the two fires per
+checkout failure.
+
+### Demo mode: Devin Oncall or Automated responder
+
+The presenter toolbar (`/lowes?ops=1`) has a "Checkout failure drives" switch. It is
+stored per browser like the hub's alert destination: `localStorage.lowesDemoMode`,
+mirrored into the `lowes_demo_mode` cookie that the checkout request carries. The
+cart page shows no demo controls without `?ops=1`.
+
+| Mode | What one failing checkout sends |
+| --- | --- |
+| **Devin Oncall** (default, also with no cookie) | The Grafana alert through the mock Vanguard below. Its Teams card goes to `VANGUARD_TEAMS_WEBHOOK_URL`, or on the hosted app to `ONCALL_TEAMS_WEBHOOK_URL` (the `/oncall` demo's Teams delivery) when that is unset; the JSON event goes to the Devin Oncall webhook when its URL and secret are set. `LOWES_TEAMS_WEBHOOK_URL` is not used. |
+| **Automated responder** | Only the original Lowe’s card to `LOWES_TEAMS_WEBHOOK_URL` (Teams must be selected on the hub), picked up by the Lowe’s Checkout Automation. Nothing goes through Vanguard. |
+
+The checkout response names the path in `mode` and carries either `vanguard` or
+`alert`, never both. Local, test and CI runs never borrow `ONCALL_TEAMS_WEBHOOK_URL`.
+
+`app/services/verticals/a4c19e72-vanguard.js` builds a Grafana Alerting webhook
+payload (labels, annotations, PromQL `expr`, `values`, `generatorURL`, `dashboardURL`,
+Elasticsearch index/query/log sample) and a mock Vanguard step wraps it in a routing
+envelope and delivers it to each configured target:
+
+| Target | Enabled when | What is sent |
+| --- | --- | --- |
+| `teams` | `VANGUARD_TEAMS_WEBHOOK_URL` is a Teams Workflows URL | Adaptive Card that reads like a Grafana alert |
+| `webhook` | `VANGUARD_DEVIN_WEBHOOK_URL` (https; plain http only for a loopback mock) and `VANGUARD_DEVIN_WEBHOOK_SECRET` | The Vanguard event as JSON with `Authorization: Bearer <secret>` and a unique `Idempotency-Key: vanguard-<event_id>` |
+
+A failing bulky pickup checkout fires the `cart-500s-after-deploy` scenario with the
+observed error, at most once per minute per process. With no target configured (on the
+hosted app that includes `ONCALL_TEAMS_WEBHOOK_URL`, see the mode table), or with
+`LOWES_DEMO_DRY_RUN=true`, nothing is sent. The checkout response reports the
+outcome under `vanguard` and never contains the URLs or the secret. Grafana, Kibana
+and runbook links use the synthetic `lowes-demo.example` hosts
+(`VANGUARD_GRAFANA_BASE_URL` / `VANGUARD_KIBANA_BASE_URL` override them).
+The deploy workflow syncs `VANGUARD_TEAMS_WEBHOOK_URL`, `VANGUARD_DEVIN_WEBHOOK_URL`
+and `VANGUARD_DEVIN_WEBHOOK_SECRET` from the Actions secrets of the same names into
+the host `.env`; unset secrets are skipped. Until the two Devin webhook secrets are
+set, the hosted app delivers Devin Oncall mode only as a Teams card through
+`ONCALL_TEAMS_WEBHOOK_URL`. The fire
+script never falls back to `ONCALL_TEAMS_WEBHOOK_URL`.
+
+Fire from the command line (also for seeding incident history):
+
+```sh
+node scripts/fire-lowes-vanguard-alert.js --list
+node scripts/fire-lowes-vanguard-alert.js --scenario cart-500s-after-deploy --target both
+node scripts/fire-lowes-vanguard-alert.js --all --target webhook
+node scripts/fire-lowes-vanguard-alert.js --scenario search-degraded --dry-run   # print the JSON, send nothing
+node scripts/fire-lowes-vanguard-alert.js --scenario search-degraded --dry-run --print teams
+```
+
+Scenarios: `cart-500s-after-deploy`, `checkout-latency-p99`, `inventory-timeouts`,
+`payment-gateway-errors`, `search-degraded`. `--target` is `teams`, `webhook` or
+`both` (default). The script exits 1 when a requested target is not configured or
+rejects the request. `LOWES_DEMO_DRY_RUN=true` acts as `--dry-run`. Only the cart scenario maps to a real defect in this repo.
 
 ## Exact live investigation prompt
 

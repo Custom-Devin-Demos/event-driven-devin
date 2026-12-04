@@ -20,7 +20,8 @@ const report = (input = {}) => runWithAlertDestination('teams', () => reportChec
 const router = require('../app/routes/verticals/a4c19e72');
 const fridge = { sku: 'DEMO-FRIDGE', qty: 1 };
 const battery = { sku: 'DEMO-BATTERY', qty: 1 };
-const keys = ['NODE_ENV', 'CI', 'LOWES_DEMO_DRY_RUN', 'LOWES_TEAMS_WEBHOOK_URL', 'AUTOMATIONS_TEAMS_WEBHOOK_URL', 'SENTRY_ORG_SLUG', 'SENTRY_PROJECT_ID', 'SENTRY_RELEASE', 'SENTRY_ENVIRONMENT', 'SENTRY_CLIENT_SECRET', 'APP_VERSION', 'DD_ENV'];
+const keys = ['NODE_ENV', 'CI', 'LOWES_DEMO_DRY_RUN', 'LOWES_TEAMS_WEBHOOK_URL', 'VANGUARD_TEAMS_WEBHOOK_URL', 'VANGUARD_DEVIN_WEBHOOK_URL', 'VANGUARD_DEVIN_WEBHOOK_SECRET',
+  'ONCALL_TEAMS_WEBHOOK_URL', 'AUTOMATIONS_TEAMS_WEBHOOK_URL', 'SENTRY_ORG_SLUG', 'SENTRY_PROJECT_ID', 'SENTRY_RELEASE', 'SENTRY_ENVIRONMENT', 'SENTRY_CLIENT_SECRET', 'APP_VERSION', 'DD_ENV'];
 const original = Object.fromEntries(keys.map(k => [k, process.env[k]]));
 let testTime = Date.now();
 beforeEach(() => { jest.clearAllMocks(); Sentry.isEnabled.mockReturnValue(true); Sentry.captureException.mockReturnValue(sentryEventId); keys.forEach(k => delete process.env[k]); testTime += 60_001; jest.spyOn(Date, 'now').mockReturnValue(testTime); });
@@ -246,7 +247,7 @@ describe('HTTP surface', () => {
     expect(Sentry.captureException).not.toHaveBeenCalled();
   });
   test('failing checkout itself creates preview; no second client trigger is needed', async () => {
-    const response = await fetch(`${base}/api/a4c19e72/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: [fridge, battery], fulfillment: 'pickup', store: 'South Charlotte' }) });
+    const response = await fetch(`${base}/api/a4c19e72/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'lowes_demo_mode=responder' }, body: JSON.stringify({ items: [fridge, battery], fulfillment: 'pickup', store: 'South Charlotte' }) });
     expect(response.status).toBe(500);
     const data = await response.json();
     expect(data.alert).toMatchObject({ ok: true, dryRun: true, sent: false });
@@ -259,7 +260,7 @@ describe('HTTP surface', () => {
     process.env.NODE_ENV = 'production';
     process.env.LOWES_TEAMS_WEBHOOK_URL = 'https://demo.webhook.office.com/workflows/test';
     axios.post.mockResolvedValue({ status: 202 });
-    const response = await fetch(`${base}/api/a4c19e72/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'alert_destination=teams' }, body: JSON.stringify({ items: [fridge], fulfillment: 'pickup' }) });
+    const response = await fetch(`${base}/api/a4c19e72/checkout`, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: 'alert_destination=teams; lowes_demo_mode=responder' }, body: JSON.stringify({ items: [fridge], fulfillment: 'pickup' }) });
     expect(response.status).toBe(500);
     expect((await response.json()).alert).toMatchObject({ ok: true, sent: true, responderManaged: true });
     expect(axios.post).toHaveBeenCalledTimes(1);

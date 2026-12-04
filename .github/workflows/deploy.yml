@@ -92,6 +92,8 @@ jobs:
       #   MAIN_BNY_IOS_BOT_WEBHOOK_SECRET -> BNY_IOS_BOT_WEBHOOK_SECRET (BNY Android Engineer Bot webhook)
       #   JUMP_T2T_GITHUB_PAT -> JUMP_T2T_GITHUB_PAT (Jump trading ops Deploy buttons: Actions write on COG-GTM/tick-to-trade)
       #   JUMP_ONCALL_WEBHOOK_URL / JUMP_ONCALL_WEBHOOK_SECRET -> same names (Feed On-call Bot incoming webhook)
+      #   VANGUARD_TEAMS_WEBHOOK_URL / VANGUARD_DEVIN_WEBHOOK_URL / VANGUARD_DEVIN_WEBHOOK_SECRET -> same names
+      #     (Lowe’s Devin Oncall mode: mock Vanguard Teams card and Devin Oncall webhook)
       # deploy-ec2.sh applies them under the deploy lock, after its .env backup.
       # Skipped when neither secret is set.
       - name: Stage Teams webhooks for host .env
@@ -105,8 +107,14 @@ jobs:
           JUMP_T2T_GITHUB_PAT: ${{ secrets.JUMP_T2T_GITHUB_PAT }}
           JUMP_ONCALL_WEBHOOK_URL: ${{ secrets.JUMP_ONCALL_WEBHOOK_URL }}
           JUMP_ONCALL_WEBHOOK_SECRET: ${{ secrets.JUMP_ONCALL_WEBHOOK_SECRET }}
+          VANGUARD_TEAMS_WEBHOOK_URL: ${{ secrets.VANGUARD_TEAMS_WEBHOOK_URL }}
+          VANGUARD_DEVIN_WEBHOOK_URL: ${{ secrets.VANGUARD_DEVIN_WEBHOOK_URL }}
+          VANGUARD_DEVIN_WEBHOOK_SECRET: ${{ secrets.VANGUARD_DEVIN_WEBHOOK_SECRET }}
         run: |
           sync=""
+          for key in VANGUARD_TEAMS_WEBHOOK_URL VANGUARD_DEVIN_WEBHOOK_URL VANGUARD_DEVIN_WEBHOOK_SECRET; do
+            if [ -n "${!key}" ]; then sync+="$key=${!key}"$'\n'; fi
+          done
           if [ -n "$JUMP_ONCALL_WEBHOOK_URL" ]; then
             sync+="JUMP_ONCALL_WEBHOOK_URL=$JUMP_ONCALL_WEBHOOK_URL"$'\n'
           fi
