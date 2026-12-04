@@ -6245,8 +6245,7 @@ const ONCALL_SKINS = {
     brandMark: 'H',
     vertical: 'reportdraft',
     oncallOnly: true,
-    teamsAlerts: true,
-    alertDestination: 'teams',
+    alertDestination: 'slack',
     paths: ['/harrison-rad', '/harrison-rad2'],
     devinSession: {
       auto: true,
