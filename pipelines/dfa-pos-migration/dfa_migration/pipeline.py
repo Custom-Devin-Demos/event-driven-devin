@@ -59,8 +59,7 @@ def run(rollout_path, out_root=None):
                ["check", "status", "key", "store", "detail", "source", "target"])
     _write_csv(out / "conversion_log.csv", conversion.log, ["entity", "source_key", "severity", "reason"])
     _write_csv(out / "load_rejects.csv", rejects, ["entity", "key", "reason"])
-    for entity, rows in conversion.rows.items():
-        if rows:
-            _write_csv(out / f"load_{entity}.csv", rows, list(rows[0]))
-    (out / "report.html").write_text(render_report(summary, rollout.field_map), encoding="utf-8")
+    for entity, spec in rollout.field_map["entities"].items():
+        _write_csv(out / f"load_{entity}.csv", conversion.rows.get(entity, []), list(spec["fields"]))
+    (out / "report.html").write_text(render_report(summary, rollout.field_map, conversion.rows, rejects), encoding="utf-8")
     return summary, out
