@@ -174,6 +174,7 @@ describe('Red Rover Book a Demo requests', () => {
     expect(alert.devinUserId).toBe('presenter-user');
     expect(alert.devinOrgId).toBe('presenter-org');
     expect(alert.slackMemberId).toBe('');
+    expect(alert.skipVulnerablePr).toBe(true);
     expect(alert.promptAppendix).toBe(REMEDIATION_DIRECTIVE);
     expect(alert.promptAppendix).toContain('assessIntegrationCoverage');
     expect(alert.promptAppendix).toContain('Promise.all');
@@ -231,12 +232,44 @@ describe('Red Rover Book a Demo requests', () => {
     expect(createSessionAndAlert).toHaveBeenCalledTimes(2);
   });
 
+  test('shares the cooldown between omitted and matching configured organization IDs', async () => {
+    INTEGRATION_CHECK_POLICY.latencyMs = [2, 4];
+    LATENCY_SLO.budgetMs = 1;
+    process.env.DEVIN_ORG_ID_4A59074C = 'org-a';
+
+    try {
+      await request('POST', '/api/4a59074c/demo-requests', { ...PREFILL });
+      await tick();
+      await postLatencyBreach('org-a');
+
+      expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
+    } finally {
+      delete process.env.DEVIN_ORG_ID_4A59074C;
+    }
+  });
+
+  test('ignores malformed presenter identity objects in background alerts', async () => {
+    INTEGRATION_CHECK_POLICY.latencyMs = [2, 4];
+    LATENCY_SLO.budgetMs = 1;
+
+    const { status } = await request('POST', '/api/4a59074c/demo-requests', {
+      ...PREFILL,
+      devinOrgId: { toString: null },
+    });
+    await tick();
+
+    expect(status).toBe(200);
+    expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
+    expect(createSessionAndAlert.mock.calls[0][0].devinOrgId).toBe('');
+  });
+
   test.each([
     [{ ...PREFILL, firstName: '' }, 'CONTACT_DETAILS_REQUIRED'],
     [{ ...PREFILL, lastName: '' }, 'CONTACT_DETAILS_REQUIRED'],
     [{ ...PREFILL, district: '' }, 'CONTACT_DETAILS_REQUIRED'],
     [{ ...PREFILL, email: '' }, 'INVALID_EMAIL'],
     [{ ...PREFILL, email: 'not-an-email' }, 'INVALID_EMAIL'],
+    [{ ...PREFILL, email: `${'a'.repeat(5000)}@${'.'.repeat(5000)}` }, 'INVALID_EMAIL'],
     [{ ...PREFILL, phone: '555-1234' }, 'INVALID_PHONE'],
     [{ ...PREFILL, districtSize: 'unsupported' }, 'INVALID_DISTRICT_SIZE'],
     [{ ...PREFILL, productInterest: 'unsupported' }, 'INVALID_PRODUCT_INTEREST'],

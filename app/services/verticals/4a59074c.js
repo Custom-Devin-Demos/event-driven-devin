@@ -139,7 +139,17 @@ function validateDemoRequest(data, requestId) {
     );
   }
 
-  if (typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+  const emailParts = typeof data.email === 'string' && data.email.length <= 254
+    ? data.email.split('@')
+    : [];
+  const domainParts = emailParts.length === 2 ? emailParts[1].split('.') : [];
+  if (
+    emailParts.length !== 2
+    || !emailParts[0]
+    || domainParts.length < 2
+    || domainParts.some((part) => !part)
+    || /\s/.test(data.email)
+  ) {
     throw createValidationError('Enter a valid email address.', 'INVALID_EMAIL', requestId);
   }
 
@@ -217,7 +227,8 @@ function reportLatencyBreach(context) {
     },
   });
 
-  const alertKey = latencyAlertKey('4a59074c', data.devinOrgId);
+  const configuredOrgId = process.env.DEVIN_ORG_ID_4A59074C || process.env.DEVIN_ORG_ID || '';
+  const alertKey = latencyAlertKey('4a59074c', data.devinOrgId || configuredOrgId);
   const claim = claimLatencyAlert(alertKey);
   if (!claim) {
     logger.info('Red Rover Book a Demo latency breach alert suppressed by cooldown', { requestId, durationMs });
@@ -237,6 +248,7 @@ function reportLatencyBreach(context) {
     verticalLabel: 'Red Rover Book a Demo',
     promptAppendix: REMEDIATION_DIRECTIVE,
     customer: '4a59074c',
+    skipVulnerablePr: true,
     slackMemberId: data.devinEmail ? '' : SLACK_MEMBER_ID,
     slackMemberIdFallback: SLACK_MEMBER_ID,
     tags: [
@@ -285,6 +297,9 @@ async function submitDemoRequest(data = {}) {
     phone: String(requestData.phone || '').trim(),
     districtSize: requestData.districtSize === undefined ? '10000-25000' : requestData.districtSize,
     productInterest: requestData.productInterest === undefined ? 'full-hcm' : requestData.productInterest,
+    devinUserId: typeof requestData.devinUserId === 'string' ? requestData.devinUserId.trim() : '',
+    devinOrgId: typeof requestData.devinOrgId === 'string' ? requestData.devinOrgId.trim() : '',
+    devinEmail: typeof requestData.devinEmail === 'string' ? requestData.devinEmail.trim() : '',
   };
 
   validateDemoRequest(normalized, requestId);
@@ -319,13 +334,22 @@ async function submitDemoRequest(data = {}) {
       productInterest: normalized.productInterest,
       service: SERVICE,
     });
-    setImmediate(() => reportLatencyBreach({
-      requestId,
-      durationMs,
-      budgetMs: LATENCY_SLO.budgetMs,
-      systemsChecked: routing.systemsChecked,
-      data: normalized,
-    }));
+    setImmediate(() => {
+      try {
+        reportLatencyBreach({
+          requestId,
+          durationMs,
+          budgetMs: LATENCY_SLO.budgetMs,
+          systemsChecked: routing.systemsChecked,
+          data: normalized,
+        });
+      } catch (alertError) {
+        logger.error('Failed to report Red Rover demo request latency breach', {
+          error: alertError.message,
+          requestId,
+        });
+      }
+    });
   }
 
   const districtSize = DISTRICT_SIZES.find(({ id }) => id === normalized.districtSize);
