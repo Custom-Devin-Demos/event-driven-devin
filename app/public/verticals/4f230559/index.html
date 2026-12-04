@@ -102,8 +102,8 @@ code{font:12px Menlo,monospace;background:var(--rule2);padding:1px 4px}
 </header>
 
 <nav class="tabs">
-  <a class="on" data-tab="exec">Executive summary</a>
-  <a data-tab="bot">Migration Bot</a>
+  <a class="on" href="#exec" data-tab="exec">Executive summary</a>
+  <a href="#bot" data-tab="bot">Migration Bot</a>
 </nav>
 
 <div id="tab-exec">
@@ -224,15 +224,16 @@ function render(S){
   $('kpis').innerHTML=S.kpis.map(k=>`<div class="kpi"><div class="kicker">${esc(k.label)}</div><div class="n">${esc(k.value)}</div><div class="d">${k.delta?`<span class="${k.trend==='up'?'up':'dn'}">${esc(k.delta)}</span> `:''}${esc(k.detail)}</div></div>`).join('');
 
   const J=S.journeys;
-  $('jrows').innerHTML=J.map((j,i)=>`<tr class="j" data-i="${i}">
+  $('jrows').innerHTML=J.map((j,i)=>`<tr class="j" data-i="${i}" tabindex="0" aria-expanded="false">
 <td><b>${esc(j.name)}</b><div class="note">${esc(j.flow)}</div></td>
 <td><span class="disp ${APPROACH[j.approach]||''}">${esc(j.approach)}</span></td>
 <td><div class="track">${STAGES.map((s,k)=>`<span class="${k<j.stage?'done':k==j.stage?'now':''}"></span>`).join('')}</div><div class="tracklbl">${STAGES.map((s,k)=>`<span style="${k==j.stage?'color:#1d1d1b;font-weight:600':''}">${s}</span>`).join('')}</div></td>
 <td><div style="display:flex;align-items:center;gap:8px"><div style="width:70px;height:6px;background:${C.rule2}"><div style="width:${+j.pct}%;height:6px;background:${C.ink}"></div></div>${esc(j.pct)}%</div></td>
 <td>${esc(j.parity)}</td><td>${esc(j.next)}</td><td><span class="dot" title="${esc(j.rag)}" style="background:${RAG[j.rag]||C.grey}"></span></td></tr>`).join('');
   const dr=$('drawer');let openI=-1;
-  document.querySelectorAll('tr.j').forEach(tr=>tr.onclick=()=>{const i=+tr.dataset.i;if(openI===i){dr.classList.remove('open');openI=-1;return}openI=i;const j=J[i];
-    dr.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b class="serif" style="font-size:18px">${esc(j.name)}</b><span class="note">Jira epic ${esc(j.epic)} · owner ${esc(j.owner)}</span></div><div class="cols"><div><h5>This week</h5>${esc(j.week)}</div><div><h5>Main risk</h5>${esc(j.risk)}</div><div><h5>Legacy code in scope</h5>${esc(j.code)}</div><div><h5>Next milestone</h5>${esc(j.next)}</div></div>`;dr.classList.add('open');});
+  const toggle=tr=>{const i=+tr.dataset.i;document.querySelectorAll('tr.j').forEach(r=>r.setAttribute('aria-expanded','false'));if(openI===i){dr.classList.remove('open');openI=-1;return}openI=i;tr.setAttribute('aria-expanded','true');const j=J[i];
+    dr.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:10px"><b class="serif" style="font-size:18px">${esc(j.name)}</b><span class="note">Jira epic ${esc(j.epic)} · owner ${esc(j.owner)}</span></div><div class="cols"><div><h5>This week</h5>${esc(j.week)}</div><div><h5>Main risk</h5>${esc(j.risk)}</div><div><h5>Legacy code in scope</h5>${esc(j.code)}</div><div><h5>Next milestone</h5>${esc(j.next)}</div></div>`;dr.classList.add('open');};
+  document.querySelectorAll('tr.j').forEach(tr=>{tr.onclick=()=>toggle(tr);tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(tr);}};});
 
   // Gantt
   (function(){const rows=S.timeline;const W=1176,L=200,R=10,top=28,rh=34;const dates=rows.flatMap(r=>[r.planStart,r.planEnd,r.start,r.end]).map(d=>new Date(d));
@@ -296,7 +297,7 @@ ${D.decisions.map((c,i)=>`${i+1}. ${esc(c)}`).join('\n')}
   document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{const q=S.qa[+b.dataset.i];add('You',esc(q.q));setTimeout(()=>add('bot',`${esc(q.a)}<div class="note">Sources: ${esc(q.sources)}</div>`),450);});
 }
 
-document.querySelectorAll('nav.tabs a').forEach(a=>a.onclick=()=>{document.querySelectorAll('nav.tabs a').forEach(b=>b.classList.toggle('on',b===a));$('tab-exec').classList.toggle('hidden',a.dataset.tab!=='exec');$('tab-bot').classList.toggle('hidden',a.dataset.tab!=='bot');});
+document.querySelectorAll('nav.tabs a').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelectorAll('nav.tabs a').forEach(b=>b.classList.toggle('on',b===a));$('tab-exec').classList.toggle('hidden',a.dataset.tab!=='exec');$('tab-bot').classList.toggle('hidden',a.dataset.tab!=='bot');});
 
 try{if(!SNAPSHOT)throw new Error('No programme snapshot was loaded for this page.');render(SNAPSHOT);}
 catch(e){$('err').textContent='Dashboard could not be rendered: '+e.message;$('err').classList.remove('hidden');console.error(e);}
