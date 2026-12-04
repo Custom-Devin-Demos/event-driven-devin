@@ -13,6 +13,7 @@ cd pipelines/dfa-pos-migration
 pip install -r requirements.txt
 python -m dfa_migration run rollouts/mia-airport.yaml   # one store group
 make demo                                               # every rollout in rollouts/
+make publish                                            # regenerate the reports served at https://devindemos.com/dfa
 open out/mia-airport/report.html                        # DFA-branded reconciliation report
 make test
 ```
