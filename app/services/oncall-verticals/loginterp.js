@@ -93,6 +93,7 @@ function round(value, digits) {
  * side increases with Sw, and the clean-sand (Archie) Sw bounds the root.
  */
 function simandouxSw({ phi, rw, rt, a, m, n, vsh, rsh }, archieSw) {
+  if (vsh === 0) return archieSw;
   const clean = phi ** m / (a * rw);
   const shale = vsh / rsh;
   const excess = (sw) => clean * sw ** n + shale * sw - 1 / rt;
