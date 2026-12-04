@@ -1,0 +1,28 @@
+name: DFA POS migration demo
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "pipelines/dfa-pos-migration/**"
+      - ".github/workflows/dfa-pos-migration.yml"
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipelines/dfa-pos-migration
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m dfa_migration run rollouts/*.yaml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dfa-reconciliation-reports
+          path: pipelines/dfa-pos-migration/out/

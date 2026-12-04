@@ -777,9 +777,12 @@ The control page drives `run`, which arms and schedules the declaration for the 
 │   ├── kroger/
 │   │   ├── offer-affinity-spec.json     # Source of truth for Kroger segment encoding
 │   │   └── build-offer-features.js      # Materializes the spec into the served feature view
-│   └── spgi/
-│       ├── feed-mapping-spec.json       # Source of truth for SPGI instrument-class field mapping
-│       └── build-feed-contract.js       # Materializes the spec into the served feed contract
+│   ├── spgi/
+│   │   ├── feed-mapping-spec.json       # Source of truth for SPGI instrument-class field mapping
+│   │   └── build-feed-contract.js       # Materializes the spec into the served feed contract
+│   └── dfa-pos-migration/               # Duty Free Americas POS item/price migration demo (Python CLI, no app route):
+│                                        #   YAML field maps, SQLite test load, reusable reconciliation checks, HTML report.
+│                                        #   Keep the seeded data issues in the MIA export; see its README and DEMO-SCRIPT.md
 ├── config/
 │   └── scenarios.json             # Scenario definitions
 ├── tests/
