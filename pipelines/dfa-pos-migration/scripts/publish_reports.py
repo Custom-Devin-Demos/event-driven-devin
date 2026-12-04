@@ -28,6 +28,8 @@ def _fixed_rollout(tmp):
     tmp.mkdir(exist_ok=True)
     rollout = yaml.safe_load((REPO_ROOT / "rollouts/mia-airport.yaml").read_text())
     field_map = yaml.safe_load((REPO_ROOT / rollout["field_map"]).read_text())
+    if "99" in field_map["lookups"]["department"]:
+        sys.exit(f"{rollout['field_map']} already maps department 99; restore the seeded map first (see DEMO-SCRIPT.md)")
     field_map["lookups"]["department"]["99"] = "ACCS"
     (tmp / "icg_to_target_pos.dept99.yaml").write_text(yaml.safe_dump(field_map, sort_keys=False))
     rollout.update(rollout="mia-airport-fixed", name=rollout["name"] + " (after department 99 mapping)",
