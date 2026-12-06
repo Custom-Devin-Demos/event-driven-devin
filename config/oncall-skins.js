@@ -11768,6 +11768,13 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A BITDEFENDER SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Bitdefender product.',
   },
+  'd1075db1': {
+    slug: 'd1075db1',
+    company: 'Urban Outfitters',
+    vertical: 'banking',
+    page: { file: 'd1075db1.html', title: 'Urban Outfitters: Men’s & Women’s Clothing, Homeware & Decor' },
+    disclaimer: 'NOT ACTUALLY AN URBAN OUTFITTERS SITE — internal demo only, not affiliated with, endorsed by, or a real Urban Outfitters product.',
+  },
 };
 
 function getOncallSkin(slug) {

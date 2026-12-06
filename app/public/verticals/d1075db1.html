@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Urban Outfitters: Men’s &amp; Women’s Clothing, Homeware &amp; Decor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #222222;
+      --muted: #707070;
+      --rule: #e5e5e5;
+      --utility-bg: #f5f5f5;
+      --banner-bg: #eb4034;
+      --sale: #d83604;
+      --tile-bg: #f5f5f5;
+      --font: Helvetica, Arial, sans-serif;
+      --gutter: 60px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); color: var(--ink); background: #fff; font-size: 12px; letter-spacing: .5px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    img { display: block; }
+    button, input, select { font-family: var(--font); }
+
+    /* Global banner */
+    .global-banner { height: 45px; background: var(--banner-bg); color: #fff; display: flex; align-items: center; justify-content: center; position: relative; font-size: 12px; letter-spacing: .2px; line-height: 14px; }
+    .global-banner p { margin: 0 15px; }
+    .global-banner a { color: #fff; letter-spacing: .5px; margin: 0 10px; }
+    .gb-arrow, .gb-pause { position: absolute; top: 0; width: 44px; height: 44px; background: none; border: 0; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .gb-arrow.prev { left: 95px; } .gb-arrow.next { right: 95px; }
+    .gb-pause { right: 45px; } .gb-pause span { width: 25px; height: 25px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+
+    /* Utility bar */
+    .utility { height: 40px; background: var(--utility-bg); display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); color: var(--muted); }
+    .utility a.details { color: var(--muted); }
+    .utility ul { display: flex; list-style: none; gap: 20px; align-items: center; }
+    .utility ul a { display: flex; align-items: center; gap: 5px; text-decoration: none; color: var(--ink); text-transform: capitalize; line-height: 17px; }
+    .utility svg { width: 20px; height: 20px; }
+
+    /* Main bar */
+    .main-bar { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter); }
+    .logo { display: block; width: 235px; height: 28px; text-decoration: none; }
+    .logo svg { width: 235px; height: 28px; display: block; }
+    .header-right { display: flex; align-items: center; }
+    .search { display: flex; width: 293px; height: 43px; border: 1px solid var(--ink); }
+    .search input { flex: 1; border: 0; padding: 0 15px; font-size: 12px; letter-spacing: .5px; color: var(--ink); outline: none; min-width: 0; }
+    .search input::placeholder { color: var(--ink); }
+    .search button { width: 46px; border: 0; background: none; display: flex; align-items: center; justify-content: center; }
+    .icon-btn { width: 20px; height: 22px; margin-left: 20px; display: flex; align-items: center; justify-content: center; background: none; border: 0; }
+    .menu-btn { display: none; }
+    .nav { height: 60px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); display: flex; align-items: center; padding: 0 55px; }
+    .nav a { text-decoration: none; display: flex; align-items: center; height: 100%; line-height: 17px; }
+    .nav a::after { content: ''; width: 14px; height: 11px; margin-right: 13px; background: no-repeat center/11px 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E"); opacity: 0; }
+    .nav a.sale { color: var(--sale); }
+    .header-spacer { height: 30px; }
+
+    /* Promo banner */
+    .promo { position: relative; height: 173px; background: #2668c1; overflow: hidden; }
+    .promo img { width: 100%; height: 100%; object-fit: cover; }
+    .promo .links { position: absolute; left: 20px; bottom: 25px; display: flex; gap: 20px; }
+    .promo .links a, .tile-link { color: #fff; font-size: 12px; letter-spacing: .2px; line-height: 16.8px; }
+    .ticker { height: 30px; background: #b09eb4; overflow: hidden; }
+    .ticker img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Hero column container */
+    .hero { display: grid; grid-template-columns: 50% 25% 25%; grid-template-rows: 396px 396px; margin-top: 19px; }
+    .hero-main { grid-row: 1 / span 2; position: relative; background: #e9541f center/cover no-repeat; overflow: hidden; }
+    .hero-main > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tile { position: relative; overflow: hidden; background: var(--tile-bg); }
+    .tile img { width: 100%; height: 100%; object-fit: cover; }
+    .tile .tile-link { position: absolute; left: 20px; bottom: 25px; }
+    .hero-pause { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 0; display: flex; align-items: center; justify-content: center; z-index: 2; }
+
+    /* Gift card form panel, in the hero's CTA position */
+    .gift-panel { position: absolute; left: 20px; bottom: 20px; width: 380px; background: #fff; padding: 20px; z-index: 2; }
+    .gift-panel h2 { font-size: 16px; font-weight: 400; line-height: 22.4px; letter-spacing: .5px; }
+    .gift-panel .sub { font-size: 12px; line-height: 16.8px; letter-spacing: .2px; color: var(--muted); margin: 4px 0 14px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; line-height: 16.8px; letter-spacing: .2px; margin-bottom: 4px; }
+    .field select, .field input { width: 100%; height: 44px; border: 1px solid var(--ink); border-radius: 0; background: #fff; padding: 0 15px; font-size: 12px; letter-spacing: .5px; color: var(--ink); appearance: none; -webkit-appearance: none; }
+    .field select { background: #fff no-repeat right 15px center/11px 7px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 7'%3E%3Cpath d='M1 1l4.5 4.5L10 1' fill='none' stroke='%23222' stroke-width='1'/%3E%3C/svg%3E"); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-send { width: 100%; height: 44px; margin-top: 4px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font-size: 12px; letter-spacing: .5px; cursor: pointer; }
+    .btn-send:disabled { opacity: .6; cursor: progress; }
+    .result-box { display: none; margin-top: 10px; padding: 10px 15px; border: 1px solid var(--ink); font-size: 12px; line-height: 16.8px; letter-spacing: .2px; }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { border-color: var(--sale); color: var(--sale); }
+    .result-box .error-title { font-weight: 700; }
+    .hero-main .tile-link { position: absolute; left: 20px; top: 20px; z-index: 2; }
+
+    /* Sections */
+    .wide-banner { height: 173px; background: #ff5b1f; margin-top: 0; position: relative; overflow: hidden; }
+    .wide-banner img, .wide-banner picture, .signup picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .wide-banner .links { position: absolute; left: 20px; bottom: 25px; display: flex; gap: 20px; }
+    .section { padding: 0 var(--gutter); }
+    .heading-action { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+    .heading-action h2 { font-size: 16px; font-weight: 400; line-height: 22.4px; letter-spacing: .5px; }
+    .heading-action a { color: var(--muted); font-size: 12px; letter-spacing: .5px; }
+    .tray { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; margin-top: 20px; }
+    .product .ph { aspect-ratio: 2 / 3; background: var(--tile-bg); }
+    .product p { font-size: 12px; line-height: 16.8px; letter-spacing: .2px; margin-top: 15px; }
+    .product .price { display: flex; gap: 5px; margin-top: 5px; }
+    .product .price span { display: block; height: 14px; background: var(--tile-bg); }
+    .tray-btn { position: absolute; top: calc(50% - 50px); width: 36px; height: 44px; background: #fff; border: 0; display: flex; align-items: center; justify-content: center; }
+    .tray-btn.prev { left: 0; color: #aaa; } .tray-btn.next { right: 0; }
+    .grid4 { display: grid; grid-template-columns: 25% 25% 50%; grid-template-rows: 396px 396px; margin-top: 20px; }
+    .grid4 .big { grid-column: 3; grid-row: 1 / span 2; }
+    .gift-head { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 56px; height: 63px; }
+    .gift-head .mark { font-family: 'Oswald', var(--font); font-size: 44px; line-height: 63px; color: #299153; letter-spacing: 0; text-transform: uppercase; }
+    .gift-head a { font-size: 12px; letter-spacing: .2px; }
+    .pills { display: flex; gap: 20px; margin-top: 19px; flex-wrap: wrap; }
+    .pill { display: inline-block; padding: 10px 20px; font-size: 12px; line-height: 16.8px; letter-spacing: .2px; text-decoration: none; border: 1px solid var(--ink); }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 20px; row-gap: 26px; margin-top: 20px; }
+    .card3 .ph { aspect-ratio: 1 / 1; background: var(--tile-bg); overflow: hidden; }
+    .card3 .ph img { width: 100%; height: 100%; object-fit: cover; }
+    .card3 a.lbl { display: inline-block; margin-top: 20px; font-size: 12px; letter-spacing: .2px; line-height: 16.8px; }
+    .brands-title { text-align: center; margin-top: 60px; }
+    .brands-title p { font-size: 30px; line-height: 42px; letter-spacing: .5px; }
+    .brands-title a { font-size: 12px; letter-spacing: .2px; }
+    .brands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px; }
+    .brand .ph { aspect-ratio: 311 / 466; background: var(--tile-bg); overflow: hidden; }
+    .brand .ph img { width: 100%; height: 100%; object-fit: cover; }
+    .brand .t { font-size: 16px; line-height: 22.4px; letter-spacing: .2px; margin-top: 20px; }
+    .brand h3 { font-size: 12px; font-weight: 400; line-height: 19.2px; letter-spacing: .2px; margin: 11px 0 10px; }
+    .brand a { font-size: 12px; letter-spacing: .2px; }
+    .signup { height: 148px; margin-top: 40px; background: #1a1a1a; position: relative; overflow: hidden; }
+    .signup img { width: 100%; height: 100%; object-fit: cover; }
+    .signup a { position: absolute; right: 40px; top: 58px; color: #fff; font-size: 12px; letter-spacing: .2px; }
+    .trend { margin-top: 20px; }
+    .tray.plain { margin-top: 20px; }
+    .skel-head { height: 22px; width: 260px; background: var(--tile-bg); }
+    .trend-pills .pill { background: #fff; }
+    .promo-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 56px; }
+    .promo-card { background: var(--utility-bg); text-align: center; padding: 20px; height: 108px; }
+    .promo-card .ico { height: 16px; margin-bottom: 10px; display: flex; justify-content: center; }
+    .promo-card p { font-size: 16px; line-height: 22.4px; letter-spacing: .2px; }
+    .promo-card a { font-size: 12px; line-height: 19.2px; letter-spacing: .2px; }
+    .about { margin: 30px 0 24px; }
+    .about h2 { font-size: 16px; font-weight: 400; line-height: 22.4px; letter-spacing: .5px; margin-bottom: 10px; }
+    .about p { color: var(--muted); font-size: 12px; line-height: 16.8px; letter-spacing: .5px; max-height: 34px; overflow: hidden; }
+    .about button { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: 12px; letter-spacing: .5px; margin-top: 10px; }
+
+    @media (max-width: 767px) {
+      :root { --gutter: 15px; }
+      .global-banner { height: 60px; flex-direction: column; background: #f4a6f1; color: var(--ink); text-align: center; padding: 0 50px; }
+      .global-banner a { color: var(--ink); }
+      .global-banner .pre { display: none; }
+      .gb-arrow, .gb-pause.d { display: none; }
+      .gb-pause { right: 8px; top: 8px; } .gb-pause span { background: var(--ink); }
+      .utility { display: none; }
+      .main-bar { height: auto; flex-wrap: wrap; padding: 12px 15px 0; }
+      .logo { order: 1; width: 100%; display: flex; justify-content: center; height: 40px; align-items: center; }
+      .logo svg { width: 190px; height: 23px; }
+      .header-right { order: 2; width: 100%; padding: 10px 0; }
+      .search { flex: 1; width: auto; height: 40px; }
+      .icon-btn { margin-left: 15px; }
+      .menu-btn { display: flex; }
+      .nav, .header-spacer { display: none; }
+      .promo { height: auto; aspect-ratio: 750 / 197; }
+      .promo .links { display: none; }
+      .ticker { height: 16px; }
+      .hero { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; margin-top: 15px; }
+      .hero-main { grid-column: 1 / span 2; grid-row: auto; min-height: 640px; }
+      .hero .tile { aspect-ratio: 720 / 800; }
+      .gift-panel { left: 15px; right: 15px; bottom: 15px; width: auto; padding: 16px; }
+      .tray { display: flex; overflow-x: auto; gap: 10px; margin-right: -15px; }
+      .tray .product { flex: 0 0 150px; }
+      .tray-btn { display: none; }
+      .grid4 { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .grid4 .big { grid-column: 1 / span 2; grid-row: auto; aspect-ratio: 720 / 800; }
+      .grid4 .tile { aspect-ratio: 720 / 800; }
+      .gift-head { height: auto; margin-top: 40px; flex-direction: column; gap: 8px; }
+      .gift-head .mark { font-size: 30px; line-height: 40px; }
+      .pills { gap: 10px; }
+      .pills .pill { flex: 0 0 calc(50% - 5px); text-align: center; }
+      .grid3 { grid-template-columns: 1fr 1fr; column-gap: 10px; }
+      .brands { display: flex; overflow-x: auto; gap: 10px; margin-right: -15px; }
+      .brand { flex: 0 0 260px; }
+      .signup { height: auto; aspect-ratio: 750 / 400; }
+      .wide-banner { height: auto; aspect-ratio: 750 / 330; }
+      .wide-banner .links { left: 15px; bottom: 6px; }
+      .signup a { right: 15px; top: auto; bottom: 15px; }
+      .trend-pills { flex-wrap: nowrap; overflow-x: auto; }
+      .trend-pills .pill { flex: 0 0 auto; }
+      .promo-cards { display: flex; overflow-x: auto; gap: 10px; margin-right: -15px; }
+      .promo-card { flex: 0 0 240px; height: auto; }
+      a.pill, .promo-card a, .card3 a.lbl, .brand a, .tile-link { min-height: 44px; display: inline-flex; align-items: center; }
+      .pill { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="global-banner" role="region" aria-label="Promotions">
+    <button class="gb-arrow prev" aria-label="Previous"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 1L2 10l8 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <p class="pre">IN STORE &amp; ONLINE - LIMITED TIME ONLY</p>
+    <p>Extra 40% Off All Sale Items</p>
+    <div><a href="#">Shop Now</a><a href="#">See Details</a></div>
+    <button class="gb-arrow next" aria-label="Next"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M2 1l8 9-8 9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <button class="gb-pause" aria-label="Pause"><span><svg width="9" height="10" viewBox="0 0 9 10"><path d="M1.5 0v10M7.5 0v10" stroke="#000" stroke-width="2"/></svg></span></button>
+  </div>
+
+  <div class="utility">
+    <p>Free Shipping On Orders $60+ <a class="details" href="#">Details</a></p>
+    <ul>
+      <li><a href="#"><svg viewBox="0 0 20 20" fill="none" stroke="#222"><path d="M4 15.5l-1.5 2.5 3.4-1.2A8 8 0 1 0 4 15.5z"/><circle cx="7" cy="10" r=".8" fill="#222"/><circle cx="10" cy="10" r=".8" fill="#222"/><circle cx="13" cy="10" r=".8" fill="#222"/></svg><span>Sign Up for SMS</span></a></li>
+      <li><a href="#"><svg viewBox="0 0 20 20" fill="none" stroke="#222"><rect x="2.5" y="5" width="15" height="10" rx="1"/><path d="M2.5 8.5h15M7 5v10"/></svg><span>Gift Cards</span></a></li>
+      <li><a href="#"><svg viewBox="0 0 20 20" fill="none" stroke="#222"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3M4 4l2 2M14 14l2 2M4 16l2-2M14 6l2-2"/></svg><span>UO Rewards</span></a></li>
+      <li><a href="#"><svg viewBox="0 0 20 20" fill="none" stroke="#222"><path d="M10 18s5.5-5.6 5.5-10a5.5 5.5 0 0 0-11 0c0 4.4 5.5 10 5.5 10z"/><circle cx="10" cy="8" r="2"/></svg><span>Stores</span></a></li>
+      <li><a href="#"><svg viewBox="0 0 20 20" fill="none" stroke="#222"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="8" r="3"/><path d="M4.5 15.5a7 7 0 0 1 11 0"/></svg><span>Sign In / Sign Up</span></a></li>
+    </ul>
+  </div>
+
+  <header>
+    <div class="main-bar">
+      <a class="logo" href="#" aria-label="Urban Outfitters Home Page">
+        <svg viewBox="0 0 235 28" aria-hidden="true"><text x="0" y="26" textLength="235" lengthAdjust="spacingAndGlyphs" font-family="Oswald, 'Arial Narrow', sans-serif" font-weight="500" font-size="35" fill="#222">URBAN OUTFITTERS</text></svg>
+      </a>
+      <div class="header-right">
+        <form class="search" role="search" onsubmit="return false">
+          <input type="search" placeholder="What are you looking for?" aria-label="Search">
+          <button type="button" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#222" stroke-width="1.2"><circle cx="6.5" cy="6.5" r="5.5"/><path d="M10.5 10.5L15 15"/></svg></button>
+        </form>
+        <button class="icon-btn" aria-label="Wishlist"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="#222" stroke-width="1.3"><path d="M10 16.5S1.5 11.3 1.5 5.6A4.1 4.1 0 0 1 10 3.7a4.1 4.1 0 0 1 8.5 1.9c0 5.7-8.5 10.9-8.5 10.9z"/></svg></button>
+        <button class="icon-btn" aria-label="Cart"><svg width="20" height="22" viewBox="0 0 20 22" fill="none" stroke="#222" stroke-width="1.3"><path d="M2.5 7.5h15l-1 12.5h-13z"/><path d="M6.5 9V5.5a3.5 3.5 0 0 1 7 0V9"/></svg></button>
+        <button class="icon-btn menu-btn" aria-label="Menu"><svg width="20" height="16" viewBox="0 0 20 16" stroke="#222" stroke-width="1.3"><path d="M1 2h18M1 8h18M1 14h18"/></svg></button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">New</a><a href="#">✴︎ Gifts ✴︎</a><a href="#">Women's</a><a href="#">Men's</a><a href="#">Jeans</a><a href="#">Shoes</a><a href="#">Accessories</a><a href="#">Home</a><a href="#">Music</a><a href="#">Beauty + Wellness</a><a href="#">Brands</a><a href="#" class="sale">Extra 40% Off Sale</a>
+    </nav>
+    <div class="header-spacer"></div>
+  </header>
+
+  <main>
+    <div class="promo">
+      <picture>
+        <source media="(max-width: 767px)" srcset="https://images.ctfassets.net/q602vtcuu3w3/pO5Ujng6PDqkBBA8uMQtL/0a7c9ffc36e3939df789be63fdb103ae/UO-PROMO-MOBILE-APP-BANNER-US-1__2_.jpg?w=750&amp;q=80&amp;fm=webp">
+        <img src="https://images.ctfassets.net/q602vtcuu3w3/56t4JxKKJNEoIm877H5NYH/34ec6959444f9c797965b95adfe162aa/UO-PROMO-DESKTOP-BANNER-US__13_.jpg?w=2880&amp;q=80&amp;fm=webp" alt="Tiered discount offers: $50 off $150, $30 off $100, $15 off $75" onerror="this.style.display='none'">
+      </picture>
+      <div class="links"><a href="#">WOMEN'S</a><a href="#">MEN'S</a><a href="#">HOME</a><a href="#">SHOES</a><a href="#">BEAUTY + WELLNESS</a><a href="#">ACCESSORIES</a></div>
+    </div>
+    <div class="ticker">
+      <picture>
+        <source media="(max-width: 767px)" srcset="https://images.ctfassets.net/q602vtcuu3w3/5ddVLHzmNPcw5Ds8BlAar5/298311d20776971420cac2dc2638f0fc/UO_26_BFCM_SimpleTicker_MOBILEAPP_LTO_US.jpg?w=750&amp;q=80&amp;fm=webp">
+        <img src="https://images.ctfassets.net/q602vtcuu3w3/5JlI9V51SidXyBAFfAe1wc/a0b0b4139c67d34b61d5f9329b220e9b/UO_26_BFCM_SimpleTicker_Desktop_LTO_US.jpg?w=2880&amp;q=80&amp;fm=webp" alt="Online only, limited time only" onerror="this.style.display='none'">
+      </picture>
+    </div>
+
+    <section class="hero">
+      <div class="hero-main">
+        <img src="https://images.ctfassets.net/q602vtcuu3w3/52mPEWWxLqgBQDnDVqCQwE/ad6f8fd2fcf56bbd4cd7552ac54655d6/Homepage-Animation-US.jpg?w=1440&amp;q=80&amp;fm=webp" alt="" onerror="this.style.display='none'">
+        <button class="hero-pause" aria-label="Pause video"><svg width="10" height="12" viewBox="0 0 10 12"><path d="M2 0v12M8 0v12" stroke="#000" stroke-width="2.4"/></svg></button>
+        <div class="gift-panel">
+          <h2>Send a UO Gift Card</h2>
+          <p class="sub">The gift that fits everyone on your list. Delivered by email or mailed in a gift box.</p>
+          <form id="transferForm">
+            <div class="row2">
+              <div class="field"><label for="fromAccount">Pay with</label><select id="fromAccount"><option value="ACCT-1001">Visa ending 4821</option><option value="ACCT-1002">Mastercard ending 1002</option></select></div>
+              <div class="field"><label for="toAccount">Send to</label><select id="toAccount"><option value="ACCT-1002">Jordan (saved)</option><option value="ACCT-1001">Myself</option><option value="ACCT-EXT-001">New recipient</option></select></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="amount">Amount</label><input type="number" id="amount" value="50" min="1" step="0.01" placeholder="$0.00"></div>
+              <div class="field"><label for="accountTier">Delivery</label><select id="accountTier"><option value="premium">Email (free)</option><option value="standard" selected>Gift box by mail ($2.50)</option><option value="basic">Express gift box ($4.99)</option></select></div>
+            </div>
+            <button type="submit" class="btn-send" id="submitBtn">Send Gift Card</button>
+          </form>
+          <div id="result" class="result-box"></div>
+        </div>
+      </div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/2jGQ8O6iu6RlAtRoIinHEZ/b653f57f7fe689325c1204ee8f765f75/HOMEPAGE-DESKTOP-720x800__7_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Woman with curly hair in black crop top and shorts" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP GOING OUT TOPS STARTING AT $29</a></div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/1NvJOr2kEoNd0sWO2TAjrM/e56ba441e4362fdede3fc97d622b9d5c/HOMEPAGE-DESKTOP-720x800-2-ALT__2_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Burgundy leather handbag with keys attached" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP ACCESSORIES</a></div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/1edwoxPrgmy5BhjnE0zr4x/5c9eee1a2bf6d09c12ae843ee7782854/HOMEPAGE-DESKTOP-720x800-1__7_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Model in light wash jeans" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP JEANS STARTING AT $69</a></div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/2AxFuqxQujJCGwWCIJjvnn/61e82e643b30357816935fc601d5e422/HOMEPAGE-DESKTOP-720x800-3__7_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Woman with curly hair wearing leopard print faux fur jacket" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP JACKETS</a></div>
+    </section>
+
+    <div class="wide-banner" style="margin-top:56px">
+      <picture><source media="(max-width: 767px)" srcset="https://images.ctfassets.net/q602vtcuu3w3/32EuxGbxNEaDDyU53zZSTh/22b1b2202f0f41e76337f1c8e10b51ed/UO-PROMO-MOBILE-BANNER-LTO-US.jpg?w=750&amp;q=80&amp;fm=webp"><img src="https://images.ctfassets.net/q602vtcuu3w3/F8XsB2GhxzqcKnichdJ3j/cf7d6ab441d3cd75a213b4b7ca7c2bf0/UO-PROMO-DESKTOP-BANNER-LTO-US.jpg?w=2880&amp;q=80&amp;fm=webp" alt="Extra 40% off all sale items, limited time only" onerror="this.style.display='none'"></picture>
+      <div class="links"><a class="tile-link" href="#">SHOP WOMEN'S</a><a class="tile-link" href="#">SHOP MEN'S</a><a class="tile-link" href="#">SHOP HOME</a></div>
+    </div>
+
+    <section class="section" style="margin-top:20px">
+      <div class="heading-action"><h2>Extra 40% Off Sale</h2><a href="#">SHOP ALL</a></div>
+      <div class="tray">
+        <div class="product"><div class="ph"></div><p>iets frans… Harri Wide Leg Jogger Pants</p><div class="price"><span style="width:45px"></span><span style="width:45px"></span><span style="width:108px"></span></div></div>
+        <div class="product"><div class="ph"></div><p>BDG Kayla Low-Rise Jeans</p><div class="price"><span style="width:97px"></span><span style="width:45px"></span></div></div>
+        <div class="product"><div class="ph"></div><p>BDG Logan Buckle Baggy Barrel Jeans</p><div class="price"><span style="width:97px"></span><span style="width:45px"></span></div></div>
+        <div class="product"><div class="ph"></div><p>BDG Skylar Low-Rise Skinny Jeans</p><div class="price"><span style="width:45px"></span><span style="width:45px"></span><span style="width:108px"></span></div></div>
+        <div class="product"><div class="ph"></div><p>Out From Under Bec Low-Rise Mini Skort</p><div class="price"><span style="width:97px"></span><span style="width:45px"></span></div></div>
+        <button class="tray-btn prev" aria-label="Previous"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 1L2 10l8 9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+        <button class="tray-btn next" aria-label="Next"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M2 1l8 9-8 9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      </div>
+    </section>
+
+    <section class="grid4">
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/60fLcHPTmgEv6Bby7jiGBy/afaeaedd60bdeb36f5cdd63844323aa1/UO-DESKTOP-MODULE-4UP-US__5_.jpg?w=690&amp;q=80&amp;fm=webp" alt="Young man in black leather jacket and bandana" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP JACKETS</a></div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/4AhKIV7g2t4HXvUyVzyTFW/70beead145349af1ed4e7a3894425bc3/UO-DESKTOP-MODULE-4UP-US-4__1_.jpg?w=690&amp;q=80&amp;fm=webp" alt="Person wearing green sweater and light blue jeans" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP BOTTOMS</a></div>
+      <div class="tile big"><img src="https://images.ctfassets.net/q602vtcuu3w3/1A5VkTkxXtBEJk23IzXmdS/2779f947ab01157b446fc69bac2f2b0e/HOMEPAGE-DESKTOP-1440x1600__2_.jpg?w=1440&amp;q=80&amp;fm=webp" alt="Young man in brown beanie and gray sweatshirt" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP HOODIES + SWEATSHIRTS STARTING AT $59</a></div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/5ry5vjUj53uTWhmnmXe9q3/29fc2ede541befdea29163e4d760e8a6/UO-DESKTOP-MODULE-4UP-US-5.jpg?w=690&amp;q=80&amp;fm=webp" alt="Flannel shirt" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP SHIRTS + FLANNELS STARTING AT $59</a></div>
+      <div class="tile"><img src="https://images.ctfassets.net/q602vtcuu3w3/3Gf6puv8sOmKuvCJitVA2G/b16eeb48d458ec1026c8944649e35403/HOMEPAGE-DESKTOP-MOBILE-BRAND-US-2.jpg?w=690&amp;q=80&amp;fm=webp" alt="Young person wearing a band t-shirt" onerror="this.style.display='none'"><a class="tile-link" href="#">SHOP GRAPHIC TEES UNDER $40</a></div>
+    </section>
+
+    <section class="section">
+      <div class="gift-head"><span class="mark">Gift picks for everyone</span><a href="#">THE UO GIFT SHOP</a></div>
+      <div class="pills">
+        <a class="pill" href="#" style="background:#299153;border-color:#299153">Gifts $25 + Under</a>
+        <a class="pill" href="#" style="background:#aec771;border-color:#aec771">Gifts $50 + Under</a>
+        <a class="pill" href="#" style="background:#bd6b6b;border-color:#bd6b6b">Gifts $75 + Under</a>
+        <a class="pill" href="#" style="background:#e14464;border-color:#e14464">Gifts $100 + Under</a>
+      </div>
+      <div class="grid3">
+        <div class="card3"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/4axCuC1lOtlymkiBdWBC2y/62cef1dc4c36ee2ff62a6f652ef3f117/UO_GIFTCENTER_3UP_DESKTOP__6_.jpg?w=856&amp;q=80&amp;fm=webp" alt="Young woman wearing a colorful sweater" onerror="this.style.display='none'"></div><a class="lbl" href="#">GIFTS FOR HER</a></div>
+        <div class="card3"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/4Q1xcbjapMp5S7TCnf77E3/0314f7f957b34e8e0f648f33a47b48be/UO_GIFTCENTER_3UP_DESKTOP-1__1_.jpg?w=857&amp;q=80&amp;fm=webp" alt="Stack of colorful toys and small gifts" onerror="this.style.display='none'"></div><a class="lbl" href="#">STOCKING STUFFERS</a></div>
+        <div class="card3"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/64c7UxHjquughPtHw6ehPm/f5730ccb2af59985f072558d4f9c4e21/UO_GIFTCENTER_3UP_DESKTOP-1__2_.jpg?w=856&amp;q=80&amp;fm=webp" alt="Young man wearing brown cap and plaid scarf" onerror="this.style.display='none'"></div><a class="lbl" href="#">GIFTS FOR HIM</a></div>
+        <div class="card3"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/41TxeLESaOKHKF4Q1vyh1N/cd90d1f2b205bd8b2e11c6cd9d13c412/UO_GIFTCENTER_3UP_DESKTOP-3__1_.jpg?w=856&amp;q=80&amp;fm=webp" alt="Stack of journals and notebooks" onerror="this.style.display='none'"></div><a class="lbl" href="#">ANALOG GIFTS</a></div>
+        <div class="card3"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/4ozri5vpQFBXgMz5Vzr8M7/c2ea9e7ed13a8fc74986171c4c8fe5ca/UO_GIFTCENTER_3UP_DESKTOP-4__1_.jpg?w=856&amp;q=80&amp;fm=webp" alt="Gift box with stickers" onerror="this.style.display='none'"></div><a class="lbl" href="#">BEAUTY SETS + GIFTS</a></div>
+        <div class="card3"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/210uxM9JfAwHM942kbxkNu/ae8a986c56ab9800b13f35bb554adebe/UO_GIFTCENTER_3UP_DESKTOP-5__1_.jpg?w=856&amp;q=80&amp;fm=webp" alt="Stack of decorative pillows" onerror="this.style.display='none'"></div><a class="lbl" href="#">HOME + DÉCOR</a></div>
+      </div>
+
+    </section>
+    <section class="section" style="margin-top:40px"><div class="skel-head"></div><div class="tray plain"><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div></div></section>
+    <section class="section">
+      <div class="brands-title"><p>Brands for You</p><a href="#">SHOP ALL BRANDS</a></div>
+      <div class="brands">
+        <div class="brand"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/2216YYJZzUiUDvFqJRdIxR/1ecd8aa2f45af93f705422b36cda3f8c/HOMEPAGE-DESKTOP-720x800__8_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Owala water bottle with gift bows" onerror="this.style.display='none'"></div><p class="t">20% OFF OWALA</p><h3>Gifts that keep on sipping: reusable water bottles in new colors and exclusive prints.</h3><a href="#">SHOP OWALA</a></div>
+        <div class="brand"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/2UXhAwlTOyz4N0CWvC3A3G/22a5cb19ce51ba92b255e29266eb2586/HOMEPAGE-DESKTOP-720x800-2__7_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Tan suede ankle boots" onerror="this.style.display='none'"></div><p class="t">ON ROTATION WITH UGG</p><h3>For outdoor days, early sunsets, and plans that leave the group chat.</h3><a href="#">SHOP UGG</a></div>
+        <div class="brand"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/6POblHErnw49BJ6Dkm2nFv/2206f7228e8571fbbd9d7c058ba7aafb/HOMEPAGE-DESKTOP-720x800-1__8_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Woman in a light gray cropped hoodie" onerror="this.style.display='none'"></div><p class="t">ADIDAS</p><h3>Give them the classics.</h3><a href="#">SHOP ADIDAS</a></div>
+        <div class="brand"><div class="ph"><img src="https://images.ctfassets.net/q602vtcuu3w3/tG7mOhMrQ7oQnPlCMHsVA/6782d87c6046521a759f7efa0af0959a/HOMEPAGE-DESKTOP-720x800-3__8_.jpg?w=720&amp;q=80&amp;fm=webp" alt="Close-up of blue jeans" onerror="this.style.display='none'"></div><p class="t">LEVI’S®</p><h3>We teamed up with Levi’s® for campus pop-ups, custom denim and more.</h3><a href="#">SHOP LEVI’S®</a></div>
+      </div>
+    </section>
+
+    <div class="signup">
+      <picture><source media="(max-width: 767px)" srcset="https://images.ctfassets.net/q602vtcuu3w3/2DkLGNFFSK64YRLmwt5c4w/540ba19b70c85162c262ebf6009ece59/UO-PROMO-MOBILE-APP-BANNER-US__18_.jpg?w=750&amp;q=80&amp;fm=webp"><img src="https://images.ctfassets.net/q602vtcuu3w3/doyWYSM47Wa4pi9SRkSA2/35cf2fbf69bc12ff6265f9ccb6dded37/UO-PROMO-DESKTOP-BANNER-US__15_.jpg?w=2880&amp;q=80&amp;fm=webp" alt="Sign up for early access to Black Friday deals" onerror="this.style.display='none'"></picture>
+      <a href="#">SIGN UP NOW</a>
+    </div>
+
+    <section class="section" style="margin-top:20px"><div class="skel-head"></div><div class="tray plain"><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div></div></section>
+    <section class="section" style="margin-top:20px"><div class="skel-head"></div><div class="tray plain"><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div><div class="product"><div class="ph"></div><div class="price"><span style="width:70%;height:17px;margin-top:15px"></span></div><div class="price"><span style="width:45%"></span></div></div></div></section>
+    <section class="section trend" style="margin-top:40px">
+      <div class="heading-action" style="border:0;padding:0"><h2>Now Trending</h2></div>
+      <div class="pills trend-pills">
+        <a class="pill" href="#">Women's Holiday Party Tops</a><a class="pill" href="#">Women's Holiday Party Bottoms</a><a class="pill" href="#">Women's Holiday Party Dresses</a><a class="pill" href="#">Men's Holiday Party</a><a class="pill" href="#">Holiday Décor</a><a class="pill" href="#">Accessory Gifts</a>
+      </div>
+      <div class="promo-cards">
+        <div class="promo-card"><div class="ico"><svg width="20" height="16" viewBox="0 0 20 20" fill="none" stroke="#222"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg></div><p>Sign Up to Earn Rewards + Special Offers</p><a href="#">Join Now</a></div>
+        <div class="promo-card"><div class="ico"><svg width="14" height="16" viewBox="0 0 14 20" fill="none" stroke="#222"><rect x="1" y="1" width="12" height="18" rx="2"/></svg></div><p>Download the UO App</p><a href="#">Learn More</a></div>
+        <div class="promo-card"><div class="ico"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="#222"><circle cx="10" cy="10" r="8"/><path d="M6 12a5 5 0 0 0 8 0"/></svg></div><p>Read Stories from the UO Community</p><a href="#">Learn More</a></div>
+      </div>
+      <div class="about">
+        <h2>About UO US</h2>
+        <p>Urban Outfitters US is a lifestyle retailer dedicated to inspiring customers through a unique combination of product, creativity and cultural understanding. Founded in 1970 in a small space across the street from the University of Pennsylvania, Urban Outfitters US now operates over 200 stores in the United States, Canada and Europe, offering experiential retail environments and a well-curated mix of on-trend women’s and men’s clothes, from boho dresses, denim and graphics to shoes, hats, and backpacks, as well as beauty, intimates, swim and a collection of handpicked vintage clothing.</p>
+        <button type="button">See More</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    document.getElementById('transferForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      btn.disabled = true; btn.textContent = 'Processing...';
+      result.className = 'result-box';
+      try {
+        const res = await fetch('/api/banking/transfer', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fromAccount: document.getElementById('fromAccount').value, toAccount: document.getElementById('toAccount').value, amount: parseFloat(document.getElementById('amount').value), accountTier: document.getElementById('accountTier').value, userId: 'usr_alice_chen', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'result-box error';
+          result.innerHTML = `<div class="error-title">We couldn't send your gift card</div><div class="error-detail">${data.errorClass}: ${data.error}</div>`;
+        } else {
+          result.className = 'result-box success';
+          result.innerHTML = `<div class="error-title">Gift card on its way</div><div class="error-detail">Charged $${data.debitAmount} (includes $${data.fee} delivery)</div>`;
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        result.innerHTML = `<div class="error-title">Network error</div><div class="error-detail">${err.message}</div>`;
+      } finally { btn.disabled = false; btn.textContent = 'Send Gift Card'; }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
