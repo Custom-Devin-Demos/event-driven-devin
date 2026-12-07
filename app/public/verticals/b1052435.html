@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Claims | athenaOne</title>
+<link rel="stylesheet" href="/verticals/b1052435-assets/app.css">
+<script src="/verticals/b1052435-assets/app.js" defer></script>
+</head>
+<body>
+<header class="appbar">
+  <a class="brand" href="#claims" aria-label="athenaOne home"><b>athena</b>One<sup>®</sup></a>
+  <nav aria-label="Primary">
+    <span class="nav-off" aria-disabled="true" title="Not part of this demo">Calendar</span>
+    <span class="nav-off" aria-disabled="true" title="Not part of this demo">Patients</span>
+    <a href="#claims" data-view="claims" aria-current="page">Claims</a>
+    <a href="#financials" data-view="financials">Financials</a>
+    <span class="nav-off" aria-disabled="true" title="Not part of this demo">Reports</span>
+    <span class="nav-off" aria-disabled="true" title="Not part of this demo">Quality</span>
+  </nav>
+  <div class="appbar-right"><span id="department"></span><span class="user" id="user"></span></div>
+</header>
+
+<main id="view-claims" class="workspace">
+  <aside class="worklist" aria-label="Claim worklist">
+    <div class="worklist-head"><h2>Claim Worklist</h2><span id="worklist-count"></span></div>
+    <div class="worklist-filter" role="group" aria-label="Filter worklist">
+      <button type="button" data-filter="ALL" aria-pressed="true">All</button>
+      <button type="button" data-filter="HOLD" aria-pressed="false">Hold</button>
+      <button type="button" data-filter="SUBMITTED" aria-pressed="false">Submitted</button>
+    </div>
+    <ul id="worklist"></ul>
+  </aside>
+
+  <section class="claim" aria-live="polite">
+    <div class="banner">
+      <div class="banner-id">
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+        <div><h1 id="patient-name">&nbsp;</h1><p id="patient-meta">&nbsp;</p></div>
+      </div>
+      <dl class="banner-contact"><dt>Contact</dt><dd><span>Mobile</span><b id="patient-phone"></b></dd></dl>
+    </div>
+    <ol class="stages" aria-label="Encounter stages">
+      <li class="done">Check-in</li><li class="done">Intake</li><li class="done">Exam</li><li class="done">Sign-off</li><li class="current">Billing</li>
+    </ol>
+    <div class="tabs" role="tablist" aria-label="Claim sections">
+      <button role="tab" type="button" id="tab-charges" aria-controls="panel-charges" aria-selected="true">Claim: Charge Entry</button>
+      <button role="tab" type="button" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">Claim History</button>
+    </div>
+
+    <div class="claim-body">
+      <div class="claim-main">
+        <div id="panel-charges" role="tabpanel" aria-labelledby="tab-charges">
+          <div class="billing-head">
+            <h2>Billing <span id="claim-number"></span></h2>
+            <span class="status" id="claim-status"></span>
+          </div>
+          <div class="notice" id="notice" role="status" hidden></div>
+          <div class="scrub-card">
+            <p>The athenaOne rules engine checks this claim against payer requirements before it is sent. Charge lines may change to meet payer rules.</p>
+            <button type="button" class="btn-scrub" id="scrub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 0 2 9h4.5L5.5 16 14 6H9z"/></svg><span>Scrub &amp; Submit Claim</span></button>
+            <div class="progress" id="progress" hidden><b>Generating claim preview:</b> <span>Applying rules logic</span><i></i></div>
+          </div>
+          <div class="service-grid">
+            <div><h3>Service</h3><dl id="service"></dl></div>
+            <div><h3>Insurances</h3><dl id="insurance"></dl></div>
+          </div>
+          <h3 class="section">Charges</h3>
+          <div id="charges"></div>
+          <div class="totals"><span>Total charges</span><b id="total-charges"></b><span>Expected allowable</span><b id="expected-allowed">—</b></div>
+        </div>
+        <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden>
+          <table class="history"><thead><tr><th>Date</th><th>User</th><th>Action</th><th>Status</th><th>Note</th></tr></thead><tbody id="history"></tbody></table>
+        </div>
+      </div>
+      <aside class="rail" aria-label="Rules engine">
+        <h2><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 0 2 9h4.5L5.5 16 14 6H9z"/></svg>Rules Engine</h2>
+        <p class="rail-sub">Rules applied to this claim from the athenaOne payer rules network.</p>
+        <h3>Claim Information</h3>
+        <dl id="rail-info"></dl>
+        <h3>Rule Results</h3>
+        <ul id="rules"><li class="muted">Not scrubbed yet.</li></ul>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<main id="view-financials" class="financials" hidden>
+  <h1>Financials</h1>
+  <p class="sub">Claim worklist summary for <span id="fin-department"></span>, dates of service 11/18/2026 – 11/21/2026.</p>
+  <div class="kpis" id="kpis"></div>
+  <h2>Claims by payer</h2>
+  <table class="history"><thead><tr><th>Payer</th><th>Claims</th><th>Charges</th><th>In hold</th><th>Submitted</th></tr></thead><tbody id="payers"></tbody></table>
+</main>
+<footer class="foot">Demonstration workspace with synthetic patients and claims. Not affiliated with or connected to athenahealth systems.</footer>
+</body>
+</html>
