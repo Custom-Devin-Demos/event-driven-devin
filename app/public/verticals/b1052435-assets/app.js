@@ -214,6 +214,9 @@
       button.addEventListener('click', () => {
         filter = button.dataset.filter;
         for (const other of document.querySelectorAll('.worklist-filter button')) other.setAttribute('aria-pressed', String(other === button));
+        const shown = worklist.filter(claim => filter === 'ALL' || claim.status === filter);
+        document.querySelector('.claim').hidden = !shown.length;
+        if (shown.length && !(current && shown.some(claim => claim.id === current.id))) openClaim(shown[0].id);
         renderWorklist();
       });
     }
