@@ -11874,10 +11874,10 @@ const ONCALL_SKINS = {
     page: { file: 'fa5ae452.html', title: 'Review & Pay | Royal Caribbean Cruises' },
     alertCard: {
       title: '5xx rate \u2014 Booking: Review & pay',
-      service: 'booking-api',
+      service: 'checkout-api',
       release: 'booking-web@2026.12.2',
       team: 'cruise-booking-oncall',
-      metricQuery: 'sum:trace.express.request.errors{service:booking-api,resource:POST /api/oncall/banking/transfer,http.status_code:504}.as_count() / sum:trace.express.request.hits{service:booking-api,resource:POST /api/oncall/banking/transfer}.as_count() * 100',
+      metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/banking/transfer,http.status_code:504}.as_count() / sum:trace.express.request.hits{service:checkout-api,resource:POST /api/oncall/banking/transfer}.as_count() * 100',
       metricValue: '504 on ~100% of booking payments',
       threshold: '> 5% error rate',
       baseline: '<0.1% (7-day, before booking-web@2026.12.2)',
