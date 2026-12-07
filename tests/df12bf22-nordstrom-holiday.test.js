@@ -148,10 +148,10 @@ describe('Nordstrom Holiday product page failure report bridge', () => {
     Sentry.captureException.mockClear();
   });
 
-  test('accepts web, ios and android sources only', () => {
+  test('accepts web and ios sources only', () => {
     expect(isAppReport(WEB_REPORT)).toBe(true);
     expect(isAppReport({ ...WEB_REPORT, source: 'nordstrom-holiday/ios' })).toBe(true);
-    expect(isAppReport({ ...WEB_REPORT, source: 'nordstrom-holiday/android' })).toBe(true);
+    expect(isAppReport({ ...WEB_REPORT, source: 'nordstrom-holiday/android' })).toBe(false);
     expect(isAppReport({ ...WEB_REPORT, source: 'nordstrom-holiday/windows' })).toBe(false);
     expect(isAppReport({ ...WEB_REPORT, service: 'customer-bank-millennium' })).toBe(false);
   });
@@ -183,25 +183,25 @@ describe('Nordstrom Holiday product page failure report bridge', () => {
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
   });
 
-  test('labels Android reports as Android', async () => {
-    const { status } = await postJson(server, { ...WEB_REPORT, source: 'nordstrom-holiday/android', platform: 'android' });
+  test('labels iOS reports as iOS', async () => {
+    const { status } = await postJson(server, { ...WEB_REPORT, source: 'nordstrom-holiday/ios', platform: 'ios' });
     expect(status).toBe(202);
     await new Promise((resolve) => { setImmediate(resolve); });
-    expect(createSessionAndAlert.mock.calls[0][0].verticalLabel).toBe('Nordstrom — Holiday Gift Shop product page (Android)');
+    expect(createSessionAndAlert.mock.calls[0][0].verticalLabel).toBe('Nordstrom — Holiday Gift Shop product page (iOS)');
   });
 
   test('the orchestrator prompt routes each platform to the right VM and folder', () => {
     expect(NORDSTROM_HOLIDAY_SESSION_PLATFORM).toBe('linux');
     expect(APP_REMEDIATION_DIRECTIVE).toMatch(/\*macOS\* child for `COG-GTM\/event-driven-ios` \(`NordstromHolidayCore\/`, `NordstromHolidayMobile\/` only\)/);
-    expect(APP_REMEDIATION_DIRECTIVE).toMatch(/\*Linux\* child for `COG-GTM\/android-demos` \(`apps\/df12bf22\/` only\)/);
+    expect(APP_REMEDIATION_DIRECTIVE).not.toContain('android');
     expect(APP_REMEDIATION_DIRECTIVE).toMatch(/\*Linux\* child for `COG-GTM\/event-driven-devin`/);
-    expect(APP_REMEDIATION_DIRECTIVE).toMatch(/create THREE child/);
+    expect(APP_REMEDIATION_DIRECTIVE).toMatch(/create TWO child/);
     expect(APP_REMEDIATION_DIRECTIVE).toContain('?reports=off');
     const directive = APP_REMEDIATION_DIRECTIVE;
     expect(directive.indexOf('Devin session link')).toBeLessThan(directive.indexOf('1. Diagnose'));
   });
   test('tagless Sentry issues for every Nordstrom Holiday client take the instant path', () => {
-    ['nordstrom-holiday/web ProductPage openProduct', 'nordstrom-holiday/ios ProductPage openProduct', 'nordstrom-holiday/android ProductPage openProduct', APP_CULPRIT]
+    ['nordstrom-holiday/web ProductPage openProduct', 'nordstrom-holiday/ios ProductPage openProduct', APP_CULPRIT]
       .forEach((culprit) => expect(isInstantPathEvent({ culprit, tags: [] })).toBe(true));
   });
 

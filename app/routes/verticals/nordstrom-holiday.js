@@ -43,7 +43,7 @@ router.post(REPORT_PATH, allowCrossOrigin, (req, res) => {
     return res.status(400).json({
       received: false,
       status: 'rejected',
-      error: `Expected a ${APP_SOURCE_PREFIX}<web|ios|android> source with service ${APP_SERVICE}`,
+      error: `Expected a ${APP_SOURCE_PREFIX}<web|ios> source with service ${APP_SERVICE}`,
     });
   }
 
