@@ -11813,10 +11813,10 @@ const ONCALL_SKINS = {
     page: { file: '1bb1c313.html', title: 'Tesco - Supermarkets | Online Groceries, Clubcard & Recipes - Tesco Groceries' },
     alertCard: {
       title: 'p95 latency \u2014 Grocery order: Place order',
-      service: 'grocery-order-api',
+      service: 'checkout-api',
       release: 'grocery-web@2026.12.1',
       team: 'grocery-checkout-oncall',
-      metricQuery: 'p95:trace.express.request.duration{service:grocery-order-api,resource:POST /api/oncall/banking/transfer}',
+      metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/banking/transfer}',
       metricValue: '9.1s',
       threshold: '> 2s',
       baseline: '~400ms (7-day p95, before grocery-web@2026.12.1)',
