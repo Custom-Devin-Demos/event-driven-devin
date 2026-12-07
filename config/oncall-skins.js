@@ -11825,6 +11825,36 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A TESCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Tesco product.',
   },
+  'a03b36bb': {
+    slug: 'a03b36bb',
+    company: 'Decathlon',
+    brandMark: 'D',
+    vertical: 'banking',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    page: { file: 'a03b36bb.html', title: 'Mon panier | Decathlon' },
+    alertCard: {
+      title: 'p95 latency \u2014 Checkout: Valider et payer',
+      service: 'checkout-api',
+      release: 'checkout-web@2026.12.1',
+      team: 'ecommerce-checkout-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/banking/transfer}',
+      metricValue: '9.3s',
+      threshold: '> 2s',
+      baseline: '~450ms (7-day p95, before checkout-web@2026.12.1)',
+      symptom: 'Valider et payer hangs ~9s after the shopper selects it before the order confirmation appears. Error rate is normal \u2014 orders eventually complete.',
+      impact: 'Every shopper paying for their basket waits about 9 seconds on a spinner; some select it again or abandon the payment step during peak Christmas traffic.',
+    },
+    theme: {
+      '--accent': '#3643BA',
+      '--ink': '#101010',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#3643BA',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Decathlon Service Client',
+    disclaimer: 'NOT ACTUALLY A DECATHLON SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Decathlon product.',
+  },
 };
 
 function getOncallSkin(slug) {
