@@ -155,7 +155,7 @@
       results[claim.id] = {
         state: 'ERROR',
         rules: [{ outcome: 'error', title: 'Rules engine error', message: detail }],
-        notice: { kind: 'error', title: 'Claim could not be scrubbed', text: `Claim #${claim.id} was not sent to ${claim.payer} and remains in Hold. The error was reported to engineering. (${outcome.status ? `HTTP ${outcome.status}` : 'Network error'})` },
+        notice: { kind: 'error', title: 'Claim could not be scrubbed', text: `Claim #${claim.id} was not sent to ${claim.payer} and remains in Hold. ${outcome.status >= 500 ? 'The error was reported to engineering.' : 'Try again.'} (${outcome.status ? `HTTP ${outcome.status}` : 'Network error'})` },
         history: prior.concat([[today(), 'ATHENA', 'SCRUB', 'ERROR', detail]]),
       };
     }
