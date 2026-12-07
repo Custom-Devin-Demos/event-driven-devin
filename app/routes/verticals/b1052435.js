@@ -17,7 +17,7 @@ router.post('/api/b1052435/claims/:claimId/scrub', async (req, res) => {
       claimId: req.params.claimId,
       devinUserId: body.devinUserId,
       devinOrgId: body.devinOrgId,
-      devinEmail: body.devinEmail,
+      devinEmail: typeof body.devinEmail === 'string' && /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(body.devinEmail) ? body.devinEmail : undefined,
     }));
   } catch (error) {
     res.status(error.status || 500).json({ success: false, error: error.message, errorClass: error.name, code: error.code });
