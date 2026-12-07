@@ -16,6 +16,7 @@ describe('a03b36bb checkout on-call skin', () => {
     const skin = getOncallSkin('a03b36bb');
     expect(skin).toMatchObject({
       vertical: 'banking',
+      failAfterHang: true,
       oncallOnly: true,
       alertDestination: 'slack',
       page: { file: 'a03b36bb.html', title: 'Mon panier | Decathlon' },
