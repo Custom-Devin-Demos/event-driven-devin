@@ -11905,6 +11905,23 @@ const ONCALL_SKINS = {
     supportCenter: 'Royal Caribbean Guest Services',
     disclaimer: 'NOT ACTUALLY A ROYAL CARIBBEAN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Royal Caribbean product.',
   },
+  '7e755caf': {
+    slug: '7e755caf',
+    company: 'Resilience',
+    brandMark: 'r',
+    vertical: 'insurance',
+    oncallOnly: true,
+    page: { file: '7e755caf.html', title: 'File a Claim | Resilience' },
+    theme: { '--accent': '#CFF1B2', '--ink': '#161413', '--surface': '#ffffff', '--chrome-bg': '#302D2C', '--chrome-text': '#ffffff' },
+    supportCenter: 'Resilience Claims',
+    alertCard: {
+      title: 'Claim submission 5xx rate above threshold',
+      release: 'claims-portal@2026.12.1',
+      symptom: 'Notice of claim submissions hang for several seconds and then time out.',
+      impact: 'Policyholders cannot report cyber incidents to the claims team online.',
+    },
+    disclaimer: 'NOT ACTUALLY A RESILIENCE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Resilience product.',
+  },
 };
 
 function getOncallSkin(slug) {
