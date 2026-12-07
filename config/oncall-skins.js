@@ -11734,6 +11734,40 @@ const ONCALL_SKINS = {
     supportCenter: 'J&J MedTech Support',
     disclaimer: 'NOT ACTUALLY A J&J MEDTECH SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real J&J MedTech product.',
   },
+  '148c1ac1': {
+    slug: '148c1ac1',
+    company: 'Sysco',
+    brandMark: 'S',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack-routed: the #oncall-alerts responder triages the card, so no
+    // devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // Only next-delivery orders degrade; standing orders (premium) are the
+    // healthy path and post nothing.
+    triggerWhen: { accountTier: 'standard' },
+    page: { file: '148c1ac1.html', title: 'Sysco Shop | Review Order' },
+    alertCard: {
+      title: 'p95 latency \u2014 Submit Order (next-delivery orders)',
+      service: 'order-submission-api',
+      release: 'shop-ordering@2026.12.1',
+      team: 'customer-ordering-oncall',
+      metricValue: '9.2s',
+      threshold: '> 2s',
+      baseline: '~400ms (7-day p95, before shop-ordering@2026.12.1)',
+      symptom: 'Submit Order hangs ~9s before the order confirmation is returned for next-delivery orders. Error rate is normal \u2014 orders are placed. Standing orders are unaffected.',
+      impact: 'Restaurant operators submitting orders ahead of the delivery cutoff wait ~9 seconds on Submit Order; some select it again and call their sales consultant about duplicate orders.',
+    },
+    theme: {
+      '--accent': '#008CD2',
+      '--ink': '#2A2F33',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#008CD2',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Sysco Customer Service',
+    disclaimer: 'NOT ACTUALLY A SYSCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Sysco product.',
+  },
   '60d908d3': {
     slug: '60d908d3',
     company: 'Bitdefender',
