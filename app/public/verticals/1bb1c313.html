@@ -100,13 +100,24 @@
     .legal { margin-top: 32px; color: var(--grey); font-size: 14px; line-height: 18px; }
 
     /* order panel */
-    .order { display: grid; grid-template-columns: 1fr 1fr 1.25fr; column-gap: 24px; margin: 0 4px; padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .order { display: grid; grid-template-columns: minmax(0, 1fr) 400px; column-gap: 24px; align-items: start; margin: 0 4px; }
+    .bk, .o-side { padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
     .order h3, .o-label { display: block; color: var(--ink); font-size: 16px; font-weight: 700; line-height: 20px; }
-    .o-main { margin-top: 8px; color: var(--ink); font-size: 24px; font-weight: 700; line-height: 28px; }
+    .bk h3 { font-size: 20px; line-height: 24px; }
+    .bk-list { margin: 8px 0 0; padding: 0; list-style: none; }
+    .bk-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 64px 88px; column-gap: 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+    .bk-row:first-child { border-top: 0; }
+    .bk-img { display: block; width: 72px; height: 72px; overflow: hidden; border-radius: 4px; background: #f6f6f6; }
+    .bk-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .bk-name { color: var(--blue); font-size: 16px; font-weight: 700; line-height: 20px; }
+    .bk-qty { color: var(--grey); font-size: 16px; line-height: 20px; }
+    .bk-price { color: var(--ink); font-size: 16px; line-height: 20px; text-align: right; }
+    .bk-price small { display: block; color: var(--grey); font-size: 14px; line-height: 18px; }
+    .o-label { margin-top: 24px; }
+    .o-main { margin-top: 8px; color: var(--ink); font-size: 20px; font-weight: 700; line-height: 24px; }
     .o-sub { margin-top: 8px; color: var(--grey); font-size: 16px; line-height: 24px; }
     .o-link { display: inline-block; margin-top: 12px; font-size: 16px; font-weight: 700; line-height: 20px; }
-    .o-col + .o-col { padding-left: 24px; border-left: 1px solid var(--line); }
-    .o-sum { margin: 8px 0 0; }
+    .o-sum { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
     .o-sum div { display: flex; justify-content: space-between; color: var(--grey); font-size: 16px; line-height: 24px; }
     .o-sum dd { margin: 0; }
     .o-sum .tot { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 700; }
@@ -121,7 +132,7 @@
     .busy .spinner { display: block; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .o-note { margin-top: 12px; color: var(--grey); font-size: 14px; line-height: 18px; }
-    .result-box { grid-column: 1 / -1; display: none; margin-top: 24px; padding: 16px; border: 1px solid var(--line); border-left-width: 8px; font-size: 16px; line-height: 24px; color: var(--ink); }
+    .result-box { display: none; margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-left-width: 8px; font-size: 16px; line-height: 24px; color: var(--ink); }
     .result-box b { display: block; font-size: 20px; line-height: 24px; }
     .result-box.pending { display: block; border-color: var(--blue); }
     .result-box.ok { display: block; border-color: #008800; }
@@ -150,6 +161,7 @@
     .pay .s { color: #016FD0; font-size: 20px; }
 
     @media (max-width: 1100px) {
+      .order { grid-template-columns: minmax(0, 1fr) 320px; }
       .mainnav { overflow-x: auto; scrollbar-width: none; }
       .bar { column-gap: 24px; }
     }
@@ -187,9 +199,12 @@
       .pill { height: 40px; }
       .legal { margin-top: 16px; }
       .legal + .legal { margin-top: 32px; }
-      .order { display: block; margin: 0; padding: 16px; }
-      .o-col + .o-col { margin-top: 16px; padding: 16px 0 0; border-left: 0; border-top: 1px solid var(--line); }
-      .o-main { font-size: 20px; line-height: 24px; }
+      .order { display: block; margin: 0; }
+      .bk, .o-side { padding: 16px; }
+      .o-side { margin-top: 16px; }
+      .bk-row { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "img name name" "img qty price"; column-gap: 12px; row-gap: 4px; }
+      .bk-img { grid-area: img; width: 56px; height: 56px; align-self: start; }
+      .bk-name { grid-area: name; } .bk-qty { grid-area: qty; } .bk-price { grid-area: price; }
       .o-link { padding: 12px 0; margin-top: 0; }
       .result-box { margin-top: 16px; }
       footer { margin-top: 8px; }
@@ -234,24 +249,71 @@
 
   <main>
 <div class="rail-wrap top"><ul class="rail"><li><a href="#"><span class="ph" data-i="GE"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/79370f49-a986-4319-bb9a-f3981dcfe7a1/Groceries_v4.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Groceries &amp; Essentials</span></a></li><li><a href="#"><span class="ph" data-i="SO"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/25641da7-8c0d-43d9-bc1a-dc07e2880f3d/SpecialOffer.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Special Offers</span></a></li><li><a href="#"><span class="ph" data-i="CA"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_clothing_and_accessories.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Clothing &amp; Accessories</span></a></li><li><a href="#"><span class="ph" data-i="CW"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/eaac3d19-c39c-436d-8be6-da1f15fd8f29/rounded_super_department_black_friday.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Cyber Week Deals</span></a></li><li><a href="#"><span class="ph" data-i="C"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/cab8606d-7d37-4737-b79d-bee4ab4dec2e/2637-WF-1661543-Taxo-Roundal-Image-Christmas.png?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Christmas</span></a></li><li><a href="#"><span class="ph" data-i="TF"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/21414df9-a49b-4857-8857-8f777bd3ec4e/2637_1681300_Tesco+Finest+taxonomy.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Tesco Finest</span></a></li><li><a href="#"><span class="ph" data-i="BT"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_baby_and_toddler.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Baby &amp; Toddler</span></a></li><li><a href="#"><span class="ph" data-i="HB"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_health_and_beauty.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Health &amp; Beauty</span></a></li><li><a href="#"><span class="ph" data-i="P"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_pets.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Pets</span></a></li><li><a href="#"><span class="ph" data-i="HF"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_home_and_furniture.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Home &amp; Furniture</span></a></li><li><a href="#"><span class="ph" data-i="EG"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_electronics_and_gaming.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Electronics &amp; Gaming</span></a></li><li><a href="#"><span class="ph" data-i="TG"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_toys_and_games.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Toys &amp; Games</span></a></li><li><a href="#"><span class="ph" data-i="PS"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_parties_and_seasonal.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Parties &amp; Seasonal</span></a></li><li><a href="#"><span class="ph" data-i="SL"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_sports_and_leisure.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Sports &amp; Leisure</span></a></li><li><a href="#"><span class="ph" data-i="HS"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_hobbies_and_stationery.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Hobbies &amp; Stationery</span></a></li><li><a href="#"><span class="ph" data-i="GD"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/alias/ghs-mktg/rounded_super_department_garden_diy_and_car_care.jpeg?h=205&amp;w=205" alt="" width="128" height="128" loading="lazy" onerror="this.remove()"></span><span class="lbl">Garden, DIY and Car Care</span></a></li></ul><div class="pager" aria-hidden="true"><button type="button" class="circ prev" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 6l-6 6 6 6"/></svg></button><button type="button" class="circ next" tabindex="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 6l6 6-6 6"/></svg></button></div></div>
-<h2 class="sec-h" id="orderTitle">Your grocery order</h2>
+<h2 class="sec-h" id="orderTitle">Your basket</h2>
 <form id="transferForm" class="order" novalidate aria-labelledby="orderTitle">
-  <div class="o-col">
+  <div class="bk">
+    <h3>11 items in your basket</h3>
+    <ul class="bk-list">
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/048b70a2-b98f-4283-a7e2-556a8b5aaa8a/Brnad_Cococola.jpeg?h=205&amp;w=205" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Coca-Cola Original Taste 24 x 330ml</a>
+        <span class="bk-qty">Qty 1</span>
+        <span class="bk-price"><b>&pound;11.00</b></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/6959ec19-d523-4350-b1b1-63c43f124499/2635-DCHP_Carousel_Cadbury.jpeg" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Cadbury Dairy Milk Chocolate Bar 180g</a>
+        <span class="bk-qty">Qty 2</span>
+        <span class="bk-price"><b>&pound;5.50</b><small>&pound;2.75 each</small></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/2688abfa-42e1-4c0a-a0e4-a7aa64791481/Nestle.jpeg" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Nestle Shreddies The Original Cereal 630g</a>
+        <span class="bk-qty">Qty 1</span>
+        <span class="bk-price"><b>&pound;3.25</b></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/3dac519f-3ea5-4cba-8f91-fd8e53065554/Brnad_Belvita.jpeg?h=205&amp;w=205" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Belvita Breakfast Biscuits Honey &amp; Nut 5 Pack 225g</a>
+        <span class="bk-qty">Qty 2</span>
+        <span class="bk-price"><b>&pound;5.90</b><small>&pound;2.95 each</small></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/41a73617-cf3a-44ce-a079-4affa80aa8c7/Whiskas.jpeg" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Whiskas 1+ Adult Cat Food Pouches Poultry In Jelly 40 x 85g</a>
+        <span class="bk-qty">Qty 1</span>
+        <span class="bk-price"><b>&pound;13.50</b></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/d05dbb72-9362-409e-acdd-a92e5529f4d6/RedBull.jpeg" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Red Bull Energy Drink 8 x 250ml</a>
+        <span class="bk-qty">Qty 1</span>
+        <span class="bk-price"><b>&pound;9.75</b></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/homepage/91def4f0-0606-4098-b45c-e62379d4e37f/2640_DCHP-TradeStamp_mince-pies-alt.jpeg" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Tesco Finest 6 All Butter Pastry Mince Pies</a>
+        <span class="bk-qty">Qty 2</span>
+        <span class="bk-price"><b>&pound;6.00</b><small>&pound;3.00 each</small></span>
+      </li>
+      <li class="bk-row">
+        <span class="bk-img"><img src="https://web.archive.org/web/20261207051256im_/https://digitalcontent.api.tesco.com/v2/media/ghs-mktg/ea95179a-75a1-48b7-990a-ed32f19e155a/Smirnoff.jpeg" alt="" loading="lazy" onerror="if(this.dataset.r){this.remove()}else{this.dataset.r=1;var i=this;setTimeout(function(){i.src=i.src},2000)}"></span>
+        <a class="bk-name" href="#">Smirnoff No.21 Vodka 70cl</a>
+        <span class="bk-qty">Qty 1</span>
+        <span class="bk-price"><b>&pound;17.50</b></span>
+      </li>
+    </ul>
+  </div>
+  <div class="o-side">
     <h3>Home delivery</h3>
     <p class="o-main">Tuesday 8 December, 7pm - 8pm</p>
     <p class="o-sub">14 Hollins Road, Bury BL9 8PB</p>
     <a class="o-link" href="#">Change slot</a>
-  </div>
-  <div class="o-col">
-    <h3>Basket</h3>
-    <p class="o-main">24 items</p>
     <dl class="o-sum">
-      <div><dt>Guide price</dt><dd>&pound;81.90</dd></div>
+      <div><dt>Guide price (11 items)</dt><dd>&pound;72.40</dd></div>
       <div><dt>Delivery</dt><dd>&pound;4.50</dd></div>
-      <div class="tot"><dt>Total</dt><dd id="orderTotal">&pound;86.40</dd></div>
+      <div class="tot"><dt>Total</dt><dd id="orderTotal">&pound;76.90</dd></div>
     </dl>
-  </div>
-  <div class="o-col o-pay">
     <label class="o-label" for="fromAccount">Pay with</label>
     <div class="o-select">
       <select id="fromAccount">
@@ -266,15 +328,15 @@
       <option value="ACCT-2002">ACCT-2002</option>
       <option value="ACCT-2003">ACCT-2003</option>
     </select>
-    <input id="amount" type="number" value="86.40" hidden aria-hidden="true" tabindex="-1">
+    <input id="amount" type="number" value="76.90" hidden aria-hidden="true" tabindex="-1">
     <select id="accountTier" hidden aria-hidden="true" tabindex="-1">
       <option value="standard" selected>standard</option>
       <option value="premium">premium</option>
     </select>
     <button type="submit" class="btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span id="submitLabel">Place order</span></button>
     <p class="o-note">You can make changes to your order until 11:45pm the day before delivery.</p>
+    <div id="result" class="result-box" role="status" aria-live="polite"></div>
   </div>
-  <div id="result" class="result-box" role="status" aria-live="polite"></div>
 </form>
 
 <h1 class="sec-h">What&#x27;s new this week?</h1>
