@@ -233,6 +233,7 @@
       if (worklist.length) await openClaim(worklist[0].id);
     } catch (_e) {
       showLoadError('The claim worklist could not be loaded. Reload the page to try again.');
+      $('kpis').replaceChildren(el('p', { className: 'sub', textContent: 'Financials could not be loaded. Reload the page to try again.' }));
     }
   }
 
