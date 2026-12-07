@@ -11802,6 +11802,29 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A BITDEFENDER SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Bitdefender product.',
   },
+  '1bb1c313': {
+    slug: '1bb1c313',
+    company: 'Tesco',
+    vertical: 'banking',
+    oncallOnly: true,
+    teamsAlerts: true,
+    teamsWebhookEnv: 'ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI',
+    alertDestination: 'teams',
+    page: { file: '1bb1c313.html', title: 'Tesco - Supermarkets | Online Groceries, Clubcard & Recipes - Tesco Groceries' },
+    alertCard: {
+      title: 'p95 latency \u2014 Grocery order: Place order',
+      service: 'grocery-order-api',
+      release: 'grocery-web@2026.12.1',
+      team: 'grocery-checkout-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:grocery-order-api,resource:POST /api/oncall/banking/transfer}',
+      metricValue: '9.1s',
+      threshold: '> 2s',
+      baseline: '~400ms (7-day p95, before grocery-web@2026.12.1)',
+      symptom: 'Place order hangs ~9s after the shopper selects it before the order confirmation appears. Error rate is normal \u2014 orders eventually complete.',
+      impact: 'Every shopper placing a grocery order waits about 9 seconds on a spinner; some refresh or leave before the confirmation and lose their booked delivery slot.',
+    },
+    disclaimer: 'NOT ACTUALLY A TESCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Tesco product.',
+  },
 };
 
 function getOncallSkin(slug) {
