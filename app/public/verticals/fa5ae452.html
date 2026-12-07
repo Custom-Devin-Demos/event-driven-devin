@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review &amp; Pay | Royal Caribbean Cruises</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #021D49;
+      --navy-2: #002859;
+      --ink: #010C1D;
+      --link: #1240B5;
+      --blue: #005EDC;
+      --gold: #FFB500;
+      --pink: #FF0DB2;
+      --line: #E0E0E0;
+      --soft: #F3F5F9;
+      --muted: #4B5568;
+      --sans: Figtree, "Helvetica Neue", Arial, sans-serif;
+      --display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--sans); color: var(--ink); background: #fff; font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    button, select, input { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    img { display: block; max-width: 100%; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+    .brands { background: #F7F8FA; border-bottom: 1px solid var(--line); }
+    .brands .in { max-width: 1440px; margin: 0 auto; padding: 0 48px; display: flex; gap: 36px; font-size: 12px; color: var(--muted); }
+    .brands span { padding: 8px 0; }
+    .brands .on { color: var(--navy); font-weight: 700; letter-spacing: .04em; border-bottom: 3px solid var(--navy); }
+
+    .top { background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
+    .top .in { max-width: 1440px; margin: 0 auto; height: 76px; padding: 0 48px; display: flex; align-items: center; gap: 40px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); min-height: 44px; }
+    .brand svg { width: 34px; height: 34px; }
+    .wm { font-family: var(--display); font-weight: 700; font-size: 17px; line-height: .95; letter-spacing: .06em; text-transform: uppercase; }
+    .nav { display: flex; gap: 30px; font-size: 18px; color: var(--navy); }
+    .nav a { padding: 6px 0; }
+    .nav a:hover { color: var(--link); }
+    .actions { margin-left: auto; display: flex; align-items: center; gap: 22px; color: var(--navy); font-size: 18px; }
+    .help { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--navy); border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; color: var(--navy); }
+    .icon { width: 44px; height: 44px; display: grid; place-items: center; }
+    .burger { display: none; }
+
+    .steps { background: var(--navy); color: #fff; }
+    .steps ol { max-width: 1440px; margin: 0 auto; padding: 0 48px; list-style: none; display: flex; gap: 8px; }
+    .steps li { flex: 1; padding: 16px 0 14px; font-size: 15px; display: flex; align-items: center; gap: 10px; border-bottom: 4px solid transparent; opacity: .78; }
+    .steps li .n { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+    .steps li.done .n { background: #fff; color: var(--navy); border-color: #fff; }
+    .steps li.on { opacity: 1; font-weight: 700; border-bottom-color: var(--gold); }
+
+    main { max-width: 1440px; margin: 0 auto; padding: 36px 48px 64px; }
+    .eyebrow { font-family: var(--display); font-style: italic; font-weight: 700; color: var(--pink); font-size: 22px; letter-spacing: .02em; text-transform: uppercase; }
+    h1 { font-family: var(--display); font-weight: 700; color: var(--navy); font-size: 44px; line-height: 1; text-transform: uppercase; margin: 4px 0 6px; }
+    .sub { color: var(--muted); font-size: 17px; margin-bottom: 28px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
+    .col { display: grid; gap: 24px; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+    .card h2 { font-size: 22px; font-weight: 700; color: var(--navy); padding: 20px 24px 0; }
+    .card .body { padding: 16px 24px 24px; }
+
+    .trip { display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+    .trip .ph { position: relative; min-height: 220px; background: linear-gradient(135deg, #0B6FB8, #13B5C8 55%, #F6D79A); }
+    .trip .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .trip .ph .tag { position: absolute; left: 14px; top: 14px; background: var(--pink); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+    .trip .info { padding: 22px 24px; }
+    .trip .nights { font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+    .trip h3 { font-size: 24px; color: var(--navy); line-height: 1.2; margin: 4px 0 10px; }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; font-size: 15px; }
+    .facts dt { color: var(--muted); font-size: 13px; }
+    .facts dd { font-weight: 600; color: var(--ink); }
+    .ports { margin-top: 14px; font-size: 14px; color: var(--muted); }
+    .ports b { color: var(--navy); }
+
+    .guests { display: grid; gap: 12px; }
+    .guest { display: flex; justify-content: space-between; gap: 16px; padding: 14px 16px; background: var(--soft); border-radius: 12px; font-size: 15px; }
+    .guest b { color: var(--navy); }
+    .guest span { color: var(--muted); }
+
+    .opts { display: grid; gap: 12px; margin-bottom: 20px; }
+    .opt { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+    .opt:has(input:checked) { border-color: var(--blue); background: #F2F7FF; }
+    .opt input { width: 20px; height: 20px; accent-color: var(--blue); flex: none; }
+    .opt span { flex: 1; }
+    .opt b { display: block; color: var(--navy); }
+    .opt small { color: var(--muted); font-size: 14px; }
+    .opt .amt { flex: none; font-weight: 700; color: var(--navy); }
+    .fl { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+    .sel { position: relative; }
+    .sel select { width: 100%; min-height: 52px; padding: 0 44px 0 16px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--link); font-size: 17px; appearance: none; -webkit-appearance: none; }
+    .sel svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--link); }
+    .secure { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+    .sum { position: sticky; top: 100px; }
+    .sum dl { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; font-size: 15px; }
+    .sum dt { color: var(--muted); }
+    .sum dd { text-align: right; font-weight: 600; }
+    .sum .save { color: #0A7C3E; }
+    .sum .total { padding-top: 14px; border-top: 1px solid var(--line); font-size: 20px; font-weight: 700; color: var(--navy); }
+    .sum .pp { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+    .due { margin: 18px 0 14px; padding: 14px 16px; background: var(--soft); border-radius: 12px; display: flex; justify-content: space-between; align-items: baseline; color: var(--navy); }
+    .due b { font-size: 22px; }
+    .perk { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 12px; background: #FFF4D6; font-size: 14px; color: var(--ink); margin-bottom: 18px; }
+    .btn-primary { width: 100%; min-height: 56px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-primary:hover { filter: brightness(1.04); }
+    .btn-primary:disabled { opacity: .7; cursor: progress; }
+    .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(1,12,29,.25); border-top-color: var(--ink); border-radius: 50%; animation: spin .8s linear infinite; }
+    .busy .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .terms { font-size: 13px; color: var(--muted); margin-top: 12px; text-align: center; }
+    .terms a { color: var(--link); text-decoration: underline; }
+    .result-box { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; line-height: 1.45; }
+    .result-box b { display: block; margin-bottom: 2px; font-size: 15px; }
+    .result-box.pending { display: block; background: var(--soft); color: var(--navy); }
+    .result-box.ok { display: block; background: #EAF7EF; color: #0B6B35; }
+    .result-box.notice { display: block; background: #FFF1F6; color: #8A0B4F; }
+
+    footer { background: var(--navy); color: #fff; }
+    footer .in { max-width: 1440px; margin: 0 auto; padding: 48px 48px 28px; }
+    .fcols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .fcols h4 { font-size: 16px; margin-bottom: 12px; }
+    .fcols a { display: block; font-size: 15px; opacity: .85; padding: 4px 0; }
+    .fbot { margin-top: 36px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.2); display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; font-size: 13px; opacity: .85; }
+    .fbot .brand { color: #fff; }
+
+    @media (max-width: 1100px) {
+      .nav { display: none; }
+      .burger { display: grid; }
+      .grid { grid-template-columns: 1fr; }
+      .sum { position: static; }
+    }
+    @media (max-width: 767px) {
+      .brands { display: none; }
+      .top .in, .steps ol, main, footer .in { padding-left: 16px; padding-right: 16px; }
+      .top .in { height: 64px; gap: 12px; }
+      .actions { gap: 4px; }
+      .help, .actions .signin { display: none; }
+      .steps li { font-size: 0; justify-content: center; }
+      .steps li.on { font-size: 14px; flex: 2.4; }
+      h1 { font-size: 34px; }
+      .trip { grid-template-columns: 1fr; }
+      .trip .ph { min-height: 180px; }
+      .facts { grid-template-columns: 1fr 1fr; }
+      .guest { flex-direction: column; gap: 2px; }
+      .fcols { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+</head>
+<body>
+<div class="brands"><div class="in"><span class="on">ROYAL CARIBBEAN</span><span>Celebrity Cruises</span><span>Silversea</span></div></div>
+<header class="top">
+  <div class="in">
+    <button class="icon burger" type="button" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="brand" href="#" aria-label="Royal Caribbean — home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#021D49"/><path d="M20 8v24M13 14h14M11 24c2 5 5 8 9 8s7-3 9-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="8" r="2.6" fill="#FFB500"/></svg>
+      <span class="wm">Royal<br>Caribbean</span>
+    </a>
+    <nav class="nav" aria-label="Main"><a href="#">Find a cruise</a><a href="#">Destinations</a><a href="#">Ships</a><a href="#">Deals</a><a href="#">Loyalty</a><a href="#">Manage my cruise</a></nav>
+    <div class="actions">
+      <a class="help" href="#">Need help? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></a>
+      <a class="icon" href="#" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
+      <a class="icon" href="#" aria-label="Favorites"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-9-9.2C1.8 7.6 4 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.2 0 5.4 3.1 4.2 6.3C19 15.6 12 20 12 20z"/></svg></a>
+      <a class="signin" href="#">Hi, Jordan</a>
+    </div>
+  </div>
+</header>
+
+<nav class="steps" aria-label="Booking progress">
+  <ol>
+    <li class="done"><span class="n">&#10003;</span>Stateroom</li>
+    <li class="done"><span class="n">&#10003;</span>Guests</li>
+    <li class="done"><span class="n">&#10003;</span>Add-ons</li>
+    <li class="on" aria-current="step"><span class="n">4</span>Review &amp; pay</li>
+  </ol>
+</nav>
+
+<main>
+  <p class="eyebrow">Last Chance Cyber Sale</p>
+  <h1>Review &amp; pay</h1>
+  <p class="sub">Your stateroom is held while you finish booking. Check the details below, then pay to confirm your cruise.</p>
+
+  <form id="transferForm" class="grid" novalidate aria-labelledby="sumTitle">
+    <div class="col">
+      <section class="card trip" aria-labelledby="tripTitle">
+        <div class="ph">
+          <img src="https://assets.dm.rccl.com/is/image/RoyalCaribbeanCruises/perfect-day-at-cococay-icon-arrival-turquoise-ocean-aerial-overwater-cabanas?wid=900" alt="Aerial view of a private island beach with turquoise water" onerror="this.remove()">
+          <span class="tag">Up to $900 off</span>
+        </div>
+        <div class="info">
+          <p class="nights">4 Nights</p>
+          <h3 id="tripTitle">Perfect Day CocoCay &amp; Bahamas Cruise</h3>
+          <dl class="facts">
+            <div><dt>Ship</dt><dd>Wonder of the Seas</dd></div>
+            <div><dt>Departs</dt><dd>Miami, Florida</dd></div>
+            <div><dt>Sail dates</dt><dd>Fri, Apr 16 – Tue, Apr 20, 2027</dd></div>
+            <div><dt>Stateroom</dt><dd>Ocean View Balcony · Deck 9</dd></div>
+          </dl>
+          <p class="ports"><b>Itinerary:</b> Miami · Nassau, Bahamas · Perfect Day at CocoCay · Cruising · Miami</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="guestTitle">
+        <h2 id="guestTitle">Guests</h2>
+        <div class="body guests">
+          <div class="guest"><b>Guest 1 · Jordan Avery</b><span>Crown &amp; Anchor Society · Gold</span></div>
+          <div class="guest"><b>Guest 2 · Sam Avery</b><span>Adult</span></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="payTitle">
+        <h2 id="payTitle">Payment</h2>
+        <div class="body">
+          <div class="opts" role="radiogroup" aria-label="How much to pay today">
+            <label class="opt"><input type="radio" name="payPlan" value="full" checked><span><b>Pay in full</b><small>Nothing more to pay before you sail</small></span><span class="amt">$1,846.42</span></label>
+            <label class="opt"><input type="radio" name="payPlan" value="deposit"><span><b>Pay deposit</b><small>Remaining balance due Jan 16, 2027</small></span><span class="amt">$500.00</span></label>
+          </div>
+          <label class="fl" for="fromAccount">Payment method</label>
+          <div class="sel">
+            <select id="fromAccount">
+              <option value="ACCT-1001" selected>Royal Caribbean Visa Signature •••• 2208</option>
+              <option value="ACCT-1002">Visa •••• 4417</option>
+              <option value="ACCT-1003">Mastercard •••• 0932</option>
+            </select>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </div>
+          <p class="secure"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Secure checkout. Your card is charged only when your booking is confirmed.</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="card sum" aria-labelledby="sumTitle">
+      <h2 id="sumTitle">Price summary</h2>
+      <div class="body">
+        <dl>
+          <dt>Cruise fare (2 guests)</dt><dd>$1,498.00</dd>
+          <dt>Cyber Sale savings</dt><dd class="save">−$200.00</dd>
+          <dt>Taxes, fees &amp; port expenses</dt><dd>$286.42</dd>
+          <dt>Vacation Protection Plan</dt><dd>$262.00</dd>
+          <dt class="total">Total</dt><dd class="total">$1,846.42</dd>
+          <dt class="pp">Pricing shown includes all taxes &amp; fees. USD.</dt>
+        </dl>
+        <div class="due"><span>Due today</span><b id="dueToday">$1,846.42</b></div>
+        <p class="perk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#021D49" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>You'll earn <b>8 cruise points</b> toward your next Crown &amp; Anchor tier.</span></p>
+        <select id="toAccount" hidden aria-hidden="true" tabindex="-1">
+          <option value="ACCT-2001" selected>ACCT-2001</option>
+          <option value="ACCT-2002">ACCT-2002</option>
+          <option value="ACCT-2003">ACCT-2003</option>
+        </select>
+        <input id="amount" type="number" value="1846.42" hidden aria-hidden="true" tabindex="-1">
+        <select id="accountTier" hidden aria-hidden="true" tabindex="-1">
+          <option value="standard" selected>standard</option>
+          <option value="premium">premium</option>
+        </select>
+        <button type="submit" class="btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span id="submitLabel">Pay $1,846.42 &amp; book</span></button>
+        <p class="terms">By booking, you agree to the <a href="#">Cruise Ticket Contract</a> and <a href="#">cancellation policy</a>.</p>
+        <div id="result" class="result-box" role="status" aria-live="polite"></div>
+      </div>
+    </aside>
+  </form>
+</main>
+
+<footer>
+  <div class="in">
+    <div class="fcols">
+      <div><h4>Plan a cruise</h4><a href="#">Find a cruise</a><a href="#">Destinations</a><a href="#">Ships</a><a href="#">Deals</a></div>
+      <div><h4>Manage my cruise</h4><a href="#">Check-in</a><a href="#">Cruise planner</a><a href="#">Make a payment</a><a href="#">Travel documents</a></div>
+      <div><h4>Need help?</h4><a href="#">FAQs</a><a href="#">Contact us</a><a href="#">Health &amp; safety</a><a href="#">Accessibility</a></div>
+      <div><h4>About us</h4><a href="#">Crown &amp; Anchor Society</a><a href="#">Careers</a><a href="#">Newsroom</a><a href="#">Privacy</a></div>
+    </div>
+    <div class="fbot">
+      <span class="brand" aria-hidden="true"><span class="wm">Royal<br>Caribbean</span></span>
+      <span>Ships' registry: The Bahamas</span>
+      <span>&copy; 2026 Royal Caribbean Cruises Ltd.</span>
+    </div>
+  </div>
+</footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById('transferForm');
+      var fromAccount = document.getElementById('fromAccount');
+      var toAccount = document.getElementById('toAccount');
+      var amount = document.getElementById('amount');
+      var tier = document.getElementById('accountTier');
+      var btn = document.getElementById('submitBtn');
+      var submitLabel = document.getElementById('submitLabel');
+      var dueToday = document.getElementById('dueToday');
+      var result = document.getElementById('result');
+      var plans = { full: 1846.42, deposit: 500 };
+      var planInputs = form.querySelectorAll('input[name="payPlan"]');
+      var inFlight = false;
+      var done = false;
+      function usd(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function payLabel() { return 'Pay ' + usd(parseFloat(amount.value)) + ' & book'; }
+      function show(kind, title, body) {
+        result.className = 'result-box ' + kind; result.textContent = '';
+        var b = document.createElement('b'); b.textContent = title;
+        result.appendChild(b);
+        result.appendChild(document.createTextNode(body));
+      }
+      function setPlansDisabled(off) { Array.prototype.forEach.call(planInputs, function (r) { r.disabled = off; }); }
+      Array.prototype.forEach.call(planInputs, function (r) {
+        r.addEventListener('change', function () {
+          if (inFlight || done) return;
+          amount.value = String(plans[r.value]);
+          dueToday.textContent = usd(plans[r.value]);
+          submitLabel.textContent = payLabel();
+          result.className = 'result-box'; result.textContent = '';
+        });
+      });
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (inFlight || done) return;
+        inFlight = true;
+        btn.disabled = true;
+        setPlansDisabled(true);
+        btn.classList.add('busy');
+        submitLabel.textContent = 'Processing payment';
+        result.className = 'result-box pending';
+        result.textContent = 'Confirming your booking\u2026 please don\u2019t refresh or close this page.';
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromAccount.value,
+              toAccount: toAccount.value,
+              amount: parseFloat(amount.value),
+              accountTier: tier.value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json();
+          if (!res.ok || !data.success) throw new Error('request failed');
+          var ref = String(data.transferId || '').replace(/[^A-Za-z0-9]/g, '').slice(-7).toUpperCase();
+          show('ok', 'You\u2019re booked! Get ready to set sail.',
+            (ref ? 'Reservation #' + ref + '. ' : '') + 'We\u2019ve emailed your confirmation. Next, check in and plan your cruise in the app.');
+          submitLabel.textContent = 'Booking confirmed';
+          done = true;
+        } catch (err) {
+          show('notice', 'We couldn\u2019t complete your booking',
+            'You have not been charged and your stateroom is still held. Please try again in a few minutes.');
+          btn.disabled = false;
+          submitLabel.textContent = payLabel();
+        } finally {
+          if (!done) setPlansDisabled(false);
+          btn.classList.remove('busy');
+          inFlight = false;
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

@@ -11863,6 +11863,37 @@ const ONCALL_SKINS = {
     page: { file: 'd1075db1.html', title: 'Urban Outfitters: Men’s & Women’s Clothing, Homeware & Decor' },
     disclaimer: 'NOT ACTUALLY AN URBAN OUTFITTERS SITE — internal demo only, not affiliated with, endorsed by, or a real Urban Outfitters product.',
   },
+  'fa5ae452': {
+    slug: 'fa5ae452',
+    company: 'Royal Caribbean',
+    brandMark: 'R',
+    vertical: 'banking',
+    failAfterHang: true,
+    oncallOnly: true,
+    alertDestination: 'slack',
+    page: { file: 'fa5ae452.html', title: 'Review & Pay | Royal Caribbean Cruises' },
+    alertCard: {
+      title: '5xx rate \u2014 Booking: Review & pay',
+      service: 'checkout-api',
+      release: 'booking-web@2026.12.2',
+      team: 'cruise-booking-oncall',
+      metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/banking/transfer,http.status_code:504}.as_count() / sum:trace.express.request.hits{service:checkout-api,resource:POST /api/oncall/banking/transfer}.as_count() * 100',
+      metricValue: '504 on ~100% of booking payments',
+      threshold: '> 5% error rate',
+      baseline: '<0.1% (7-day, before booking-web@2026.12.2)',
+      symptom: 'Pay & book hangs ~9s after the guest selects it, then fails with a gateway timeout. The reservation is not created and the stateroom hold is left open.',
+      impact: 'Guests cannot complete cruise bookings online; every payment waits about 9 seconds and then fails during the Cyber Sale peak.',
+    },
+    theme: {
+      '--accent': '#FFB500',
+      '--ink': '#010C1D',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#021D49',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Royal Caribbean Guest Services',
+    disclaimer: 'NOT ACTUALLY A ROYAL CARIBBEAN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Royal Caribbean product.',
+  },
 };
 
 function getOncallSkin(slug) {
