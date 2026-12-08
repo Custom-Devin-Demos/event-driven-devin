@@ -17,8 +17,9 @@ async function attachWorkspace(page, testInfo, name) {
 test('strikes the preselected fund and releases a healthy control', async ({ page, request }, testInfo) => {
   expect((await request.post(API + '/sod-reset')).ok()).toBe(true);
   const alerts = [];
-  page.on('request', (req) => {
-    if (new URL(req.url()).pathname === TRIGGER) alerts.push(req.postDataJSON());
+  await page.route((url) => url.pathname === TRIGGER, async (route) => {
+    alerts.push(route.request().postDataJSON());
+    await route.fulfill({ json: { ok: false, skipped: true } });
   });
   await page.goto(SKIN);
   await expect(page).toHaveTitle('State Street | eHorizon NAV Oversight');
