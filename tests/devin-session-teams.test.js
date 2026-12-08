@@ -173,13 +173,16 @@ describe('hub demo alert destination (Slack / Teams)', () => {
   });
 
   test('exposes the run evidence on the Teams card for responders', async () => {
-    const runEvidence = { path: '/fleet-health?run=run-01234567', requestId: 'test-request-id' };
+    const runEvidence = { url: 'https://devindemos.com/fleet-health?run=run-01234567', requestId: 'test-request-id' };
     await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), runEvidence }));
     const [alertCard] = teamsCards();
     expect(alertCard.body).toContainEqual(expect.objectContaining({
       type: 'TextBlock',
-      text: expect.stringContaining('Run: /fleet-health?run=run-01234567 | Request ID: test-request-id'),
+      text: expect.stringContaining(`Run: ${runEvidence.url} | Request ID: test-request-id`),
     }));
+    expect(alertCard.body.find((b) => b.type === 'ActionSet').actions).toContainEqual({
+      type: 'Action.OpenUrl', title: 'View pipeline run', url: runEvidence.url,
+    });
   });
 });
 

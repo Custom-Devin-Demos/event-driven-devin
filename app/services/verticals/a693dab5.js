@@ -502,6 +502,7 @@ function logStage(run, stage, level, message) {
 }
 
 async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta }) {
+  const demoOrigin = process.env.ONCALL_DEMO_BASE_URL || `https://${process.env.DOMAIN_NAME || 'devindemos.com'}`;
   const stale = staleEngines(schema.code, Date.now());
   const lastSuccessfulPublishAt = lastSuccessfulPublishes[schema.code]
     ? new Date(lastSuccessfulPublishes[schema.code]).toISOString()
@@ -519,7 +520,7 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     service: SERVICE,
     verticalLabel: 'Fleet Health Console — Engine Health Pipeline',
     slackMemberId: 'U0BDHHQUM24',
-    runEvidence: { path: `/fleet-health?run=${run.runId}`, requestId: run.requestId },
+    runEvidence: { url: new URL(`/fleet-health?run=${run.runId}`, demoOrigin).href, requestId: run.requestId },
     tags: [
       { key: 'route', value: '/api/a693dab5/runs' },
       { key: 'service', value: SERVICE },

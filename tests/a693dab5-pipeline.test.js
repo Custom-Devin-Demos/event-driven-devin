@@ -165,7 +165,7 @@ describe('a693dab5 fleet health pipeline', () => {
     expect(Sentry.captureException.mock.calls[0][1].extra)
       .toEqual({ runId: run.runId, requestId: run.requestId });
     expect(createSessionAndAlert.mock.calls[0][0]).toMatchObject({
-      runEvidence: { path: `/fleet-health?run=${run.runId}`, requestId: run.requestId },
+      runEvidence: { url: expect.stringMatching(new RegExp(`^https?://[^/]+/fleet-health\\?run=${run.runId}$`)), requestId: run.requestId },
       tags: expect.arrayContaining([
         { key: 'runId', value: run.runId },
         { key: 'requestId', value: run.requestId },
