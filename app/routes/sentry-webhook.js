@@ -176,6 +176,8 @@ INSTANT_PATH_SLUGS.push('4c0bd211');
 INSTANT_PATH_SLUGS.push('568ac329');
 INSTANT_PATH_SLUGS.push('cb10db31');
 INSTANT_PATH_SLUGS.push('b1052435');
+// 6568bdd6 is latency-only: LATENCY_DIRECT_ALERT_ROUTES covers its breach titles,
+// so it stays out of INSTANT_PATH_SLUGS to avoid suppressing non-latency errors.
 // Verticals where only one code path alerts directly: every term must appear in the culprit.
 const INSTANT_PATH_CULPRIT_SIGNATURES = [['86a0a4f9', 'buildactivation'], ['/api/86a0a4f9/savings-card'], ['4d820a2b'], ['nordstrom-gift-finder', 'reservationservice.reserve'], ['20c2fe38'], ['22ab3789'], ['verticals/2fbca1a9', 'reportlatencybreach']];
 
@@ -195,6 +197,7 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/6f1c41ee/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/568ac329/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/cb10db31/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/4a59074c/');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/6568bdd6/');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
