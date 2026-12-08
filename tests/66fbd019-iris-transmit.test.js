@@ -16,7 +16,7 @@ const { createSessionAndAlert } = require('../app/services/devin-session');
 const jira = require('../app/services/jira');
 const routes = require('../app/routes/verticals/66fbd019');
 const {
-  transmitBatch, getBatch, buildIrisManifest, buildPromptAppendix, WORKSTREAMS, JIRA_PROJECT_KEY,
+  transmitBatch, getBatch, buildIrisManifest, buildPromptAppendix, WORKSTREAMS, JIRA_PROJECT_KEY, OWNER,
 } = require('../app/services/verticals/66fbd019');
 
 function request(method, path, body) {
@@ -92,6 +92,14 @@ describe('remediation wiring', () => {
     expect(JIRA_PROJECT_KEY).toBe('DV');
   });
 
+  test('creates sessions in the Devin GTM org as the demo owner', () => {
+    expect(OWNER).toEqual({
+      email: 'devanshi.gupta@cognition.ai',
+      devinUserId: 'google-oauth2|108095284777258271606',
+      devinOrgId: 'org_69IXJFLrljx8zSAw',
+    });
+  });
+
   test('prompt lists one parallel child session per sub-task', () => {
     const subtasks = WORKSTREAMS.map((w, i) => ({ ...w, key: `DV-90${i + 1}`, url: `https://x/DV-90${i + 1}` }));
     const prompt = buildPromptAppendix({ key: 'DV-900', url: 'https://x/DV-900' }, subtasks, 'evt1');
@@ -104,8 +112,16 @@ describe('remediation wiring', () => {
     expect(prompt).toContain('Devin-Org: engineering');
   });
 
-  test('prompt says to skip Jira when no ticket exists', () => {
-    expect(buildPromptAppendix(null, [], null)).toContain('skip the Jira steps');
+  test('prompt has the session file the Jira ticket and sub-tasks when the server could not', () => {
+    const error = new TypeError("Cannot read properties of undefined (reading 'schemaId')");
+    const prompt = buildPromptAppendix(null, [], 'evt1', { error, batch: getBatch('TY25-0419'), sentryUrl: 'https://sentry/evt1' });
+    expect(prompt).toContain('Step 0');
+    expect(prompt).toContain('Atlassian MCP');
+    expect(prompt).toContain('project `DV`');
+    expect(prompt).toContain('batch TY25-0419');
+    WORKSTREAMS.forEach((w, i) => expect(prompt).toContain(`Workstream ${i + 1}: ${w.summary}`));
+    expect(prompt).not.toContain('skip the Jira steps');
+    expect(prompt).toContain('do not use `JIRA_EMAIL`/`JIRA_API_TOKEN`');
   });
 });
 

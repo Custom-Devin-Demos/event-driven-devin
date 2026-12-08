@@ -1,5 +1,7 @@
 const express = require('express');
-const { transmitBatch, getBatch, listBatches } = require('../../services/verticals/66fbd019');
+const {
+  transmitBatch, getBatch, listBatches, JIRA_PROJECT_KEY, JIRA_BOARD_URL,
+} = require('../../services/verticals/66fbd019');
 
 const router = express.Router();
 
@@ -35,6 +37,8 @@ router.post('/api/66fbd019/batches/:batchId/transmit', async (req, res) => {
       transmissionId: error.transmissionId,
       sentryEventId: error.sentryEventId,
       jira: error.jira || null,
+      devinAssigned: Boolean(error.devinAssigned),
+      jiraBoard: error.devinAssigned && !error.jira ? { project: JIRA_PROJECT_KEY, url: JIRA_BOARD_URL } : null,
       requestId: req.requestId,
     });
   }

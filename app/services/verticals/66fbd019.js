@@ -4,6 +4,7 @@ const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
 const { Sentry } = require('../../telemetry/sentry');
 const { createSessionAndAlert } = require('../devin-session');
 const jira = require('../jira');
+const { getCustomerConfig } = require('../../../config/customers');
 
 const SLUG = '66fbd019';
 const SERVICE = 'customer-66fbd019-iris-transmit';
@@ -14,6 +15,14 @@ const JIRA_PROJECT_KEY = process.env.JIRA_PROJECT_KEY_66FBD019 || 'DV';
 const JIRA_ISSUE_TYPE = process.env.JIRA_ISSUE_TYPE_66FBD019 || 'Task';
 const JIRA_SUBTASK_TYPE = process.env.JIRA_SUBTASK_TYPE_66FBD019 || 'Sub-task';
 const JIRA_ASSIGNEE_ACCOUNT_ID = process.env.JIRA_ASSIGNEE_ACCOUNT_ID_66FBD019 || '';
+// Sessions are created in the Devin GTM org as the demo owner, whatever identity the browser forwards.
+const OWNER = Object.freeze({
+  email: process.env.DEVIN_EMAIL_66FBD019 || 'devanshi.gupta@cognition.ai',
+  devinUserId: process.env.DEVIN_USER_ID_66FBD019 || 'google-oauth2|108095284777258271606',
+  devinOrgId: process.env.DEVIN_ORG_ID_66FBD019 || 'org_69IXJFLrljx8zSAw',
+});
+const JIRA_SITE = 'cog-gtm.atlassian.net';
+const JIRA_BOARD_URL = `https://${JIRA_SITE}/issues/?jql=${encodeURIComponent(`project = ${JIRA_PROJECT_KEY} ORDER BY created DESC`)}`;
 const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 const TAX_YEAR = 2025;
 
@@ -291,7 +300,7 @@ const REMEDIATION_DIRECTIVE = [
   '   - In the browser, open `localhost:3100/66fbd019`, select `TY25-0419`, click *Transmit to IRS IRIS*, and screenshot the error overlay.',
   '   - Run `npx jest tests/66fbd019-iris-transmit.test.js` for the baseline.',
   '   Post the commands, both responses and the screenshot on the parent Jira ticket as the reproduction. If the failure does not reproduce, say so on the ticket and stop: do not start any workstream.',
-  '2. Comment on the parent Jira ticket that triage has started (Jira REST API *v2* comment endpoint with `JIRA_EMAIL`/`JIRA_API_TOKEN`, or the Atlassian MCP with cloudId `cog-gtm.atlassian.net`; v3 has returned false permission errors) and move it to *In Progress*.',
+  `2. Comment on the parent Jira ticket that triage has started and move it to *In Progress*. Use the Atlassian MCP (cloudId \`${JIRA_SITE}\`) for every Jira action in this session and in every child session; do not use \`JIRA_EMAIL\`/\`JIRA_API_TOKEN\` or any personal Jira login.`,
   '3. *Start the four workstreams below as child Devin sessions in parallel* — one child per Jira sub-task, all launched at once, each with its sub-task key, the parent key, this repository and the exact reproduction steps and output from step 1. Comment each child session link on its sub-task and list all four links on the parent ticket.',
   '4. Each child moves its sub-task to *In Progress*, does only its workstream, comments its result (PR link or report) on its sub-task, and moves it to *In Review* (PR) or *Done* (report).',
   '5. When all children finish: post a roll-up comment on the parent ticket with the root cause, both PR links, the sweep and impact findings, and validation results; move the parent to *In Review*.',
@@ -299,10 +308,21 @@ const REMEDIATION_DIRECTIVE = [
   '*Rules for every PR:* reproduce the failure on your own branch before changing code; fix the root cause, not the symptom; include the before and after reproduction output (curl status and body) in the PR body; `npm test` and `npm run lint` pass (the prevention PR alone may stay red until the fix PR merges, and must say so); verify `/66fbd019` in the browser (both batches); PR title starts with the parent Jira key; PR body ends with the line `Devin-Org: engineering`; wait for CI and Devin Review and address comments; do not merge.',
 ].join('\n');
 
-function buildPromptAppendix(issue, subtasks, sentryEventId) {
+function buildJiraFilingSteps({ error, batch, sentryEventId, sentryUrl }) {
+  const subtasks = WORKSTREAMS.map((w, i) => `   - \`[<parent key>] Workstream ${i + 1}: ${w.summary}\` (labels \`devin-triage\`, \`${SLUG}\`, \`workstream-${w.id}\`; description: its workstream directive below plus the parent link)`);
+  return [
+    `*Jira ticket:* not filed yet. *Step 0 — file it yourself before anything else,* with the Atlassian MCP (cloudId \`${JIRA_SITE}\`), in project \`${JIRA_PROJECT_KEY}\`:`,
+    `1. Create a *${JIRA_ISSUE_TYPE}*, priority High,${JIRA_ASSIGNEE_ACCOUNT_ID ? ` assignee account \`${JIRA_ASSIGNEE_ACCOUNT_ID}\`,` : ''} labels \`devin-triage\` and \`${SLUG}\`, summary \`[1099 Reporting] IRIS transmission fails with ${error.name} for batch ${batch.id}\`. Description sections: Error (\`${error.name}: ${error.message}\`, culprit \`app/services/verticals/66fbd019.js - buildIrisManifest\`, route \`${ROUTE}\`, service \`${SERVICE}\`, Sentry event ${sentryEventId ? `${sentryEventId} ${sentryUrl}` : 'n/a'}); Business impact (${batch.totalForms.toLocaleString()} returns, ${usd(batch.totalAmount)} for ${batch.payer} not transmitted; IRIS is the only e-file channel once FIRE retires; January 31 deadline); Steps to reproduce on \`/${SLUG}\` (select ${batch.id}, click *Transmit to IRS IRIS*); Expected vs actual; the four parallel workstreams; Acceptance criteria; repository link. Describe the symptom and evidence only, not the root cause.`,
+    `2. Create one *${JIRA_SUBTASK_TYPE}* per workstream under it, all at once:`,
+    ...subtasks,
+    '3. Comment this session\'s URL on the parent and on each sub-task, then use those keys for every step below.',
+  ];
+}
+
+function buildPromptAppendix(issue, subtasks, sentryEventId, context) {
   const header = issue
     ? [`*Jira ticket:* ${issue.key} - ${issue.url}`]
-    : ['*Jira ticket:* not created (Jira unavailable) - skip the Jira steps below and report results in this session.'];
+    : buildJiraFilingSteps({ sentryEventId, ...context });
   if (sentryEventId) header.push(`*Sentry event ID:* \`${sentryEventId}\``);
   const fallback = issue ? ' (no Jira sub-task - post its result on the parent ticket)' : '';
   const streams = WORKSTREAMS.map((w, i) => {
@@ -328,7 +348,7 @@ async function linkSessionOnTickets(issue, subtasks, alertResult) {
   })));
 }
 
-function startRemediation({ error, batch, issue, sentryEventId, sentryUrl, transmissionId, data }) {
+function startRemediation({ error, batch, issue, sentryEventId, sentryUrl, transmissionId }) {
   return fileWorkstreamSubtasks(issue)
     .then((subtasks) => createSessionAndAlert({
       title: issue ? `${issue.key}: 1099 IRIS transmission failure` : '1099 IRIS transmission failure',
@@ -337,12 +357,12 @@ function startRemediation({ error, batch, issue, sentryEventId, sentryUrl, trans
       culprit: 'app/services/verticals/66fbd019.js — buildIrisManifest',
       errorType: error.name || 'Error',
       errorValue: error.message,
-      devinUserId: data.devinUserId,
-      devinEmail: data.devinEmail,
-      devinOrgId: data.devinOrgId,
+      devinUserId: OWNER.devinUserId,
+      devinEmail: OWNER.email,
+      devinOrgId: OWNER.devinOrgId,
       service: SERVICE,
       verticalLabel: '1099 Reporting IRIS transmission',
-      promptAppendix: buildPromptAppendix(issue, subtasks, sentryEventId),
+      promptAppendix: buildPromptAppendix(issue, subtasks, sentryEventId, { error, batch, sentryUrl }),
       customer: SLUG,
       tags: [
         { key: 'route', value: ROUTE },
@@ -405,6 +425,7 @@ async function transmitBatch(data) {
       error.transmissionId = transmissionId;
       error.sentryEventId = recent.sentryEventId;
       error.jira = recent.jira;
+      error.devinAssigned = recent.devinAssigned;
       throw error;
     }
 
@@ -415,13 +436,15 @@ async function transmitBatch(data) {
     const sentryUrl = sentryIssueUrl(sentryEventId);
     const issue = await fileParentTicket({ error, transmissionId, batch, sentryEventId, sentryUrl });
     const jiraRef = issue ? { key: issue.key, url: issue.url } : null;
-    recentTickets.set(signature, { at: Date.now(), sentryEventId, jira: jiraRef });
+    const devinAssigned = Boolean(getCustomerConfig(SLUG).apiKey);
+    recentTickets.set(signature, { at: Date.now(), sentryEventId, jira: jiraRef, devinAssigned });
 
-    startRemediation({ error, batch, issue, sentryEventId, sentryUrl, transmissionId, data });
+    startRemediation({ error, batch, issue, sentryEventId, sentryUrl, transmissionId });
 
     error.transmissionId = transmissionId;
     error.sentryEventId = sentryEventId;
     error.jira = jiraRef;
+    error.devinAssigned = devinAssigned;
     throw error;
   }
 }
@@ -439,5 +462,7 @@ module.exports = {
   WORKSTREAMS,
   REMEDIATION_DIRECTIVE,
   JIRA_PROJECT_KEY,
+  JIRA_BOARD_URL,
+  OWNER,
   _recentTickets: recentTickets,
 };
