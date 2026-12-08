@@ -184,6 +184,23 @@ describe('a693dab5 fleet health pipeline', () => {
     });
   });
 
+  test('still returns the failed run and sends the alert when the demo URL is malformed', async () => {
+    const previous = process.env.ONCALL_DEMO_BASE_URL;
+    process.env.ONCALL_DEMO_BASE_URL = 'not an absolute URL';
+    try {
+      const response = await request(testApp(), 'POST', '/api/a693dab5/runs', { operatorCode: 'MPX' });
+      expect(response.status).toBe(200);
+      const [run] = response.body.runs;
+      expect(run.status).toBe('failed');
+      expect(createSessionAndAlert).toHaveBeenCalledWith(expect.objectContaining({
+        runEvidence: { url: undefined, requestId: run.requestId },
+      }));
+    } finally {
+      if (previous === undefined) delete process.env.ONCALL_DEMO_BASE_URL;
+      else process.env.ONCALL_DEMO_BASE_URL = previous;
+    }
+  });
+
   test('throttles scheduled alerts and allows manual alerts', async () => {
     await service.runPipeline('MPX', { trigger: 'scheduled' });
     await service.runPipeline('MPX', { trigger: 'scheduled' });

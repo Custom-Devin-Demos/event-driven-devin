@@ -184,6 +184,18 @@ describe('hub demo alert destination (Slack / Teams)', () => {
       type: 'Action.OpenUrl', title: 'View pipeline run', url: runEvidence.url,
     });
   });
+
+  test('keeps the request ID without rendering a missing run link', async () => {
+    await runWithAlertDestination('teams', () => createSessionAndAlert({
+      ...alert(),
+      runEvidence: { requestId: 'test-request-id' },
+    }));
+    const [alertCard] = teamsCards();
+    expect(alertCard.body).toContainEqual(expect.objectContaining({
+      type: 'TextBlock', text: expect.stringContaining('Request ID: test-request-id'),
+    }));
+    expect(JSON.stringify(alertCard)).not.toMatch(/View pipeline run|Run: undefined/);
+  });
 });
 
 describe('selectedAlertDestination', () => {

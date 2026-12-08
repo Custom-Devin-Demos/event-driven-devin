@@ -506,6 +506,14 @@ function logStage(run, stage, level, message) {
 
 async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta }) {
   const demoOrigin = process.env.ONCALL_DEMO_BASE_URL || `https://${process.env.DOMAIN_NAME || 'devindemos.com'}`;
+  let runUrl;
+  if (run) {
+    try {
+      runUrl = new URL(`/fleet-health?run=${run.runId}`, demoOrigin).href;
+    } catch {
+      logger.warn('Invalid Fleet Health demo URL; omitting run link', { service: SERVICE });
+    }
+  }
   const stale = staleEngines(schema.code, Date.now());
   const lastSuccessfulPublishAt = lastSuccessfulPublishes[schema.code]
     ? new Date(lastSuccessfulPublishes[schema.code]).toISOString()
@@ -523,7 +531,7 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     service: SERVICE,
     verticalLabel: 'Fleet Health Console — Engine Health Pipeline',
     slackMemberId: 'U0BDHHQUM24',
-    runEvidence: run ? { url: new URL(`/fleet-health?run=${run.runId}`, demoOrigin).href, requestId } : undefined,
+    runEvidence: run ? { url: runUrl, requestId } : undefined,
     tags: [
       { key: 'route', value: '/api/a693dab5/runs' },
       { key: 'service', value: SERVICE },

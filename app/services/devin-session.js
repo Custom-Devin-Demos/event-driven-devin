@@ -179,7 +179,7 @@ function buildTeamsAlertCardForAlert(alertData) {
       alertData.omitDatadogLink ? null : { title: t.viewDatadog, url: alertData.datadogUrl || process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com' },
       alertData.quantumMetric ? { title: 'View session replay in Quantum Metric', url: alertData.quantumMetric.replayUrl } : null,
       alertData.newRelic ? { title: 'View incident in New Relic', url: alertData.newRelic.incidentUrl } : null,
-      alertData.runEvidence ? { title: 'View pipeline run', url: alertData.runEvidence.url } : null,
+      alertData.runEvidence?.url ? { title: 'View pipeline run', url: alertData.runEvidence.url } : null,
     ].filter(Boolean),
     // Teams hands responders only top-level TextBlocks, not ColumnSet contents,
     // so the facts the investigation needs are repeated in the footer.
@@ -189,7 +189,7 @@ function buildTeamsAlertCardForAlert(alertData) {
       alertData.errorType ? `${t.type}: ${alertData.errorType}` : null,
       alertData.quantumMetric ? quantumMetricFooter(alertData.quantumMetric) : null,
       alertData.newRelic ? newRelicFooter(alertData.newRelic) : null,
-      alertData.runEvidence ? `Run: ${alertData.runEvidence.url}` : null,
+      alertData.runEvidence?.url ? `Run: ${alertData.runEvidence.url}` : null,
       alertData.runEvidence?.requestId ? `Request ID: ${alertData.runEvidence.requestId}` : null,
       new Date().toISOString(),
     ].filter(Boolean).join(' | '),
