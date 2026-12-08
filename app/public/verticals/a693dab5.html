@@ -421,7 +421,7 @@
     (function () {
       var API = '/api/a693dab5';
       var STAGES = ['ingest', 'normalize', 'compute_health', 'evaluate_exceedances', 'publish'];
-      var state = { fleet: null, runs: [], view: 'fleet', engine: null, filter: '' };
+      var state = { fleet: null, runs: [], view: 'fleet', engine: null, filter: '', selectedRunId: null };
 
       function bootstrapIdentity() {
         if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
@@ -595,6 +595,7 @@
       }
 
       function showRunEvidence(run) {
+        state.selectedRunId = run.runId;
         var url = new URL(window.location.href);
         url.searchParams.set('run', run.runId);
         history.replaceState(null, '', url);
@@ -773,7 +774,10 @@
         fetch(API + '/runs/' + encodeURIComponent(linkedRun)).then(function (r) {
           if (!r.ok) throw new Error('This run is not in the retained history.');
           return r.json();
-        }).then(function (body) { showRunEvidence(body.run); }).catch(function (error) {
+        }).then(function (body) {
+          if (!state.selectedRunId) showRunEvidence(body.run);
+        }).catch(function (error) {
+          if (state.selectedRunId) return;
           document.getElementById('run-evidence-body').textContent = error.message;
           document.getElementById('run-evidence').hidden = false;
         });
