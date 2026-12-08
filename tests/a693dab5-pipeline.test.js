@@ -142,6 +142,47 @@ describe('a693dab5 fleet health pipeline', () => {
     expect(missing.status).toBe(404);
   });
 
+  test('correlates a failed run with stage logs, Sentry and the responder alert', async () => {
+    const app = testApp();
+    const response = await request(app, 'POST', '/api/a693dab5/runs', { operatorCode: 'MPX' });
+    expect(response.status).toBe(200);
+    const [run] = response.body.runs;
+    expect(run).toMatchObject({
+      status: 'failed',
+      stageReached: 'normalize',
+      rowsOut: 0,
+      requestId: expect.any(String),
+      previousPublishAt: expect.any(String),
+    });
+    expect(run.logs).toMatchObject([
+      { stage: 'ingest', level: 'info', timestamp: expect.any(String) },
+      { stage: 'ingest', level: 'info', message: `Ingested ${run.rowsIn} input rows` },
+      { stage: 'normalize', level: 'error', message: expect.stringContaining('TypeError') },
+    ]);
+    expect(await request(app, 'GET', `/api/a693dab5/runs/${run.runId}`))
+      .toEqual({ status: 200, body: { run } });
+    expect((await request(app, 'GET', '/api/a693dab5/runs/missing')).status).toBe(404);
+    expect(Sentry.captureException.mock.calls[0][1].extra)
+      .toEqual({ runId: run.runId, requestId: run.requestId });
+    expect(createSessionAndAlert.mock.calls[0][0]).toMatchObject({
+      runEvidence: { path: `/fleet-health?run=${run.runId}`, requestId: run.requestId },
+      tags: expect.arrayContaining([
+        { key: 'runId', value: run.runId },
+        { key: 'requestId', value: run.requestId },
+      ]),
+      promptAppendix: expect.stringContaining('Run evidence'),
+    });
+  });
+
+  test('records the actual completed stages and rows for a successful run', async () => {
+    const run = await service.runPipeline('SWA');
+    expect(run.rowsOut).toBeGreaterThan(0);
+    expect(run.logs.slice(1).map(({ stage }) => stage)).toEqual(service.STAGES);
+    expect(run.logs.at(-1)).toMatchObject({
+      stage: 'publish', level: 'info', message: `Published ${run.rowsOut} rows to Fleet Health`,
+    });
+  });
+
   test('throttles scheduled alerts and allows manual alerts', async () => {
     await service.runPipeline('MPX', { trigger: 'scheduled' });
     await service.runPipeline('MPX', { trigger: 'scheduled' });

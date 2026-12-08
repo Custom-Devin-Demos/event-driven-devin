@@ -188,6 +188,8 @@ function buildTeamsAlertCardForAlert(alertData) {
       alertData.errorType ? `${t.type}: ${alertData.errorType}` : null,
       alertData.quantumMetric ? quantumMetricFooter(alertData.quantumMetric) : null,
       alertData.newRelic ? newRelicFooter(alertData.newRelic) : null,
+      alertData.runEvidence ? `Run: ${alertData.runEvidence.path}` : null,
+      alertData.runEvidence?.requestId ? `Request ID: ${alertData.runEvidence.requestId}` : null,
       new Date().toISOString(),
     ].filter(Boolean).join(' | '),
   });

@@ -171,6 +171,16 @@ describe('hub demo alert destination (Slack / Teams)', () => {
     expect(result).toBeNull();
     expect(createDevinSession).not.toHaveBeenCalled();
   });
+
+  test('exposes the run evidence on the Teams card for responders', async () => {
+    const runEvidence = { path: '/fleet-health?run=run-01234567', requestId: 'test-request-id' };
+    await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), runEvidence }));
+    const [alertCard] = teamsCards();
+    expect(alertCard.body).toContainEqual(expect.objectContaining({
+      type: 'TextBlock',
+      text: expect.stringContaining('Run: /fleet-health?run=run-01234567 | Request ID: test-request-id'),
+    }));
+  });
 });
 
 describe('selectedAlertDestination', () => {
