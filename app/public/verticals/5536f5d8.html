@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Management | Southern Glazer's</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Libre+Caslon+Text:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --charcoal: #2A2A29;
+      --charcoal-2: #323231;
+      --cream: #F8F7F7;
+      --gold: #D8C186;
+      --gold-line: #E2D1A4;
+      --red: #A6192E;
+      --ink: #2A2A29;
+      --paper: #F4F2EE;
+      --card: #FFFFFF;
+      --rule: #E3DFD7;
+      --muted: #6B6A66;
+      --ok: #2F6B3A;
+      --warn: #9A6A00;
+      --font: SctoGroteskA, 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--font); font-size: 16px; line-height: 22.4px; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input, select { font: inherit; }
+
+    /* Header (matches southernglazers.com: 84px charcoal bar, 15px/700 nav, gold pill) */
+    .top { background: var(--charcoal); color: var(--cream); height: 84px; }
+    .top-in { height: 84px; display: flex; align-items: center; padding: 0 42px; gap: 24px; }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+    .logo svg { width: 60px; height: 60px; display: block; }
+    .wordmark { font-family: 'Libre Caslon Text', Georgia, serif; font-weight: 700; font-size: 13.5px; line-height: 13px; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
+    .app-name { margin-left: 6px; padding-left: 16px; border-left: 1px solid rgba(248,247,247,.25); font-size: 15px; font-weight: 500; line-height: 18px; color: var(--cream); white-space: nowrap; }
+    .app-name small { display: block; font-size: 12px; font-weight: 400; color: rgba(248,247,247,.7); }
+    .nav { display: flex; gap: 6px; margin-left: auto; }
+    .nav a { font-size: 15px; font-weight: 700; line-height: 21px; padding: 10px 16px; border-radius: 30px; text-decoration: none; color: var(--cream); }
+    .nav a[aria-current="page"] { background: rgba(248,247,247,.1); box-shadow: inset 0 -2px 0 var(--gold); border-radius: 30px 30px 30px 30px; }
+    .nav a:hover { background: rgba(248,247,247,.08); }
+    .who { display: flex; align-items: center; gap: 12px; flex: none; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 10px 16px; border-radius: 32px; background: var(--gold); color: #323231; font-size: 16px; font-weight: 500; text-decoration: none; border: 0; cursor: pointer; white-space: nowrap; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--gold-line); color: var(--charcoal); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+    .menu-btn { display: none; width: 44px; height: 44px; background: none; border: 0; color: var(--cream); padding: 10px; }
+    .menu-btn span { display: block; height: 1.5px; background: currentColor; margin: 6px 0; }
+
+    .sub { background: var(--charcoal-2); color: var(--cream); border-top: 1px solid rgba(248,247,247,.08); }
+    .sub-in { padding: 0 42px; height: 48px; display: flex; align-items: center; gap: 20px; font-size: 14px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .sub-in .crumbs { color: rgba(248,247,247,.7); }
+    .sub-in .crumbs b { color: var(--cream); font-weight: 500; }
+    .sub-in .site { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .sub-in .site select { height: 32px; border-radius: 16px; background: transparent; color: var(--cream); border: 1px solid rgba(226,209,164,.6); padding: 0 28px 0 12px; font-size: 14px; }
+    .sub-in .site select option { color: #000; }
+    .sync { display: inline-flex; align-items: center; gap: 6px; color: rgba(248,247,247,.75); }
+    .sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #6FBF73; }
+
+    main { max-width: 1440px; margin: 0 auto; padding: 32px 42px 56px; }
+    .page-head { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+    .page-head h1 { margin: 0; font-size: 32px; line-height: 38px; font-weight: 400; letter-spacing: -.01em; }
+    .page-head p { margin: 6px 0 0; color: var(--muted); font-size: 16px; font-weight: 300; }
+    .page-head .actions { margin-left: auto; display: flex; gap: 10px; }
+    .ghost { display: inline-flex; align-items: center; height: 44px; padding: 10px 16px; border-radius: 32px; border: 1px solid var(--charcoal); background: transparent; color: var(--charcoal); font-weight: 500; font-size: 16px; text-decoration: none; cursor: pointer; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--charcoal); color: var(--cream); padding: 20px 24px; border-left: 2px solid var(--gold); }
+    .kpi span { display: block; font-size: 14px; color: rgba(248,247,247,.75); }
+    .kpi strong { display: block; font-size: 32px; line-height: 40px; font-weight: 400; margin-top: 6px; }
+    .kpi em { font-style: normal; font-size: 13px; color: var(--gold-line); }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; align-items: start; }
+    .card { background: var(--card); border: 1px solid var(--rule); }
+    .card-head { display: flex; align-items: center; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--rule); }
+    .card-head h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; }
+    .card-head .meta { margin-left: auto; color: var(--muted); font-size: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 24px; border-bottom: 1px solid var(--rule); }
+    .search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; height: 44px; border: 1px solid #BBBBBB; padding: 0 12px; background: #fff; }
+    .search input { border: 0; outline: 0; flex: 1; font-size: 15px; min-width: 0; }
+    .chip { height: 44px; padding: 0 16px; border-radius: 32px; border: 1px solid var(--rule); background: #fff; font-size: 14px; display: inline-flex; align-items: center; }
+    .chip.on { background: var(--charcoal); color: var(--cream); border-color: var(--charcoal); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; padding: 12px 16px; border-bottom: 1px solid var(--rule); white-space: nowrap; background: #FBFAF8; }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--rule); white-space: nowrap; vertical-align: middle; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.sel td { background: #FBF6EA; }
+    tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
+    .item b { display: block; font-weight: 500; }
+    .item span { color: var(--muted); font-size: 13px; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+    .tag.ok { background: #E6F0E7; color: var(--ok); }
+    .tag.low { background: #FBF0D9; color: var(--warn); }
+    .tag.out { background: #F6E1E4; color: var(--red); }
+
+    /* Allocation form */
+    .alloc { position: sticky; top: 16px; }
+    .alloc form { padding: 20px 24px 24px; }
+    .f { display: block; font-size: 12px; color: #757575; margin: 0 0 6px; }
+    .row { margin-bottom: 16px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    select, input[type=number], input[type=text] { width: 100%; height: 44px; border: 1px solid #BBBBBB; border-radius: 0; background: #fff; padding: 0 10px; font-size: 15px; color: #000; }
+    .qty { display: flex; height: 44px; }
+    .qty button { width: 44px; border: 1px solid #BBBBBB; background: #fff; font-size: 20px; cursor: pointer; }
+    .qty input { border-left: 0; border-right: 0; text-align: center; }
+    .hint { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .ship-addr { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .radios { display: grid; gap: 8px; }
+    .radio { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid #BBBBBB; cursor: pointer; font-size: 14px; }
+    .radio input { accent-color: var(--red); width: 18px; height: 18px; margin: 0; }
+    .radio .fee { margin-left: auto; color: var(--muted); }
+    .avail { display: flex; justify-content: space-between; background: #FBFAF8; border: 1px solid var(--rule); padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+    .avail b { font-weight: 600; }
+    .total { display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 16px; margin-bottom: 16px; }
+    .total span { font-size: 14px; color: var(--muted); }
+    .total .amt { font-size: 24px; font-weight: 500; color: var(--ink); }
+    .submit-btn { width: 100%; height: 48px; border: 0; border-radius: 0; background: #A01E21; color: #fff; font-size: 15px; letter-spacing: .6px; cursor: pointer; }
+    .submit-btn:disabled { opacity: .7; cursor: progress; }
+    .order-status { margin: 10px 0 0; font-size: 13px; color: var(--muted); text-align: center; }
+    .result-box { display: none; margin-top: 14px; padding: 12px 14px; font-size: 14px; line-height: 20px; border-left: 3px solid; }
+    .result-box.success { display: block; background: #E6F0E7; border-color: var(--ok); color: #1F4A27; }
+    .result-box.notice { display: block; background: #F6E1E4; border-color: var(--red); color: #6E1020; }
+
+    .recent { margin-top: 24px; }
+
+    /* Footer (matches southernglazers.com footer: charcoal, RESOURCES / LOGIN columns, legal row) */
+    footer { background: var(--charcoal); color: var(--cream); margin-top: 24px; }
+    .foot { max-width: 1440px; margin: 0 auto; padding: 56px 162px 64px; display: grid; grid-template-columns: 206px 352px 1fr; gap: 0; }
+    .foot h3 { margin: 0 0 24px; font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+    .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+    .foot a { font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+    .ext { display: inline-flex; gap: 10px; align-items: center; }
+    .ext svg { width: 14px; height: 14px; }
+    .legal .socials { display: flex; gap: 28px; margin-bottom: 30px; }
+    .legal .socials span { width: 24px; height: 24px; border-radius: 50%; background: var(--cream); display: block; }
+    .legal .links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 14px; }
+    .legal .links a { font-size: 15px; }
+    .legal p { margin: 0; font-size: 12px; }
+
+    @media (max-width: 1200px) {
+      .nav { display: none; }
+      .menu-btn { display: block; }
+      .who { margin-left: auto; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .alloc { position: static; order: -1; }
+      .foot { padding: 48px 42px; grid-template-columns: 1fr 1fr; row-gap: 40px; }
+      .foot .legal { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .top, .top-in { height: 96px; }
+      .top-in { padding: 0 18px; gap: 12px; }
+      .wordmark, .app-name, .avatar { display: none; }
+      .who .pill { height: 44px; font-size: 16px; }
+      .sub-in { padding: 0 18px; height: auto; min-height: 48px; flex-wrap: wrap; gap: 8px 16px; padding-top: 8px; padding-bottom: 8px; }
+      .sub-in .sync { display: none; }
+      .sub-in .site select { height: 44px; border-radius: 22px; }
+      main { padding: 24px 18px 40px; }
+      .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .page-head h1 { font-size: 28px; line-height: 34px; }
+      .page-head .actions { margin-left: 0; }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi { padding: 14px 16px; }
+      .kpi strong { font-size: 24px; line-height: 30px; }
+      .card-head, .filters, .alloc form { padding-left: 16px; padding-right: 16px; }
+      .foot { grid-template-columns: 1fr; padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="logo" href="#main" aria-label="Southern Glazer's Wine &amp; Spirits">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="29.5" fill="#fff"/>
+          <circle cx="30" cy="30" r="27" fill="#A6192E"/>
+          <circle cx="30" cy="30" r="28.6" fill="none" stroke="#E1B744" stroke-width="1.3"/>
+          <text x="29" y="40" text-anchor="middle" font-family="'Libre Caslon Text', Georgia, serif" font-style="italic" font-size="27" fill="#fff" letter-spacing="-2">SG</text>
+        </svg>
+        <span class="wordmark">Southern Glazer's<br>Wine &amp; Spirits</span>
+      </a>
+      <span class="app-name">Inventory Management<small>Florida Division</small></span>
+      <nav class="nav" aria-label="Primary">
+        <a href="#main">Dashboard</a>
+        <a href="#main" aria-current="page">Inventory</a>
+        <a href="#main">Allocations</a>
+        <a href="#main">Transfers</a>
+        <a href="#main">Purchase Orders</a>
+        <a href="#main">Reports</a>
+      </nav>
+      <div class="who">
+        <a class="pill" href="#allocate">New allocation</a>
+        <span class="avatar" title="Maria Alvarez, Inventory Planner">MA</span>
+        <button class="menu-btn" type="button" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <div class="sub">
+    <div class="sub-in">
+      <span class="crumbs">Inventory &rsaquo; <b>Stock &amp; allocation</b></span>
+      <span class="sync">Synced 2 min ago</span>
+      <label class="site">
+        <span class="sr">Distribution center</span>
+        <select aria-label="Distribution center">
+          <option>Miami DC (FL-01)</option>
+          <option>Orlando DC (FL-04)</option>
+          <option>Tampa DC (FL-06)</option>
+          <option>Jacksonville DC (FL-09)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <main id="main">
+    <div class="page-head">
+      <div>
+        <h1>Inventory management</h1>
+        <p>Stock on hand, open allocations and inbound supply for the Miami distribution center.</p>
+      </div>
+      <div class="actions">
+        <a class="ghost" href="#main">Export</a>
+        <a class="ghost" href="#main">Cycle count</a>
+      </div>
+    </div>
+
+    <section class="kpis" aria-label="Summary">
+      <div class="kpi"><span>Cases on hand</span><strong>412,860</strong><em>+3.1% vs last week</em></div>
+      <div class="kpi"><span>Open allocations</span><strong>3,412</strong><em>Next route cut-off 4:00 PM</em></div>
+      <div class="kpi"><span>Below safety stock</span><strong>48 SKUs</strong><em>12 on inbound POs</em></div>
+      <div class="kpi"><span>Inbound POs</span><strong>126</strong><em>31 arriving today</em></div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="h-stock">
+        <div class="card-head"><h2 id="h-stock">Stock on hand</h2><span class="meta">Miami DC &middot; 7 of 18,204 items</span></div>
+        <div class="filters">
+          <label class="search"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#757575" stroke-width="1.5"/><path d="M11 11l4 4" stroke="#757575" stroke-width="1.5"/></svg><input type="text" placeholder="Search by item, SKU or supplier" aria-label="Search inventory"></label>
+          <span class="chip on">Spirits</span><span class="chip">Wine</span><span class="chip">Below safety stock</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>SKU</th><th>Pack</th><th class="num">On hand</th><th class="num">Allocated</th><th class="num">Available</th><th>Status</th></tr></thead>
+            <tbody id="stockRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card alloc" id="allocate" aria-labelledby="h-alloc">
+        <div class="card-head"><h2 id="h-alloc">Allocate inventory</h2><span class="meta">Customer order</span></div>
+        <form id="transferForm" novalidate>
+          <div class="row">
+            <label class="f" for="productSelect">Item</label>
+            <select id="productSelect"></select>
+          </div>
+          <div class="avail"><span>Available at Miami DC</span><b id="availQty"></b></div>
+          <div class="row two">
+            <div>
+              <label class="f" for="orderQty">Cases</label>
+              <div class="qty">
+                <button type="button" id="qtyDown" aria-label="Fewer cases">&minus;</button>
+                <input type="number" id="orderQty" min="1" max="50" step="1" value="24" inputmode="numeric" aria-describedby="unitsHint">
+                <button type="button" id="qtyUp" aria-label="More cases">+</button>
+              </div>
+              <span class="hint" id="unitsHint"></span>
+            </div>
+            <div>
+              <label class="f" for="accountTier">Price list</label>
+              <select id="accountTier">
+                <option value="premium">Key account</option>
+                <option value="standard" selected>Standard on-premise</option>
+                <option value="basic">Standard off-premise</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <label class="f" for="fromAccount">Customer account</label>
+            <select id="fromAccount">
+              <option value="ACCT-104417">104417 &middot; Bayfront Wine &amp; Spirits</option>
+              <option value="ACCT-208833">208833 &middot; Coral Gables Steakhouse</option>
+              <option value="ACCT-311290">311290 &middot; Brickell Hotel Group</option>
+              <option value="ACCT-402276">402276 &middot; Sunrise Market Liquors</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="f" for="toAccount">Ship-to &amp; route</label>
+            <select id="toAccount">
+              <option value="SHIP-01" data-name="Route 214 · Brickell" data-addr="1450 Brickell Ave, Miami, FL 33131 · Tue/Thu delivery">Route 214 &middot; Brickell</option>
+              <option value="SHIP-02" data-name="Route 118 · Coral Gables" data-addr="2600 Ponce de Leon Blvd, Coral Gables, FL 33134 · Mon/Wed/Fri delivery">Route 118 &middot; Coral Gables</option>
+              <option value="SHIP-03" data-name="Route 305 · Miami Beach" data-addr="1700 Collins Ave, Miami Beach, FL 33139 · Daily delivery">Route 305 &middot; Miami Beach</option>
+            </select>
+            <p class="ship-addr" id="shipAddr"></p>
+          </div>
+          <div class="row radios" role="radiogroup" aria-label="Delivery">
+            <label class="radio"><input type="radio" name="delivery" value="standard" checked> Next scheduled route<span class="fee">Included</span></label>
+            <label class="radio"><input type="radio" name="delivery" value="nextday"> Will-call / next-day special<span class="fee">$35.00</span></label>
+          </div>
+          <div class="total">
+            <span>Allocation value</span>
+            <span class="amt" id="amountText"></span><input type="hidden" id="amount">
+          </div>
+          <button type="submit" id="submitBtn" class="submit-btn">Allocate inventory</button>
+          <p class="order-status" id="orderStatus">Cases are reserved against the customer order when allocated.</p>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+    </div>
+
+    <section class="card recent" aria-labelledby="h-recent">
+      <div class="card-head"><h2 id="h-recent">Recent allocations</h2><span class="meta">Today</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Allocation</th><th>Customer</th><th>Item</th><th class="num">Cases</th><th>Route</th><th>Planner</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>ALC-7F31C2A0</td><td>Brickell Hotel Group</td><td>Hennessy V.S Cognac 750 mL</td><td class="num">18</td><td>Route 214</td><td>M. Alvarez</td><td><span class="tag ok">Allocated</span></td></tr>
+            <tr><td>ALC-7F31B984</td><td>Sunrise Market Liquors</td><td>Tito's Handmade Vodka 1.75 L</td><td class="num">40</td><td>Route 118</td><td>J. Rivera</td><td><span class="tag ok">Allocated</span></td></tr>
+            <tr><td>ALC-7F31A611</td><td>Coral Gables Steakhouse</td><td>Josh Cellars Cabernet Sauvignon 750 mL</td><td class="num">12</td><td>Route 118</td><td>M. Alvarez</td><td><span class="tag ok">Allocated</span></td></tr>
+            <tr><td>ALC-7F319E07</td><td>Bayfront Wine &amp; Spirits</td><td>Don Julio Blanco Tequila 750 mL</td><td class="num">30</td><td>Route 214</td><td>K. Chen</td><td><span class="tag low">Partial</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">
+      <div>
+        <h3>Resources</h3>
+        <ul>
+          <li><a href="#main">Newsroom</a></li>
+          <li><a href="#main">Locations</a></li>
+          <li><a href="#main">Contact us</a></li>
+          <li><a href="#main">Vendors</a></li>
+          <li><a href="#main">New item registry</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Login</h3>
+        <ul>
+          <li><a class="ext" href="#main"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1h5v5M13 1L6 8M11 9v4H1V3h4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>SGWS university</a></li>
+          <li><a class="ext" href="#main"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M8 1h5v5M13 1L6 8M11 9v4H1V3h4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>SGWS employees</a></li>
+        </ul>
+      </div>
+      <div class="legal">
+        <div class="socials" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="links"><a href="#main">Terms &amp; Conditions</a><a href="#main">Copyright</a><a href="#main">Privacy Policy</a><a href="#main">Accessibility</a></div>
+        <p>&copy; 2016 - 2026 Southern Glazer's Wine and Spirits, LLC. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.defaultUserId && !localStorage.getItem('devinUserId')) localStorage.setItem('devinUserId', cfg.defaultUserId);
+        if (cfg.defaultOrgId && !localStorage.getItem('devinOrgId')) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    const PRODUCTS = [
+      { id: 'donjulio', ndc: '5816084952', name: 'Don Julio Blanco Tequila 750 mL', supplier: 'Diageo', pack: '6 x 750 mL', units: 6, price: 249.00, sku: '417702', onHand: 1840, allocated: 1215 },
+      { id: 'titos', ndc: '5816084811', name: "Tito's Handmade Vodka 1.75 L", supplier: "Fifth Generation", pack: '6 x 1.75 L', units: 6, price: 168.00, sku: '205514', onHand: 6420, allocated: 3980 },
+      { id: 'hennessy', ndc: '5816084252', name: 'Hennessy V.S Cognac 750 mL', supplier: 'Moët Hennessy', pack: '12 x 750 mL', units: 12, price: 402.00, sku: '330981', onHand: 2210, allocated: 1604 },
+      { id: 'josh', ndc: '5816082152', name: 'Josh Cellars Cabernet Sauvignon 750 mL', supplier: 'Deutsch Family', pack: '12 x 750 mL', units: 12, price: 132.00, sku: '611245', onHand: 3305, allocated: 1720 },
+      { id: 'kim', ndc: '5816082111', name: 'Kim Crawford Sauvignon Blanc 750 mL', supplier: 'Constellation Brands', pack: '12 x 750 mL', units: 12, price: 156.00, sku: '612870', onHand: 420, allocated: 388 },
+      { id: 'bacardi', ndc: '5816082652', name: 'Bacardí Superior Rum 1 L', supplier: 'Bacardi', pack: '12 x 1 L', units: 12, price: 174.00, sku: '108426', onHand: 2980, allocated: 1140 },
+      { id: 'moet', ndc: '5816081552', name: 'Moët & Chandon Impérial Brut 750 mL', supplier: 'Moët Hennessy', pack: '6 x 750 mL', units: 6, price: 288.00, sku: '702119', onHand: 96, allocated: 96 },
+    ];
+    const TIER_FACTOR = { premium: 0.94, standard: 1, basic: 1.08 };
+    const NEXT_DAY_FEE = 35;
+    const DEFAULTS = { product: 'donjulio', qty: 24 };
+    const fmt = new Intl.NumberFormat('en-US');
+    const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const form = document.getElementById('transferForm');
+    const button = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const status = document.getElementById('orderStatus');
+    const fromAccount = document.getElementById('fromAccount');
+    const toAccount = document.getElementById('toAccount');
+    const accountTier = document.getElementById('accountTier');
+    const amountInput = document.getElementById('amount');
+    const productSelect = document.getElementById('productSelect');
+    const qtyInput = document.getElementById('orderQty');
+    const idleStatus = status.textContent;
+
+    function round2(n) { return Math.round(n * 100) / 100; }
+    function currentProduct() { return PRODUCTS.find((p) => p.id === productSelect.value) || PRODUCTS[0]; }
+    function currentQty() {
+      const q = Math.round(Number(qtyInput.value));
+      return Number.isFinite(q) ? Math.min(50, Math.max(1, q)) : 1;
+    }
+    function deliveryValue() { const el = form.querySelector('input[name="delivery"]:checked'); return el ? el.value : 'standard'; }
+
+    PRODUCTS.forEach((p) => productSelect.add(new Option(p.name + ' · SKU ' + p.sku, p.id)));
+
+    function renderStock() {
+      const rows = PRODUCTS.map((p) => {
+        const avail = p.onHand - p.allocated;
+        const tag = avail <= 0 ? '<span class="tag out">Fully allocated</span>'
+          : avail < 100 ? '<span class="tag low">Below safety stock</span>' : '<span class="tag ok">In stock</span>';
+        return '<tr data-id="' + p.id + '"' + (p.id === productSelect.value ? ' class="sel"' : '') + '><td class="item"><b>' + p.name + '</b><span>' + p.supplier + '</span></td><td>' + p.sku
+          + '</td><td>' + p.pack + '</td><td class="num">' + fmt.format(p.onHand) + '</td><td class="num">' + fmt.format(p.allocated)
+          + '</td><td class="num">' + fmt.format(Math.max(0, avail)) + '</td><td>' + tag + '</td></tr>';
+      });
+      document.getElementById('stockRows').innerHTML = rows.join('');
+    }
+    document.getElementById('stockRows').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-id]');
+      if (!tr || button.disabled) return;
+      productSelect.value = tr.dataset.id;
+      onChange();
+    });
+
+    function renderSummary() {
+      const p = currentProduct();
+      const qty = currentQty();
+      const unit = round2(p.price * (TIER_FACTOR[accountTier.value] || 1));
+      const shipping = deliveryValue() === 'nextday' ? NEXT_DAY_FEE : 0;
+      const total = round2(unit * qty + shipping);
+      const ship = toAccount.options[toAccount.selectedIndex];
+      document.getElementById('availQty').textContent = fmt.format(Math.max(0, p.onHand - p.allocated)) + ' cases';
+      document.getElementById('unitsHint').textContent = fmt.format(qty * p.units) + ' bottles · ' + money(unit) + ' per case';
+      document.getElementById('shipAddr').textContent = ship.dataset.addr;
+      amountInput.value = total.toFixed(2);
+      document.getElementById('amountText').textContent = money(total);
+      renderStock();
+    }
+
+    function clearResult() {
+      result.className = 'result-box';
+      result.textContent = '';
+      status.textContent = idleStatus;
+    }
+    function onChange() {
+      if (!button.disabled) clearResult();
+      renderSummary();
+    }
+
+    [productSelect, fromAccount, toAccount, accountTier].forEach((el) => el.addEventListener('change', onChange));
+    form.querySelectorAll('input[name="delivery"]').forEach((el) => el.addEventListener('change', onChange));
+    qtyInput.addEventListener('input', onChange);
+    qtyInput.addEventListener('blur', () => { qtyInput.value = currentQty(); renderSummary(); });
+    document.getElementById('qtyDown').addEventListener('click', () => { qtyInput.value = Math.max(1, currentQty() - 1); onChange(); });
+    document.getElementById('qtyUp').addEventListener('click', () => { qtyInput.value = Math.min(50, currentQty() + 1); onChange(); });
+
+    productSelect.value = DEFAULTS.product;
+    qtyInput.value = DEFAULTS.qty;
+    renderSummary();
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      qtyInput.value = currentQty();
+      renderSummary();
+      const p = currentProduct();
+      const qty = currentQty();
+      const ship = toAccount.options[toAccount.selectedIndex];
+      const customer = fromAccount.options[fromAccount.selectedIndex].text.split(' · ').pop();
+      const value = money(parseFloat(amountInput.value));
+      const locked = Array.from(form.elements).filter((el) => !el.disabled);
+      locked.forEach((el) => { el.disabled = true; });
+      button.textContent = 'Allocating…';
+      status.textContent = 'Reserving cases against the customer order…';
+      result.className = 'result-box';
+      result.textContent = '';
+      try {
+        const response = await fetch('/api/vaccines/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ndc: p.ndc,
+            quantity: qty,
+            practiceAccount: fromAccount.value,
+            shipTo: toAccount.value,
+            accountTier: accountTier.value,
+            delivery: deliveryValue(),
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.orderId) {
+          const err = new Error('Allocation failed.');
+          err.status = response.status;
+          err.requestId = data.requestId;
+          throw err;
+        }
+        result.className = 'result-box success';
+        result.textContent = 'Allocation ' + (data.allocationRef || data.orderId) + ' confirmed: ' + qty + (qty === 1 ? ' case' : ' cases') + ' of ' + p.name
+          + ' reserved for ' + customer + ' on ' + ship.dataset.name + '. Value ' + value + '.';
+        status.textContent = 'Allocated.';
+      } catch (error) {
+        result.className = 'result-box notice';
+        result.textContent = 'Allocation could not be completed'
+          + (error.status ? ' (error ' + error.status + ')' : '') + '. No cases were reserved for ' + customer + '. Try again in a few minutes. '
+          + 'If the problem continues, contact the IT Service Desk'
+          + (error.requestId ? ' and share reference ' + error.requestId : '') + '.';
+        status.textContent = 'Not allocated.';
+      } finally {
+        locked.forEach((el) => { el.disabled = false; });
+        button.textContent = 'Allocate inventory';
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
