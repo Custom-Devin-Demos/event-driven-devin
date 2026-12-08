@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1099 Reporting · IRIS e-File | Sovos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a0e33;
+      --navy-2: #161b4a;
+      --sky: #33b5f3;
+      --sky-2: #00bcff;
+      --sky-tint: #e5f6fe;
+      --banner: #8fdcfb;
+      --ink: #0a0e33;
+      --body: #2b3045;
+      --muted: #6a7088;
+      --line: #e3e7ee;
+      --canvas: #f0f5fa;
+      --surface: #ffffff;
+      --green: #12805c;
+      --green-tint: #e6f6ef;
+      --red: #c8202e;
+      --red-tint: #ffeeee;
+      --amber: #9a5b00;
+      --amber-tint: #fff3dc;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; font-size: 14px; color: var(--body); background: var(--canvas); -webkit-font-smoothing: antialiased; }
+    button, select { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, .wordmark, .btn { font-family: Montserrat, Inter, sans-serif; }
+
+    .disclaimer { background: #000; color: #fff; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 7px 12px; }
+    .utility { background: var(--navy); display: flex; justify-content: flex-end; gap: 2px; padding: 0 24px; }
+    .utility a { color: #9fd9f7; font-size: 11.5px; padding: 8px 12px; background: var(--navy-2); }
+    .header { background: var(--navy); color: #fff; height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 24px; }
+    .wordmark { font-size: 24px; font-weight: 500; letter-spacing: .28em; color: #fff; }
+    .header nav { display: flex; gap: 22px; margin-left: auto; font-size: 13.5px; font-weight: 500; }
+    .header nav a.active { color: var(--sky); }
+    .header .cta { background: var(--sky); color: var(--navy); font-weight: 600; padding: 10px 16px; font-size: 13px; }
+    .announce { background: var(--banner); color: var(--navy); display: flex; align-items: center; gap: 16px; padding: 14px 24px; font-weight: 600; font-size: 15px; }
+    .announce a { margin-left: auto; background: #fff; border: 1px solid var(--navy); padding: 9px 22px; font-size: 12.5px; white-space: nowrap; }
+
+    .layout { display: grid; grid-template-columns: 236px 1fr; min-height: calc(100vh - 160px); }
+    .side { background: var(--surface); border-right: 1px solid var(--line); padding: 20px 12px; }
+    .side-group { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 12px 8px; }
+    .side a { display: block; padding: 9px 12px; font-size: 13.5px; color: var(--body); border-left: 3px solid transparent; }
+    .side a.active { background: var(--sky-tint); color: var(--navy); font-weight: 600; border-left-color: var(--sky); }
+    .new { font-size: 9.5px; font-weight: 700; color: var(--navy); background: var(--sky); padding: 2px 5px; margin-left: 6px; vertical-align: 1px; }
+
+    main { padding: 28px 36px 56px; max-width: 1240px; min-width: 0; }
+    .crumbs { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .title-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 30px; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
+    .pill { display: inline-flex; align-items: center; padding: 4px 12px; font-size: 12px; font-weight: 600; border-radius: 999px; }
+    .pill.ready { background: var(--amber-tint); color: var(--amber); }
+    .pill.accepted { background: var(--green-tint); color: var(--green); }
+    .pill.failed { background: var(--red-tint); color: var(--red); }
+    .subtitle { margin: 6px 0 22px; color: var(--muted); font-size: 13.5px; }
+    .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .toolbar label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    select { height: 42px; padding: 0 36px 0 14px; border: 1px solid var(--line); background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%230a0e33' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center; appearance: none; font-weight: 500; min-width: 0; max-width: 100%; }
+    .actions { margin-left: auto; display: flex; gap: 10px; }
+    .btn { height: 42px; padding: 0 20px; border: 1px solid var(--navy); background: var(--surface); font-weight: 600; font-size: 13px; cursor: pointer; color: var(--navy); }
+    .btn-primary { background: var(--sky); border-color: var(--sky); color: var(--navy); }
+    .btn-primary:hover { background: var(--sky-2); }
+    .btn:disabled { opacity: .6; cursor: progress; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--line); }
+    .kpi { padding: 18px 20px; border-top: 3px solid var(--sky); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-family: Montserrat, Inter, sans-serif; font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 6px; overflow-wrap: anywhere; }
+    .kpi-note { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card h2 { margin: 0; padding: 16px 20px; font-size: 15px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card h2 span { font-family: Inter, sans-serif; font-weight: 500; color: var(--muted); font-size: 12.5px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 20px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; background: #f7f9fc; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total td { font-weight: 700; color: var(--ink); border-bottom: 0; }
+    .form-label { color: var(--muted); font-size: 12px; display: block; }
+    .result { margin-top: 20px; display: none; }
+    .result.show { display: block; }
+    .banner { padding: 18px 20px; border: 1px solid; }
+    .banner.success { background: var(--green-tint); border-color: #b9e3d0; color: #0d4f39; }
+    .banner strong { display: block; font-size: 15px; margin-bottom: 4px; font-family: Montserrat, Inter, sans-serif; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: rgba(10,14,51,.06); padding: 1px 6px; overflow-wrap: anywhere; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(10,14,51,.62); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+    .overlay.show { display: flex; }
+    .modal { background: var(--surface); max-width: 560px; width: 100%; border-top: 5px solid var(--red); box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .modal-head { padding: 20px 24px 8px; }
+    .modal-head .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); background: var(--red-tint); padding: 3px 8px; }
+    .modal-head h2 { margin: 10px 0 6px; font-size: 20px; color: var(--ink); }
+    .modal-body { padding: 4px 24px 20px; }
+    .modal-body .err { display: block; padding: 10px 12px; background: var(--red-tint); color: #7a1018; margin: 8px 0 14px; }
+    .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; font-size: 12.5px; }
+    .meta span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .meta a { color: #0a6fb0; font-weight: 700; text-decoration: underline; }
+    .assigned { margin-top: 16px; padding: 12px 14px; background: var(--sky-tint); color: var(--navy); font-weight: 500; }
+    .modal-foot { padding: 14px 24px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+
+    footer { background: var(--navy); color: #b8bfd9; font-size: 12px; padding: 20px 24px; display: flex; gap: 20px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .header nav a:not(.cta) { display: none; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      main { padding: 20px 16px 40px; }
+      .announce { flex-wrap: wrap; font-size: 13.5px; }
+      .announce a { margin-left: 0; }
+      .actions { margin-left: 0; width: 100%; }
+      .actions .btn { flex: 1; }
+      .utility a:nth-child(-n+2) { display: none; }
+      th, td { padding: 10px 12px; }
+      .meta { grid-template-columns: 1fr; }
+      th:last-child, td:last-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="disclaimer">NOT ACTUALLY A SOVOS SITE — internal demo only, not affiliated with, endorsed by, or a real Sovos product.</div>
+  <div class="utility"><a href="#">Documentation</a><a href="#">Support</a><a href="#">Trust Center</a><a href="#">A. Moreno</a></div>
+  <header class="header">
+    <span class="wordmark">SOVOS</span>
+    <nav>
+      <a href="#">Sovi® AI</a>
+      <a href="#" class="active">Information Reporting</a>
+      <a href="#">Indirect Tax</a>
+      <a href="#">Filings</a>
+      <a href="#" class="cta">Help Center</a>
+    </nav>
+  </header>
+  <div class="announce">The IRS is retiring FIRE on December 31st. Your filings now transmit through IRIS. <a href="#">Get the details</a></div>
+
+  <div class="layout">
+    <aside class="side">
+      <div class="side-group">Information Reporting</div>
+      <a href="#">Dashboard</a>
+      <a href="#">Payees &amp; TIN Matching</a>
+      <a href="#">Form Data Import</a>
+      <a href="#" class="active">IRIS e-File</a>
+      <a href="#">Recipient Delivery</a>
+      <a href="#">Corrections</a>
+      <div class="side-group">Withholding</div>
+      <a href="#">Backup Withholding</a>
+      <a href="#">B Notices</a>
+      <div class="side-group">Specialty</div>
+      <a href="#">Crypto Tax Compliance<span class="new">NEW</span></a>
+      <a href="#">ACA Reporting</a>
+    </aside>
+
+    <main>
+      <div class="crumbs">1099 Reporting / IRIS e-File / Tax Year 2025</div>
+      <div class="title-row">
+        <h1>IRIS e-File Transmission</h1>
+        <span id="status" class="pill ready">Ready to transmit</span>
+      </div>
+      <p id="subtitle" class="subtitle">Loading…</p>
+
+      <div class="toolbar">
+        <label for="batch">Filing batch</label>
+        <select id="batch" aria-label="Filing batch"></select>
+        <div class="actions">
+          <button class="btn" type="button">Preview Manifest</button>
+          <button id="transmit" class="btn btn-primary" type="button">Transmit to IRS IRIS</button>
+        </div>
+      </div>
+
+      <section class="kpis">
+        <div class="card kpi"><div class="kpi-label">Information returns</div><div id="k-forms" class="kpi-value">–</div><div class="kpi-note">Original filings</div></div>
+        <div class="card kpi"><div class="kpi-label">Amount reported</div><div id="k-amount" class="kpi-value">–</div><div class="kpi-note">All form types</div></div>
+        <div class="card kpi"><div class="kpi-label">Form types</div><div id="k-types" class="kpi-value">–</div><div class="kpi-note">In this batch</div></div>
+        <div class="card kpi"><div class="kpi-label">IRS due date</div><div class="kpi-value">Jan 31, 2026</div><div class="kpi-note">Recipient copies &amp; e-file</div></div>
+      </section>
+
+      <div class="card">
+        <h2>Forms in batch <span id="payer">–</span></h2>
+        <div class="table-wrap"><table><thead><tr><th>Form</th><th class="num">Returns</th><th class="num">Amount reported</th><th>TIN match</th></tr></thead><tbody id="forms"></tbody></table></div>
+      </div>
+
+      <section id="result" class="result"></section>
+    </main>
+  </div>
+
+  <footer><span>© 2026 Sovos Compliance, LLC. All rights reserved.</span><span>Privacy</span><span>Terms</span><span>Trust Center</span></footer>
+
+  <div id="overlay" class="overlay" role="alertdialog" aria-modal="true" aria-labelledby="err-title">
+    <div class="modal">
+      <div class="modal-head"><span class="tag">Transmission failed</span><h2 id="err-title">IRIS transmission could not be completed</h2></div>
+      <div class="modal-body" id="err-body"></div>
+      <div class="modal-foot"><button id="err-close" class="btn" type="button">Close</button></div>
+    </div>
+  </div>
+
+  <script>
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    var $ = function (id) { return document.getElementById(id); };
+    var usd = function (n) { return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' }); };
+    var esc = function (s) { var d = document.createElement('div'); d.textContent = String(s == null ? '' : s); return d.innerHTML; };
+    var current = null;
+
+    function setStatus(kind, label) {
+      $('status').className = 'pill ' + kind;
+      $('status').textContent = label;
+    }
+
+    function render(batch) {
+      current = batch;
+      $('subtitle').textContent = 'Batch ' + batch.id + ' · ' + batch.payer + ' · Payer TIN ' + batch.payerTin + ' · Prepared by ' + batch.preparedBy;
+      $('payer').textContent = batch.payer;
+      $('k-forms').textContent = batch.totalForms.toLocaleString();
+      $('k-amount').textContent = usd(batch.totalAmount);
+      $('k-types').textContent = batch.forms.length;
+      $('forms').innerHTML = batch.forms.map(function (f) {
+        return '<tr><td><strong>' + esc(f.type) + '</strong>' + (f.isNew ? '<span class="new">NEW FOR TY2025</span>' : '') +
+          '<span class="form-label">' + esc(f.label) + '</span></td><td class="num">' + f.count.toLocaleString() +
+          '</td><td class="num">' + usd(f.amount) + '</td><td>Verified</td></tr>';
+      }).join('') +
+        '<tr class="total"><td>Total</td><td class="num">' + batch.totalForms.toLocaleString() + '</td><td class="num">' + usd(batch.totalAmount) + '</td><td></td></tr>';
+      setStatus('ready', 'Ready to transmit');
+      $('result').className = 'result';
+      $('result').innerHTML = '';
+    }
+
+    var loadSeq = 0;
+    function loadBatch() {
+      var seq = ++loadSeq;
+      return fetch('/api/66fbd019/batches/' + encodeURIComponent($('batch').value))
+        .then(function (r) { return r.json(); })
+        .then(function (body) { if (body.success && seq === loadSeq) render(body.batch); });
+    }
+
+    function showSuccess(body) {
+      setStatus('accepted', 'Accepted by IRIS');
+      $('result').innerHTML =
+        '<div class="banner success"><strong>Batch accepted by IRS IRIS</strong>' +
+        'Receipt ID <code id="receipt">' + esc(body.receiptId) + '</code> · ' + body.manifest.recordCount.toLocaleString() + ' returns across ' +
+        body.manifest.submissions.length + ' submissions · Transmission ' + esc(body.transmissionId) + '</div>';
+      $('result').className = 'result show';
+    }
+
+    function showError(body) {
+      setStatus('failed', 'Transmission failed');
+      var items = [
+        '<div><span>Transmission ID</span><code>' + esc(body.transmissionId || '–') + '</code></div>',
+        '<div><span>Request ID</span><code>' + esc(body.requestId || '–') + '</code></div>',
+      ];
+      if (body.jira) {
+        items.push('<div><span>Jira ticket</span><a id="jira-link" href="' + esc(body.jira.url) + '" target="_blank" rel="noopener">' + esc(body.jira.key) + '</a></div>');
+      }
+      $('err-body').innerHTML =
+        'Batch ' + esc(current ? current.id : '') + ' was not sent to the IRS.' +
+        '<code class="err">' + esc(body.errorClass || 'Error') + ': ' + esc(body.error || 'Unknown error') + '</code>' +
+        '<div class="meta">' + items.join('') + '</div>' +
+        (body.jira ? '<div class="assigned">Filed as ' + esc(body.jira.key) + '. Devin has been assigned and is working the fix in parallel workstreams.</div>' : '');
+      $('overlay').className = 'overlay show';
+    }
+
+    $('err-close').addEventListener('click', function () { $('overlay').className = 'overlay'; });
+
+    $('transmit').addEventListener('click', function () {
+      if (!current) return;
+      var btn = $('transmit');
+      btn.disabled = true;
+      $('batch').disabled = true;
+      btn.textContent = 'Transmitting…';
+      identityReady.then(function () {
+        return fetch('/api/66fbd019/batches/' + encodeURIComponent(current.id) + '/transmit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || 'org_69IXJFLrljx8zSAw',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (body) { if (body.success) showSuccess(body); else showError(body); })
+        .catch(function (err) { showError({ errorClass: 'NetworkError', error: err.message }); })
+        .finally(function () { btn.disabled = false; $('batch').disabled = false; btn.textContent = 'Transmit to IRS IRIS'; });
+    });
+
+    $('batch').addEventListener('change', function () { current = null; loadBatch(); });
+
+    fetch('/api/66fbd019/batches')
+      .then(function (r) { return r.json(); })
+      .then(function (body) {
+        $('batch').innerHTML = body.batches.map(function (b) {
+          return '<option value="' + esc(b.id) + '">' + esc(b.id) + ' · ' + esc(b.payer) + '</option>';
+        }).join('');
+        return loadBatch();
+      });
+  </script>
+</body>
+</html>
