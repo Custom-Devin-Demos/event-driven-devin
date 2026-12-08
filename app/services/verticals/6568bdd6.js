@@ -196,6 +196,7 @@ function reportLatencyBreach(context) {
     service: SERVICE,
     verticalLabel: 'JLL Asset Beacon Report Generation',
     promptAppendix: REMEDIATION_DIRECTIVE,
+    skipVulnerablePr: true,
     customer: '6568bdd6',
     slackMemberId: data.devinEmail ? '' : SLACK_MEMBER_ID,
     slackMemberIdFallback: SLACK_MEMBER_ID,
