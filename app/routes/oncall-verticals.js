@@ -2,6 +2,7 @@ const { randomUUID } = require('crypto');
 const express = require('express');
 const { processTransfer } = require('../services/oncall-verticals/banking');
 const { processCashTransfer } = require('../services/oncall-verticals/statestreet-transfers');
+const mchNav = require('../services/oncall-verticals/statestreet-mch');
 const { submitOrder: submitWealthOrder } = require('../services/oncall-verticals/wealthorders');
 const { changePlan: changeInternetPlan } = require('../services/oncall-verticals/internetupgrades');
 const { listCases: listDecisionCases, runDecision: runCaseDecision } = require('../services/oncall-verticals/casedecisions');
@@ -194,6 +195,42 @@ router.post('/api/oncall/statestreet/transfers', async (req, res) => {
       error: error.code === 'INVALID_TRANSFER' ? error.message : 'Unable to complete the cash transfer.',
     });
   }
+});
+
+function sendNavError(res, req, error, fallbackCode) {
+  const invalid = error instanceof mchNav.ValidationError;
+  return res.status(invalid ? error.statusCode : 500).json({
+    success: false,
+    error: invalid ? error.message : 'NAV processing could not be completed.',
+    errorClass: error.name,
+    code: invalid ? error.code : fallbackCode,
+    requestId: error.requestId || req.requestId,
+  });
+}
+
+router.get('/api/oncall/statestreet-mch/cycle', (_req, res) => {
+  res.json(mchNav.getCycle());
+});
+
+router.post(mchNav.ROUTE, async (req, res) => {
+  try {
+    res.json(await mchNav.strikeNav(req.body || {}));
+  } catch (error) {
+    sendNavError(res, req, error, 'NAV_STRIKE_FAILED');
+  }
+});
+
+router.post('/api/oncall/statestreet-mch/nav/release', (req, res) => {
+  try {
+    res.json(mchNav.releaseNav(req.body || {}));
+  } catch (error) {
+    sendNavError(res, req, error, 'NAV_RELEASE_FAILED');
+  }
+});
+
+router.post('/api/oncall/statestreet-mch/sod-reset', (_req, res) => {
+  mchNav.resetCycle();
+  res.json({ success: true });
 });
 
 router.get('/api/oncall/refillqueue/refills', (_req, res) => {
