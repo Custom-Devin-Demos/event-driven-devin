@@ -443,6 +443,11 @@ const ONCALL_SKINS = {
     hideRibbon: true,
     alertDestination: 'slack',
     onCallSlackMemberId: 'U0BQZBHCNMA',
+    incidentInviteUserIds: ['U0BQZBHCNMA'],
+    navReleaseIncident: {
+      title: 'State Street: eHorizon transfer-agent NAV distribution unavailable',
+      promptAppendix: 'Investigate the transfer-agent release on /api/oncall/statestreet-mch/nav/release separately from the NAV strike alert. Reproduce locally with outbound credentials disabled. Preserve release eligibility and never mark an unpublished NAV as released. Add a regression test, open a PR, and post findings and the PR link in the incident channel. Do not merge or deploy.',
+    },
     devinSession: {
       auto: true,
       repo: { name: 'COG-GTM/event-driven-devin', branch: 'main' },

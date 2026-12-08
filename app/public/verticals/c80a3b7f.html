@@ -464,6 +464,12 @@
               showResult('ok', 'Released to transfer agent', fundId + ' NAV/share ' + fmt(p.strike.navPerShare, 4) + ' published on TA.NAV.OUT');
             });
           }
+          if (res.status >= 500) {
+            log('ERROR', 'ta-nav-feed', fundId + ' release aborted: ' + (p.code || 'NAV_RELEASE_FAILED'));
+            showResult('err', 'NAV release failed — ' + fundId, p.error,
+              (p.code || 'NAV_RELEASE_FAILED') + (p.requestId ? ' · Request ' + p.requestId : ''));
+            return;
+          }
           showResult('warn', 'Release not performed', p.error || 'Request rejected', p.code);
         });
       }

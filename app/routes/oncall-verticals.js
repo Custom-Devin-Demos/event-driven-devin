@@ -220,9 +220,12 @@ router.post(mchNav.ROUTE, async (req, res) => {
   }
 });
 
-router.post('/api/oncall/statestreet-mch/nav/release', (req, res) => {
+router.post(mchNav.RELEASE_ROUTE, async (req, res) => {
   try {
-    res.json(mchNav.releaseNav(req.body || {}));
+    const result = await mchNav.releaseNav(req.body || {}, {
+      suppressIncident: req.get('X-Demo-Alerts') === 'off',
+    });
+    res.status(result.statusCode).json(result.body);
   } catch (error) {
     sendNavError(res, req, error, 'NAV_RELEASE_FAILED');
   }

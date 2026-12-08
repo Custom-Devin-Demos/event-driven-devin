@@ -13,6 +13,8 @@ jest.mock('../app/services/slack', () => ({
   lookupSlackUserByEmail: jest.fn().mockResolvedValue(null),
 }));
 jest.mock('../app/services/devin-api', () => ({ createDevinSession: jest.fn() }));
+jest.mock('../app/services/datadog-incidents', () => ({ declareDatadogIncident: jest.fn() }));
+jest.mock('../app/services/datadog-incident-slack', () => ({ queueIncidentChannelInvites: jest.fn() }));
 
 process.env.SLACK_ONCALL_BOT_TOKEN = 'xoxb-test';
 process.env.SLACK_ONCALL_ALERTS_CHANNEL_ID = 'C0TEST';
@@ -22,6 +24,8 @@ const http = require('http');
 const { Sentry } = require('../app/telemetry/sentry');
 const { postMessage, postThreadReply } = require('../app/services/slack');
 const { createDevinSession } = require('../app/services/devin-api');
+const { declareDatadogIncident } = require('../app/services/datadog-incidents');
+const { queueIncidentChannelInvites } = require('../app/services/datadog-incident-slack');
 const { stopGateway } = require('../app/services/oncall-verticals/industrials-edge');
 
 const SLUG = 'c80a3b7f';
@@ -50,10 +54,10 @@ afterAll(async () => {
   await stopGateway();
 });
 
-function post(path, body) {
+function post(path, body, headers) {
   return fetch(baseUrl + path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body || {}),
   });
 }
@@ -86,10 +90,10 @@ describe('State Street MCH NAV Oversight skin', () => {
     expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(TypeError),
       expect.objectContaining({ extra: { requestId: failure.requestId } }));
     expect((await post(API + '/nav/release', { fundId: DEFAULT_FUND })).status).toBe(409);
+    expect(declareDatadogIncident).not.toHaveBeenCalled();
     const success = await post(API + '/nav/strike', { fundId: HEALTHY_FUND });
     expect(success.status).toBe(200);
     expect(await success.json()).toMatchObject({ status: 'STRUCK', strike: { fundId: HEALTHY_FUND, withinTolerance: true } });
-    expect(await (await post(API + '/nav/release', { fundId: HEALTHY_FUND })).json()).toMatchObject({ status: 'RELEASED' });
 
     const legacy = await (await fetch(baseUrl + LEGACY + '/cycle')).json();
     expect(legacy.funds.find((fund) => fund.fundId === HEALTHY_FUND).status).toBe('PRICED');
@@ -124,5 +128,42 @@ describe('State Street MCH NAV Oversight skin', () => {
     }
     expect(postThreadReply).toHaveBeenCalledWith('xoxb-test', 'C0TEST', '1700000000.000100',
       expect.stringContaining(sessionUrl), expect.any(Array));
+    expect(declareDatadogIncident).not.toHaveBeenCalled();
+  });
+
+  test('opens and reuses one SEV-1 when transfer-agent release is unavailable', async () => {
+    postMessage.mockClear();
+    createDevinSession.mockClear();
+    declareDatadogIncident.mockResolvedValue({ id: 'mch-release-test', publicId: 123 });
+    expect((await post(API + '/nav/strike', { fundId: HEALTHY_FUND })).status).toBe(200);
+    const release = (headers) => post(API + '/nav/release', { fundId: HEALTHY_FUND }, headers);
+    expect((await release({ 'X-Demo-Alerts': 'off' })).status).toBe(503);
+    expect(declareDatadogIncident).not.toHaveBeenCalled();
+
+    for (const response of await Promise.all([release(), release()])) {
+      expect(response.status).toBe(503);
+      const body = await response.json();
+      expect(body).toMatchObject({ success: false, code: 'NAV_DISTRIBUTION_UNAVAILABLE', requestId: expect.any(String) });
+      expect(body).not.toHaveProperty('incident');
+    }
+    expect((await release()).status).toBe(503);
+    expect(declareDatadogIncident).toHaveBeenCalledTimes(1);
+    expect(declareDatadogIncident).toHaveBeenCalledWith(expect.objectContaining({
+      severity: 'SEV-1',
+      service: 'statestreet-mch-nav-distribution',
+      title: 'State Street: eHorizon transfer-agent NAV distribution unavailable',
+      summary: expect.stringContaining('post findings and the PR link in the incident channel'),
+    }));
+    expect(queueIncidentChannelInvites).toHaveBeenCalledTimes(1);
+    expect(queueIncidentChannelInvites).toHaveBeenCalledWith({ publicId: 123, userIds: ['U0BQZBHCNMA'] });
+    expect(postMessage).not.toHaveBeenCalled();
+    expect(createDevinSession).not.toHaveBeenCalled();
+    const cycle = await (await fetch(baseUrl + API + '/cycle')).json();
+    expect(cycle.funds.find((fund) => fund.fundId === HEALTHY_FUND).status).toBe('STRUCK');
+
+    const control = { fundId: 'SSGA-US-0311' };
+    expect((await post(API + '/nav/strike', control)).status).toBe(200);
+    expect(await (await post(API + '/nav/release', control)).json()).toMatchObject({ status: 'RELEASED' });
+    expect(declareDatadogIncident).toHaveBeenCalledTimes(1);
   });
 });
