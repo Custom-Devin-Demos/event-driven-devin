@@ -196,6 +196,16 @@ describe('hub demo alert destination (Slack / Teams)', () => {
     }));
     expect(JSON.stringify(alertCard)).not.toMatch(/View pipeline run|Run: undefined/);
   });
+
+  test.each([undefined, 'https://devindemos.com/fleet-health?run=run-01234567'])(
+    'the Devin prompt includes the pipeline link only when present: %s',
+    async url => {
+      await createSessionAndAlert({ ...alert(), runEvidence: { url } });
+      const [prompt] = createDevinSession.mock.calls[0];
+      if (url) expect(prompt).toContain(`Pipeline run: ${url}`);
+      else expect(prompt).not.toContain('Pipeline run:');
+    },
+  );
 });
 
 describe('selectedAlertDestination', () => {

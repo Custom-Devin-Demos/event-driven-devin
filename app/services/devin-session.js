@@ -316,8 +316,12 @@ function buildPrompt(alertData) {
     }
   }
 
-  // Scenario-specific investigation directives. Callers must pass a service-owned
-  // constant here — never request-derived data, which would reach the prompt verbatim.
+  if (alertData.runEvidence?.url) {
+    lines.push('', `Pipeline run: ${alertData.runEvidence.url}`);
+  }
+
+  // Scenario-specific investigation directives. Callers must pass service-owned
+  // instructions here — never request-derived text, which would reach the prompt verbatim.
   if (alertData.promptAppendix) {
     lines.push('', alertData.promptAppendix);
   }

@@ -173,6 +173,10 @@ describe('a693dab5 fleet health pipeline', () => {
       ]),
       promptAppendix: expect.stringContaining('Run evidence'),
     });
+    const { promptAppendix } = createSessionAndAlert.mock.calls[0][0];
+    expect(promptAppendix).toContain('open the alert’s pipeline run link');
+    expect(promptAppendix).toContain('Look up the alert’s run ID');
+    expect(promptAppendix).toContain('Match the alert’s request ID');
   });
 
   test('records the actual completed stages and rows for a successful run', async () => {
@@ -195,6 +199,9 @@ describe('a693dab5 fleet health pipeline', () => {
       expect(createSessionAndAlert).toHaveBeenCalledWith(expect.objectContaining({
         runEvidence: { url: undefined, requestId: run.requestId },
       }));
+      const { promptAppendix } = createSessionAndAlert.mock.calls[0][0];
+      expect(promptAppendix).not.toContain('open the alert’s pipeline run link');
+      expect(promptAppendix).toContain('Match the alert’s request ID');
     } finally {
       if (previous === undefined) delete process.env.ONCALL_DEMO_BASE_URL;
       else process.env.ONCALL_DEMO_BASE_URL = previous;
@@ -281,5 +288,7 @@ describe('a693dab5 fleet health pipeline', () => {
     expect(alert.extra.requestId).toBeUndefined();
     expect(alert.tags.map(({ key }) => key)).not.toEqual(expect.arrayContaining(['runId']));
     expect(alert.tags.map(({ key }) => key)).not.toEqual(expect.arrayContaining(['requestId']));
+    expect(alert.promptAppendix).toContain('look for related server logs by operator and alert time');
+    expect(alert.promptAppendix).not.toMatch(/open the alert’s pipeline run link|alert’s (?:run|request) ID/);
   });
 });

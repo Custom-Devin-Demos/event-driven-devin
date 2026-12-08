@@ -9,12 +9,29 @@ const THRESHOLDS = require('./a693dab5-thresholds.json');
 const SERVICE = 'a693dab5-api';
 const STAGES = ['ingest', 'normalize', 'compute_health', 'evaluate_exceedances', 'publish'];
 const RECORDING_GUIDE = [
-  'Start with the alert’s run and request IDs. If the original demo deployment is available, open /fleet-health?run=<runId> read-only and show that run’s evidence. Match the request ID in the related Sentry event and the run/request IDs in server logs if available. If the original evidence has expired or access is unavailable, say so and label the local run as a reproduction.',
   'Do the before/after pipeline runs on isolated localhost servers only. Use checkouts without a local .env file and start with `env -i PATH="$PATH" HOME="$HOME" PORT=3000 A693DAB5_SCHEDULER_ENABLED=false npm start` (use a free port). Do not replay the live alert or trigger another live run.',
   'Before editing, run `npm run pipeline:a693dab5 -- --operator <alert operatorCode>` on camera and show the failing stage and nonzero exit. Open /fleet-health locally, show the alert operator’s STALE fleet, then Pipeline Runs → select that operator → Run pipeline now. Show the new Failed run and its Run evidence stage logs, matching the run and request IDs with the local server logs. Show the last successful publish and the unrun downstream stages. Only show logs for this synthetic demo; do not show credentials or unrelated incidents.',
   'Preserve the baseline as evidence. Fix on a branch and add regression tests covering unit declarations and column mappings for every operator schema manifest. Re-run the same CLI command and the schema contract suite on camera and show them passing.',
   'After the fix, start the branch-local app with fresh state and repeat the same browser clicks with the same operator. Assert Succeeded, all stages completed, and nonzero published rows. Click Fleet Health, filter to the same operator, and open an engine: verify it is no longer STALE and has a new data timestamp and snapshots. Annotate before/after assertions in the recording and attach the chaptered viewer link and screenshots to the PR. Report any unverified beat; do not substitute a terminal-only test for the browser walkthrough.',
 ].join('\n\n');
+
+function buildRecordingGuide({ runId, requestId, runUrl }) {
+  if (!runId && !requestId) {
+    return [
+      'There is no recorded run attached to this stale-feed alert. Start with the alert operator and last successful publish; look for related server logs by operator and alert time. Label any local run as a reproduction, not the original incident.',
+      RECORDING_GUIDE,
+    ].join('\n\n');
+  }
+  return [
+    [
+      runUrl ? 'If the original demo deployment is available, open the alert’s pipeline run link read-only and show that run’s evidence.' : null,
+      runId ? 'Look up the alert’s run ID in the related server logs if available.' : null,
+      requestId ? 'Match the alert’s request ID in the related Sentry event and server logs if available.' : null,
+      'If the original evidence has expired or access is unavailable, say so and label the local run as a reproduction.',
+    ].filter(Boolean).join(' '),
+    RECORDING_GUIDE,
+  ].join('\n\n');
+}
 const STALE_AFTER_MS = Number(process.env.A693DAB5_STALE_AFTER_MS) || 24 * 60 * 60 * 1000;
 const ALERT_COOLDOWN_MS = Number(process.env.A693DAB5_ALERT_COOLDOWN_MS) || 24 * 60 * 60 * 1000;
 const ENGINES = {};
@@ -563,7 +580,7 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     release: process.env.SENTRY_RELEASE || 'a693dab5@1.0.0',
     environment: process.env.DD_ENV || 'prod',
     triggeredRule: '',
-    promptAppendix: RECORDING_GUIDE,
+    promptAppendix: buildRecordingGuide({ runId: run?.runId, requestId, runUrl }),
   };
   return createSessionAndAlert(alertData).catch((alertError) => {
     logger.error('Fleet health alert attempt failed', {
