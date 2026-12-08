@@ -1,6 +1,6 @@
 # Royal Caribbean — Cruise Planner incident demo
 
-This unlisted `!client_demo` vertical is available at `/royal-caribbean` (also `/rccl` or `/8ec31d7a`). All guest, reservation, pricing and confirmation data is synthetic. No live reservation, payment, or Royal Caribbean API is used.
+The unlisted Royal Caribbean On-Call skin is available at `/oncall/c/8ec31d7a` (also `/royal-caribbean`, `/rccl` or `/8ec31d7a`). The demo includes cruise search and sailing details, My Trips, Cruise Planner, and add-on checkout. Guest, reservation, pricing and confirmation data are synthetic. No live reservation, payment, or Royal Caribbean API is used.
 
 ## Greenfield: spec to prod
 
@@ -23,7 +23,7 @@ npm ci
 DD_TRACE_ENABLED=false PORT=3101 SENTRY_DSN= npm start
 ```
 
-Open [http://localhost:3101/royal-caribbean](http://localhost:3101/royal-caribbean) on your Mac (or Linux browser).
+Open [http://localhost:3101/oncall/c/8ec31d7a](http://localhost:3101/oncall/c/8ec31d7a) in your browser.
 
 1. Choose **My Trips** (or **Manage Reservation** from the home page).
 2. On **Eastern Caribbean & Perfect Day · Icon of the Seas**, reservation **RC-482711**, choose **Plan My Cruise**.
@@ -43,7 +43,7 @@ DD_TRACE_ENABLED=false PORT=3101 SENTRY_DSN="$RCCL_WEB_DSN" \
   SENTRY_ENVIRONMENT=rccl-demo SENTRY_TRACES_SAMPLE_RATE=0 npm start
 ```
 
-Follow the steps above once, then look for the issue in `rccl-web` and its configured alert in `#oncall-demo`. Don't set this DSN as the shared app's default: the common Sentry SDK would send other verticals' errors to the RCCL project. This vertical has no direct Slack, Jira, Datadog, or Devin automation calls.
+Use this process only for the RCCL demo; do not set its DSN in the shared app or use that process to demo another vertical. The skin reroutes checkout to `POST /api/oncall/cruiseplanner/checkout`. On failure it reports through Sentry only: the browser shim does not post a second alert and the scenario cannot be triggered via the generic On-Call alert APIs. Follow the steps once, then check for the issue in `rccl-web` and its configured alert in `#oncall-demo`.
 
 The planted defect is an incomplete tier-key migration: the booking system sends `DIAMOND_PLUS`, while only the per-night pricing table still uses `DIAMONDPLUS`. The checkout endpoint catches the resulting TypeError in `applyMemberPricing` and records the booking ID, ship, tier, add-on, pricing basis and request ID on the Sentry event.
 
@@ -52,3 +52,4 @@ The planted defect is an incomplete tier-key migration: the booking system sends
 - [Royal Caribbean home](https://www.royalcaribbean.com/) — Find a cruise filters, Caribbean sailings and Perfect Day at CocoCay.
 - [Manage reservation](https://www.royalcaribbean.com/reservation/dashboard) and [post-booking purchases FAQ](https://www.royalcaribbean.com/faq/questions/add-purchases-after-booking) — reservation handoff into Cruise Planner.
 - [My Royal Cruise](https://www.royalcaribbean.com/gbr/en/booked) and [Cruise Planner FAQs](https://www.royalcaribbean.com/faq/topics/cruise-planner) — shore excursions and specialty dining. The checkout discount is a fictional demo promotion, not a representation of actual Crown & Anchor benefits.
+- Photography and wordmark are from Royal Caribbean’s public [asset library](https://assets.dm.rccl.com/), served locally so the flow does not depend on third-party image requests. Barlow Condensed is used under its bundled SIL Open Font License.

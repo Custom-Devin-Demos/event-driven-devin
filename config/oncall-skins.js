@@ -11966,6 +11966,17 @@ const ONCALL_SKINS = {
     page: { file: 'd1075db1.html', title: 'Urban Outfitters: Men’s & Women’s Clothing, Homeware & Decor' },
     disclaimer: 'NOT ACTUALLY AN URBAN OUTFITTERS SITE — internal demo only, not affiliated with, endorsed by, or a real Urban Outfitters product.',
   },
+  '8ec31d7a': {
+    slug: '8ec31d7a',
+    company: 'Royal Caribbean',
+    vertical: 'cruiseplanner',
+    oncallOnly: true,
+    paths: ['/royal-caribbean', '/rccl'],
+    hideRibbon: true,
+    page: { file: '8ec31d7a.html', title: 'Royal Caribbean | My Royal Cruise' },
+    theme: { '--accent': '#ffbd00' },
+    disclaimer: 'INTERNAL DEMO — not affiliated with Royal Caribbean. All reservations and purchases are simulated.',
+  },
   'fa5ae452': {
     slug: 'fa5ae452',
     company: 'Royal Caribbean',

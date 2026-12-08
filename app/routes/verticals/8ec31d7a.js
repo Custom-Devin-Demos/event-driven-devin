@@ -9,7 +9,7 @@ router.get(`${api}/catalog`, (_req, res) => {
   res.json({ sailings: SAILINGS, addOns: ADD_ONS });
 });
 
-router.post(`${api}/checkout`, (req, res) => {
+router.post([`${api}/checkout`, '/api/oncall/cruiseplanner/checkout'], (req, res) => {
   const { bookingId, addOnId, useMemberPricing } = req.body || {};
   const sailing = SAILINGS.find(({ id }) => id === bookingId);
   const addOn = ADD_ONS.find(({ id }) => id === addOnId);

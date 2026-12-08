@@ -79,6 +79,13 @@ const DEMO_BASE_URL = () =>
  * repository itself.
  */
 const ALERT_SCENARIOS = {
+  cruiseplanner: {
+    vertical: 'cruiseplanner',
+    unlisted: true,
+    telemetryOnly: true,
+    apiPath: '/api/8ec31d7a/checkout',
+    oncallApiPath: '/api/oncall/cruiseplanner/checkout',
+  },
   batchsettlement: {
     vertical: 'batchsettlement', page: 'db10f6b2.html', unlisted: true, webhookOnly: true,
     apiPath: '/api/batchsettlement/unused', oncallApiPath: '/api/oncall/batchsettlement/unused',
@@ -2383,6 +2390,9 @@ async function postOncallAlert(scenarioId, options = {}) {
   const scenario = ALERT_SCENARIOS[scenarioId];
   if (!scenario) {
     return { ok: false, error: `Unknown scenario: ${scenarioId}` };
+  }
+  if (scenario.telemetryOnly) {
+    return { ok: false, error: 'This scenario reports through its telemetry integration.' };
   }
 
   const skin = options.skin || null;
