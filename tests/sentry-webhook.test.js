@@ -126,6 +126,13 @@ describe('Sentry customer identity mapping', () => {
     })).toBe(false);
   });
 
+  test('does not suppress non-latency Asset Beacon errors by culprit', () => {
+    expect(isInstantPathEvent({
+      culprit: 'generateReport(app/services/verticals/6568bdd6)',
+      tags: [],
+    })).toBe(false);
+  });
+
   test('does not treat an unrelated culprit with another alert path as direct-alerted', () => {
     expect(isInstantPathEvent({
       culprit: 'verifyIdentity(app.services.verticals.b25c3f24)',
