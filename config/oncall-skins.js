@@ -463,8 +463,8 @@ const ONCALL_SKINS = {
     },
     alertCard: {
       team: 'mch-nav-l2',
-      showOperationalContext: true,
     },
+    showAlertOperationalContext: true,
     disclaimer: 'NOT ACTUALLY A STATE STREET SITE — internal demo only, not affiliated with, endorsed by, or a real State Street product.',
   },
   '49315f87': {
