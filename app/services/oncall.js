@@ -8,6 +8,7 @@ const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { scheduleVulnerablePR } = require('./sonar-pr-trigger');
 const { getScenario, getOncallRunRef, setScopedScenario, clearScopedScenario, setScopedConfig, getScopedConfig, clearScopedConfig } = require('../incidentModes');
 const { COMPLIANCE_CONFIG: COMPLIANCE_DEFAULTS } = require('./oncall-verticals/banking');
+const { SERVICE: NAV_SERVICE, RELEASE: NAV_RELEASE, ROUTE: NAV_ROUTE } = require('./oncall-verticals/statestreet-mch');
 
 /**
  * On-Call demo service.
@@ -203,6 +204,25 @@ const ALERT_SCENARIOS = {
     release: 'consumer-banking@2026.11.1',
     symptom: 'Account-balance checks delay individual transfer confirmations for about 9 seconds. Transfers still complete successfully; the bill-pay service is a separate incident.',
     impact: 'Customers wait for account-transfer confirmations and may resubmit instructions.',
+    unlisted: true,
+  },
+  'statestreet-mch': {
+    vertical: 'statestreet-mch',
+    apiPath: '/api/statestreet-mch/nav/strike',
+    oncallApiPath: NAV_ROUTE,
+    owner: 'MCH NAV Operations',
+    brand: 'State Street',
+    service: NAV_SERVICE,
+    endpoint: `POST ${NAV_ROUTE}`,
+    monitor: '5xx rate — eHorizon NAV strike',
+    metricQuery: `100 * sum:demo.nav_strike.failure{service:${NAV_SERVICE}}.as_count() / sum:demo.nav_strike.completed{service:${NAV_SERVICE}}.as_count()`,
+    metricValue: '20% of NAV strikes returning HTTP 500',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: NAV_RELEASE,
+    symptom: 'NAV strike returns HTTP 500 for a subset of funds; other funds strike normally.',
+    impact: 'Affected funds have no struck NAV to release to the transfer agent before cutoff.',
+    alertOnStatus: [500],
     unlisted: true,
   },
   statestreet: {
@@ -2012,6 +2032,15 @@ function pagerdutyCardFields(skin, onCall) {
   ].filter(([, value]) => value);
 }
 
+function alertOperationalFields(skin, card, t) {
+  if (!skin || !skin.alertCard || !skin.alertCard.showOperationalContext) return [];
+  return [
+    ['Team', skin.alertCard.team],
+    [t.symptom, card.symptom],
+    [t.impact, card.impact],
+  ].filter(([, value]) => value);
+}
+
 function buildAlertMessage(scenario, { runRef, now, firstSeen, events, triggeredBy, onCall, skin }) {
 
   const card = resolveAlertCard(scenario, skin);
@@ -2029,6 +2058,7 @@ function buildAlertMessage(scenario, { runRef, now, firstSeen, events, triggered
     `*${t.metricValue}:* ${card.metricValue} | *${t.threshold}:* ${card.threshold} | *${t.baseline}:* ${card.baseline}`,
     `*${t.monitorQuery}:* \`${card.metricQuery}\``,
     onCall ? `*${t.onCall}:* ${onCall}` : `*${t.owner}:* ${ownerRotation(card.owner)}`,
+    ...alertOperationalFields(skin, card, t).map(([label, value]) => `*${label}:* ${value}`),
     runRef ? `*${t.incidentRef}:* ${runRef}` : null,
     triggeredBy ? `*${t.triggeredBy}:* ${triggeredBy}` : null,
     '',
@@ -2436,6 +2466,7 @@ async function postOncallAlert(scenarioId, options = {}) {
       triggeredByLine ? [t.triggeredBy, triggeredByLine] : null,
     ]),
     ...(compact ? [] : [mrkdwnSection(`*${t.monitorQuery}:*\n\`\`\`${card.metricQuery}\`\`\``)]),
+    ...fieldPairs(alertOperationalFields(skin, card, t)),
     mrkdwnSection(
       (demoPageLine(scenario, skin) ? `${demoPageLine(scenario, skin)}\n` : '') +
       `Repo: ${skinRepoUrl(skin)}`
