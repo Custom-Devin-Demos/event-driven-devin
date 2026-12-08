@@ -8,6 +8,13 @@ const THRESHOLDS = require('./a693dab5-thresholds.json');
 
 const SERVICE = 'a693dab5-api';
 const STAGES = ['ingest', 'normalize', 'compute_health', 'evaluate_exceedances', 'publish'];
+const RECORDING_GUIDE = [
+  'Start with the alert’s run and request IDs. If the original demo deployment is available, open /fleet-health?run=<runId> read-only and show that run’s evidence. Match the request ID in the related Sentry event and the run/request IDs in server logs if available. If the original evidence has expired or access is unavailable, say so and label the local run as a reproduction.',
+  'Do the before/after pipeline runs on isolated localhost servers only. Use checkouts without a local .env file and start with `env -i PATH="$PATH" HOME="$HOME" PORT=3000 A693DAB5_SCHEDULER_ENABLED=false npm start` (use a free port). Do not replay the live alert or trigger another live run.',
+  'Before editing, run `npm run pipeline:a693dab5 -- --operator <alert operatorCode>` on camera and show the failing stage and nonzero exit. Open /fleet-health locally, show the alert operator’s STALE fleet, then Pipeline Runs → select that operator → Run pipeline now. Show the new Failed run and its Run evidence stage logs, matching the run and request IDs with the local server logs. Show the last successful publish and the unrun downstream stages. Only show logs for this synthetic demo; do not show credentials or unrelated incidents.',
+  'Preserve the baseline as evidence. Fix on a branch and add regression tests covering unit declarations and column mappings for every operator schema manifest. Re-run the same CLI command and the schema contract suite on camera and show them passing.',
+  'After the fix, start the branch-local app with fresh state and repeat the same browser clicks with the same operator. Assert Succeeded, all stages completed, and nonzero published rows. Click Fleet Health, filter to the same operator, and open an engine: verify it is no longer STALE and has a new data timestamp and snapshots. Annotate before/after assertions in the recording and attach the chaptered viewer link and screenshots to the PR. Report any unverified beat; do not substitute a terminal-only test for the browser walkthrough.',
+].join('\n\n');
 const STALE_AFTER_MS = Number(process.env.A693DAB5_STALE_AFTER_MS) || 24 * 60 * 60 * 1000;
 const ALERT_COOLDOWN_MS = Number(process.env.A693DAB5_ALERT_COOLDOWN_MS) || 24 * 60 * 60 * 1000;
 const ENGINES = {};
@@ -154,6 +161,7 @@ function addSeedRun({
     rowsIn,
     rowsOut,
     error,
+    logs: [],
   };
   return recordRun(run);
 }
@@ -482,6 +490,17 @@ function staleEngines(operatorCode, now) {
     .map((engine) => engine.esn);
 }
 
+function logStage(run, stage, level, message) {
+  run.logs.push({ stage, level, message, timestamp: new Date().toISOString() });
+  logger[level](message, {
+    service: SERVICE,
+    operatorCode: run.operatorCode,
+    runId: run.runId,
+    requestId: run.requestId,
+    stage,
+  });
+}
+
 async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta }) {
   const stale = staleEngines(schema.code, Date.now());
   const lastSuccessfulPublishAt = lastSuccessfulPublishes[schema.code]
@@ -500,11 +519,14 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     service: SERVICE,
     verticalLabel: 'Fleet Health Console — Engine Health Pipeline',
     slackMemberId: 'U0BDHHQUM24',
+    runEvidence: { path: `/fleet-health?run=${run.runId}`, requestId: run.requestId },
     tags: [
       { key: 'route', value: '/api/a693dab5/runs' },
       { key: 'service', value: SERVICE },
       { key: 'stage', value: stage },
       { key: 'operator', value: schema.code },
+      { key: 'runId', value: run.runId },
+      { key: 'requestId', value: requestId },
     ],
     extra: {
       requestId,
@@ -529,7 +551,7 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     release: process.env.SENTRY_RELEASE || 'a693dab5@1.0.0',
     environment: process.env.DD_ENV || 'prod',
     triggeredRule: '',
-    promptAppendix: 'When you fix this, add regression tests covering every operator schema manifest (unit declarations and column mappings) so a future export-format change cannot pass CI untested, and record a browser video of the console showing the operator fleet leaving STALE.',
+    promptAppendix: RECORDING_GUIDE,
   };
   return createSessionAndAlert(alertData).catch((alertError) => {
     logger.error('Fleet health alert attempt failed', {
@@ -551,6 +573,7 @@ async function runPipeline(operatorCode, meta = {}) {
   let rowsIn = 0;
   const run = {
     runId: `run-${uuidv4().replace(/-/g, '').slice(0, 8)}`,
+    requestId,
     operatorCode,
     operatorName: schema.name,
     trigger: meta.trigger || 'manual',
@@ -562,27 +585,36 @@ async function runPipeline(operatorCode, meta = {}) {
     rowsIn: 0,
     rowsOut: 0,
     error: null,
+    logs: [],
+    previousPublishAt: lastSuccessfulPublishes[operatorCode]
+      ? new Date(lastSuccessfulPublishes[operatorCode]).toISOString()
+      : null,
   };
-  logger.info('Starting fleet health pipeline', { service: SERVICE, operatorCode, runId: run.runId, stage });
+  logStage(run, stage, 'info', `Started ${run.trigger} run · manifest v${schema.schemaVersion} · ${schema.fileFormat}`);
   try {
     const ingested = ingestSnapshots(schema, Date.now());
     rowsIn = ingested.rowsIn;
     run.rowsIn = rowsIn;
+    logStage(run, stage, 'info', `Ingested ${rowsIn} input rows`);
     if (process.env.NODE_ENV !== 'test') {
       await new Promise((resolve) => setTimeout(resolve, 70 + Math.random() * 110));
     }
     stage = 'normalize';
     run.stageReached = stage;
     const normalized = normalizeSnapshots(schema, ingested.rows);
+    logStage(run, stage, 'info', `Normalized ${normalized.length} rows`);
     stage = 'compute_health';
     run.stageReached = stage;
     const engineMetrics = computeHealth(normalized);
+    logStage(run, stage, 'info', `Computed health for ${engineMetrics.length} engines`);
     stage = 'evaluate_exceedances';
     run.stageReached = stage;
     const exceedances = evaluateExceedances(engineMetrics);
+    logStage(run, stage, 'info', `Evaluated thresholds · ${exceedances.length} exceedances found`);
     stage = 'publish';
     run.stageReached = stage;
     const published = publish(schema, normalized, engineMetrics, exceedances, run);
+    logStage(run, stage, 'info', `Published ${published.rowsOut} rows to Fleet Health`);
     incrementMetric('a693dab5.pipeline.run', { operator: operatorCode, status: 'succeeded' });
     recordTiming('a693dab5.pipeline.duration', published.durationMs, { operator: operatorCode, status: 'succeeded' });
     return published;
@@ -592,6 +624,7 @@ async function runPipeline(operatorCode, meta = {}) {
     run.stageReached = stage;
     run.rowsIn = rowsIn;
     run.error = { name: error.name, message: error.message, stage };
+    logStage(run, stage, 'error', `${error.name}: ${error.message}`);
     recordRun(run, { prepend: true });
     consecutiveFailures[operatorCode] = (consecutiveFailures[operatorCode] || 0) + 1;
     incrementMetric('a693dab5.pipeline.run', { operator: operatorCode, status: 'failed' });
@@ -603,6 +636,7 @@ async function runPipeline(operatorCode, meta = {}) {
         stage,
         alert_path: 'instant',
       },
+      extra: { runId: run.runId, requestId },
     });
     const shouldAlert = run.trigger === 'manual'
       || (consecutiveFailures[operatorCode] >= 3
@@ -631,6 +665,10 @@ function listRuns({ limit = 50, operatorCode } = {}) {
     .slice()
     .sort((a, b) => new Date(b.startedAt) - new Date(a.startedAt))
     .slice(0, count);
+}
+
+function getRun(runId) {
+  return RUNS.find((run) => run.runId === runId);
 }
 
 async function checkStaleness(now = Date.now()) {
@@ -662,7 +700,7 @@ async function checkStaleness(now = Date.now()) {
       schema,
       run,
       stage,
-      requestId: uuidv4(),
+      requestId: run.requestId || uuidv4(),
       rowsIn: run.rowsIn || 0,
       meta: {},
     });
@@ -788,6 +826,7 @@ module.exports = {
   runPipeline,
   runAllOperators,
   listRuns,
+  getRun,
   getFleet,
   getEngine,
   resetStore: seedStore,

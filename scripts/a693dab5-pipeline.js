@@ -62,6 +62,10 @@ function printOperatorResult(code, run, exceedancesRaised) {
     }
   });
   console.log(`  run ${run.runId}  status=${run.status}  rowsIn=${run.rowsIn} rowsOut=${run.rowsOut} duration=${run.durationMs}ms`);
+  if (run.requestId) console.log(`  request ${run.requestId}`);
+  (run.logs || []).forEach(({ timestamp, level, stage, message }) => {
+    console.log(`  ${timestamp}  ${level.toUpperCase()}  ${stage}  ${message}`);
+  });
 }
 
 async function main() {

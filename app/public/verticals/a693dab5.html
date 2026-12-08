@@ -156,6 +156,16 @@
     .stages i.done { background: var(--v-ok); }
     .stages i.fail { background: var(--v-warning); }
     .err-text { font-family: var(--v-mono); font-size: 12px; color: var(--v-warning); background: var(--v-warning-bg); border-left: 3px solid var(--v-warning); padding: 8px 10px; margin: 6px 0 2px; border-radius: 0 4px 4px 0; white-space: pre-wrap; }
+    .run-link { border: 0; background: none; color: var(--v-blue); text-decoration: underline; font: inherit; }
+    .run-evidence-body { padding: 14px 16px; overflow-wrap: anywhere; }
+    .run-summary { margin: 8px 0; color: var(--v-muted); }
+    .run-stages { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .run-stages li { padding: 4px 8px; border: 1px solid var(--v-line); border-radius: 4px; font-family: var(--v-mono); font-size: 12px; }
+    .run-stages .done { color: var(--v-ok); background: var(--v-ok-bg); }
+    .run-stages .fail { color: var(--v-warning); background: var(--v-warning-bg); }
+    .run-stages .skip { color: var(--v-muted); }
+    .run-logs { list-style: none; background: var(--v-bg); border-radius: 4px; padding: 8px 12px; font: 12px/1.7 var(--v-mono); }
+    .run-logs .error { color: var(--v-warning); font-weight: 600; }
     tr.pinned td { background: #fbfcfe; }
     .pin { font-size: 10.5px; color: var(--v-blue); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; margin-left: 6px; }
 
@@ -330,6 +340,10 @@
           <select class="ctl" id="runs-operator"><option value="all">All operators</option></select>
           <button class="btn primary" id="run-now"><span class="spin"></span>Run pipeline now</button>
         </div>
+      </div>
+      <div class="card" id="run-evidence" aria-live="polite" hidden>
+        <div class="card-head"><h2>Run evidence</h2></div>
+        <div class="run-evidence-body" id="run-evidence-body"></div>
       </div>
       <div class="card">
         <div class="card-head">
@@ -567,7 +581,7 @@
           var err = r.error ? '<div class="err-text">' + esc(r.error.name) + ': ' + esc(r.error.message) + (r.error.stage ? '\n    at stage ' + esc(r.error.stage) + ' · run ' + esc(r.runId) : '') + '</div>' : '';
           return '<tr class="' + (i === 0 ? 'pinned' : '') + '">' +
             '<td class="stack">' + esc(fmtTime(r.startedAt)) + (i === 0 ? '<span class="pin">latest</span>' : '') + '<small>' + esc(ago(r.startedAt)) + '</small></td>' +
-            '<td class="mono">' + esc(r.runId) + '</td>' +
+            '<td class="mono"><button type="button" class="run-link" data-run-id="' + esc(r.runId) + '">' + esc(r.runId) + '</button></td>' +
             '<td class="stack">' + esc(r.operatorName) + '<small>' + esc(r.operatorCode) + '</small></td>' +
             '<td>' + esc(r.trigger) + '</td>' +
             '<td>' + stageBar(r) + '</td>' +
@@ -578,6 +592,35 @@
             '<td>' + chip(r.status) + '</td></tr>' +
             (err ? '<tr><td colspan="10" style="padding-top:0">' + err + '</td></tr>' : '');
         }).join('') || '<tr><td colspan="10" class="empty">No runs recorded.</td></tr>';
+      }
+
+      function showRunEvidence(run) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('run', run.runId);
+        history.replaceState(null, '', url);
+        var failed = run.status === 'failed';
+        var reached = STAGES.indexOf(run.stageReached);
+        var stages = STAGES.map(function (stage, i) {
+          var cls = !failed || i < reached ? 'done' : i === reached ? 'fail' : 'skip';
+          var label = cls === 'done' ? 'Completed' : cls === 'fail' ? 'Failed' : 'Not run';
+          return '<li class="' + cls + '">' + esc(stage) + ' · ' + label + '</li>';
+        }).join('');
+        var logs = (run.logs || []).map(function (entry) {
+          return '<li class="' + (entry.level === 'error' ? 'error' : '') + '">' +
+            esc(entry.timestamp) + ' · ' + esc(entry.level.toUpperCase()) + ' · ' +
+            esc(entry.stage) + ' · ' + esc(entry.message) + '</li>';
+        }).join('');
+        document.getElementById('run-evidence-body').innerHTML =
+          '<strong>' + esc(run.operatorName) + ' (' + esc(run.operatorCode) + ') · ' + esc(run.runId) + '</strong> ' + chip(run.status) +
+          '<p class="run-summary">' + esc(run.rowsIn) + ' input rows · ' + esc(run.rowsOut) + ' published rows' +
+          ' · ' + (failed ? 'Previous successful publish: ' + esc(fmtTime(run.previousPublishAt)) : 'Published: ' + esc(fmtTime(run.finishedAt))) + '</p>' +
+          '<ul class="run-stages" aria-label="Pipeline stages">' + stages + '</ul>' +
+          (run.requestId ? '<p class="run-summary mono">Request ID: ' + esc(run.requestId) + '</p>' : '') +
+          (logs ? '<ul class="run-logs" aria-label="Pipeline logs">' + logs + '</ul>' :
+            '<p class="run-summary">Historical sample run · no live stage logs retained.</p>') +
+          (!logs && run.error ? '<div class="err-text">' + esc(run.error.name + ': ' + run.error.message) + '</div>' : '');
+        document.getElementById('run-evidence').hidden = false;
+        showView('runs');
       }
 
       /* ---------- Engine detail ---------- */
@@ -681,12 +724,13 @@
           if (failed.length) {
             failed.forEach(function (r) {
               toast('error', 'Pipeline run failed · ' + r.operatorName + ' (' + r.operatorCode + ')',
-                'Stage <code>' + esc(r.stageReached) + '</code> · ' + esc(r.runId) + '<br><code>' + esc(r.error ? r.error.name + ': ' + r.error.message : 'unknown error') + '</code><br><span style="color:rgba(255,255,255,.6)">Alert posted to fleet-monitoring on-call · incident opened</span>');
+                'Stage <code>' + esc(r.stageReached) + '</code> · ' + esc(r.runId) + '<br><code>' + esc(r.error ? r.error.name + ': ' + r.error.message : 'unknown error') + '</code>');
             });
             if (ok) toast('success', ok + ' operator run' + (ok > 1 ? 's' : '') + ' published', 'Fleet metrics refreshed for healthy operators.');
           } else {
             toast('success', runs.length + ' run' + (runs.length > 1 ? 's' : '') + ' published', 'All stages completed. Fleet metrics refreshed.');
           }
+          if (runs.length) showRunEvidence(failed[0] || runs[0]);
           return Promise.all([loadFleet(), loadRuns()]);
         }).catch(function (e) {
           toast('error', 'Pipeline request failed', esc(e.message));
@@ -711,12 +755,29 @@
       document.getElementById('fleet-operator-filter').addEventListener('change', function (ev) { state.filter = ev.target.value; renderFleet(); });
       document.getElementById('run-now').addEventListener('click', function () { runPipeline(document.getElementById('runs-operator').value, this); });
       document.getElementById('run-now-fleet').addEventListener('click', function () { runPipeline('all', this); });
+      document.getElementById('run-rows').addEventListener('click', function (ev) {
+        var button = ev.target.closest('[data-run-id]');
+        if (!button) return;
+        var run = state.runs.find(function (r) { return r.runId === button.getAttribute('data-run-id'); });
+        if (run) showRunEvidence(run);
+      });
       document.addEventListener('click', function (ev) {
         var tr = ev.target.closest('tr[data-esn]');
         if (tr) openEngine(tr.getAttribute('data-esn'));
       });
 
       bootstrapIdentity();
+      var linkedRun = new URLSearchParams(window.location.search).get('run');
+      if (linkedRun) {
+        showView('runs');
+        fetch(API + '/runs/' + encodeURIComponent(linkedRun)).then(function (r) {
+          if (!r.ok) throw new Error('This run is not in the retained history.');
+          return r.json();
+        }).then(function (body) { showRunEvidence(body.run); }).catch(function (error) {
+          document.getElementById('run-evidence-body').textContent = error.message;
+          document.getElementById('run-evidence').hidden = false;
+        });
+      }
       Promise.all([loadFleet(), loadRuns()]).catch(function (e) { toast('error', 'Console failed to load', esc(e.message)); });
       setInterval(function () { if (!document.hidden) { loadFleet(); loadRuns(); } }, 60000);
     })();
