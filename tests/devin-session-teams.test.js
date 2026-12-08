@@ -173,14 +173,39 @@ describe('hub demo alert destination (Slack / Teams)', () => {
   });
 
   test('exposes the run evidence on the Teams card for responders', async () => {
-    const runEvidence = { path: '/fleet-health?run=run-01234567', requestId: 'test-request-id' };
+    const runEvidence = { url: 'https://devindemos.com/fleet-health?run=run-01234567', requestId: 'test-request-id' };
     await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), runEvidence }));
     const [alertCard] = teamsCards();
     expect(alertCard.body).toContainEqual(expect.objectContaining({
       type: 'TextBlock',
-      text: expect.stringContaining('Run: /fleet-health?run=run-01234567 | Request ID: test-request-id'),
+      text: expect.stringContaining(`Run: ${runEvidence.url} | Request ID: test-request-id`),
     }));
+    expect(alertCard.body.find((b) => b.type === 'ActionSet').actions).toContainEqual({
+      type: 'Action.OpenUrl', title: 'View pipeline run', url: runEvidence.url,
+    });
   });
+
+  test('keeps the request ID without rendering a missing run link', async () => {
+    await runWithAlertDestination('teams', () => createSessionAndAlert({
+      ...alert(),
+      runEvidence: { requestId: 'test-request-id' },
+    }));
+    const [alertCard] = teamsCards();
+    expect(alertCard.body).toContainEqual(expect.objectContaining({
+      type: 'TextBlock', text: expect.stringContaining('Request ID: test-request-id'),
+    }));
+    expect(JSON.stringify(alertCard)).not.toMatch(/View pipeline run|Run: undefined/);
+  });
+
+  test.each([undefined, 'https://devindemos.com/fleet-health?run=run-01234567'])(
+    'the Devin prompt includes the pipeline link only when present: %s',
+    async url => {
+      await createSessionAndAlert({ ...alert(), runEvidence: { url } });
+      const [prompt] = createDevinSession.mock.calls[0];
+      if (url) expect(prompt).toContain(`Pipeline run: ${url}`);
+      else expect(prompt).not.toContain('Pipeline run:');
+    },
+  );
 });
 
 describe('selectedAlertDestination', () => {

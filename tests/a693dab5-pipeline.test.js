@@ -85,6 +85,7 @@ describe('a693dab5 fleet health pipeline', () => {
     const latestMpx = service.listRuns({ operatorCode: 'MPX', limit: 1 })[0];
     expect(latestMpx.status).toBe('failed');
     expect(latestMpx.stageReached).toBe('normalize');
+    expect(latestMpx.previousPublishAt).toBe(mpx.lastPublishedAt);
     expect(latestMpx.durationMs).toBeGreaterThanOrEqual(1500);
     expect(latestMpx.durationMs).toBeLessThanOrEqual(2400);
     expect(latestMpx.runId).toMatch(/^run-[0-9a-f]{8}$/);
@@ -165,13 +166,17 @@ describe('a693dab5 fleet health pipeline', () => {
     expect(Sentry.captureException.mock.calls[0][1].extra)
       .toEqual({ runId: run.runId, requestId: run.requestId });
     expect(createSessionAndAlert.mock.calls[0][0]).toMatchObject({
-      runEvidence: { path: `/fleet-health?run=${run.runId}`, requestId: run.requestId },
+      runEvidence: { url: expect.stringMatching(new RegExp(`^https?://[^/]+/fleet-health\\?run=${run.runId}$`)), requestId: run.requestId },
       tags: expect.arrayContaining([
         { key: 'runId', value: run.runId },
         { key: 'requestId', value: run.requestId },
       ]),
       promptAppendix: expect.stringContaining('Run evidence'),
     });
+    const { promptAppendix } = createSessionAndAlert.mock.calls[0][0];
+    expect(promptAppendix).toContain('open the alert’s pipeline run link');
+    expect(promptAppendix).toContain('Look up the alert’s run ID');
+    expect(promptAppendix).toContain('Match the alert’s request ID');
   });
 
   test('records the actual completed stages and rows for a successful run', async () => {
@@ -181,6 +186,26 @@ describe('a693dab5 fleet health pipeline', () => {
     expect(run.logs.at(-1)).toMatchObject({
       stage: 'publish', level: 'info', message: `Published ${run.rowsOut} rows to Fleet Health`,
     });
+  });
+
+  test('still returns the failed run and sends the alert when the demo URL is malformed', async () => {
+    const previous = process.env.ONCALL_DEMO_BASE_URL;
+    process.env.ONCALL_DEMO_BASE_URL = 'not an absolute URL';
+    try {
+      const response = await request(testApp(), 'POST', '/api/a693dab5/runs', { operatorCode: 'MPX' });
+      expect(response.status).toBe(200);
+      const [run] = response.body.runs;
+      expect(run.status).toBe('failed');
+      expect(createSessionAndAlert).toHaveBeenCalledWith(expect.objectContaining({
+        runEvidence: { url: undefined, requestId: run.requestId },
+      }));
+      const { promptAppendix } = createSessionAndAlert.mock.calls[0][0];
+      expect(promptAppendix).not.toContain('open the alert’s pipeline run link');
+      expect(promptAppendix).toContain('Match the alert’s request ID');
+    } finally {
+      if (previous === undefined) delete process.env.ONCALL_DEMO_BASE_URL;
+      else process.env.ONCALL_DEMO_BASE_URL = previous;
+    }
   });
 
   test('throttles scheduled alerts and allows manual alerts', async () => {
@@ -251,5 +276,19 @@ describe('a693dab5 fleet health pipeline', () => {
     await service.checkStaleness(Date.now());
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
     expect(createSessionAndAlert.mock.calls[0][0].extra.operatorCode).not.toBe('SWA');
+  });
+
+  test('does not link to an invented run when a stale feed has no failed run', async () => {
+    await service.checkStaleness(Date.now() + 48 * 60 * 60 * 1000);
+    const alert = createSessionAndAlert.mock.calls.map(([data]) => data)
+      .find((data) => data.extra.operatorCode === 'SWA');
+    expect(alert.errorType).toBe('StaleFeedError');
+    expect(alert.runEvidence).toBeUndefined();
+    expect(alert.extra.runId).toBeUndefined();
+    expect(alert.extra.requestId).toBeUndefined();
+    expect(alert.tags.map(({ key }) => key)).not.toEqual(expect.arrayContaining(['runId']));
+    expect(alert.tags.map(({ key }) => key)).not.toEqual(expect.arrayContaining(['requestId']));
+    expect(alert.promptAppendix).toContain('look for related server logs by operator and alert time');
+    expect(alert.promptAppendix).not.toMatch(/open the alert’s pipeline run link|alert’s (?:run|request) ID/);
   });
 });
