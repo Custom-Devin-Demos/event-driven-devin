@@ -143,6 +143,7 @@ function addSeedRun({
   startedAt,
   error,
   random,
+  previousPublishAt = null,
 }) {
   const runId = `run-${Math.floor(random() * 0xffffffff).toString(16).padStart(8, '0')}`;
   const durationMs = status === 'succeeded'
@@ -162,6 +163,7 @@ function addSeedRun({
     rowsOut,
     error,
     logs: [],
+    previousPublishAt,
   };
   return recordRun(run);
 }
@@ -255,6 +257,7 @@ function seedStore(now = Date.now()) {
         rowsIn: operatorEngines.length * 2,
         rowsOut: 0,
         startedAt: now - hoursAgo * 60 * 60 * 1000,
+        previousPublishAt: seededSuccess.finishedAt,
         error: {
           name: 'TypeError',
           message: "Cannot read properties of undefined (reading 'toCanonical')",

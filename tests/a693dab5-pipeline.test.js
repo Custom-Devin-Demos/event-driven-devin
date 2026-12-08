@@ -85,6 +85,7 @@ describe('a693dab5 fleet health pipeline', () => {
     const latestMpx = service.listRuns({ operatorCode: 'MPX', limit: 1 })[0];
     expect(latestMpx.status).toBe('failed');
     expect(latestMpx.stageReached).toBe('normalize');
+    expect(latestMpx.previousPublishAt).toBe(mpx.lastPublishedAt);
     expect(latestMpx.durationMs).toBeGreaterThanOrEqual(1500);
     expect(latestMpx.durationMs).toBeLessThanOrEqual(2400);
     expect(latestMpx.runId).toMatch(/^run-[0-9a-f]{8}$/);
