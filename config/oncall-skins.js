@@ -830,6 +830,16 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A MYOB SITE — internal demo only, not affiliated with, endorsed by, or a real MYOB product.',
   },
+  '82675554': {
+    slug: '82675554',
+    company: 'Ellucian',
+    vertical: 'hightech',
+    page: {
+      file: '82675554.html',
+      title: 'Register for Classes',
+    },
+    disclaimer: 'NOT ACTUALLY AN ELLUCIAN SITE — internal demo only, not affiliated with, endorsed by, or a real Ellucian product.',
+  },
   'adc93492': {
     slug: 'adc93492',
     company: 'Texas Capital Bank',
