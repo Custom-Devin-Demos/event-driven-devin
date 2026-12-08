@@ -208,7 +208,7 @@ const ALERT_SCENARIOS = {
   },
   'statestreet-mch': {
     vertical: 'statestreet-mch',
-    apiPath: '/api/statestreet-mch/nav/strike',
+    apiPath: NAV_ROUTE,
     oncallApiPath: NAV_ROUTE,
     owner: 'MCH NAV Operations',
     brand: 'State Street',

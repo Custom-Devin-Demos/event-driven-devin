@@ -66,3 +66,20 @@ test('fits the workspace at mobile width', async ({ page, request }, testInfo) =
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await attachWorkspace(page, testInfo, 'Mobile NAV workspace');
 });
+
+test('striking from the static workspace changes only the On-Call cycle', async ({ page, request }) => {
+  const legacyCyclePath = '/api/statestreet-mch/cycle';
+  const oncallCyclePath = API + '/cycle';
+  expect((await request.post(API + '/sod-reset')).ok()).toBe(true);
+  const fundStatus = async (path) => {
+    const cycle = await (await request.get(path)).json();
+    return cycle.funds.find((fund) => fund.fundId === cycle.defaultFund).status;
+  };
+  const legacyStatus = await fundStatus(legacyCyclePath);
+  await page.goto('/verticals/c80a3b7f.html');
+  const strike = postResponse(page, API + '/nav/strike');
+  await page.getByRole('button', { name: 'Strike NAV' }).click();
+  expect((await strike).status()).toBe(500);
+  expect(await fundStatus(oncallCyclePath)).toBe('FAILED');
+  expect(await fundStatus(legacyCyclePath)).toBe(legacyStatus);
+});
