@@ -62,9 +62,12 @@ function render(page, focus = true) {
   } else if (page === 'planner') {
     main.innerHTML = `${plannerHeader('MY ROYAL CRUISE', 'Cruise Planner', `${sailing.ship} · ${sailing.nights} nights · ${date(sailing.date)}`)}
       <section class="shell content">${back('trips', 'My Trips')}
-        <div class="tabs" role="group" aria-label="Planner categories">${['Shore Excursions', 'Dining'].map(item =>
+        <div class="tabs" role="group" aria-label="Planner categories">${['Shore Excursions', 'Dining', 'Port Day Planner'].map(item =>
     `<button data-category="${item}" aria-pressed="${item === category}">${item}</button>`).join('')}</div>
-        <h2>${category === 'Dining' ? 'Specialty dining' : 'Explore ashore'}</h2>
+        ${category === 'Port Day Planner' ? `<article class="card card-body">
+          <p class="eyebrow">COMING SOON</p><h2>Plan your day ashore</h2>
+          <p>Build a day-by-day port itinerary around your reservation, excursion times and your ship’s all-aboard deadline.</p>
+        </article>` : `<h2>${category === 'Dining' ? 'Specialty dining' : 'Explore ashore'}</h2>
         <div class="grid">${addOns.filter(item => item.category === category).map(item => `
           <article class="card">
             <div class="card-art ${item.art}"></div><div class="card-body">
@@ -72,7 +75,7 @@ function render(page, focus = true) {
               <div class="actions"><span><strong>${money(item.unitCents)}</strong><small> per guest${item.basis === 'PER_GUEST_PER_NIGHT' ? ' / night' : ''}</small></span>
                 <button class="primary" data-addon="${item.id}">Add to Cart</button></div>
             </div>
-          </article>`).join('')}</div>
+          </article>`).join('')}</div>`}
       </section>`;
   } else if (page === 'cart') {
     const perNight = addOn.basis === 'PER_GUEST_PER_NIGHT';
