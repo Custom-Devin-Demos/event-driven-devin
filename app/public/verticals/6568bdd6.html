@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLL Asset Beacon — 12 Island Ave NW</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/verticals/6568bdd6-assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/verticals/6568bdd6-assets/favicon-16x16.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e1d23;
+    --muted: #5d6b73;
+    --red: #e1251b;
+    --line: #e6eaee;
+    --bg: #f3f5f7;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Source Sans 3", "Source Sans Pro", sans-serif; color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.45; }
+  a { color: inherit; text-decoration: none; }
+
+  .topbar { background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 18px; padding: 10px 28px; position: sticky; top: 0; z-index: 20; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand .mark { width: 26px; height: 26px; border-radius: 50%; background: var(--red); position: relative; overflow: hidden; }
+  .brand .mark::after { content: ""; position: absolute; width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; top: 6px; left: -7px; }
+  .brand .jll { font-weight: 700; font-size: 19px; color: var(--red); letter-spacing: 0.5px; }
+  .brand .product { font-weight: 600; font-size: 15px; color: var(--ink); border-left: 1px solid var(--line); padding-left: 10px; }
+  .search { flex: 1; max-width: 460px; margin: 0 auto; position: relative; }
+  .search input { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #f7f8fa; padding: 8px 14px 8px 34px; font: inherit; font-size: 13.5px; color: var(--ink); }
+  .search::before { content: ""; position: absolute; left: 11px; top: 9px; width: 12px; height: 12px; border: 2px solid #9aa7ad; border-radius: 50%; }
+  .search::after { content: ""; position: absolute; left: 23px; top: 21px; width: 7px; height: 2px; background: #9aa7ad; transform: rotate(45deg); }
+  .topbar .icons { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+  .bell { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 15px; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #20384a; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 600; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 26px 40px; }
+  .crumbs { color: var(--muted); font-size: 13px; margin: 6px 0 10px; }
+  .crumbs b { color: var(--ink); font-weight: 600; }
+  h1 { font-weight: 300; font-size: 34px; margin-bottom: 12px; }
+
+  .tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--line); margin-bottom: 20px; font-size: 14.5px; }
+  .tabs span { padding: 10px 0; color: var(--muted); cursor: default; }
+  .tabs span.on { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--red); }
+
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 21px; font-weight: 700; }
+  .kpi span { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.6px; }
+
+  .grid { display: grid; grid-template-columns: 300px 1fr 320px; gap: 18px; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 18px; }
+  .card h3 { font-size: 15.5px; font-weight: 600; margin-bottom: 12px; }
+  .card .kebab { float: right; color: var(--muted); letter-spacing: 2px; font-weight: 700; }
+
+  .asset-photo { border-radius: 8px; overflow: hidden; margin: -16px -18px 12px; height: 170px; background: linear-gradient(135deg, #31485c, #6d8499); }
+  .asset-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .asset-card h2 { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .asset-meta { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 10px; }
+  .pills { display: flex; gap: 8px; margin-bottom: 12px; }
+  .pill { border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 12px; color: var(--muted); }
+  .minitabs { display: flex; gap: 18px; border-bottom: 1px solid var(--line); font-size: 13px; margin-bottom: 12px; }
+  .minitabs span { padding: 7px 0; color: var(--muted); }
+  .minitabs span.on { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--red); }
+  .asset-desc { font-size: 13.5px; color: #33424b; }
+
+  .legend { display: flex; gap: 16px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+  .legend .l1 i { background: #7aa7e0; } .legend .l2 i { background: #b8d0f0; } .legend .l3 i { background: #d98bb0; border-radius: 50%; }
+  .chartbox { padding: 6px 0 0; }
+
+  .tenants .trow { display: grid; grid-template-columns: 130px 1fr 62px; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12.5px; }
+  .tenants .trow .name { color: #33424b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+  .tenants .bar { height: 14px; border-radius: 3px; }
+  .tenants .sf { color: var(--muted); font-size: 11.5px; }
+  .seg { float: right; border: 1px solid var(--line); border-radius: 6px; font-size: 11px; color: var(--muted); padding: 2px 8px; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .tile { background: #fafbfc; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  .tile b { display: block; font-size: 17px; font-weight: 700; }
+  .tile span { color: var(--muted); font-size: 11px; }
+  .viewall { display: block; text-align: right; font-size: 12px; color: var(--red); font-weight: 600; margin-bottom: 14px; }
+
+  .timeline { font-size: 12.5px; }
+  .timeline .day { color: var(--ink); font-weight: 600; margin: 10px 0 6px; font-size: 12.5px; }
+  .timeline .ev { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0 4px 14px; border-left: 2px solid #7aa7e0; margin-left: 4px; }
+  .timeline .ev .who { color: #33424b; }
+  .timeline .ev .unit { color: var(--muted); font-size: 11px; }
+  .etag { font-size: 10.5px; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+  .etag.pink { background: #fdeef5; color: #c23a72; }
+  .etag.teal { background: #e9f6f4; color: #1d7f74; }
+  .filter-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 11.5px; color: var(--muted); }
+  .filter-row span { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; }
+
+  .studio { grid-column: 1 / -1; }
+  .studio-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+  .studio-head h3 { margin: 0; }
+  .studio-head .ai { background: #eef2fb; color: #3c5bb5; border-radius: 999px; font-size: 11px; padding: 2px 10px; font-weight: 600; }
+  .studio p.sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .formgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: end; }
+  label { display: block; font-size: 12px; font-weight: 600; color: #33424b; margin-bottom: 5px; }
+  select, input[type=text], input[type=email] { width: 100%; border: 1px solid #cfd6dc; border-radius: 7px; padding: 9px 11px; font: inherit; font-size: 13.5px; color: var(--ink); background: #fff; }
+  select:focus, input:focus { outline: 2px solid #c9d8f2; border-color: #7aa7e0; }
+  input.bad, select.bad { border-color: var(--red); }
+  .gen-btn { background: var(--red); color: #fff; border: 0; border-radius: 7px; padding: 10px 22px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; }
+  .gen-btn:disabled { opacity: 0.65; cursor: default; }
+  .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
+  .spinner.on { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .thanks { display: none; margin-top: 16px; border: 1px solid #bfe3cf; background: #f2faf5; border-radius: 10px; padding: 16px 18px; }
+  .thanks h4 { color: #166b4a; font-size: 15px; margin-bottom: 8px; }
+  .thanks dl { display: grid; grid-template-columns: 150px 1fr; row-gap: 5px; font-size: 13px; margin-bottom: 8px; }
+  .thanks dt { color: var(--muted); } .thanks dd { color: var(--ink); }
+  .thanks p { font-size: 13px; color: #33424b; }
+  .thanks .again { margin-top: 10px; display: inline-block; color: var(--red); font-weight: 600; font-size: 13px; cursor: pointer; }
+
+  .footer { margin-top: 26px; border-top: 1px solid var(--line); padding: 18px 0; color: var(--muted); font-size: 12px; display: flex; gap: 22px; flex-wrap: wrap; }
+  .demo-note { text-align: center; color: #98a4ab; font-size: 11px; padding: 12px 0 22px; }
+
+  .toast { position: fixed; right: 22px; bottom: 22px; background: #fff; border: 1px solid #f0c4c0; border-left: 4px solid var(--red); border-radius: 8px; box-shadow: 0 8px 24px rgba(14,29,35,0.16); padding: 13px 16px; max-width: 340px; display: none; z-index: 50; }
+  .toast.show { display: block; }
+  .toast strong { display: block; font-size: 13.5px; margin-bottom: 3px; }
+  .toast span { font-size: 12.5px; color: var(--muted); }
+
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr 1fr; } .kpis { grid-template-columns: repeat(3, 1fr); } .formgrid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } .formgrid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark"></span>
+    <span class="jll">JLL</span>
+    <span class="product">Asset Beacon</span>
+  </div>
+  <div class="search"><input type="text" placeholder="Search Fund/Asset/Tenant" aria-label="Search Fund/Asset/Tenant"></div>
+  <div class="icons">
+    <span class="bell">&#128276;</span>
+    <span class="avatar">AM</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="crumbs">Overview &nbsp;›&nbsp; Castle King Office Portfolio &nbsp;›&nbsp; <b>12 Island Ave NW</b> &nbsp;›&nbsp; Unit</div>
+  <h1>12 Island Ave NW</h1>
+
+  <div class="tabs">
+    <span class="on">Overview</span><span>Rent roll</span><span>Events Calendar</span><span>Stacking Plan</span><span>Financial</span><span>Capital Tracking</span><span>Lease Deals</span><span>More &#9662;</span>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><b>90K SF</b><span>GLA</span></div>
+    <div class="kpi"><b>$52.0M</b><span>Asset Value</span></div>
+    <div class="kpi"><b>19</b><span>Tenants</span></div>
+    <div class="kpi"><b>$28.73</b><span>W/A Rent SF</span></div>
+    <div class="kpi"><b>3.5 yrs</b><span>WALT</span></div>
+    <div class="kpi"><b>71.4%</b><span>Occupancy</span></div>
+  </div>
+
+  <div class="grid">
+    <div class="card asset-card">
+      <div class="asset-photo">
+        <img src="https://s7d1.scene7.com/is/image/joneslanglasalle/25-client-stories-data-driven-success-bamboo-across-54-assets?qlt=85&amp;wid=1200&amp;dpr=off&amp;fit=constrain,0&amp;fmt=webp" alt="12 Island Ave NW office building" onerror="this.style.display='none'">
+      </div>
+      <h2>12 Island Ave NW</h2>
+      <div class="asset-meta">Created: Apr 8, 2017 &nbsp;·&nbsp; Updated: Nov 13, 2024</div>
+      <div class="pills"><span class="pill">Office</span><span class="pill">Public</span></div>
+      <div class="minitabs"><span class="on">Overview</span><span>Facts</span><span>Contacts</span><span>Performance</span></div>
+      <p class="asset-desc">This 10-Story Class A Office Building, Located On 12 Rhode Island Avenue NW In Washington, DC, Features Sleek Modern Architecture With Floor-To-Ceiling Windows, Offering Abundant Natural Light And Panoramic City Views. The Building Is Equipped With State-Of-The-Art Amenities, Including Energy-Efficient Systems, High-Speed Elevators, And A Spacious Lobby With Contemporary Finishes. Positioned In The Heart Of The City, It Provides Easy Access To Major Transportation Hubs, Restaurants, And Cultural Landmarks.</p>
+    </div>
+
+    <div>
+      <div class="card">
+        <span class="kebab">&#8942;</span>
+        <h3>Commercial Expiry Profile</h3>
+        <div class="chartbox">
+          <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="Commercial expiry profile chart">
+            <line x1="40" y1="180" x2="540" y2="180" stroke="#e6eaee"/>
+            <line x1="40" y1="135" x2="540" y2="135" stroke="#eef1f4"/>
+            <line x1="40" y1="90" x2="540" y2="90" stroke="#eef1f4"/>
+            <line x1="40" y1="45" x2="540" y2="45" stroke="#eef1f4"/>
+            <text x="8" y="184" font-size="10" fill="#8a969d">0%</text>
+            <text x="8" y="139" font-size="10" fill="#8a969d">10%</text>
+            <text x="8" y="94" font-size="10" fill="#8a969d">20%</text>
+            <text x="8" y="49" font-size="10" fill="#8a969d">30%</text>
+            <!-- bars: area expiring (dark) + rent expiring (light) -->
+            <rect x="70" y="163" width="20" height="17" fill="#7aa7e0"/><rect x="94" y="158" width="20" height="22" fill="#b8d0f0"/>
+            <rect x="140" y="152" width="20" height="28" fill="#7aa7e0"/><rect x="164" y="143" width="20" height="37" fill="#b8d0f0"/>
+            <rect x="212" y="98" width="20" height="82" fill="#7aa7e0"/><rect x="236" y="88" width="20" height="92" fill="#b8d0f0"/>
+            <rect x="282" y="155" width="20" height="25" fill="#7aa7e0"/><rect x="306" y="158" width="20" height="22" fill="#b8d0f0"/>
+            <rect x="352" y="160" width="20" height="20" fill="#7aa7e0"/><rect x="376" y="165" width="20" height="15" fill="#b8d0f0"/>
+            <rect x="422" y="164" width="20" height="16" fill="#7aa7e0"/><rect x="446" y="162" width="20" height="18" fill="#b8d0f0"/>
+            <rect x="492" y="98" width="20" height="82" fill="#7aa7e0"/><rect x="516" y="113" width="20" height="67" fill="#b8d0f0"/>
+            <polyline points="80,120 150,105 222,40 292,150 362,152 432,165 502,60" fill="none" stroke="#d98bb0" stroke-width="2"/>
+            <text x="70" y="198" font-size="10.5" fill="#8a969d">2025</text>
+            <text x="140" y="198" font-size="10.5" fill="#8a969d">2026</text>
+            <text x="212" y="198" font-size="10.5" fill="#8a969d">2027</text>
+            <text x="282" y="198" font-size="10.5" fill="#8a969d">2028</text>
+            <text x="352" y="198" font-size="10.5" fill="#8a969d">2029</text>
+            <text x="422" y="198" font-size="10.5" fill="#8a969d">2030</text>
+            <text x="492" y="198" font-size="10.5" fill="#8a969d">2030+</text>
+          </svg>
+        </div>
+        <div class="legend"><span class="l1"><i></i>Area expiring</span><span class="l2"><i></i>Rent expiring</span><span class="l3"><i></i>Leading expiring</span></div>
+      </div>
+
+      <div class="card">
+        <h3>Lease Events <span style="color:var(--muted);font-weight:400;font-size:11.5px;">WITHIN 3 MONTHS</span></h3>
+        <div class="filter-row"><span>Show Rent Bumps</span><span>Events Calendar</span></div>
+        <div class="timeline">
+          <div class="day">Mar 17, 2025 <span style="color:var(--muted);font-weight:400;">(Today)</span></div>
+          <div class="day">Apr 1, 2025</div>
+          <div class="ev"><span><span class="who">Summit Peak Architects</span> <span class="unit">UNIT 603</span></span><span class="etag pink">Lease start date</span></div>
+          <div class="ev"><span><span class="who">Summit Peak Architects</span> <span class="unit">UNIT 603</span></span><span class="etag teal">Rent bump</span></div>
+          <div class="ev"><span><span class="who">EchoPoint Digital</span> <span class="unit">UNIT 604</span></span><span class="etag teal">Exercise deadline</span></div>
+          <div class="ev"><span><span class="who">Lunar Ventures</span> <span class="unit">UNIT 101</span></span><span class="etag pink">Lease start date</span></div>
+          <div class="ev"><span><span class="who">Lunar Financial Advisors</span> <span class="unit">UNIT 605</span></span><span class="etag teal">Rent bump</span></div>
+          <div class="ev"><span><span class="who">Lunar Financial Advisors</span> <span class="unit">UNIT 605</span></span><span class="etag teal">Exercise deadline</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card tenants">
+        <span class="seg">SF &nbsp;%</span>
+        <h3>Top Tenants</h3>
+        <div class="trow"><span class="name">Cresto</span><span class="bar" style="width:100%;background:#7aa7e0;"></span><span class="sf">16.4K SF</span></div>
+        <div class="trow"><span class="name">Sterling Wealth Advisors</span><span class="bar" style="width:88%;background:#9fc0ea;"></span><span class="sf">15.2K SF</span></div>
+        <div class="trow"><span class="name">Summit Wealth Mgmt</span><span class="bar" style="width:83%;background:#e8d3b8;"></span><span class="sf">14.3K SF</span></div>
+        <div class="trow"><span class="name">Echo Financial</span><span class="bar" style="width:47%;background:#a8d2de;"></span><span class="sf">7.7K SF</span></div>
+        <div class="trow"><span class="name">BlueWave Architects</span><span class="bar" style="width:27%;background:#d9c3ea;"></span><span class="sf">4.4K SF</span></div>
+        <div class="trow"><span class="name">Cobalt Engineering</span><span class="bar" style="width:23%;background:#f2c6d3;"></span><span class="sf">3.7K SF</span></div>
+        <div class="trow"><span class="name">Summit Law Firm</span><span class="bar" style="width:13%;background:#b3c7e8;"></span><span class="sf">2.1K SF</span></div>
+        <div class="trow"><span class="name">Other</span><span class="bar" style="width:6%;background:#cfe3d2;"></span><span class="sf">985 SF</span></div>
+      </div>
+
+      <div class="card" style="padding-bottom:6px;">
+        <div class="tiles">
+          <div class="tile"><b>11</b><span>Available Units</span></div>
+          <div class="tile"><b>25,744</b><span>Area (SF)</span></div>
+          <div class="tile"><b>28.6%</b><span>% Area</span></div>
+        </div>
+        <a class="viewall" href="#">View All</a>
+        <div class="tiles">
+          <div class="tile"><b>8</b><span>Expiring Leases</span></div>
+          <div class="tile"><b>7,277</b><span>Area (SF)</span></div>
+          <div class="tile"><b>8.1%</b><span>% Area</span></div>
+        </div>
+        <a class="viewall" href="#">View All</a>
+        <div class="tiles">
+          <div class="tile"><b>5</b><span>Proposed Leases</span></div>
+          <div class="tile"><b>4.4 yrs</b><span>WA Term Length</span></div>
+          <div class="tile"><b>$22.31</b><span>WA Start Rent</span></div>
+        </div>
+        <a class="viewall" href="#">View All</a>
+      </div>
+    </div>
+
+    <div class="card studio">
+      <div class="studio-head">
+        <h3>AI Reports Studio</h3>
+        <span class="ai">AI-powered</span>
+      </div>
+      <p class="sub">Compile operational, financial, and leasing data into a shareable report. The portfolio performance summary consolidates every connected data feed across the Castle King Office Portfolio.</p>
+      <form id="report-form" novalidate>
+        <div class="formgrid">
+          <div>
+            <label for="reportType">Report type</label>
+            <select id="reportType"></select>
+          </div>
+          <div>
+            <label for="assetId">Asset</label>
+            <select id="assetId"></select>
+          </div>
+          <div>
+            <label for="name">Your name</label>
+            <input type="text" id="name" autocomplete="name">
+          </div>
+          <div>
+            <label for="email">Work email</label>
+            <input type="email" id="email" autocomplete="email">
+          </div>
+          <div>
+            <label for="company">Company</label>
+            <input type="text" id="company" autocomplete="organization">
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <button type="submit" class="gen-btn" id="submit-btn"><span class="spinner" id="wait"></span><span id="submit-label">Generate report</span></button>
+        </div>
+      </form>
+      <div class="thanks" id="thanks">
+        <h4>Your report is ready</h4>
+        <dl id="thanks-dl"></dl>
+        <p id="thanks-copy"></p>
+        <span class="again" id="again">Generate another report</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>&copy; 2026 Jones Lang LaSalle IP, Inc.</span>
+    <span>Privacy notice</span><span>Terms of use</span><span>Cookie policy</span><span>Product security</span>
+  </div>
+  <div class="demo-note">NOT A JLL SITE — internal demo only, not affiliated with or endorsed by Jones Lang LaSalle.</div>
+</div>
+
+<div class="toast" id="toast" role="alert"><strong>We couldn't generate your report</strong><span id="toast-copy"></span></div>
+
+<script>
+  var API = '/api/6568bdd6';
+
+  var identityReady = fetch('/api/config')
+    .then(function (response) { return response.json(); })
+    .then(function (config) {
+      if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+      if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+    })
+    .catch(function () {});
+
+  var form = document.getElementById('report-form');
+  var fields = ['reportType', 'assetId', 'name', 'email', 'company'];
+
+  function fillSelect(id, items) {
+    var sel = document.getElementById(id);
+    items.forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.id;
+      opt.textContent = item.label || item.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  fetch(API + '/config')
+    .then(function (r) { return r.json(); })
+    .then(function (cfg) {
+      var opts = cfg.options || {};
+      fillSelect('reportType', opts.reportTypes || []);
+      fillSelect('assetId', opts.assets || []);
+      var prefill = cfg.prefill || {};
+      fields.forEach(function (f) { if (prefill[f] !== undefined) document.getElementById(f).value = prefill[f]; });
+    })
+    .catch(function () { showToast('The form could not be loaded. Please refresh the page.'); });
+
+  function showToast(msg) {
+    document.getElementById('toast-copy').textContent = msg;
+    var t = document.getElementById('toast');
+    t.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+  }
+
+  function row(dl, k, v) {
+    var dt = document.createElement('dt'); dt.textContent = k;
+    var dd = document.createElement('dd'); dd.textContent = v;
+    dl.appendChild(dt); dl.appendChild(dd);
+  }
+
+  document.getElementById('again').addEventListener('click', function () {
+    document.getElementById('thanks').style.display = 'none';
+    form.style.display = 'block';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = {};
+    var missing = [];
+    fields.forEach(function (f) {
+      var el = document.getElementById(f);
+      el.classList.remove('bad');
+      body[f] = el.value.trim();
+      if (!body[f]) { el.classList.add('bad'); missing.push(f); }
+    });
+    if (missing.length) { showToast('Please complete all required fields.'); return; }
+
+    var btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    document.getElementById('submit-label').textContent = 'Compiling data feeds';
+    document.getElementById('wait').classList.add('on');
+
+    identityReady.then(function () {
+      body.devinUserId = localStorage.getItem('devinUserId') || '';
+      body.devinOrgId = localStorage.getItem('devinOrgId') || '';
+      body.devinEmail = localStorage.getItem('devinEmail') || '';
+      return fetch(API + '/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.data.success) {
+          var err = res.data || {};
+          if (err.code === 'INVALID_EMAIL') document.getElementById('email').classList.add('bad');
+          throw new Error(err.error || 'An error has occurred. Please retry or contact your asset services team.');
+        }
+        var rep = res.data.report || {};
+        var cf = rep.compiledFrom || {};
+        var dl = document.getElementById('thanks-dl');
+        dl.innerHTML = '';
+        row(dl, 'Reference', rep.id || res.data.requestId || '');
+        row(dl, 'Report', rep.reportLabel || '');
+        row(dl, 'Asset', rep.asset || '');
+        row(dl, 'Data feeds', String(cf.feedsCompiled || '') + (cf.source ? ' — ' + cf.source : ''));
+        row(dl, 'Sections', String(cf.sections || ''));
+        row(dl, 'Recipient', (rep.recipient && rep.recipient.email) || body.email);
+        document.getElementById('thanks-copy').textContent = rep.nextStep || '';
+        window.__report = res.data;
+        form.style.display = 'none';
+        document.getElementById('thanks').style.display = 'block';
+      })
+      .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+      .then(function () {
+        btn.disabled = false;
+        document.getElementById('submit-label').textContent = 'Generate report';
+        document.getElementById('wait').classList.remove('on');
+      });
+  });
+</script>
+</body>
+</html>
