@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register for Classes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --header-bg: #151618;
+      --header-east-bg: #0b0c0d;
+      --header-rule: #026bc8;
+      --chrome-bg: #f7f7f7;
+      --link-blue: #026bc8;
+      --ink: #151618;
+      --text: #333333;
+      --muted: #5b5e65;
+      --field-border: #778fa0;
+      --select-border: #b2b3b7;
+      --row-alt: #f2f8fc;
+      --grid-line: #e4e7ea;
+      --footer-bg: #f4f4f4;
+      --footer-ink: #4f585f;
+      --registered: #3d8438;
+      --registered-bg: #e3f1e1;
+      --pending-bg: #eef0f2;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: 'OpenSans-regular', 'Open Sans', Arial, sans-serif; font-size: 12px; color: #000; background: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; }
+
+    /* Header (#header-main-section) */
+    .bn-header { height: 58px; background: var(--header-bg); border-bottom: 4px solid var(--header-rule); display: flex; align-items: stretch; justify-content: space-between; font-family: 'Open Sans', Arial, sans-serif; }
+    .bn-west { display: flex; align-items: stretch; }
+    .bn-menu { width: 40px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .bn-menu::before { content: ''; position: absolute; inset: 0; }
+    .bn-brand { display: flex; align-items: center; gap: 9px; margin-left: 16px; padding-right: 16px; color: #fff; text-decoration: none; height: 54px; }
+    .bn-brand-word { font-family: 'Open Sans', Arial, sans-serif; font-size: 25px; font-weight: 600; letter-spacing: -0.4px; line-height: 1; }
+    .bn-brand-word b { font-weight: 600; color: #8e8ef2; }
+    .bn-east { display: flex; align-items: stretch; background: var(--header-east-bg); }
+    .bn-user { display: flex; align-items: center; gap: 8px; padding: 0 14px; color: #fff; font-size: 14px; }
+    .bn-avatar { width: 28px; height: 28px; border-radius: 50%; background: #5d6970; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+    .bn-icon { width: 40px; display: flex; align-items: center; justify-content: center; }
+    .bn-notif { display: flex; align-items: center; justify-content: center; width: 44px; }
+    .bn-notif span { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e4e7ea; color: var(--ink); font-size: 12px; font-weight: 600; }
+
+    /* Breadcrumb (#breadcrumb-panel) */
+    .bn-breadcrumb { height: 40px; background: var(--chrome-bg); padding-left: 14.4px; display: flex; align-items: center; font-family: 'Open Sans', Arial, sans-serif; border-bottom: 1px solid #ececec; }
+    .bn-breadcrumb a, .bn-breadcrumb .current { font-size: 19.2px; color: var(--link-blue); line-height: 26px; }
+    .bn-breadcrumb .current { text-decoration: none; }
+    .bn-sep { display: inline-block; width: 37px; text-align: center; }
+    .bn-sep::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #b9bcbf; vertical-align: middle; }
+    .bn-back { display: none; }
+
+    /* Title (#title-panel) */
+    .bn-title { height: 45px; background: var(--chrome-bg); padding-left: 14.4px; border-bottom: 1px solid #e3e3e3; }
+    .bn-title h1 { margin: 0; padding-top: 10px; font-family: 'Open Sans', Arial, sans-serif; font-size: 20.8px; font-weight: 500; color: var(--ink); line-height: 28px; }
+
+    main { flex: 1; padding: 10px; font-family: Arial, Helvetica, sans-serif; color: var(--text); }
+
+    /* Tabs */
+    .bn-tabs { display: flex; gap: 2px; border-bottom: 1px solid #cfd6db; padding: 0 0 0 0; margin-bottom: 0; }
+    .bn-tab { font-size: 12px; color: var(--ink); padding: 7px 16px 6px; background: #eef0f2; border: 1px solid #cfd6db; border-bottom: none; border-radius: 4px 4px 0 0; text-decoration: none; position: relative; }
+    .bn-tab.active { background: linear-gradient(rgb(149, 201, 150), rgb(61, 132, 56)); color: #fff; border-color: rgb(61, 132, 56); }
+    .bn-tab::before { content: ''; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px; }
+
+    .bn-pane { padding: 10px; border: 1px solid #cfd6db; border-top: none; border-radius: 0 0 6px 6px; }
+    .bn-desc { font-size: 14px; font-weight: 700; color: var(--text); margin: 0 0 8px; }
+    .bn-term { font-size: 12px; color: var(--text); margin: 0 0 6px; }
+    .bn-row { display: flex; align-items: center; margin: 3px 0 5px; padding: 3px 0; }
+    .bn-row.crn { background: #e8f1f8; }
+    .bn-row label { width: 96px; flex: 0 0 96px; text-align: right; padding-right: 7px; font-size: 12px; color: var(--text); }
+    .bn-row .crn-label { width: 40px; flex: 0 0 40px; text-align: left; }
+    .bn-field { height: 22px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: var(--text); background: #fff; border: 1px solid var(--field-border); border-radius: 4px; padding: 0 6px; line-height: 20px; }
+    select.bn-field { padding: 0 4px; height: 28px; border-color: var(--select-border); }
+    #product { width: 140px; }
+    #seats { width: 154px; }
+    #planTier, #region { width: 260px; }
+    .bn-crn-detail { margin-left: 12px; font-size: 12px; color: #3a75a8; }
+    .bn-actions { display: flex; align-items: center; margin-top: 10px; padding-left: 20px; }
+    .bn-add-link { font-size: 12px; color: var(--ink); text-decoration: underline; margin-right: 14px; position: relative; }
+    .bn-add-link::before { content: ''; position: absolute; left: -6px; right: -6px; top: -12px; bottom: -12px; }
+
+    /* Buttons */
+    .bn-btn { height: 28px; padding: 6px 24px; font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #333; border: 1px solid var(--field-border); border-radius: 7.2px; background: linear-gradient(#fcfcfc, #d6d8d8); box-shadow: inset 0 1.2px 0 rgba(237, 237, 237, 0.7); cursor: pointer; line-height: 14px; }
+    .bn-btn-dark { color: #fff; font-weight: 700; border-color: #2f3439; background: linear-gradient(#7c858c, #3f464c); }
+    .bn-btn:disabled { opacity: 0.6; cursor: progress; }
+
+    /* Bottom panels */
+    .bn-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .bn-panel { border: 1px solid #cfd6db; border-radius: 6px; display: flex; flex-direction: column; min-width: 0; background: #fff; }
+    .bn-panel-head { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 6px; background: #eef0f2; border-bottom: 1px solid #cfd6db; border-radius: 6px 6px 0 0; }
+    .bn-panel-tab { font-size: 12px; color: var(--ink); padding: 4px 10px; border-radius: 3px; }
+    .bn-panel-tab.active { background: linear-gradient(rgb(149, 201, 150), rgb(61, 132, 56)); color: #fff; }
+    .bn-panel-sub { font-size: 12px; font-weight: 700; color: var(--text); padding: 6px 8px 4px; }
+    .bn-panel-body { flex: 1; overflow-x: auto; }
+    .bn-panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 6px 8px; border-top: 1px solid #cfd6db; background: #f9fafb; border-radius: 0 0 6px 6px; font-size: 12px; color: var(--ink); }
+
+    /* Schedule grid */
+    .bn-sched { position: relative; display: grid; grid-template-columns: 44px repeat(7, 1fr); min-width: 560px; font-size: 11px; }
+    .bn-sched .h { padding: 5px 4px; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--grid-line); text-align: center; }
+    .bn-sched .t { height: 34px; padding: 2px 4px; color: var(--muted); border-bottom: 1px solid var(--grid-line); text-align: right; }
+    .bn-sched .c { height: 34px; border-bottom: 1px solid var(--grid-line); border-left: 1px solid var(--grid-line); position: relative; }
+    .bn-block { position: absolute; left: 2px; right: 2px; padding: 2px 4px; font-size: 10.5px; line-height: 12px; color: #111; border-radius: 2px; overflow: hidden; z-index: 1; }
+    .b-green { background: #8fcf8b; }
+    .b-purple { background: #b37ee3; color: #fff; }
+    .b-pink { background: #e46fa0; color: #fff; }
+    .b-blue { background: #6fb0e3; }
+    .b-pending { background: repeating-linear-gradient(45deg, #dfe3e6, #dfe3e6 4px, #eef0f2 4px, #eef0f2 8px); border: 1px dashed #8a949b; }
+
+    /* Summary table */
+    .bn-table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; color: #444; min-width: 560px; }
+    .bn-table th { text-align: left; font-weight: 400; color: var(--text); padding: 3px 0 3px 10px; line-height: 28px; border-bottom: 1px solid #dfe3e6; background: #fff; white-space: nowrap; }
+    .bn-table td { padding: 6px 5px 6px 10px; border-bottom: 1px solid #edf0f2; white-space: nowrap; }
+    .bn-table tbody tr:nth-child(even) { background: var(--row-alt); }
+    .bn-table td a { color: var(--ink); }
+    .bn-status { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; }
+    .bn-status.registered { background: var(--registered-bg); color: var(--registered); }
+    .bn-status.pending { background: var(--pending-bg); color: #5d6970; border: 1px solid #b9c1c7; }
+    .bn-status.failed { background: #fbe3e3; color: #c00; }
+    .bn-action { height: 22px; font-size: 11px; border: 1px solid var(--select-border); border-radius: 3px; background: #fff; color: var(--text); }
+    .bn-hours b { font-weight: 700; }
+
+    /* Notification center flyout (#result) */
+    .result-box { display: none; position: fixed; top: 66px; right: 12px; width: 360px; max-width: calc(100vw - 24px); padding: 12px 14px; border-radius: 3px; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 18px; color: #fff; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.25); }
+    .result-box.success { display: block; background: #3d8438; }
+    .result-box.error { display: block; background: #1d6fa5; }
+    .result-box .error-title { font-weight: 700; margin-bottom: 3px; }
+
+    .bn-footer { background: var(--footer-bg); color: var(--footer-ink); text-align: center; font-family: 'OpenSans-regular', 'Open Sans', Arial, sans-serif; font-size: 12.25px; padding: 18.375px 0; line-height: 16.5px; }
+
+    @media (max-width: 900px) {
+      .bn-panels { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .bn-user .name { display: none; }
+      .bn-brand { margin-left: 8px; padding-right: 8px; }
+      .bn-breadcrumb { height: 45px; padding-left: 8px; color: #41566f; }
+      .bn-breadcrumb .crumbs { display: none; }
+      .bn-back { display: flex; align-items: center; height: 45px; margin-right: 8px; color: #41566f; }
+      .bn-mobile-title { font-size: 16px; color: #41566f; }
+      .bn-title { display: none; }
+      main { padding: 4px; }
+      .bn-tabs { overflow-x: auto; }
+      .bn-tab { white-space: nowrap; padding: 7px 10px 6px; }
+      .bn-row { flex-direction: column; align-items: stretch; }
+      .bn-row label, .bn-row .crn-label { width: auto; flex: none; text-align: left; padding: 6px 0 3px; }
+      #product, #seats, #planTier, #region { width: 100%; }
+      .bn-field, select.bn-field { height: 44px; font-size: 16px; }
+      .bn-crn-detail { margin: 4px 0 0; }
+      .bn-actions { padding-left: 0; flex-wrap: wrap; gap: 8px; }
+      .bn-add-link { line-height: 44px; }
+      .bn-btn { min-height: 44px; }
+      .bn-action { height: 44px; font-size: 14px; }
+      .bn-panel-foot { flex-wrap: wrap; }
+      .bn-panel-foot .bn-btn { width: 100%; }
+      .bn-footer { font-size: 9px; padding: 9px 0; line-height: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bn-header">
+    <div class="bn-west">
+      <a class="bn-menu" href="#" aria-label="Banner menu">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="#fff" aria-hidden="true"><rect x="0" y="0" width="6" height="6"/><rect x="8" y="0" width="6" height="6"/><rect x="0" y="8" width="6" height="6"/><rect x="8" y="8" width="6" height="6"/></svg>
+      </a>
+      <a class="bn-brand" href="#" aria-label="Ellucian">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="none" stroke="#8e8ef2" stroke-width="2.4"/><path d="M8 13.2h10M8.6 9.4h8.2M8.6 17h8.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="bn-brand-word">ellucian</span>
+      </a>
+    </div>
+    <div class="bn-east">
+      <div class="bn-notif" aria-label="Notifications"><span>0</span></div>
+      <div class="bn-icon" aria-label="Tools">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.9h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+      </div>
+      <div class="bn-user">
+        <span class="bn-avatar">TM</span>
+        <span class="name">Taylor Morgan</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="bn-breadcrumb">
+    <a class="bn-back" href="#" aria-label="Back">
+      <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path d="M9 1 1 9l8 8M1.5 9H21" fill="none" stroke="#41566f" stroke-width="2.2"/></svg>
+    </a>
+    <span class="bn-mobile-title" hidden></span>
+    <span class="crumbs">
+      <a href="#">Student</a><span class="bn-sep"></span><a href="#">Registration</a><span class="bn-sep"></span><a href="#">Select a Term</a><span class="bn-sep"></span><span class="current">Register for Classes</span>
+    </span>
+  </nav>
+
+  <div class="bn-title"><h1>Register for Classes</h1></div>
+
+  <main>
+    <form id="provisionForm">
+      <div class="bn-tabs" role="tablist">
+        <a class="bn-tab" href="#" role="tab">Find Classes</a>
+        <a class="bn-tab active" href="#" role="tab" aria-selected="true">Enter CRNs</a>
+        <a class="bn-tab" href="#" role="tab">Schedule and Options</a>
+      </div>
+      <div class="bn-pane">
+        <p class="bn-desc">Enter Course Reference Numbers (CRNs) to Register</p>
+        <p class="bn-term">Term: Spring 2027</p>
+        <div class="bn-row crn">
+          <label for="product">CRN</label>
+          <select id="product" class="bn-field">
+            <option value="enterprise_suite">10412</option>
+            <option value="devops_platform">10655</option>
+            <option value="analytics_cloud">11208</option>
+            <option value="security_gateway">11873</option>
+          </select>
+          <span class="bn-crn-detail" id="crnDetail"></span>
+        </div>
+        <div class="bn-row">
+          <label for="seats">Credit Hours</label>
+          <input id="seats" class="bn-field" type="number" value="3" min="1" max="6" required>
+        </div>
+        <div class="bn-row">
+          <label for="planTier">Grade Mode</label>
+          <select id="planTier" class="bn-field">
+            <option value="enterprise">Standard Letter</option>
+            <option value="business">Pass/No Pass</option>
+            <option value="starter">Audit</option>
+          </select>
+        </div>
+        <div class="bn-row">
+          <label for="region">Campus</label>
+          <select id="region" class="bn-field">
+            <option value="us-east">Main Campus</option>
+            <option value="us-west">Online</option>
+            <option value="eu-west">Downtown Center</option>
+            <option value="ap-south">Study Abroad</option>
+          </select>
+        </div>
+        <div class="bn-actions">
+          <a class="bn-add-link" href="#">+ Add Another CRN</a>
+          <button type="button" class="bn-btn bn-btn-dark" id="addToSummary">Add to Summary</button>
+        </div>
+      </div>
+
+      <div class="bn-panels">
+        <section class="bn-panel" aria-label="Schedule">
+          <div class="bn-panel-head">
+            <span class="bn-panel-tab active">Schedule</span>
+            <span class="bn-panel-tab">Schedule Details</span>
+          </div>
+          <div class="bn-panel-sub">Class Schedule for Spring 2027</div>
+          <div class="bn-panel-body">
+            <div class="bn-sched" id="sched">
+              <div class="h"></div><div class="h">Sunday</div><div class="h">Monday</div><div class="h">Tuesday</div><div class="h">Wednesday</div><div class="h">Thursday</div><div class="h">Friday</div><div class="h">Saturday</div>
+            </div>
+          </div>
+          <div class="bn-panel-foot"><span>Panels &#9662;</span></div>
+        </section>
+
+        <section class="bn-panel" aria-label="Summary">
+          <div class="bn-panel-head"><span class="bn-panel-tab active">Summary</span></div>
+          <div class="bn-panel-body">
+            <table class="bn-table">
+              <thead><tr><th>Title</th><th>Details</th><th>Hours</th><th>CRN</th><th>Schedule Type</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr id="pendingRow">
+                  <td><a href="#" id="pendingTitle">Data Structures</a></td>
+                  <td id="pendingDetail">CSC 2310, 01</td>
+                  <td id="pendingHours">3</td>
+                  <td id="pendingCrn">10412</td>
+                  <td>Lecture</td>
+                  <td><span class="bn-status pending" id="pendingStatus">Pending</span></td>
+                  <td><select class="bn-action" aria-label="Action"><option>**Web Registered**</option><option>Remove</option></select></td>
+                </tr>
+                <tr><td><a href="#">College Writing II</a></td><td>ENG 1120, 04</td><td>3</td><td>10117</td><td>Lecture</td><td><span class="bn-status registered">Registered</span></td><td><select class="bn-action" aria-label="Action"><option>None</option><option>Drop</option></select></td></tr>
+                <tr><td><a href="#">General Biology I Lab</a></td><td>BIO 1111, 06</td><td>1</td><td>10342</td><td>Lab</td><td><span class="bn-status registered">Registered</span></td><td><select class="bn-action" aria-label="Action"><option>None</option><option>Drop</option></select></td></tr>
+                <tr><td><a href="#">World Civilizations</a></td><td>HIS 1500, 02</td><td>3</td><td>10589</td><td>Lecture</td><td><span class="bn-status registered">Registered</span></td><td><select class="bn-action" aria-label="Action"><option>None</option><option>Drop</option></select></td></tr>
+                <tr><td><a href="#">Calculus II</a></td><td>MAT 1520, 01</td><td>4</td><td>10871</td><td>Lecture</td><td><span class="bn-status registered">Registered</span></td><td><select class="bn-action" aria-label="Action"><option>None</option><option>Drop</option></select></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bn-panel-foot">
+            <span class="bn-hours">Total Hours | <b>Registered:</b> <span id="regHours">11</span> | <b>Billing:</b> <span id="billHours">11</span> | <b>CEU:</b> 0 | <b>Min:</b> 0 | <b>Max:</b> 19</span>
+            <button type="submit" class="bn-btn bn-btn-dark" id="submitBtn">Submit</button>
+          </div>
+        </section>
+      </div>
+      <div id="result" class="result-box" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <footer class="bn-footer"><div>&copy; 2013-2026 Ellucian Company L.P. and its affiliates. All rights reserved.</div></footer>
+
+  <script>
+    (function () {
+      var COURSES = {
+        enterprise_suite: { crn: '10412', title: 'Data Structures', detail: 'CSC 2310, 01', days: [2, 4], start: 1, len: 1.5 },
+        devops_platform: { crn: '10655', title: 'Software Engineering', detail: 'CSC 3350, 02', days: [1, 3, 5], start: 4, len: 1 },
+        analytics_cloud: { crn: '11208', title: 'Linear Algebra', detail: 'MAT 2240, 01', days: [2, 4], start: 5, len: 1.5 },
+        security_gateway: { crn: '11873', title: 'Statistical Methods', detail: 'STA 3850, 03', days: [1, 3], start: 6, len: 1.5 }
+      };
+      var REGISTERED = [
+        { title: 'ENG 1120', days: [1, 3, 5], start: 0, len: 1, cls: 'b-green' },
+        { title: 'BIO 1111', days: [3], start: 5, len: 2, cls: 'b-purple' },
+        { title: 'HIS 1500', days: [2, 4], start: 3, len: 1.5, cls: 'b-pink' },
+        { title: 'MAT 1520', days: [1, 3, 5], start: 2, len: 1, cls: 'b-blue' }
+      ];
+      var HOURS = ['8am', '9am', '10am', '11am', '12pm', '1pm', '2pm', '3pm'];
+      var sched = document.getElementById('sched');
+      var cells = {};
+      HOURS.forEach(function (h, row) {
+        var t = document.createElement('div'); t.className = 't'; t.textContent = h; sched.appendChild(t);
+        for (var d = 0; d < 7; d++) {
+          var c = document.createElement('div'); c.className = 'c'; sched.appendChild(c); cells[row + ':' + d] = c;
+        }
+      });
+      function place(item, cls, id) {
+        item.days.forEach(function (d) {
+          var cell = cells[Math.floor(item.start) + ':' + d];
+          if (!cell) return;
+          var b = document.createElement('div');
+          b.className = 'bn-block ' + cls;
+          if (id) b.setAttribute('data-pending', '1');
+          b.style.top = ((item.start % 1) * 34 + 1) + 'px';
+          b.style.height = (item.len * 34 - 2) + 'px';
+          b.textContent = item.title;
+          cell.appendChild(b);
+        });
+      }
+      REGISTERED.forEach(function (r) { place(r, r.cls); });
+      var BASE_HOURS = 11;
+      window.__bnSync = function (status) {
+        var key = document.getElementById('product').value;
+        var c = COURSES[key];
+        document.getElementById('crnDetail').textContent = c.title + ' ' + c.detail.split(',')[0] + ', ' + c.detail.split(', ')[1];
+        document.getElementById('pendingTitle').textContent = c.title;
+        document.getElementById('pendingDetail').textContent = c.detail;
+        document.getElementById('pendingCrn').textContent = c.crn;
+        document.getElementById('pendingHours').textContent = document.getElementById('seats').value || '3';
+        var s = document.getElementById('pendingStatus');
+        s.className = 'bn-status ' + (status || 'pending');
+        s.textContent = status === 'registered' ? 'Registered' : status === 'failed' ? 'Errors Preventing Registration' : 'Pending';
+        Array.prototype.forEach.call(sched.querySelectorAll('[data-pending]'), function (n) { n.remove(); });
+        place({ title: c.detail.split(',')[0], days: c.days, start: c.start, len: c.len }, status === 'registered' ? 'b-green' : 'b-pending', 'pending');
+        return c;
+      };
+      window.__bnCourse = function () { return COURSES[document.getElementById('product').value]; };
+      window.__bnBaseHours = BASE_HOURS;
+      document.getElementById('product').addEventListener('change', function () { window.__bnSync(); });
+      document.getElementById('seats').addEventListener('input', function () { window.__bnSync(); });
+      document.getElementById('addToSummary').addEventListener('click', function () { window.__bnSync(); });
+      window.__bnSync();
+    })();
+  </script>
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    document.getElementById('provisionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const course = window.__bnSync('pending');
+      btn.disabled = true; btn.textContent = 'Submitting...';
+      result.className = 'result-box';
+      try {
+        const res = await fetch('/api/licenses/provision', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orgName: document.getElementById('product').value, planName: document.getElementById('planTier').value, seats: parseInt(document.getElementById('seats').value), billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          window.__bnSync('failed');
+          result.className = 'result-box error';
+          result.innerHTML = `<div class="error-title">Registration not saved</div><div class="error-detail">${course.detail.split(',')[0]} CRN ${course.crn}: ${data.error || 'The request could not be completed.'}</div>`;
+        } else {
+          window.__bnSync('registered');
+          const total = window.__bnBaseHours + Number(data.seatsAdded || 0);
+          document.getElementById('regHours').textContent = total;
+          document.getElementById('billHours').textContent = total;
+          result.className = 'result-box success';
+          result.innerHTML = `<div class="error-title">Save Successful</div><div class="error-detail">${course.title} (${course.detail.split(',')[0]}, CRN ${course.crn}) registered &mdash; ${data.seatsAdded} credit hours.</div>`;
+        }
+      } catch (err) {
+        window.__bnSync('failed');
+        result.className = 'result-box error';
+        result.innerHTML = `<div class="error-title">Network Error</div><div class="error-detail">${err.message}</div>`;
+      } finally { btn.disabled = false; btn.textContent = 'Submit'; }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
