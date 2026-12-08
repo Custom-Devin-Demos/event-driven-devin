@@ -1575,6 +1575,16 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A MERCEDES-BENZ SITE — internal demo only, not affiliated with, endorsed by, or a real Mercedes-Benz product.',
   },
+  '8fd05cc4': {
+    slug: '8fd05cc4',
+    company: 'Mercedes-Benz',
+    vertical: 'telco',
+    page: {
+      file: '8fd05cc4.html',
+      title: 'The Mercedes-Benz app | Mercedes-Benz USA',
+    },
+    disclaimer: 'NOT ACTUALLY A MERCEDES-BENZ SITE — internal demo only, not affiliated with, endorsed by, or a real Mercedes-Benz product.',
+  },
   'd22a0a30': {
     slug: 'd22a0a30',
     company: 'Pearson',
