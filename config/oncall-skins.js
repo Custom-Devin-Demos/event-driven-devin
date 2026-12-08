@@ -830,6 +830,24 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A MYOB SITE — internal demo only, not affiliated with, endorsed by, or a real MYOB product.',
   },
+  '5536f5d8': {
+    slug: '5536f5d8',
+    company: "Southern Glazer's",
+    vertical: 'vaccines',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    page: {
+      file: '5536f5d8.html',
+      title: "Inventory Management | Southern Glazer's",
+    },
+    alertCard: {
+      title: "Allocate inventory failing with 504 \u2014 Southern Glazer's Inventory Management",
+      metricValue: '504 on ~100% of Allocate inventory submissions',
+      symptom: 'Allocate inventory hangs ~8s and then fails with 504 Gateway Timeout for every item, case quantity and customer account. Stock on hand, item search and recent allocations load normally.',
+      impact: 'Inventory planners cannot reserve cases against customer orders; every allocation waits about 8 seconds and fails, so orders miss the next delivery route cut-off. The IT Service Desk is reporting rising ticket volume.',
+    },
+    disclaimer: "NOT ACTUALLY A SOUTHERN GLAZER'S SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Southern Glazer's product.",
+  },
   '82675554': {
     slug: '82675554',
     company: 'Ellucian',
