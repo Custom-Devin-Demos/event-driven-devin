@@ -2,9 +2,23 @@ const { v4: uuidv4 } = require('uuid');
 const logger = require('../../telemetry/logger');
 const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
 const { Sentry } = require('../../telemetry/sentry');
+const { declareDatadogIncident } = require('../datadog-incidents');
+const { queueIncidentChannelInvites } = require('../datadog-incident-slack');
+const { getOncallSkin } = require('../../../config/oncall-skins');
+
 const SERVICE = 'statestreet-mch-nav-strike-api';
 const RELEASE = 'ehorizon-nav@2026.12.1';
 const ROUTE = '/api/oncall/statestreet-mch/nav/strike';
+const RELEASE_ROUTE = '/api/oncall/statestreet-mch/nav/release';
+const DISTRIBUTION_SERVICE = 'statestreet-mch-nav-distribution';
+const DISTRIBUTION_RELEASE = 'ehorizon-nav-distribution@2026.12.1';
+const INCIDENT_WINDOW_MS = 5 * 60 * 1000;
+const SKIN_SLUG = 'c80a3b7f';
+const DISTRIBUTION_CHANNELS = new Map([['TA.NAV.OUT.V1', { status: 'ACTIVE' }]]);
+const FUND_DISTRIBUTION_CHANNELS = new Map([['SSGA-EQ-0042', 'TA.NAV.OUT.V2']]);
+
+let releaseIncidentOpenedAt = null;
+let releaseIncidentInFlight = null;
 
 /**
  * WM/Reuters 16:00 London closing spot, quoted as units of currency per 1 USD.
@@ -381,8 +395,40 @@ async function strikeNav(data) {
   }
 }
 
+async function declareReleaseIncident() {
+  if (releaseIncidentOpenedAt !== null && Date.now() - releaseIncidentOpenedAt < INCIDENT_WINDOW_MS) return;
+  if (releaseIncidentInFlight) return releaseIncidentInFlight;
+  const skin = getOncallSkin(SKIN_SLUG);
+  const { title, promptAppendix } = skin.navReleaseIncident;
+  const runRef = `mch-nav-release-${uuidv4().slice(0, 8)}`;
+  releaseIncidentInFlight = (async () => {
+    try {
+      const incident = await declareDatadogIncident({
+        title,
+        summary: `Transfer-agent NAV release returns HTTP 503 following ${DISTRIBUTION_RELEASE}. The affected NAV is struck but unpublished; the 18:00 ET distribution cutoff is at risk. ${promptAppendix}`,
+        runRef,
+        service: DISTRIBUTION_SERVICE,
+        triggeredBy: `oncall/c/${SKIN_SLUG}`,
+        repoUrl: process.env.ONCALL_REPO_URL || 'https://github.com/COG-GTM/event-driven-devin',
+        severity: 'SEV-1',
+      });
+      if (!incident) return;
+      releaseIncidentOpenedAt = Date.now();
+      queueIncidentChannelInvites({ publicId: incident.publicId, userIds: skin.incidentInviteUserIds });
+      logger.info('NAV distribution incident declared', { service: DISTRIBUTION_SERVICE, runRef, ...incident });
+    } catch (error) {
+      logger.warn('Unable to declare NAV distribution incident', { service: DISTRIBUTION_SERVICE, runRef, error: error.message });
+    }
+  })();
+  try {
+    await releaseIncidentInFlight;
+  } finally {
+    releaseIncidentInFlight = null;
+  }
+}
+
 /** Release a struck NAV to the transfer agent. */
-function releaseNav(data) {
+async function releaseNav(data, { suppressIncident = false } = {}) {
   const fundId = data.fundId || DEFAULT_FUND;
   const { date } = ensureCycle();
   resolveFund(fundId);
@@ -396,9 +442,31 @@ function releaseNav(data) {
       409,
     );
   }
+  const channelId = FUND_DISTRIBUTION_CHANNELS.get(fundId) || 'TA.NAV.OUT.V1';
+  const channel = DISTRIBUTION_CHANNELS.get(channelId);
+  if (channel?.status !== 'ACTIVE') {
+    const requestId = uuidv4();
+    const error = new Error('Transfer-agent distribution channel is not active');
+    const tags = { service: DISTRIBUTION_SERVICE, route: RELEASE_ROUTE, release: DISTRIBUTION_RELEASE };
+    incrementMetric('nav_release.failure', tags);
+    logger.error('Transfer-agent NAV distribution unavailable', {
+      ...tags, requestId, fundId, channelId, strikeId: strikes[fundId].strikeId, statusCode: 503,
+    });
+    Sentry.captureException(error, { tags, extra: { requestId, fundId, channelId } });
+    if (!suppressIncident) await declareReleaseIncident();
+    return {
+      statusCode: 503,
+      body: {
+        success: false,
+        code: 'NAV_DISTRIBUTION_UNAVAILABLE',
+        error: 'Transfer-agent distribution is unavailable. The NAV remains struck and was not published.',
+        requestId,
+      },
+    };
+  }
   statuses[fundId] = 'RELEASED';
-  logger.info('Fund NAV released to transfer agent', { fundId, strikeId: strikes[fundId].strikeId, service: SERVICE });
-  return { success: true, fundId, status: 'RELEASED', strike: strikes[fundId] };
+  logger.info('Fund NAV released to transfer agent', { fundId, strikeId: strikes[fundId].strikeId, service: DISTRIBUTION_SERVICE });
+  return { statusCode: 200, body: { success: true, fundId, status: 'RELEASED', strike: strikes[fundId] } };
 }
 
 /** Start-of-day reset: clear today's strikes and statuses. */
@@ -412,6 +480,7 @@ module.exports = {
   SERVICE,
   RELEASE,
   ROUTE,
+  RELEASE_ROUTE,
   strikeNav,
   releaseNav,
   resetCycle,

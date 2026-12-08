@@ -208,7 +208,7 @@ const ALERT_SCENARIOS = {
   },
   'statestreet-mch': {
     vertical: 'statestreet-mch',
-    apiPath: '/api/statestreet-mch/nav/strike',
+    apiPath: NAV_ROUTE,
     oncallApiPath: NAV_ROUTE,
     owner: 'MCH NAV Operations',
     brand: 'State Street',
@@ -2033,9 +2033,9 @@ function pagerdutyCardFields(skin, onCall) {
 }
 
 function alertOperationalFields(skin, card, t) {
-  if (!skin || !skin.alertCard || !skin.alertCard.showOperationalContext) return [];
+  if (!skin || !skin.showAlertOperationalContext) return [];
   return [
-    ['Team', skin.alertCard.team],
+    ['Team', skin.alertCard && skin.alertCard.team],
     [t.symptom, card.symptom],
     [t.impact, card.impact],
   ].filter(([, value]) => value);

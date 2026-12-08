@@ -261,7 +261,6 @@
   <script>
     (function () {
       var API = '/api/oncall/statestreet-mch';
-      var STRIKE_PATH = '/api/statestreet-mch/nav/strike';
 
       var cycle = null;
       var selected = null;
@@ -419,7 +418,7 @@
         clearResult();
         log('INFO', 'mch-nav-strike', 'Strike requested ' + fundId + ' fx=' + cycle.fxSnapshot.source);
 
-        post(STRIKE_PATH, { fundId: fundId })
+        post(API + '/nav/strike', { fundId: fundId })
           .then(function (res) {
             var p = res.payload || {};
             if (res.ok && p.success) {
@@ -464,6 +463,12 @@
             return load(true).then(function () {
               showResult('ok', 'Released to transfer agent', fundId + ' NAV/share ' + fmt(p.strike.navPerShare, 4) + ' published on TA.NAV.OUT');
             });
+          }
+          if (res.status >= 500) {
+            log('ERROR', 'ta-nav-feed', fundId + ' release aborted: ' + (p.code || 'NAV_RELEASE_FAILED'));
+            showResult('err', 'NAV release failed — ' + fundId, p.error,
+              (p.code || 'NAV_RELEASE_FAILED') + (p.requestId ? ' · Request ' + p.requestId : ''));
+            return;
           }
           showResult('warn', 'Release not performed', p.error || 'Request rejected', p.code);
         });
