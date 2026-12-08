@@ -520,18 +520,18 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     service: SERVICE,
     verticalLabel: 'Fleet Health Console — Engine Health Pipeline',
     slackMemberId: 'U0BDHHQUM24',
-    runEvidence: { url: new URL(`/fleet-health?run=${run.runId}`, demoOrigin).href, requestId: run.requestId },
+    runEvidence: run ? { url: new URL(`/fleet-health?run=${run.runId}`, demoOrigin).href, requestId } : undefined,
     tags: [
       { key: 'route', value: '/api/a693dab5/runs' },
       { key: 'service', value: SERVICE },
       { key: 'stage', value: stage },
       { key: 'operator', value: schema.code },
-      { key: 'runId', value: run.runId },
-      { key: 'requestId', value: requestId },
+      ...(run ? [{ key: 'runId', value: run.runId }] : []),
+      ...(requestId ? [{ key: 'requestId', value: requestId }] : []),
     ],
     extra: {
       requestId,
-      runId: run.runId,
+      runId: run?.runId,
       operatorCode: schema.code,
       operatorName: schema.name,
       schemaVersion: schema.schemaVersion,
@@ -558,7 +558,7 @@ async function sendAlert({ error, schema, run, stage, requestId, rowsIn, meta })
     logger.error('Fleet health alert attempt failed', {
       service: SERVICE,
       operatorCode: schema.code,
-      runId: run.runId,
+      runId: run?.runId,
       error: alertError.message,
     });
     return null;
@@ -688,21 +688,16 @@ async function checkStaleness(now = Date.now()) {
         name: 'StaleFeedError',
         message: `No engine-health rows published for ${schema.code} in ${Math.round((now - (lastPublishedAt || now)) / 3600000)}h`,
       };
-    const run = failedRun || {
-      runId: `stale-${schema.code.toLowerCase()}-${now}`,
-      operatorCode: schema.code,
-      rowsIn: 0,
-    };
     const stage = failedRun && failedRun.error && failedRun.error.stage
       ? failedRun.error.stage
       : 'publish';
     const delivered = await sendAlert({
       error,
       schema,
-      run,
+      run: failedRun,
       stage,
-      requestId: run.requestId || uuidv4(),
-      rowsIn: run.rowsIn || 0,
+      requestId: failedRun?.requestId,
+      rowsIn: failedRun?.rowsIn || 0,
       meta: {},
     });
     if (delivered) lastAlerts[schema.code] = now;

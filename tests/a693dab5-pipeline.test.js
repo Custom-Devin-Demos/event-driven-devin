@@ -252,4 +252,16 @@ describe('a693dab5 fleet health pipeline', () => {
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
     expect(createSessionAndAlert.mock.calls[0][0].extra.operatorCode).not.toBe('SWA');
   });
+
+  test('does not link to an invented run when a stale feed has no failed run', async () => {
+    await service.checkStaleness(Date.now() + 48 * 60 * 60 * 1000);
+    const alert = createSessionAndAlert.mock.calls.map(([data]) => data)
+      .find((data) => data.extra.operatorCode === 'SWA');
+    expect(alert.errorType).toBe('StaleFeedError');
+    expect(alert.runEvidence).toBeUndefined();
+    expect(alert.extra.runId).toBeUndefined();
+    expect(alert.extra.requestId).toBeUndefined();
+    expect(alert.tags.map(({ key }) => key)).not.toEqual(expect.arrayContaining(['runId']));
+    expect(alert.tags.map(({ key }) => key)).not.toEqual(expect.arrayContaining(['requestId']));
+  });
 });
