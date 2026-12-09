@@ -527,6 +527,16 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
       var RETRY_WINDOW_MS = 60 * 1000;
       var alertPostedAt = 0;
       function postAlertTrigger() {
+        // ?reports=off rehearses the failure without posting an alert.
+        if (new URLSearchParams(location.search).get('reports') === 'off') {
+          if (ribbonCollapsed) expandRibbon();
+          var offEl = document.getElementById('oncall-status');
+          if (offEl) {
+            offEl.style.color = '#d29922';
+            offEl.textContent = 'Alerts off (?reports=off): no alert posted';
+          }
+          return;
+        }
         var postedAt = Date.now();
         alertPostedAt = postedAt;
         if (ribbonCollapsed) expandRibbon();

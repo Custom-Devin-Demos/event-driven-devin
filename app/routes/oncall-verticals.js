@@ -32,6 +32,7 @@ const { quoteRates } = require('../services/oncall-verticals/shippingrates');
 const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
 const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { createDraft } = require('../services/oncall-verticals/reportdraft');
+const { createCase } = require('../services/oncall-verticals/supportcase');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
@@ -1300,6 +1301,25 @@ router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'REPORT_DRAFT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/supportcase/cases — Ubisoft Help: open a support case
+ */
+router.post('/api/oncall/supportcase/cases', async (req, res) => {
+  try {
+    res.json(await createCase(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't open your case right now. Please try again later.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'CASE_CREATE_FAILED',
       requestId: req.requestId,
     });
   }

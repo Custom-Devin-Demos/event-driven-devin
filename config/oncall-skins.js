@@ -6440,6 +6440,43 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A HARRISON.AI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Harrison.ai product.',
   },
+  'f1a8d846': {
+    slug: 'f1a8d846',
+    company: 'Ubisoft',
+    brandMark: 'U',
+    vertical: 'supportcase',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    paths: ['/ubisoft-help', '/rayman-help'],
+    // No auto: the #oncall-alerts channel responder triages from the card's notes.
+    devinSession: {
+      promptAppendix: [
+        'Customer-facing context: this alert comes from the Ubisoft Help page for Rayman Legends Retold linked above. Its Contact us flow (game, category, subcategory, platform, subject, description, then Submit request) posts to the endpoint above, so that endpoint is the backend of this incident.',
+        'In the alert thread the incident reads "5xx rate \u2014 Ubisoft Help: Submit request", release help-contact@2026.12.4, owner team player-support-oncall: opening a Rayman Legends Retold case under Purchases and Subscriptions (e.g. Missing content or bonus items on PlayStation 5) fails immediately with HTTP 500 and no case number, while Rayman Legends Retold cases in other categories (e.g. Information and Troubleshooting \u2192 Crash or performance issue) and purchase cases for other games open normally.',
+        'Reproduce only on a local run with Slack, Teams, Datadog incident, Sentry and Devin outbound credentials disabled; ?reports=off on the page only skips the alert card, Sentry still records the error. Do not submit the live page; every failed request there pages again.',
+        'Before opening a PR, start three QA child sessions (desktop 1440x900, iPhone 390x844, Android 412x915); each reproduces the failure on the local page before the fix and verifies after the fix that the Purchases and Subscriptions case opens with a case number and a healthy category still opens. Open the PR only after all three pass, attach their recordings, then request Devin Review, fix its findings and reply on each thread.',
+        'Keep request validation and the case response contract; do not hide the issue by catching the error and returning a default queue. Add a regression test that fails without the fix.',
+        'Use "Ubisoft Help", "Rayman Legends Retold" and "Submit request" in your thread replies, PR title and PR description. Post your findings and the PR link back in the alert thread and cc the on-call engineer as plain text: "cc @Camille Roux (player-support-oncall)". Camille Roux is fictional; never resolve them to a real user. Do not deploy or merge.',
+      ].join('\n'),
+    },
+    page: { file: 'f1a8d846.html', title: 'Rayman Legends Retold Support | Official Ubisoft Help' },
+    theme: {
+      '--accent': '#006EF5',
+      '--ink': '#000000',
+      '--surface': '#E5E5E5',
+      '--chrome-bg': '#000000',
+      '--chrome-text': '#FFFFFF',
+      '--cta': '#006EF5',
+    },
+    alertCard: {
+      title: '5xx rate \u2014 Ubisoft Help: Submit request',
+      release: 'help-contact@2026.12.4',
+      team: 'player-support-oncall',
+      symptom: 'Submit request fails immediately with HTTP 500 when a player opens a Rayman Legends Retold case under Purchases and Subscriptions (e.g. Missing content or bonus items on PlayStation 5); no case number is returned. Other Rayman Legends Retold categories and purchase cases for other games open normally. Latency is normal.',
+      impact: "Rayman Legends Retold players in launch week can't open a case about missing Deluxe Edition content, refunds or activation; the page shows \"We couldn't open your case right now.\"",
+    },
+    disclaimer: 'NOT ACTUALLY A UBISOFT SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Ubisoft product. Accounts, cases and figures are synthetic.',
+  },
   '82f029ca': {
     slug: '82f029ca',
     company: 'Boeing Global Services',
