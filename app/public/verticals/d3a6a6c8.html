@@ -24,8 +24,17 @@
     .controls select { font:inherit; color:var(--text); border:1px solid var(--line); background:#fff; padding:4px 6px; margin-left:4px; min-height:32px; }
     .build, .clock { font-variant-numeric:tabular-nums; }
     .build b, .clock b { color:var(--text); font-weight:600; }
-    #run { min-height:44px; padding:0 18px; border:0; border-radius:3px; background:var(--accent); color:#fff; font:600 13px/1 inherit; font-family:inherit; cursor:pointer; }
-    #run:disabled { opacity:.65; cursor:progress; }
+    .btn { min-height:44px; padding:0 18px; border:0; border-radius:3px; background:var(--accent); color:#fff; font:600 13px/1 inherit; font-family:inherit; cursor:pointer; }
+    .btn.secondary { background:#fff; color:var(--text); border:1px solid var(--line); }
+    .live { display:inline-flex; align-items:center; gap:6px; }
+    .live i { width:8px; height:8px; border-radius:50%; background:var(--ok); animation:pulse 2s infinite; }
+    .live.stale i { background:var(--minor); animation:none; }
+    @keyframes pulse { 50% { opacity:.35; } }
+    .panel[hidden] { display:none; }
+    .chg-state { white-space:nowrap; }
+    .chg-state.pending { color:var(--accent); font-weight:600; }
+    .chg-state.applied { color:var(--ok); }
+    .chg-state.reverted { color:var(--muted); }
     main { padding:12px 16px; }
     .alarmbar { display:none; border:1px solid #e3b5b2; background:#fbeeed; color:#7a1c16; padding:7px 10px; margin-bottom:12px; }
     .alarmbar.on { display:block; }
@@ -56,85 +65,115 @@
     .log .t { color:var(--muted); } .log .raise { color:var(--critical); } .log .ok { color:var(--ok); }
     .empty { color:var(--muted); padding:8px 10px; }
     footer { color:var(--muted); font-size:11px; padding:0 16px 14px; }
-    @media (max-width:760px) { .cols { grid-template-columns:1fr; } .user { display:none; } #run { width:100%; } .controls { width:100%; } }
+    @media (max-width:760px) { .cols { grid-template-columns:1fr; } .user { display:none; } .controls { width:100%; } }
   </style>
 </head>
 <body>
   <div class="rainbow"></div>
   <header class="topbar">
     <div class="product">izzi <span>NOC</span></div>
-    <nav>
-      <a class="active" href="#">User Plane</a>
+    <nav id="tabs">
+      <a class="active" href="#user-plane" data-tab="user-plane">User Plane</a>
       <a href="#">Control Plane</a>
       <a href="#">Transporte</a>
       <a href="#">Alarmas</a>
-      <a href="#">Cambios</a>
+      <a href="#cambios" data-tab="cambios">Cambios</a>
     </nav>
     <div class="user">noc-n2 · turno B</div>
   </header>
 
   <div class="subbar">
-    <div class="crumbs">Core Móvil 5G <span>/</span> UPF <span>/</span> Latencia N3–N6</div>
+    <div class="crumbs" id="crumbs">Core Móvil 5G <span>/</span> UPF <span>/</span> Latencia N3–N6</div>
     <div class="controls">
-      <label>Perfil de tráfico
-        <select id="profile">
-          <option value="hora-pico" selected>Hora pico (20:00–22:00)</option>
-          <option value="valle">Valle (03:00–05:00)</option>
-        </select>
-      </label>
+      <span>Tráfico <b>hora pico</b></span>
       <span class="build" id="build"></span>
+      <span class="live" id="live"><i></i>En vivo · cada 2 s</span>
       <span class="clock" id="clock"></span>
-      <button id="run" type="button">Ejecutar sondeo</button>
     </div>
   </div>
 
   <main>
     <div id="alarmbar" class="alarmbar" role="alert"></div>
-    <div id="status" class="status" aria-live="polite"></div>
+    <div id="status" class="status" aria-live="polite">Conectando con upf-telemetry…</div>
 
-    <section class="block">
-      <div class="block-head">
-        <h2>Sitios UPF</h2>
-        <span class="hint" id="slahint">SLA latencia user plane p95 ≤ 10 ms · 3 ventanas consecutivas</span>
-      </div>
-      <div class="scroll">
-        <table class="grid sites">
-          <thead>
-            <tr>
-              <th>Sitio</th><th>Nodo UPF</th><th>DC</th>
-              <th class="num">Sesiones PDU</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">p99 ms</th>
-              <th class="num">UL p95</th><th class="num">DL p95</th><th class="num">µs/pkt</th><th class="num">Drops</th><th>Estado</th>
-            </tr>
-          </thead>
-          <tbody id="sites"><tr><td colspan="12" class="empty">Cargando…</td></tr></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <h2>Latencia user plane p95 (ms) · últimas 10 ventanas</h2>
-        <div class="legend" id="legend"></div>
-      </div>
-      <svg id="chart" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-label="Latencia p95 por sitio"></svg>
-    </section>
-
-    <div class="cols">
+    <div class="panel" id="panel-user-plane">
       <section class="block">
-        <div class="block-head"><h2>Lista de alarmas</h2><span class="hint" id="alarmcount">0 activas</span></div>
+        <div class="block-head">
+          <h2>Sitios UPF</h2>
+          <span class="hint">SLA latencia user plane p95 ≤ 10 ms · alarma tras 3 ventanas consecutivas</span>
+        </div>
         <div class="scroll">
-          <table class="grid">
+          <table class="grid sites">
             <thead>
-              <tr><th>Sev.</th><th>ID</th><th>Hora alta</th><th>Sitio</th><th>Objeto</th><th>Regla</th>
-                <th class="num">Valor</th><th class="num">Umbral</th><th>Estado</th></tr>
+              <tr>
+                <th>Sitio</th><th>Nodo UPF</th><th>DC</th>
+                <th class="num">Sesiones PDU</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">p99 ms</th>
+                <th class="num">UL p95</th><th class="num">DL p95</th><th class="num">µs/pkt</th><th class="num">Drops</th><th>Estado</th>
+              </tr>
             </thead>
-            <tbody id="alarms"><tr><td colspan="9" class="empty">Sin alarmas</td></tr></tbody>
+            <tbody id="sites"><tr><td colspan="12" class="empty">Cargando…</td></tr></tbody>
           </table>
         </div>
       </section>
+
       <section class="block">
-        <div class="block-head"><h2>Bitácora</h2></div>
-        <div id="events" class="log"><div class="empty">Sin eventos</div></div>
+        <div class="block-head">
+          <h2>Latencia user plane p95 (ms) · último minuto</h2>
+          <div class="legend" id="legend"></div>
+        </div>
+        <svg id="chart" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-label="Latencia p95 por sitio"></svg>
+      </section>
+
+      <div class="cols">
+        <section class="block">
+          <div class="block-head"><h2>Lista de alarmas</h2><span class="hint" id="alarmcount">0 activas</span></div>
+          <div class="scroll">
+            <table class="grid">
+              <thead>
+                <tr><th>Sev.</th><th>ID</th><th>Hora alta</th><th>Sitio</th><th>Objeto</th><th>Regla</th>
+                  <th class="num">Valor</th><th class="num">Umbral</th><th>Estado</th></tr>
+              </thead>
+              <tbody id="alarms"><tr><td colspan="9" class="empty">Sin alarmas</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="block">
+          <div class="block-head"><h2>Bitácora</h2></div>
+          <div id="events" class="log"><div class="empty">Sin eventos</div></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-cambios" hidden>
+      <section class="block">
+        <div class="block-head">
+          <h2>Cambios de red · upf-datapath</h2>
+          <span class="hint">Ventana de mantenimiento aprobada por CAB · Core Móvil 5G</span>
+        </div>
+        <div class="scroll">
+          <table class="grid">
+            <thead>
+              <tr><th>Cambio</th><th>Componente</th><th>Build</th><th>Descripción</th><th>Sitios</th><th>Solicitó</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>CHG-20431</b></td><td>upf-datapath</td><td>ca0c0641</td>
+                <td>upf: share 10.45.0.0/16 between internet and iot DNNs</td>
+                <td>CDMX-01 · GDL-01 · MTY-01</td><td class="sub">core-5g-ingenieria</td>
+                <td><span class="chg-state pending" id="chg-state">Aprobado · pendiente</span></td>
+                <td><button class="btn" id="apply" type="button">Aplicar cambio</button></td>
+              </tr>
+              <tr>
+                <td>CHG-20417</td><td>upf-bench</td><td>dbb6caa</td><td>bench: UPF busy-hour latency benchmark</td>
+                <td>Todos</td><td class="sub">core-5g-ingenieria</td><td><span class="chg-state applied">Aplicado · ayer</span></td><td></td>
+              </tr>
+              <tr>
+                <td>CHG-20398</td><td>upf-telemetry</td><td>922110c</td><td>telemetry: NOC API and dashboard</td>
+                <td>Todos</td><td class="sub">noc-plataforma</td><td><span class="chg-state applied">Aplicado · hace 2 días</span></td><td></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   </main>
@@ -144,17 +183,27 @@
   <script>
     (function () {
       var LINE = { 'CDMX-01': '#1f5f99', 'GDL-01': '#6b4fa3', 'MTY-01': '#2a8a7a' };
-      var slaMs = 10;
-      var events = [];
+      var BASE_BUILD = 'dbb6caa', CHANGE_BUILD = 'ca0c0641', CHANGE_ID = 'CHG-20431';
+      var POINTS = 30, REFRESH_MS = 2000;
+      var sla = { thresholdMs: 10, breachWindows: 3, clearWindows: 5, rule: 'upf-user-plane-latency', metric: 'upf_packet_latency_p95_ms', severity: 'major' };
+      var build = BASE_BUILD, sinceDeploy = null, polling = false;
+      var sites = [], series = {}, breach = {}, okRun = {}, active = {}, alarmSeq = 48211, events = [];
       var $ = function (id) { return document.getElementById(id); };
       var fmt = function (v, d) { return v == null ? '—' : Number(v).toFixed(d == null ? 2 : d); };
       var hhmmss = function (ts) { return new Date(ts * 1000).toLocaleTimeString('es-MX', { hour12: false }); };
+      var latest = function (site) { var s = series[site]; return s[s.length - 1]; };
 
-      function renderSites(data) {
-        $('sites').innerHTML = data.sites.map(function (s) {
-          var w = s.windows[s.windows.length - 1];
-          var cell = function (v) { return '<td class="num' + (v > slaMs ? ' over' : '') + '">' + fmt(v) + '</td>'; };
-          var state = s.status === 'breach' ? '<span class="sev major"></span>SLA incumplido' : '<span class="sev ok"></span>Normal';
+      function log(ts, cls, tag, text) {
+        events.unshift('<div><span class="t">' + hhmmss(ts) + '</span> ' + (cls ? '<span class="' + cls + '">' + tag + '</span>' : tag) + ' ' + text + '</div>');
+        events = events.slice(0, 80);
+        $('events').innerHTML = events.join('');
+      }
+
+      function renderSites() {
+        $('sites').innerHTML = sites.map(function (s) {
+          var w = latest(s.site);
+          var cell = function (v) { return '<td class="num' + (v > sla.thresholdMs ? ' over' : '') + '">' + fmt(v) + '</td>'; };
+          var state = active[s.site] ? '<span class="sev major"></span>SLA incumplido' : '<span class="sev ok"></span>Normal';
           return '<tr><td>' + s.site + '</td><td>' + s.nodeId + '</td><td class="sub">' + s.dc + '</td>' +
             '<td class="num">' + w.sessions.toLocaleString('es-MX') + '</td><td class="num">' + fmt(w.p50Ms) + '</td>' +
             cell(w.p95Ms) + cell(w.p99Ms) + cell(w.ulP95Ms) + cell(w.dlP95Ms) +
@@ -162,12 +211,12 @@
         }).join('');
       }
 
-      function renderChart(data) {
+      function renderChart() {
         var W = 1200, H = 240, L = 44, R = 12, T = 10, B = 26;
-        var all = []; data.sites.forEach(function (s) { all = all.concat(s.windows); });
+        var all = []; sites.forEach(function (s) { all = all.concat(series[s.site]); });
         var tMin = Math.min.apply(null, all.map(function (w) { return w.ts; }));
         var tMax = Math.max.apply(null, all.map(function (w) { return w.ts; }));
-        var vMax = Math.ceil(Math.max(slaMs * 1.5, Math.max.apply(null, all.map(function (w) { return w.p95Ms; }))) * 1.1 / 5) * 5;
+        var vMax = Math.ceil(Math.max(sla.thresholdMs * 1.5, Math.max.apply(null, all.map(function (w) { return w.p95Ms; }))) * 1.1 / 5) * 5;
         var x = function (t) { return L + ((t - tMin) / Math.max(1, tMax - tMin)) * (W - L - R); };
         var y = function (v) { return H - B - (v / vMax) * (H - T - B); };
         var out = '', step = vMax > 40 ? 10 : 5;
@@ -175,73 +224,150 @@
           out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceef1"/>';
           out += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" fill="#5f6b77" font-size="11" text-anchor="end">' + v + '</text>';
         }
-        for (var t = tMin; t <= tMax; t += 3) {
+        for (var t = tMax; t >= tMin; t -= 10) {
           out += '<text x="' + x(t) + '" y="' + (H - 8) + '" fill="#5f6b77" font-size="11" text-anchor="middle">' + hhmmss(t) + '</text>';
         }
-        out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(slaMs) + '" y2="' + y(slaMs) + '" stroke="#b3261e" stroke-dasharray="5 4"/>';
-        out += '<text x="' + (W - R - 4) + '" y="' + (y(slaMs) - 5) + '" fill="#b3261e" font-size="11" text-anchor="end">Umbral SLA ' + slaMs + ' ms</text>';
-        data.sites.forEach(function (s) {
-          var pts = s.windows.map(function (w) { return x(w.ts).toFixed(1) + ',' + y(w.p95Ms).toFixed(1); }).join(' ');
+        out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(sla.thresholdMs) + '" y2="' + y(sla.thresholdMs) + '" stroke="#b3261e" stroke-dasharray="5 4"/>';
+        out += '<text x="' + (W - R - 4) + '" y="' + (y(sla.thresholdMs) - 5) + '" fill="#b3261e" font-size="11" text-anchor="end">Umbral SLA ' + sla.thresholdMs + ' ms</text>';
+        sites.forEach(function (s) {
+          var pts = series[s.site].map(function (w) { return x(w.ts).toFixed(1) + ',' + y(w.p95Ms).toFixed(1); }).join(' ');
           out += '<polyline fill="none" stroke="' + (LINE[s.site] || '#555') + '" stroke-width="1.8" points="' + pts + '"/>';
         });
         $('chart').innerHTML = out;
-        $('legend').innerHTML = data.sites.map(function (s) { return '<span><i style="background:' + LINE[s.site] + '"></i>' + s.site + '</span>'; }).join('');
+        $('legend').innerHTML = sites.map(function (s) { return '<span><i style="background:' + LINE[s.site] + '"></i>' + s.site + '</span>'; }).join('');
       }
 
-      function renderAlarms(data) {
-        $('alarmcount').textContent = data.alarms.length + ' activas';
-        $('alarms').innerHTML = data.alarms.length ? data.alarms.map(function (a) {
+      function renderAlarms() {
+        var list = sites.map(function (s) { return active[s.site]; }).filter(Boolean);
+        $('alarmcount').textContent = list.length + ' activas';
+        $('alarms').innerHTML = list.length ? list.map(function (a) {
           return '<tr><td><span class="sev ' + a.severity + '"></span>' + a.severity + '</td><td>' + a.id + '</td><td>' + hhmmss(a.raisedAt) +
             '</td><td>' + a.site + '</td><td class="sub">' + a.nodeId + '</td><td>' + a.rule + '</td><td class="num">' + fmt(a.value) +
             '</td><td class="num">' + fmt(a.threshold, 1) + '</td><td class="state-active">Activa</td></tr>';
         }).join('') : '<tr><td colspan="9" class="empty">Sin alarmas</td></tr>';
         var bar = $('alarmbar');
-        bar.classList.toggle('on', data.alarms.length > 0);
-        bar.innerHTML = data.alarms.length ? '<b>' + data.alarms.length + ' alarma(s) activa(s)</b> · upf-user-plane-latency · ' +
-          data.alarms.map(function (a) { return a.site + ' p95 ' + fmt(a.value) + ' ms'; }).join(' · ') + ' · umbral ' + slaMs + ' ms' : '';
+        bar.classList.toggle('on', list.length > 0);
+        bar.innerHTML = list.length ? '<b>' + list.length + ' alarma(s) activa(s)</b> · ' + sla.rule + ' · ' +
+          list.map(function (a) { return a.site + ' p95 ' + fmt(latest(a.site).p95Ms) + ' ms'; }).join(' · ') + ' · umbral ' + sla.thresholdMs + ' ms' : '';
       }
 
-      function renderEvents(data) {
-        var now = Math.floor(Date.now() / 1000);
-        var line = '<div><span class="t">' + hhmmss(now) + '</span> PROBE ' + data.profile + ' build=' + data.build + ' sitios=' + data.sites.length + '</div>';
-        var raised = data.alarms.map(function (a) {
-          return '<div><span class="t">' + hhmmss(a.raisedAt) + '</span> <span class="raise">RAISE</span> ' + a.id + ' ' + a.site + ' ' + a.metric + '=' + fmt(a.value) + ' thr=' + fmt(a.threshold, 1) + '</div>';
-        });
-        if (!raised.length) raised = ['<div><span class="t">' + hhmmss(now) + '</span> <span class="ok">OK</span> todos los sitios dentro de SLA</div>'];
-        events = raised.concat([line]).concat(events).slice(0, 50);
-        $('events').innerHTML = events.join('');
+      function render() {
+        $('build').innerHTML = 'build <b>' + build + '</b>';
+        renderSites(); renderChart(); renderAlarms();
+        var n = Object.keys(active).length;
+        var over = sites.filter(function (s) { return latest(s.site).p95Ms > sla.thresholdMs; }).length;
+        $('status').textContent = n ? n + ' sitio(s) con alarma activa ' + sla.rule + '.'
+          : over ? over + ' sitio(s) por encima de ' + sla.thresholdMs + ' ms · alarma tras ' + sla.breachWindows + ' ventanas consecutivas.'
+          : 'Monitoreo en vivo · todos los sitios dentro de SLA.';
       }
 
-      function run(profile) {
-        var btn = $('run');
-        btn.disabled = true;
-        btn.textContent = 'Ejecutando sondeo…';
-        $('status').textContent = 'Reproduciendo tráfico ' + (profile === 'valle' ? 'de valle' : 'de hora pico') + ' en CDMX-01, GDL-01 y MTY-01…';
-        return fetch('/api/d3a6a6c8/probes', {
+      function publish(event, alarms) {
+        return fetch('/api/d3a6a6c8/alarms', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ profile: profile }),
-        }).then(function (r) {
+          body: JSON.stringify({ event: event, build: build, alarms: alarms.map(function (a) { return { site: a.site, rule: a.rule, value: a.value }; }) }),
+        }).catch(function () {});
+      }
+
+      // Same rule engine as telemetry/sla.py: raise after breachWindows, clear after clearWindows.
+      function evaluate() {
+        var hadIncident = Object.keys(active).length > 0, raised = [], cleared = [];
+        sites.forEach(function (s) {
+          var w = latest(s.site);
+          if (w.p95Ms > sla.thresholdMs) {
+            breach[s.site] = (breach[s.site] || 0) + 1; okRun[s.site] = 0;
+            if (!active[s.site] && breach[s.site] >= sla.breachWindows) {
+              active[s.site] = { id: 'ALM-' + alarmSeq++, rule: sla.rule, site: s.site, nodeId: s.nodeId, severity: sla.severity, metric: sla.metric, value: w.p95Ms, threshold: sla.thresholdMs, raisedAt: w.ts };
+              raised.push(active[s.site]);
+            }
+          } else {
+            okRun[s.site] = (okRun[s.site] || 0) + 1; breach[s.site] = 0;
+            if (active[s.site] && okRun[s.site] >= sla.clearWindows) { cleared.push(active[s.site]); delete active[s.site]; }
+          }
+        });
+        raised.forEach(function (a) { log(a.raisedAt, 'raise', 'RAISE', a.id + ' ' + a.site + ' ' + a.metric + '=' + fmt(a.value) + ' thr=' + fmt(a.threshold, 1)); });
+        cleared.forEach(function (a) { log(latest(a.site).ts, 'ok', 'CLEAR', a.id + ' ' + a.site + ' ' + a.rule); });
+        if (raised.length && !hadIncident) publish('alarm.raise', raised);
+        if (cleared.length && !Object.keys(active).length) publish('alarm.clear', cleared);
+      }
+
+      function query(count) {
+        var q = '?build=' + build + '&count=' + count;
+        if (sinceDeploy != null) q += '&n=' + sinceDeploy;
+        return fetch('/api/oncall/upfsla/windows' + q).then(function (r) {
           return r.json().then(function (body) { if (!r.ok) throw new Error(body.error || 'Error'); return body; });
-        }).then(function (data) {
-          slaMs = data.sla.thresholdMs;
-          $('build').innerHTML = 'build <b>' + data.build + '</b>';
-          renderSites(data); renderChart(data); renderAlarms(data); renderEvents(data);
-          $('status').textContent = 'Sondeo ' + data.profileLabel + ' completado · ' +
-            (data.alarms.length ? data.alarms.length + ' sitio(s) fuera de SLA.' : 'todos los sitios dentro de SLA.');
-        }).catch(function () {
-          $('status').textContent = 'No se pudo ejecutar el sondeo. Intenta de nuevo en unos minutos.';
-        }).then(function () {
-          btn.disabled = false;
-          btn.textContent = 'Ejecutar sondeo';
         });
       }
+
+      function poll() {
+        if (polling) return;
+        polling = true;
+        query(1).then(function (data) {
+          $('live').classList.remove('stale');
+          data.sites.forEach(function (s) {
+            var w = s.windows[0];
+            w.ts = latest(s.site).ts + data.windowSeconds;
+            series[s.site] = series[s.site].concat([w]).slice(-POINTS);
+          });
+          if (sinceDeploy != null) sinceDeploy++;
+          evaluate();
+          render();
+        }).catch(function () {
+          $('live').classList.add('stale');
+          $('status').textContent = 'Sin datos de upf-telemetry · reintentando…';
+        }).then(function () { polling = false; });
+      }
+
+      function start() {
+        query(POINTS).then(function (data) {
+          sla = data.sla;
+          sites = data.sites;
+          sites.forEach(function (s) { series[s.site] = s.windows; });
+          log(Math.floor(Date.now() / 1000), 'ok', 'OK', 'monitor ' + sla.rule + ' activo · build ' + build + ' · ' + sites.length + ' sitios');
+          render();
+          setInterval(poll, REFRESH_MS);
+        }).catch(function () {
+          $('live').classList.add('stale');
+          $('status').textContent = 'No se pudo conectar con upf-telemetry. Recarga la página en unos minutos.';
+        });
+      }
+
+      function showTab(name) {
+        Array.prototype.forEach.call(document.querySelectorAll('#tabs a'), function (a) { a.classList.toggle('active', a.getAttribute('data-tab') === name); });
+        $('panel-user-plane').hidden = name !== 'user-plane';
+        $('panel-cambios').hidden = name !== 'cambios';
+        $('crumbs').innerHTML = name === 'cambios' ? 'Core Móvil 5G <span>/</span> Cambios <span>/</span> upf-datapath' : 'Core Móvil 5G <span>/</span> UPF <span>/</span> Latencia N3–N6';
+      }
+
+      $('tabs').addEventListener('click', function (e) {
+        var a = e.target.closest('a');
+        if (!a) return;
+        e.preventDefault();
+        if (a.getAttribute('data-tab')) showTab(a.getAttribute('data-tab'));
+      });
+
+      $('apply').addEventListener('click', function () {
+        var now = Math.floor(Date.now() / 1000), btn = $('apply'), state = $('chg-state');
+        if (build === BASE_BUILD) {
+          build = CHANGE_BUILD; sinceDeploy = 0;
+          state.className = 'chg-state applied'; state.textContent = 'Aplicado · ' + hhmmss(now);
+          btn.textContent = 'Revertir'; btn.classList.add('secondary');
+          log(now, '', 'DEPLOY', CHANGE_ID + ' upf-datapath ' + BASE_BUILD + ' → ' + CHANGE_BUILD + ' en CDMX-01, GDL-01, MTY-01');
+          showTab('user-plane');
+        } else {
+          build = BASE_BUILD; sinceDeploy = null;
+          state.className = 'chg-state reverted'; state.textContent = 'Revertido · ' + hhmmss(now);
+          btn.textContent = 'Aplicar cambio'; btn.classList.remove('secondary');
+          log(now, '', 'ROLLBACK', CHANGE_ID + ' upf-datapath ' + CHANGE_BUILD + ' → ' + BASE_BUILD);
+          showTab('user-plane');
+        }
+        $('build').innerHTML = 'build <b>' + build + '</b>';
+      });
 
       function tick() { $('clock').innerHTML = '<b>' + new Date().toLocaleTimeString('es-MX', { hour12: false }) + '</b> CST'; }
       tick();
       setInterval(tick, 1000);
-      $('run').addEventListener('click', function () { run($('profile').value); });
-      document.addEventListener('DOMContentLoaded', function () { run('valle'); });
+      document.addEventListener('DOMContentLoaded', start);
     })();
   </script>
 </body>

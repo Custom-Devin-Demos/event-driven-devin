@@ -8937,10 +8937,11 @@ const ONCALL_SKINS = {
       onCallIsTriggerer: true,
       repo: { name: 'COG-GTM/izzi-network-as-code', branch: 'main' },
       promptAppendix: [
-        'Contexto del cliente: esta alerta viene del tablero NOC del user plane enlazado arriba (réplica del dashboard/ de COG-GTM/izzi-network-as-code). Su botón "Ejecutar sondeo" con el perfil "Hora pico" reproduce el benchmark de hora pico del UPF y levanta la alarma upf-user-plane-latency. Ya se disparó: no vuelvas a usar esa página.',
+        'Contexto del cliente: esta alerta la levantó solo el monitor en vivo del tablero NOC del user plane enlazado arriba (réplica del dashboard/ de COG-GTM/izzi-network-as-code). El equipo de red aplicó el cambio CHG-20431 (build ca0c0641) desde la pestaña "Cambios"; tras 3 ventanas de 2 s por encima de 10 ms el monitor emitió alarm.raise upf-user-plane-latency en los tres sitios.',
         'El defecto está en COG-GTM/izzi-network-as-code, rama main (configuración del core 5G Open5GS, modelo del datapath UPF en upf/ y telemetría NOC en telemetry/), no en COG-GTM/event-driven-devin: no abras PRs en event-driven-devin.',
         'En el hilo, el incidente se lee "SLA latencia user plane p95 — UPF", build ca0c0641, equipo responsable core-5g-noc-oncall: en hora pico el p95 llega a ~70.7 ms en CDMX-01, ~24.8 ms en GDL-01 y ~19.6 ms en MTY-01 contra un SLA de 10 ms; antes del build era de 3.6–4.8 ms.',
         'Reprodúcelo en el repo con make install y make bench (sale con 1 y marca BREACH por sitio). Revisa los cambios recientes, encuentra la causa raíz, agrega una prueba de regresión, corrígelo (make lint, make test y make bench deben pasar) y abre un PR a main con la tabla de make bench antes y después en la descripción.',
+        'La grabación es obligatoria: inicia la grabación de pantalla antes de cambiar código y no la omitas. Graba (1) el tablero NOC del repo con make run (http://localhost:8080) en main, hasta que aparezcan las alarmas de los tres sitios; (2) el mismo tablero con tu corrección, con los tres sitios en verde y sin alarmas; y (3) el tablero enlazado arriba abierto con ?reports=off (en vivo y en verde; si aplicas CHG-20431 en "Cambios" la alarma vuelve a salir sin publicar otra tarjeta). Anota cada parte, adjunta la grabación al PR y publícala en el hilo de la alerta.',
         'Usa "izzi", "NOC" y "user plane" en tus respuestas del hilo, el título del PR y la descripción del PR. Publica la causa raíz y el enlace del PR en el hilo de la alerta. No despliegues ni hagas merge.',
       ].join('\n'),
     },
