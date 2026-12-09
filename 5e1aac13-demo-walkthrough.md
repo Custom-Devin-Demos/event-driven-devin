@@ -1,6 +1,6 @@
 # Release Center — demo walkthrough
 
-**URL:** `/release-center` (also `/oncall/c/5e1aac13`). Unlisted: it is not on the hub.
+**URL:** `/release-center` (also `/5e1aac13`). Unlisted: it is not on the hub.
 
 1. **The screen.** I open Release Center, the Azure DevOps-style portal connected-vehicle engineers use to ship fleet services to AKS. On the left are two pipelines; `connect-ota-api` — the service that pushes over-the-air software campaigns to trucks in North America and Europe — is selected. Release 2026.12.3 is ready: one commit that retries ECU flashes after a weak-cellular drop. The Environments panel shows Staging, North America and Europe all on 2026.12.2.
 
@@ -8,9 +8,9 @@
 
 3. **The failure.** The last stage, **Production · Europe** (`aks-connect-prod-weu`, the EU fleet), turns red. The job log shows the Release Center API returned a 500 and the deployment never started, and a red **Release blocked** banner says EU trucks are still on 2026.12.2. North America got the fix; Europe didn't.
 
-4. **The alert.** That 500 pages on-call in Microsoft Teams (Slack if Teams isn't configured): "5xx rate — Release Center: Run pipeline", owner team `connect-platform-oncall`, with the symptom and impact.
+4. **The alert.** That 500 posts an alert card to the Microsoft Teams channel the Devin automation watches (Slack if Teams isn't configured), with the error, the failing stage and the run number.
 
-5. **Devin on call.** Devin picks up the alert from the thread, finds that a config change moved the EU secrets to a new Key Vault using a different reference format, fixes the code that reads those references, and opens a PR listing which vault each EU secret now resolves from. It posts findings and the PR link back in the thread and doesn't deploy or merge.
+5. **Devin on call.** I click **Watch Devin** on the card. It opens the Devin automation, and the newest run at the top is the session that picked up the alert. In that session Devin finds that a config change moved the EU secrets to a new Key Vault using a different reference format, fixes the code that reads those references, and opens a PR listing which vault each EU secret now resolves from. It posts findings and the PR link back in the thread and doesn't deploy or merge.
 
 6. **The contrast.** If asked, I select `connect-remote-diagnostics` and run it: all three environments, including Europe, deploy fine.
 
