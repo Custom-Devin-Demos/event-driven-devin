@@ -12025,6 +12025,34 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A RESILIENCE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Resilience product.',
   },
+  '3c6e4794': {
+    slug: '3c6e4794',
+    company: 'StarHub',
+    brandMark: 'S',
+    vertical: 'telco',
+    oncallOnly: true,
+    failAfterHang: true,
+    alertDestination: 'slack',
+    page: { file: '3c6e4794.html', title: 'Change mobile plan | StarHub' },
+    theme: {
+      '--accent': '#35DB70',
+      '--ink': '#272B30',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#4B4B4B',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'StarHub Customer Service',
+    alertCard: {
+      title: '5xx rate \u2014 My Account: change mobile plan',
+      release: 'my-account-mobile-plans@2026.12.1',
+      metricValue: '504 on ~100% of plan changes',
+      threshold: '> 5% error rate',
+      baseline: '<0.1% (7-day, before my-account-mobile-plans@2026.12.1)',
+      symptom: 'Mobile plan changes hang several seconds after the customer selects Change plan, then fail with a gateway timeout. The plan is not changed.',
+      impact: 'Customers cannot change their mobile plan online; every change waits several seconds and then fails, and customers call support instead.',
+    },
+    disclaimer: 'NOT ACTUALLY A STARHUB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real StarHub product.',
+  },
 };
 
 function getOncallSkin(slug) {
