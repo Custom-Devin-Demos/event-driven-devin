@@ -2300,6 +2300,22 @@ const ONCALL_SKINS = {
     devinSession: { auto: true },
     disclaimer: 'NOT ACTUALLY A NORDSTROM SITE — internal demo only, not affiliated with, endorsed by, or a real Nordstrom product.',
   },
+  '200fab4a': {
+    slug: '200fab4a',
+    company: 'Nordstrom',
+    brandMark: 'N',
+    vertical: 'apparel',
+    hideRibbon: true,
+    ribbonSide: 'left',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    page: {
+      file: '200fab4a.html',
+      title: 'Nordstrom Cashmere Sweater Hoodie (Women) | Nordstrom',
+    },
+    // No devinSession: the #oncall-alerts channel responder triages the card.
+    disclaimer: 'NOT ACTUALLY A NORDSTROM SITE — internal demo only, not affiliated with, endorsed by, or a real Nordstrom product.',
+  },
   '9cb2eced': {
     slug: '9cb2eced',
     company: 'Singapore Airlines',
