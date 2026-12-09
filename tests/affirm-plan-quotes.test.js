@@ -55,6 +55,11 @@ describe('Affirm plan quotes', () => {
     });
   });
 
+  test('rounds half-cent interest ties up', () => {
+    const twelve = quotePlans({ amount: 50, merchant: 'solstice' }).plans.find((plan) => plan.id === 'plan-12');
+    expect(twelve.interest).toBe(4.18);
+  });
+
   test('defaults to the Brilliant Earth order used by the on-call checkout', () => {
     expect(PAYMENT_PLANS.map((plan) => [plan.id, plan.termMonths])).toEqual([
       ['plan-6', 6], ['plan-12', 12], ['plan-24', 24],

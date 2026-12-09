@@ -58,7 +58,10 @@ function planValidationError(message, code) {
  * absorbs rounding so the balance ends at exactly $0.
  */
 function quotePlan(term, amountCents) {
-  const rate = term.apr / 100 / PERIODS_PER_YEAR[term.cadence];
+  const periodsPerYear = PERIODS_PER_YEAR[term.cadence];
+  const rate = term.apr / 100 / periodsPerYear;
+  // Integer numerator keeps half-cent ties exact (e.g. $50.00 at 15% → 62.5¢ rounds up).
+  const periodInterestCents = (balance) => Math.round((balance * term.apr) / (100 * periodsPerYear));
   const paymentCents = rate === 0
     ? Math.round(amountCents / term.installments)
     : Math.round((amountCents * rate) / (1 - (1 + rate) ** -term.installments));
@@ -66,11 +69,11 @@ function quotePlan(term, amountCents) {
   let balance = amountCents;
   let interestCents = 0;
   for (let i = 1; i < term.installments; i += 1) {
-    const periodInterest = Math.round(balance * rate);
+    const periodInterest = periodInterestCents(balance);
     interestCents += periodInterest;
     balance = balance + periodInterest - paymentCents;
   }
-  const lastInterest = Math.round(balance * rate);
+  const lastInterest = periodInterestCents(balance);
   interestCents += lastInterest;
   const lastPaymentCents = balance + lastInterest;
   const totalCents = amountCents + interestCents;
