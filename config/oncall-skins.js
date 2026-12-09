@@ -1328,6 +1328,17 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A WOORI BANK SITE — internal demo only, not affiliated with, endorsed by, or a real Woori Bank product.',
   },
+  'dacfe4a2': {
+    slug: 'dacfe4a2',
+    company: 'Quizlet',
+    vertical: 'telco',
+    oncallOnly: true,
+    page: {
+      file: 'dacfe4a2.html',
+      title: 'Upgrade Your Account | Quizlet',
+    },
+    disclaimer: 'NOT ACTUALLY A QUIZLET SITE — internal demo only, not affiliated with, endorsed by, or a real Quizlet product.',
+  },
   'c3aa3f67': {
     slug: 'c3aa3f67',
     company: 'Virgin Media O2',

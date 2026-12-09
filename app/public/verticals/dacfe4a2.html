@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upgrade Your Account | Quizlet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --twilight-900: rgb(10, 9, 45);
+      --card: rgb(32, 32, 64);
+      --gray-800: rgb(40, 46, 62);
+      --gray-700: rgb(46, 56, 86);
+      --gray-600: rgb(88, 99, 128);
+      --gray-200: rgb(217, 221, 232);
+      --gray-100: rgb(246, 247, 251);
+      --indigo: rgb(66, 85, 255);
+      --indigo-200: rgb(168, 177, 255);
+      --yellow: rgb(255, 205, 31);
+      --font: 'hurme_no2-webfont', 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { background: var(--twilight-900); color: var(--gray-100); font-family: var(--font); font-size: 16px; line-height: 26px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, select, input { font-family: inherit; }
+    h1, h2, h3, h5, p { margin: 0; }
+
+    /* Header */
+    .site-header { position: sticky; top: 0; z-index: 20; height: 64px; padding: 0 16px; background: var(--twilight-900); color: #fff; display: flex; align-items: center; }
+    .logo { display: inline-flex; align-items: center; height: 26px; margin-left: 8px; color: #fff; }
+    .logo-full { display: block; width: 95px; height: 22px; }
+    .logo-mark { display: none; width: 24px; height: 24px; }
+
+    /* Decorative backdrop */
+    .upgrade-wrap { position: relative; overflow: hidden; }
+    .backdrop { position: absolute; top: -64px; left: 50%; transform: translateX(-50%); width: 1152px; height: 1727px; pointer-events: none; z-index: 0; }
+    .backdrop.m { display: none; }
+    .upgrade-inner { position: relative; z-index: 1; }
+
+    /* Hero + plans */
+    .hero { padding: 32px 0 0; text-align: center; }
+    .hero h1 { font-size: 44px; line-height: 56px; font-weight: 700; color: rgb(212, 216, 252); max-width: 1051px; margin: 0 auto; padding: 0 24px; }
+    .billing-toggle { display: inline-flex; gap: 4px; margin: 48px auto 0; padding: 6px; border: 2px solid var(--indigo); border-radius: 200px; }
+    .billing-toggle button { border: 0; background: transparent; color: var(--gray-100); border-radius: 200px; padding: 6px 12px; font-size: 14px; line-height: 20px; font-weight: 600; cursor: pointer; min-height: 38px; }
+    .billing-toggle button[aria-pressed="true"] { background: var(--indigo); }
+
+    .plans { display: grid; grid-template-columns: repeat(3, 329px); gap: 32px; justify-content: center; align-items: start; margin: 48px auto 0; padding: 0 24px; }
+    .plan { position: relative; background: var(--card); border: 2px solid var(--gray-800); border-radius: 16px; padding: 32px 24px; min-height: 512px; text-align: left; }
+    .plan.popular { border-color: var(--yellow); }
+    .plan-badge { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); white-space: nowrap; border-radius: 200px; padding: 2px 8px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--gray-700); background: var(--gray-200); }
+    .plan.popular .plan-badge { background: var(--yellow); }
+    .plan-name { display: block; font-size: 24px; line-height: 32px; font-weight: 700; }
+    .plan-price { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; }
+    .plan-price strong { font-size: 44px; line-height: 56px; font-weight: 700; }
+    .plan-price span { font-size: 14px; line-height: 20px; }
+    .plan-billed { display: block; margin-top: 16px; font-size: 16px; line-height: 24px; font-weight: 600; }
+    .plan-renew { display: block; margin-top: 16px; font-size: 14px; line-height: 20px; color: var(--gray-200); }
+    .btn-yellow { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 12px 24px; border: 2px solid transparent; border-radius: 200px; background: var(--yellow); color: var(--gray-800); font-size: 16px; line-height: 24px; font-weight: 600; cursor: pointer; }
+    .btn-yellow:hover { background: rgb(255, 220, 98); }
+    .btn-yellow:disabled { opacity: .7; cursor: progress; }
+    .btn-yellow:focus-visible, .billing-toggle button:focus-visible, .q-field select:focus-visible { outline: 2px solid var(--indigo-200); outline-offset: 2px; }
+    .plan .btn-yellow { margin-top: 16px; }
+    .features { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+    .features li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; }
+    .features svg { flex: 0 0 24px; width: 24px; height: 24px; }
+
+    /* Upgrade form inside the popular plan */
+    #upgradeForm { margin: 16px 0 0; }
+    .q-field { display: block; margin-top: 12px; }
+    .q-field:first-child { margin-top: 0; }
+    .q-field label { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--gray-200); margin-bottom: 4px; }
+    .q-field select { width: 100%; height: 48px; padding: 0 40px 0 16px; border: 2px solid var(--gray-700); border-radius: 8px; background-color: var(--twilight-900); color: var(--gray-100); font-size: 14px; line-height: 20px; font-weight: 600; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'><path d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23F6F7FB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-repeat: no-repeat; background-position: right 16px center; cursor: pointer; }
+    .q-field select:hover { border-color: var(--gray-600); }
+    #upgradeForm .btn-yellow { margin-top: 16px; }
+    .result-box { display: none; margin-top: 12px; padding: 12px 16px; border-radius: 8px; font-size: 14px; line-height: 20px; }
+    .result-box.pending { display: block; background: rgba(66, 85, 255, .18); color: var(--gray-100); }
+    .result-box.show { display: block; }
+    .result-box.success { background: rgba(24, 174, 121, .18); border: 1px solid rgb(24, 174, 121); }
+    .result-box.error { background: rgba(255, 114, 92, .16); border: 1px solid rgb(255, 114, 92); }
+    .result-title { display: block; font-weight: 700; }
+    .result-detail { display: block; margin-top: 2px; color: var(--gray-200); }
+
+    /* Trial timeline */
+    .trial { max-width: 1024px; margin: 48px auto 0; padding: 0 0 32px; text-align: center; }
+    .trial h2 { font-size: 32px; line-height: 40px; font-weight: 700; }
+    .trial .note { margin-top: 8px; font-size: 16px; line-height: 24px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 23px; margin-top: 24px; text-align: left; }
+    .step-top { display: flex; align-items: center; gap: 16px; }
+    .step-icon { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--gray-700); color: #fff; }
+    .step-icon.first { background: var(--yellow); color: var(--twilight-900); }
+    .step-icon svg { width: 32px; height: 32px; }
+    .step-line { flex: 1; height: 4px; border-radius: 8px; background: var(--gray-600); }
+    .step-title { margin-top: 16px; font-size: 16px; line-height: 24px; font-weight: 600; }
+    .step p { padding-top: 4px; font-size: 16px; line-height: 24px; color: var(--gray-200); }
+    .faq-link { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 32px; font-size: 16px; line-height: 24px; }
+    .faq-link a { color: var(--indigo-200); font-weight: 600; }
+
+    /* Benefits */
+    .benefits { max-width: 1053px; margin: 48px auto 0; }
+    .benefits > h2 { font-size: 44px; line-height: 56px; font-weight: 700; text-align: center; }
+    .benefit { display: flex; align-items: center; justify-content: space-between; max-width: 1024px; margin: 0 auto; padding: 64px 0; }
+    .benefit.reverse { flex-direction: row-reverse; }
+    .benefit-art { width: 528px; height: 338px; border-radius: 24px; background-color: var(--yellow); background-size: cover; background-position: center; flex: 0 0 auto; }
+    .benefit-art.learn { background-image: url("https://assets.quizlet.com/_next/static/media/personalized-learn-anim.e8937cca.gif"); }
+    .benefit-art.solutions { background-color: rgb(152, 241, 209); background-image: url("https://assets.quizlet.com/_next/static/media/ai-in-es-anim.ea0ae422.gif"); }
+    .benefit-copy { width: 432px; }
+    .benefit-copy h3 { font-size: 44px; line-height: 56px; font-weight: 700; }
+    .benefit-copy p { margin-top: 16px; font-size: 24px; line-height: 32px; }
+
+    /* FAQ */
+    .faq { max-width: 1053px; margin: 48px auto 0; }
+    .faq > h2 { font-size: 24px; line-height: 32px; font-weight: 700; text-align: center; margin-bottom: 39px; }
+    .faq details { border-bottom: 1px solid var(--gray-800); }
+    .faq details:last-of-type { border-bottom: 0; }
+    .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 64px; padding: 16px 0; font-size: 20px; line-height: 28px; cursor: pointer; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary svg { flex: 0 0 16px; width: 16px; height: 16px; transition: transform .15s; }
+    .faq details[open] summary svg { transform: rotate(180deg); }
+    .faq .answer { padding: 0 0 16px; font-size: 16px; line-height: 24px; }
+    .faq .answer p + p { margin-top: 16px; }
+    .faq .answer ul { margin: 16px 0 0; padding-left: 24px; }
+    .group-card { display: flex; align-items: center; gap: 24px; margin-top: 48px; padding: 32px 40px; border-radius: 24px; background: rgba(255, 255, 255, .1); }
+    .group-card svg { flex: 0 0 48px; width: 48px; height: 46px; }
+    .group-copy { width: 512px; }
+    .group-title { font-size: 24px; line-height: 32px; font-weight: 700; }
+    .group-sub { margin-top: 4px; font-size: 20px; line-height: 28px; color: var(--gray-200); }
+    .group-card .btn-yellow { width: auto; min-height: 56px; padding: 16px 32px; margin-left: 40px; }
+    .footnotes { max-width: 277px; margin: 48px auto 0; padding-bottom: 32px; font-size: 12px; line-height: 16px; }
+    .footnotes span { display: block; }
+    .footnotes span + span { margin-top: 8px; }
+
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--gray-800); padding: 64px 0 32px; }
+    .footer-inner { max-width: 1220px; margin: 0 auto; }
+    .footer-cols { display: grid; grid-template-columns: repeat(5, 1fr); }
+    .footer-cols h5, .country h5 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 24px; }
+    .footer-cols ul, .country ul { list-style: none; margin: 0; padding: 0; }
+    .footer-cols li { margin-bottom: 16px; }
+    .footer-cols a, .country a { display: inline-flex; align-items: center; gap: 8px; padding: 2px; font-size: 14px; line-height: 20px; font-weight: 600; border-radius: 4px; }
+    .footer-cols a:hover, .country a:hover { text-decoration: underline; }
+    .lang { display: flex; align-items: center; justify-content: space-between; width: 140px; font-size: 14px; line-height: 20px; font-weight: 600; }
+    .app-qr { width: 104px; margin-top: 32px; padding: 8px; background: #fff; border-radius: 8px; box-shadow: rgba(40, 46, 62, .1) 0 4px 16px; color: var(--gray-800); }
+    .app-qr svg { display: block; width: 88px; height: 88px; }
+    .app-qr a { display: block; margin-top: 6px; font-size: 14px; line-height: 20px; font-weight: 600; }
+    .get-app { display: none; }
+    .footer-rule { height: 1px; background: var(--gray-800); margin: 40px 0; }
+    .country ul { display: flex; flex-wrap: wrap; gap: 24px; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; }
+    .socials { display: flex; gap: 8px; }
+    .socials a { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+    .socials svg { width: 16px; height: 16px; }
+    .copyright { margin-top: 8px; font-size: 16px; line-height: 24px; }
+    .seal { width: 140px; height: 70px; display: flex; align-items: center; justify-content: center; }
+    .seal img { width: 140px; height: 70px; display: block; }
+    .seal-fallback { display: none; width: 140px; height: 70px; border-radius: 4px; background: rgb(28, 66, 125); color: #fff; font-size: 11px; line-height: 13px; font-weight: 800; text-align: center; padding-top: 16px; }
+
+    @media (max-width: 1140px) {
+      .plans { grid-template-columns: repeat(auto-fit, minmax(300px, 329px)); }
+      .trial, .benefits, .faq { padding-left: 32px; padding-right: 32px; }
+      .footer-inner { padding: 0 32px; }
+      .benefit-art { width: 48%; height: auto; aspect-ratio: 528 / 338; }
+      .benefit-copy { width: 44%; }
+    }
+    @media (max-width: 767px) {
+      .site-header { height: 48px; padding: 0 8px; }
+      .logo { margin-left: 4px; height: 24px; }
+      .logo-full { display: none; }
+      .logo-mark { display: block; }
+      .backdrop.d { display: none; }
+      .backdrop.m { display: block; width: 390px; height: 1800px; top: -48px; }
+      .hero { padding-top: 32px; }
+      .hero h1 { font-size: 24px; line-height: 32px; padding: 0 32px; }
+      .billing-toggle { margin-top: 56px; }
+      .billing-toggle button { min-height: 44px; }
+      .plans { grid-template-columns: 1fr; gap: 32px; padding: 0 34px; }
+      .plan { min-height: 0; }
+      .plan.popular { order: -1; }
+      .trial { margin-top: 48px; padding: 0 80px 24px; }
+      .trial h2 { font-size: 24px; line-height: 32px; }
+      .steps { grid-template-columns: 1fr; gap: 0; margin-top: 24px; }
+      .step { display: grid; grid-template-columns: 48px 1fr; column-gap: 16px; padding-bottom: 36px; position: relative; }
+      .step-top { display: block; grid-row: 1 / span 2; }
+      .step-line { position: absolute; left: 22px; top: 52px; bottom: 4px; width: 4px; height: auto; }
+      .step:last-child .step-line { display: none; }
+      .step-title { margin-top: 0; }
+      .faq-link { margin-top: 28px; }
+      .benefits { margin-top: 72px; padding: 0; }
+      .benefits > h2 { font-size: 32px; line-height: 40px; padding: 0 56px; }
+      .benefit, .benefit.reverse { flex-direction: column; align-items: stretch; padding: 32px 56px; gap: 32px; }
+      .benefit-art { width: 100%; height: 234px; aspect-ratio: auto; }
+      .benefit-copy { width: 100%; }
+      .benefit-copy h3 { font-size: 32px; line-height: 40px; }
+      .benefit-copy p { margin-top: 8px; font-size: 20px; line-height: 28px; }
+      .faq { padding: 0 32px; margin-top: 64px; }
+      .faq > h2 { margin-bottom: 16px; }
+      .faq summary { font-size: 18px; line-height: 28px; min-height: 44px; }
+      .group-card { flex-direction: column; text-align: center; padding: 32px 32px; gap: 16px; margin-top: 48px; }
+      .group-copy { width: auto; }
+      .group-sub { font-size: 20px; line-height: 28px; }
+      .group-card .btn-yellow { width: 100%; margin: 8px 0 0; }
+      .footnotes { margin-top: 40px; padding: 0 0 32px; }
+      .footer-inner { padding: 0 32px; }
+      .footer-cols { grid-template-columns: 1fr 1fr; row-gap: 32px; column-gap: 16px; }
+      .app-qr { display: none; }
+      .get-app { display: block; }
+      .app-badges { display: grid; gap: 8px; }
+      .app-badges a { display: inline-flex; flex-direction: column; justify-content: center; width: 130px; height: 40px; padding: 0 12px; border: 1px solid rgb(166, 166, 166); border-radius: 6px; background: #000; color: #fff; font-size: 9px; line-height: 10px; font-weight: 600; }
+      .app-badges a b { font-size: 15px; line-height: 18px; }
+      .country ul { gap: 16px 20px; }
+      .footer-bottom { flex-direction: column; align-items: center; gap: 24px; }
+      .footer-bottom > div { text-align: center; }
+      .socials { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="#" aria-label="Quizlet">
+      <svg class="logo-full" viewBox="0 0 95 22" role="img" aria-hidden="true"><text x="0" y="18" fill="currentColor" font-family="Figtree, sans-serif" font-size="23" font-weight="800" letter-spacing="-0.6">Quizlet</text></svg>
+      <svg class="logo-mark" viewBox="0 0 24 24" role="img" aria-hidden="true"><circle cx="11" cy="11" r="7.2" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M15.2 15.2l5 5" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>
+    </a>
+  </header>
+
+  <main>
+    <div class="upgrade-wrap">
+      <svg class="backdrop d" viewBox="0 0 1152 1727" aria-hidden="true" fill="none">
+        <defs><linearGradient id="bdg" x1="576" x2="576" y1="0" y2="1727" gradientUnits="userSpaceOnUse"><stop stop-color="#4255FF" stop-opacity="0.3"/><stop offset="1" stop-color="#4255FF" stop-opacity="0"/></linearGradient></defs>
+        <path fill="url(#bdg)" d="M110 0h900c40 0 70 30 82 70 50 170 60 420 0 600-30 90-110 150-190 200-160 100-150 250-30 360 90 82 60 230-50 290L250 1727H160c-60 0-80-60-40-100l500-480c70-68 60-170-20-220C420 820 150 700 60 470 10 340 30 160 70 50 80 20 95 0 110 0z"/>
+      </svg>
+      <svg class="backdrop m" viewBox="0 0 1152 1727" aria-hidden="true" fill="none">
+        <defs><linearGradient id="bdm" x1="576" x2="576" y1="0" y2="1727" gradientUnits="userSpaceOnUse"><stop stop-color="#4255FF" stop-opacity="0.3"/><stop offset="1" stop-color="#4255FF" stop-opacity="0"/></linearGradient></defs>
+        <path fill="url(#bdm)" d="M110 0h900c40 0 70 30 82 70 50 170 60 420 0 600-30 90-110 150-190 200-160 100-150 250-30 360 90 82 60 230-50 290L250 1727H160c-60 0-80-60-40-100l500-480c70-68 60-170-20-220C420 820 150 700 60 470 10 340 30 160 70 50 80 20 95 0 110 0z"/>
+      </svg>
+
+      <div class="upgrade-inner">
+        <section class="hero">
+          <h1>Get better grades with the #1 learning platform</h1>
+          <div class="billing-toggle" role="group" aria-label="Billing period">
+            <button type="button" aria-pressed="false" data-period="monthly">Monthly</button>
+            <button type="button" aria-pressed="true" data-period="annual">Annually (Save 62%)</button>
+          </div>
+
+          <div class="plans">
+            <article class="plan" data-plan="PLUS-24">
+              <span class="plan-name">Quizlet Plus</span>
+              <div class="plan-price"><strong>$2.99</strong><span>/ month</span></div>
+              <span class="plan-billed">Billed at $35.99/year</span>
+              <span class="plan-renew">Auto-renews. Cancel anytime.</span>
+              <button type="button" class="btn-yellow choose-plan" data-plan="PLUS-24">Start your free trial</button>
+              <ul class="features">
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>3 practice tests per month</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>3 Q&amp;A or textbook solutions / month</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>20 rounds of Learn questions / month</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ad-free studying</li>
+              </ul>
+            </article>
+
+            <article class="plan popular" data-plan="ULTRA-36">
+              <span class="plan-badge">Most popular</span>
+              <span class="plan-name">Quizlet Plus Unlimited</span>
+              <div class="plan-price"><strong>$3.75</strong><span>/ month</span></div>
+              <span class="plan-billed">Billed at $44.99/year</span>
+              <span class="plan-renew">Auto-renews. Cancel anytime.</span>
+              <form id="upgradeForm" novalidate>
+                <div class="q-field">
+                  <label for="currentPlan">Your current plan</label>
+                  <select id="currentPlan" name="currentPlan">
+                    <option value="BASIC-12" selected>Free account</option>
+                    <option value="PLUS-24">Quizlet Plus</option>
+                    <option value="ULTRA-36">Quizlet Plus Unlimited</option>
+                    <option value="FAMILY-PLUS-12">Quizlet Family</option>
+                  </select>
+                </div>
+                <div class="q-field">
+                  <label for="newPlan">Upgrade to</label>
+                  <select id="newPlan" name="newPlan">
+                    <option value="PLUS-24">Quizlet Plus</option>
+                    <option value="ULTRA-36" selected>Quizlet Plus Unlimited</option>
+                    <option value="FAMILY-PLUS-12">Quizlet Family</option>
+                  </select>
+                </div>
+                <input type="hidden" id="addon" name="addon" value="none">
+                <input type="hidden" id="promoCode" name="promoCode" value="">
+                <button type="submit" id="submitBtn" class="btn-yellow">Start your free trial</button>
+              </form>
+              <div id="result" class="result-box" role="status" aria-live="polite"></div>
+              <ul class="features">
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Complete access to practice tests</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Millions of textbook solutions*</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited rounds of Learn questions</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ad-free studying</li>
+              </ul>
+            </article>
+
+            <article class="plan" data-plan="FAMILY-PLUS-12">
+              <span class="plan-badge">$1.40 per person / month</span>
+              <span class="plan-name">Quizlet Family</span>
+              <div class="plan-price"><strong>$6.99</strong><span>/ month</span></div>
+              <span class="plan-billed">Billed at $83.99/year</span>
+              <span class="plan-renew">Auto-renews. Cancel anytime.</span>
+              <button type="button" class="btn-yellow choose-plan" data-plan="FAMILY-PLUS-12">Get limited-time offer</button>
+              <ul class="features">
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Complete access to practice tests</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Millions of textbook solutions*</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited rounds of Learn questions</li>
+                <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ad-free studying</li>
+                <li><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.5 5.2a3 3 0 010 5.6M17.5 14.4c1.6.6 2.7 2.2 3 4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Up to 5 accounts per plan</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <section class="trial">
+          <h2>How the Quizlet Plus free trial* works</h2>
+          <p class="note">*Monthly plan not eligible for free trial</p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-top">
+                <div class="step-icon first"><svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="21.5" text-anchor="middle" fill="currentColor" font-family="Figtree, sans-serif" font-size="15" font-weight="800">Q+</text></svg></div>
+                <div class="step-line"></div>
+              </div>
+              <div>
+                <div class="step-title">Today: Instant access</div>
+                <p>Get a 7-day trial when you subscribe to an annual plan.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-top">
+                <div class="step-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 7.5c-3.9 0-6.5 2.9-6.5 6.4v5.3L7.6 21.3c-.4.4-.1 1.1.5 1.1h15.8c.6 0 .9-.7.5-1.1l-1.9-2.1v-5.3c0-3.5-2.6-6.4-6.5-6.4z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.4 25.2c.5 1.1 1.5 1.8 2.6 1.8s2.1-.7 2.6-1.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+                <div class="step-line"></div>
+              </div>
+              <div>
+                <div class="step-title"><span id="reminderDate">Dec 13</span>: Reminder your trial is ending</div>
+                <p>You'll get an email. Cancel anytime before the renewal date to avoid charges.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-top">
+                <div class="step-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5.5v21M20.5 10.6c-.8-1.4-2.4-2.3-4.5-2.3-2.7 0-4.4 1.5-4.4 3.5 0 4.9 9.1 2.6 9.1 8 0 2.1-1.9 3.8-4.7 3.8-2.3 0-4-1-4.9-2.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+                <div class="step-line" style="visibility:hidden"></div>
+              </div>
+              <div>
+                <div class="step-title"><span id="endDate">Dec 16</span>: End of trial and start of annual plan</div>
+                <p>You'll be auto-billed for one year. Auto renews. Cancel anytime in account settings.</p>
+              </div>
+            </div>
+          </div>
+          <div class="faq-link"><span>Have questions?</span><a href="#faq">View our FAQ</a></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="benefits">
+      <h2>Benefits of upgrading to Quizlet Plus</h2>
+      <div class="benefit reverse">
+        <div class="benefit-art learn" role="img" aria-label="Learn multiple choice question"></div>
+        <div class="benefit-copy">
+          <h3>Practice with multiple choice questions in Learn</h3>
+          <p>Get complete access to personalized study modes</p>
+        </div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-art solutions" role="img" aria-label="Expert Solutions step-by-step answer"></div>
+        <div class="benefit-copy">
+          <h3>Get step-by-step homework help with Expert Solutions</h3>
+          <p>Crush tough homework with expert-written solutions</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="faq">
+      <h2>Frequently asked questions</h2>
+      <details>
+        <summary>What's included in a Quizlet Plus plan?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="answer"><p>With Quizlet Plus, you'll get:</p><ul><li>3 practice tests per month</li><li>3 Q&amp;A and textbook solutions per month (*limits apply)</li><li>20 rounds of Learn questions per month</li><li>Unlimited access to all games and activities</li><li>Millions of flashcards covering a wide range of subjects</li></ul></div>
+      </details>
+      <details>
+        <summary>What's included in a Quizlet Plus Unlimited plan?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="answer"><p>With Quizlet Plus Unlimited, you'll get:</p><ul><li>Complete access to practice tests</li><li>Millions of textbook solutions (*limits apply)</li><li>Unlimited rounds of Learn questions</li><li>Unlimited access to all games and activities</li><li>Millions of flashcards across all subjects</li><li>Ad-free studying for a distraction-free experience</li></ul></div>
+      </details>
+      <details>
+        <summary>Can I try Quizlet Plus and Quizlet Plus Unlimited?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="answer"><p>You can only use your free trial on one paid tier (Plus or Plus Unlimited).</p></div>
+      </details>
+      <details>
+        <summary>What is a Family plan?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="answer"><p>A Quizlet Family plan allows the primary account holder (the plan manager) to share their Quizlet Plus Unlimited annual subscription with up to 4 additional plan members.</p><p>Each plan member has their own Quizlet account (and can connect an existing one to this subscription) with complete access to all the premium features and study tools.</p></div>
+      </details>
+      <details>
+        <summary>Who can join my Family plan?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="answer"><p>Anyone can join your Quizlet Family plan, no matter where they live, as long as they have a Quizlet account.</p><p>If you invite someone who already has an active subscription (Quizlet Plus or Quizlet Plus Unlimited), they'll need to turn off automatic renewal of their subscription and wait for their current plan to expire before they can join your family plan.</p></div>
+      </details>
+      <details>
+        <summary>I'm currently paying for Quizlet Plus or Quizlet Plus Unlimited. Can I upgrade to a Quizlet Family plan or join one?<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="answer"><p>No, if you'd like to join a Quizlet Family plan, turn off auto-renewal on your current subscription and wait for it to expire. Once it does, you'll be able to upgrade to or join a Quizlet Family plan.</p></div>
+      </details>
+
+      <div class="group-card">
+        <svg viewBox="0 0 48 46" aria-hidden="true"><path d="M24 2v8" stroke="rgb(117,131,255)" stroke-width="2"/><path d="M24 2h8l-2 2.5 2 2.5h-8z" fill="rgb(255,114,92)"/><path d="M8 20l16-10 16 10v24H8z" fill="rgb(168,177,255)"/><path d="M2 26h10v18H2zM36 26h10v18H36z" fill="rgb(117,131,255)"/><circle cx="24" cy="21" r="3.5" fill="rgb(66,85,255)"/><path d="M19 44V32a5 5 0 0110 0v12z" fill="rgb(66,85,255)"/><path d="M12 30h4v4h-4zM32 30h4v4h-4zM5 31h3v3H5zM40 31h3v3h-3z" fill="#fff"/></svg>
+        <div class="group-copy">
+          <div class="group-title">Looking to place an order for a group?</div>
+          <div class="group-sub">We offer generous discounts for your business or school</div>
+        </div>
+        <a class="btn-yellow" href="#">Get pricing now</a>
+      </div>
+      <div class="footnotes"><span>Daily limits may be triggered for security purposes.</span><span>*English textbooks only.</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <nav><h5>About us</h5><ul><li><a href="#">About Quizlet</a></li><li><a href="#">How Quizlet works</a></li><li><a href="#">Careers</a></li><li><a href="#">Advertise with us</a></li></ul></nav>
+        <nav><h5>For students</h5><ul><li><a href="#">Flashcards</a></li><li><a href="#">Test</a></li><li><a href="#">Learn</a></li><li><a href="#">Study groups</a></li><li><a href="#">Solutions</a></li><li><a href="#">Modern Learning Lab</a></li><li><a href="#">Quizlet Plus</a></li><li><a href="#">Study Guides</a></li><li><a href="#">Pomodoro timer</a></li><li><a href="#">Learning games</a></li></ul></nav>
+        <nav><h5>For teachers</h5><ul><li><a href="#">Live</a></li><li><a href="#">Blog</a></li><li><a href="#">Be the Change</a></li><li><a href="#">Quizlet Plus for teachers</a></li><li><a href="#">Teachers</a></li></ul></nav>
+        <nav><h5>Resources</h5><ul><li><a href="#">Help center</a></li><li><a href="#">Sign up</a></li><li><a href="#">Honor code</a></li><li><a href="#">Community guidelines</a></li><li><a href="#">Accessibility statement</a></li><li><a href="#">Terms</a></li><li><a href="#">Privacy</a></li><li><a href="#">California Privacy</a></li><li><a href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="9" rx="4.5" fill="rgb(66,85,255)"/><circle cx="17.5" cy="12.5" r="3" fill="#fff"/><path d="M6 12.5l1.6 1.6L10.5 11" stroke="#fff" stroke-width="1.6" fill="none"/></svg>Your Privacy/Cookie Choices</a></li><li><a href="#">Ads and Cookie Settings</a></li><li><a href="#">Interest-Based Advertising</a></li><li><a href="#">Quizlet for Schools</a></li><li><a href="#">Parents</a></li><li><a href="#">Content hub</a></li><li><a href="#">AI tools</a></li></ul></nav>
+        <nav>
+          <h5>Language</h5>
+          <div class="lang">English (USA)<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div class="app-qr">
+            <svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-hidden="true"><path fill="#000" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v1H8zM10 0h2v1h-2zM9 1h1v2H9zM11 2h2v1h-2zM8 3h1v2H8zM10 4h3v1h-3zM12 5h1v2h-1zM9 6h2v1H9zM0 8h2v1H0zM3 8h3v1H3zM7 8h2v2H7zM10 8h1v1h-1zM13 8h2v1h-2zM17 8h4v1h-4zM1 10h2v1H1zM5 10h1v2H5zM9 10h3v1H9zM14 10h1v2h-1zM16 10h2v1h-2zM20 10h1v3h-1zM0 12h1v1H0zM2 12h2v1H2zM7 11h1v3H7zM10 12h2v2h-2zM13 12h1v1h-1zM17 12h2v1h-2zM8 15h2v1H8zM11 14h1v2h-1zM13 14h3v1h-3zM17 14h1v2h-1zM19 14h2v1h-2zM9 17h1v2H9zM12 16h2v1h-2zM15 16h1v1h-1zM18 16h2v1h-2zM8 19h3v1H8zM12 18h1v3h-1zM14 18h2v1h-2zM17 18h1v2h-1zM19 19h2v2h-2zM14 20h2v1h-2z"/></svg>
+            <a href="#">Get the app</a>
+          </div>
+        </nav>
+        <nav class="get-app"><h5>Get the app</h5><div class="app-badges"><a href="#"><span>Download on the</span><b>App Store</b></a><a href="#"><span>GET IT ON</span><b>Google Play</b></a></div></nav>
+      </div>
+      <div class="footer-rule"></div>
+      <div class="country">
+        <h5>Country</h5>
+        <ul><li><a href="#">United States</a></li><li><a href="#">Canada</a></li><li><a href="#">United Kingdom</a></li><li><a href="#">Australia</a></li><li><a href="#">New Zealand</a></li><li><a href="#">Germany</a></li><li><a href="#">France</a></li><li><a href="#">Spain</a></li><li><a href="#">Italy</a></li><li><a href="#">Japan</a></li><li><a href="#">South Korea</a></li><li><a href="#">India</a></li><li><a href="#">China</a></li><li><a href="#">Mexico</a></li><li><a href="#">Sweden</a></li><li><a href="#">Netherlands</a></li><li><a href="#">Switzerland</a></li><li><a href="#">Brazil</a></li><li><a href="#">Poland</a></li><li><a href="#">Turkey</a></li><li><a href="#">Ukraine</a></li><li><a href="#">Taiwan</a></li><li><a href="#">Vietnam</a></li><li><a href="#">Indonesia</a></li><li><a href="#">Philippines</a></li><li><a href="#">Russia</a></li></ul>
+      </div>
+      <div class="footer-bottom">
+        <div>
+          <div class="socials">
+            <a href="#" aria-label="TikTok"><svg viewBox="0 0 16 16"><path d="M9.5 1.5v8.6a2.6 2.6 0 11-2.2-2.6V5.3a4.8 4.8 0 104.4 4.8V5.9a5 5 0 002.8.9V4.6A2.9 2.9 0 0111.7 1.5z" fill="currentColor"/></svg></a>
+            <a href="#" aria-label="X"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+            <a href="#" aria-label="Facebook"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8.9 15V9.6h1.7l.3-2H8.9V6.4c0-.6.2-1 1-1h1V3.6a12 12 0 00-1.5-.1c-1.5 0-2.5.9-2.5 2.6v1.5H5.3v2h1.6V15z" fill="var(--twilight-900)"/></svg></a>
+            <a href="#" aria-label="Instagram"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="3.8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="11.9" cy="4.1" r="1" fill="currentColor"/></svg></a>
+            <a href="#" aria-label="YouTube"><svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="3" fill="currentColor"/><path d="M6.5 5.8v4.4L10.3 8z" fill="var(--twilight-900)"/></svg></a>
+            <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="2" fill="currentColor"/><path d="M4 6.5h2v5.5H4zM5 3.6a1.1 1.1 0 110 2.2 1.1 1.1 0 010-2.2zM7.4 6.5h1.9v.8c.3-.5 1-1 2-1 1.8 0 2.1 1.1 2.1 2.6V12h-2V9.3c0-.7 0-1.4-.9-1.4s-1.1.7-1.1 1.4V12h-2z" fill="var(--twilight-900)"/></svg></a>
+          </div>
+          <p class="copyright">© Quizlet, Inc.</p>
+        </div>
+        <a class="seal" href="#">
+          <img src="https://quizlet.com/cdn-cgi/image/f=auto,fit=cover,h=128,onerror=redirect,w=256/https://quizlet.com/_next/static/media/coppa-seal.8cc563af.png" alt="COPPA Safe Harbor Certification seal" width="140" height="70" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <span class="seal-fallback">COPPA<br>SAFE HARBOR<br>CERTIFICATION</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var fmt = { month: 'short', day: 'numeric' };
+      var now = Date.now();
+      document.getElementById('reminderDate').textContent = new Date(now + 4 * 864e5).toLocaleDateString('en-US', fmt);
+      document.getElementById('endDate').textContent = new Date(now + 7 * 864e5).toLocaleDateString('en-US', fmt);
+
+      document.querySelectorAll('.billing-toggle button').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('.billing-toggle button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+          syncLabel();
+        });
+      });
+
+      var newPlan = document.getElementById('newPlan');
+      document.querySelectorAll('.choose-plan').forEach(function (b) {
+        b.addEventListener('click', function () {
+          newPlan.value = b.getAttribute('data-plan');
+          syncLabel();
+          document.querySelector('.plan.popular').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          newPlan.focus({ preventScroll: true });
+        });
+      });
+
+      var form = document.getElementById('upgradeForm');
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      newPlan.addEventListener('change', syncLabel);
+
+      function syncLabel() {
+        var annual = document.querySelector('.billing-toggle button[data-period="annual"]').getAttribute('aria-pressed') === 'true';
+        var trial = annual && newPlan.value !== 'FAMILY-PLUS-12';
+        btn.textContent = trial ? 'Start your free trial' : 'Upgrade now';
+        return trial;
+      }
+
+      function show(kind, title, detail) {
+        result.className = 'result-box show ' + kind;
+        result.textContent = '';
+        var t = document.createElement('span');
+        t.className = 'result-title';
+        t.textContent = title;
+        result.appendChild(t);
+        if (detail) {
+          var d = document.createElement('span');
+          d.className = 'result-detail';
+          d.textContent = detail;
+          result.appendChild(d);
+        }
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var currentPlan = document.getElementById('currentPlan');
+        var plan = newPlan.selectedOptions[0].text;
+        if (currentPlan.value === newPlan.value) {
+          show('error', 'You’re already on ' + plan, 'Choose a different plan to upgrade.');
+          return;
+        }
+        var trial = syncLabel();
+        btn.disabled = true;
+        btn.textContent = trial ? 'Starting your trial…' : 'Upgrading…';
+        result.className = 'result-box pending';
+        result.textContent = 'Setting up your subscription. This can take a moment.';
+        try {
+          var res = await fetch('/api/telco/upgrade', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              accountId: 'CUST-3001',
+              currentPlanCode: currentPlan.value,
+              targetPlanCode: newPlan.value,
+              billingDay: 15,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json();
+          if (!res.ok) {
+            show('error', 'We couldn’t complete your upgrade', String(data.error || ('Request failed with status ' + res.status)) + '. Please try again.');
+          } else {
+            var detail = plan + ' is active' + (data.effectiveDate ? ' from ' + data.effectiveDate : '') + (trial ? '. Your 7-day free trial has started' : '') + (data.upgradeId ? '. Reference ' + data.upgradeId : '') + '.';
+            show('success', 'You’re all set!', detail);
+          }
+        } catch (err) {
+          show('error', 'We couldn’t complete your upgrade', 'A network error occurred. Please try again.');
+        } finally {
+          btn.disabled = false;
+          syncLabel();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
