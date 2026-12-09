@@ -113,7 +113,7 @@ td.bad{color:var(--bad);font-weight:600}
               <h1 id="pipeName">connect-ota-api</h1>
               <div class="meta" id="pipeMeta"></div>
             </div>
-            <div class="rc-actions"><button class="rc-btn" id="runBtn" type="button"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Run pipeline</button></div>
+            <div class="rc-actions"><button class="rc-btn" id="runBtn" type="button" disabled><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Run pipeline</button></div>
           </div>
           <div class="rc-run">
             <div><span>Run</span><b id="runNumber">—</b></div>
@@ -136,7 +136,7 @@ td.bad{color:var(--bad);font-weight:600}
         </div>
       </section>
     </div>
-    <footer class="rc-foot"><span>PACCAR Release Center · connect-platform · Azure Pipelines</span><span>Synthetic pipelines, clusters and fleet counts · <button type="button" id="resetBtn">Reset</button></span></footer>
+    <footer class="rc-foot"><span>PACCAR Release Center · connect-platform · Azure Pipelines · <button type="button" id="resetBtn">Reset</button></span><span>Synthetic pipelines, clusters and fleet counts</span></footer>
   </main>
 </div>
 <script>
@@ -221,7 +221,7 @@ td.bad{color:var(--bad);font-weight:600}
       var t = el('div', 't'); t.appendChild(el('span', 'ico')); t.appendChild(document.createTextNode(stage.name)); card.appendChild(t);
       var sub = info.detail || (stage.cluster ? stage.cluster + ' · ' + stage.region : (stage.id === 'push' ? 'Azure Container Registry' : stage.id === 'test' ? 'xUnit · Testcontainers' : '.NET 8 · linux-x64'));
       card.appendChild(el('div', 's', sub));
-      var r = info.status === 'ok' ? 'Succeeded · ' + DURATIONS[stage.id] : info.status === 'bad' ? 'Failed · 3s' : info.status === 'run' ? 'Running…' : (stage.fleet ? stage.fleet : 'Not started');
+      var r = info.status === 'ok' ? 'Succeeded · ' + DURATIONS[stage.id] : info.status === 'bad' ? 'Failed · 3s' : info.status === 'run' ? 'Running…' : 'Not started';
       card.appendChild(el('div', 'r', r));
       wrap.appendChild(card);
     });
@@ -321,7 +321,7 @@ td.bad{color:var(--bad);font-weight:600}
   }
 
   $('runBtn').addEventListener('click', function () {
-    if (busy) return;
+    if (busy || !data) return;
     var p = pipe();
     var s = state[p.id] = freshState(p);
     busy = true;
@@ -336,7 +336,14 @@ td.bad{color:var(--bad);font-weight:600}
         s.status = 'running';
         render();
         var stages = r.ok ? (r.body.stages || []) : (r.body.completedStages || []);
-        var failed = r.ok ? null : (r.body.failedStage || { id: 'build', name: 'Build', cluster: '—', fleet: '—' });
+        var failed = r.ok ? null : (r.body.failedStage || null);
+        if (!r.ok && !failed) {
+          s.status = 'bad';
+          s.log = s.log.concat([['e', '##[error] Release Center API returned HTTP ' + r.status + ' before the run started' + (s.requestId ? ' (request ' + s.requestId + ')' : '') + '. Try again.']]);
+          busy = false;
+          render();
+          return;
+        }
         animate(p, s, stages, failed, function () {
           s.status = r.ok ? 'ok' : 'bad';
           busy = false;
@@ -352,7 +359,7 @@ td.bad{color:var(--bad);font-weight:600}
   });
 
   $('resetBtn').addEventListener('click', function () {
-    if (busy) return;
+    if (busy || !data) return;
     state = {};
     pipeId = 'connect-ota-api';
     render();
