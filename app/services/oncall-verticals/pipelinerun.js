@@ -22,7 +22,7 @@ const PIPELINES = {
     repo: 'connect-platform/connect-ota-api',
     branch: 'main',
     commit: 'a91f3c2',
-    commitMessage: 'OTA scheduler: retry MX-13 ECU flash after weak-cellular drop',
+    commitMessage: 'OTA scheduler: retry ECU flash after weak-cellular drop',
     author: 'K. Osei',
     tests: 1284,
     lastRun: { number: '2026.12.2.4', result: 'succeeded', finished: 'Dec 2' },
@@ -44,7 +44,7 @@ const PIPELINES = {
         name: 'Production · North America',
         region: 'West US 2',
         cluster: 'aks-connect-prod-wus2',
-        fleet: 'Kenworth · Peterbilt',
+        fleet: 'NA fleet',
         trucks: 186420,
         settings: {
           'ServiceBus__ConnectionString': '@Microsoft.KeyVault(SecretUri=https://kv-connect-prod-wus2.vault.azure.net/secrets/ota-servicebus-conn/)',
@@ -57,12 +57,12 @@ const PIPELINES = {
         name: 'Production · Europe',
         region: 'West Europe',
         cluster: 'aks-connect-prod-weu',
-        fleet: 'DAF',
+        fleet: 'EU fleet',
         trucks: 92310,
         // infra-config@2026.12.08: OTA secrets moved to the dedicated EU vault.
         settings: {
-          'ServiceBus__ConnectionString': '@Microsoft.KeyVault(VaultName=kv-daf-connect-weu;SecretName=ota-servicebus-conn)',
-          'Campaigns__SigningKey': '@Microsoft.KeyVault(VaultName=kv-daf-connect-weu;SecretName=ota-signing-key)',
+          'ServiceBus__ConnectionString': '@Microsoft.KeyVault(VaultName=kv-connect-ota-weu;SecretName=ota-servicebus-conn)',
+          'Campaigns__SigningKey': '@Microsoft.KeyVault(VaultName=kv-connect-ota-weu;SecretName=ota-signing-key)',
           'Campaigns__MaxConcurrentFlashes': '2500',
         },
       },
@@ -96,7 +96,7 @@ const PIPELINES = {
         name: 'Production · North America',
         region: 'West US 2',
         cluster: 'aks-connect-prod-wus2',
-        fleet: 'Kenworth · Peterbilt',
+        fleet: 'NA fleet',
         trucks: 186420,
         settings: {
           'EventHub__ConnectionString': '@Microsoft.KeyVault(SecretUri=https://kv-connect-prod-wus2.vault.azure.net/secrets/diag-eventhub-conn/)',
@@ -108,7 +108,7 @@ const PIPELINES = {
         name: 'Production · Europe',
         region: 'West Europe',
         cluster: 'aks-connect-prod-weu',
-        fleet: 'DAF',
+        fleet: 'EU fleet',
         trucks: 92310,
         settings: {
           'EventHub__ConnectionString': '@Microsoft.KeyVault(SecretUri=https://kv-connect-prod-weu.vault.azure.net/secrets/diag-eventhub-conn/2f9c41d07a4e4b5c9e2a7d1b0c3f6e8a)',
