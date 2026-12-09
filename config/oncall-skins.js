@@ -1337,6 +1337,9 @@ const ONCALL_SKINS = {
       file: 'dacfe4a2.html',
       title: 'Upgrade Your Account | Quizlet',
     },
+    alertCard: {
+      impact: 'Subscribers cannot start a free trial; every attempt times out after a long hang.',
+    },
     disclaimer: 'NOT ACTUALLY A QUIZLET SITE — internal demo only, not affiliated with, endorsed by, or a real Quizlet product.',
   },
   'c3aa3f67': {
