@@ -71,6 +71,7 @@ describe('a454f53d Line Ops on-call skin', () => {
     expect(html).toContain('NOT ACTUALLY A GE AEROSPACE SYSTEM');
     expect(html).toContain('data-line="L2" aria-pressed="true"');
     expect(html).not.toMatch(/<base |<script[^>]+src="https?:|<link[^>]+href="https?:|<iframe/);
+    expect(html).toContain('src="/verticals/a454f53d/ge-aerospace-logo-white.svg"');
   });
 
   test('the board lists both lines at pulse 0', async () => {

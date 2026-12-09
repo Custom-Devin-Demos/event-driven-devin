@@ -89,7 +89,11 @@ function lineSnapshot(line, pulse) {
 }
 
 function listLines() {
-  return { success: true, plant: 'Lafayette, IN \u2014 LEAP final assembly', taktHours: 6, lines: Object.values(LINES).map((line) => lineSnapshot(line, 0)) };
+  return { success: true, plant: 'Lafayette, IN \u2014 LEAP final assembly', taktHours: 6, lines: Object.values(LINES).map((line) => {
+    const snapshot = lineSnapshot(line, 0);
+    const rev = line.model.replace('LEAP-', '');
+    return { ...snapshot, stations: snapshot.stations.map((station, i) => ({ ...station, workInstruction: `${STATIONS[i].wi}-${rev} rev C` })) };
+  }) };
 }
 
 function loadStationPrograms(line, snapshot) {
