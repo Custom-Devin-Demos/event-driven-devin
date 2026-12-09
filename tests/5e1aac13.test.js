@@ -138,3 +138,8 @@ describe('5e1aac13 Release Center (automations demo)', () => {
     }
   });
 });
+
+test('Sentry webhook treats tagless Release Center issues as already alerted', () => {
+  const { isInstantPathEvent } = require('../app/routes/sentry-webhook');
+  expect(isInstantPathEvent({ issueTitle: 'TypeError: x', culprit: 'runPipeline(app/services/verticals/5e1aac13)', tags: [] })).toBe(true);
+});
