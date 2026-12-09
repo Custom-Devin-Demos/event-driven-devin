@@ -12070,6 +12070,23 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A RESILIENCE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Resilience product.',
   },
+  '885b7fca': {
+    slug: '885b7fca',
+    company: 'SAP',
+    vertical: 'hightech',
+    teamsAlerts: true,
+    alertDestination: 'teams',
+    alertCard: {
+      service: 'license-provisioning',
+      release: 'license-provisioning@2026.12.1',
+      baseline: '~350ms (7-day p95, before license-provisioning@2026.12.1)',
+    },
+    page: {
+      file: '885b7fca.html',
+      title: 'SAP Build Plans and Pricing',
+    },
+    disclaimer: 'NOT ACTUALLY AN SAP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real SAP product.',
+  },
   'a1d1a67e': {
     slug: 'a1d1a67e',
     company: 'SAP',
