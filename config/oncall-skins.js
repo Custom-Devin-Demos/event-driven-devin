@@ -12104,6 +12104,13 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A RESILIENCE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Resilience product.',
   },
+  'a1d1a67e': {
+    slug: 'a1d1a67e',
+    company: 'SAP',
+    vertical: 'hightech',
+    page: { file: 'a1d1a67e.html', title: 'Pricing | SAP Business Technology Platform' },
+    disclaimer: 'NOT ACTUALLY A SAP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real SAP product.',
+  },
   '3c6e4794': {
     slug: '3c6e4794',
     company: 'StarHub',
