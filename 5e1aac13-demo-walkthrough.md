@@ -10,7 +10,7 @@
 
 4. **The alert.** That 500 posts an alert card to the Microsoft Teams channel the Devin automation watches (Slack if Teams isn't configured), with the error, the failing stage and the run number.
 
-5. **Devin on call.** I click **Watch Devin** on the card. It opens the Devin automation, and the newest run at the top is the session that picked up the alert. In that session Devin finds that a config change moved the EU secrets to a new Key Vault using a different reference format, fixes the code that reads those references, and opens a PR listing which vault each EU secret now resolves from. It posts findings and the PR link back in the thread and doesn't deploy or merge.
+5. **Devin on call.** I click **Watch Devin** on the card. It opens the Devin automation, and the newest run at the top is the session that picked up the alert. (On the Slack fallback, use **View in Devin** in the alert thread instead.) In that session Devin finds that a config change moved the EU secrets to a new Key Vault using a different reference format, fixes the code that reads those references, and opens a PR listing which vault each EU secret now resolves from. It posts findings and the PR link back in the thread and doesn't deploy or merge.
 
 6. **The contrast.** If asked, I select `connect-remote-diagnostics` and run it: all three environments, including Europe, deploy fine.
 
