@@ -75,7 +75,7 @@ const PIPELINES = {
     repo: 'connect-platform/connect-remote-diagnostics',
     branch: 'main',
     commit: '4d7be10',
-    commitMessage: 'Map new MX-11 aftertreatment fault codes to dealer guidance',
+    commitMessage: 'Map new aftertreatment fault codes to dealer guidance',
     author: 'R. Lindqvist',
     tests: 932,
     lastRun: { number: '2026.12.2.2', result: 'succeeded', finished: 'Dec 3' },

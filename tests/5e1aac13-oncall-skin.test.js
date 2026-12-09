@@ -71,6 +71,8 @@ describe('5e1aac13 Release Center on-call skin', () => {
     expect(html).toContain('id="runBtn"');
     expect(html).not.toMatch(/<base |<script[^>]+src="https?:|<link[^>]+href="https?:|<iframe/);
     expect(html).not.toMatch(/paccar/i);
+    const pipelines = await (await fetch(`${baseUrl}/api/oncall/pipelinerun/pipelines`)).text();
+    expect(pipelines).not.toMatch(/paccar|kenworth|peterbilt|\bdaf\b|\bMX-\d+/i);
   });
 
   test('lists both pipelines with their AKS deploy stages', async () => {
