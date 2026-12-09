@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipelines — connect-ota-api | PACCAR Release Center</title>
+<meta name="description" content="PACCAR Release Center: Azure release pipelines for PACCAR Connect services.">
+<style>
+:root{--top:#1B1B1B;--rail:#F3F2F1;--bg:#FAF9F8;--panel:#FFFFFF;--line:#E1DFDD;--ink:#201F1E;--muted:#605E5C;--blue:#0078D4;--blue-d:#106EBE;--ok:#107C10;--bad:#A4262C;--bad-bg:#FDE7E9;--warn:#8A6100}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+button{font:inherit}
+.rc-top{display:flex;align-items:center;gap:16px;height:48px;padding:0 16px;background:var(--top);color:#fff}
+.rc-top img{height:18px;width:auto;display:block}
+.rc-app{font-size:15px;font-weight:600;padding-left:16px;border-left:1px solid #444;white-space:nowrap}
+.rc-crumb{color:#C8C6C4;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-crumb b{color:#fff;font-weight:600}
+.rc-crumb i{font-style:normal;margin:0 6px;color:#8A8886}
+.rc-user{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:12px;color:#C8C6C4;white-space:nowrap}
+.rc-tenant{border:1px solid #484644;border-radius:2px;padding:2px 8px}
+.rc-avatar{width:28px;height:28px;border-radius:50%;background:#5C2E91;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px}
+.rc-shell{display:flex;min-height:calc(100vh - 48px)}
+.rc-rail{width:208px;flex:none;background:var(--rail);border-right:1px solid var(--line);padding:10px 0}
+.rc-proj{display:flex;align-items:center;gap:10px;padding:6px 14px 12px;font-weight:600}
+.rc-proj span{width:26px;height:26px;border-radius:3px;background:#004B87;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.rc-rail a{display:flex;align-items:center;gap:10px;padding:8px 16px;color:var(--ink);text-decoration:none;font-size:13px;border-left:3px solid transparent}
+.rc-rail a.on{background:#E1DFDD;border-left-color:var(--blue);font-weight:600}
+.rc-rail a svg{width:16px;height:16px;flex:none}
+.rc-main{flex:1;min-width:0}
+.rc-alarm{display:none;align-items:center;gap:12px;background:var(--bad-bg);color:var(--bad);border-bottom:1px solid #F1BBBC;padding:9px 20px;font-weight:600}
+.rc-alarm.show{display:flex}
+.rc-alarm .p{background:var(--bad);color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:2px;letter-spacing:.03em}
+.rc-alarm span:last-child{font-weight:400;color:var(--ink)}
+.rc-wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;padding:16px 20px 24px;max-width:1640px}
+.rc-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.08)}
+.rc-card h2{margin:0;padding:12px 16px;font-size:14px;font-weight:600;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.rc-card h2 small{margin-left:auto;font-weight:400;color:var(--muted);font-size:12px}
+.rc-pipes button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);padding:12px 14px;cursor:pointer;color:var(--ink)}
+.rc-pipes button.on{background:#EFF6FC;border-left-color:var(--blue)}
+.rc-pipes .n{font-weight:600;display:flex;align-items:center;gap:8px}
+.rc-pipes .d{color:var(--muted);font-size:12px;margin-top:2px}
+.rc-pipes .l{font-size:12px;margin-top:6px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;background:#C8C6C4}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.run{background:var(--blue)}
+.rc-head{display:flex;align-items:flex-start;gap:16px;padding:16px;border-bottom:1px solid var(--line)}
+.rc-head h1{margin:0;font-size:20px;font-weight:600}
+.rc-head .meta{color:var(--muted);font-size:13px;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap}
+.rc-head .meta code{font-family:Consolas,"SF Mono",monospace;font-size:12px;background:#F3F2F1;padding:0 4px;border-radius:2px;color:var(--ink)}
+.rc-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.rc-btn{background:var(--blue);color:#fff;border:0;border-radius:2px;padding:7px 18px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.rc-btn:hover{background:var(--blue-d)}
+.rc-btn[disabled]{background:#C8C6C4;cursor:default}
+.rc-run{display:flex;gap:28px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.rc-run div span{display:block;color:var(--muted);font-size:12px}
+.rc-run div b{font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#F3F2F1;color:var(--muted)}
+.pill.ok{background:#DFF6DD;color:var(--ok)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.run{background:#DEECF9;color:var(--blue-d)}
+.rc-stages{display:flex;align-items:stretch;gap:0;padding:20px 16px}
+.stage{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:#fff;position:relative}
+.stage+.conn{flex:0 0 12px;align-self:center;height:2px;background:#C8C6C4}
+.stage .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.stage .s{color:var(--muted);font-size:12px;margin-top:6px;min-height:32px;word-break:break-word}
+.stage .r{font-size:12px;margin-top:6px;color:var(--muted)}
+.stage.ok{border-color:#9FD89F}.stage.bad{border-color:var(--bad);background:#FFF8F8}.stage.run{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.ico{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #C8C6C4}
+.stage.ok .ico{border:0;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/16px no-repeat}
+.stage.bad .ico{border:0;background:var(--bad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 5l6 6M11 5l-6 6' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") center/16px no-repeat}
+.stage.run .ico{border-color:var(--blue);border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px 16px;border-bottom:1px solid var(--line)}
+td{padding:9px 16px;border-bottom:1px solid #F3F2F1;vertical-align:top}
+td code{font-family:Consolas,"SF Mono",monospace;font-size:12px;white-space:nowrap}
+td.bad{color:var(--bad);font-weight:600}
+.rc-log{background:#1E1E1E;color:#D4D4D4;font:12px/1.55 Consolas,"SF Mono",monospace;padding:10px 14px;height:300px;overflow-y:auto;border-radius:0 0 4px 4px;white-space:pre-wrap;word-break:break-word}
+.rc-log .e{color:#F48771}.rc-log .g{color:#89D185}.rc-log .m{color:#8A8886}.rc-log .h{color:#75BEFF}
+.rc-foot{display:flex;gap:16px;justify-content:space-between;padding:0 20px 20px;color:var(--muted);font-size:12px;max-width:1640px}
+.rc-foot button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:0}
+@media (max-width:1280px){.rc-stages{flex-wrap:wrap;gap:10px}.stage{flex:1 1 30%}.stage+.conn{display:none}}
+@media (max-width:1100px){.rc-wrap{grid-template-columns:1fr}.rc-grid{grid-template-columns:1fr}.rc-rail{display:none}.rc-crumb{display:none}}
+</style>
+</head>
+<body>
+<header class="rc-top">
+  <img src="/verticals/5e1aac13/paccar-logo-white.svg" alt="PACCAR">
+  <div class="rc-app">Release Center</div>
+  <div class="rc-crumb">connect-platform<i>/</i>Pipelines<i>/</i><b id="crumbPipe">connect-ota-api</b></div>
+  <div class="rc-user"><span class="rc-tenant">Azure · paccar-connect-prod</span><span>K. Osei</span><span class="rc-avatar">KO</span></div>
+</header>
+<div class="rc-shell">
+  <nav class="rc-rail" aria-label="Project">
+    <div class="rc-proj"><span>CP</span>connect-platform</div>
+    <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2" y="2" width="12" height="12" rx="1"/></svg>Overview</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 3h12M2 8h12M2 13h12"/></svg>Boards</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="5" cy="4" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="11" cy="7" r="2"/><path d="M5 6v4M11 9c0 2-6 1-6 1"/></svg>Repos</a>
+    <a href="#" class="on"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 8h3l2-4 2 8 2-4h3"/></svg>Pipelines</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="2" y="3" width="12" height="4"/><rect x="2" y="9" width="12" height="4"/></svg>Environments</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2l6 3v6l-6 3-6-3V5z"/></svg>Artifacts</a>
+    <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M8 2v4M8 10v4M2 8h4M10 8h4"/></svg>Key Vault links</a>
+  </nav>
+  <main class="rc-main">
+    <div class="rc-alarm" id="alarm" role="alert"><span class="p">RELEASE BLOCKED</span><span id="alarmTitle"></span><span id="alarmText"></span></div>
+    <div class="rc-wrap">
+      <section class="rc-card rc-pipes" aria-label="Pipelines">
+        <h2>Pipelines<small>connect-platform</small></h2>
+        <div id="pipeList"></div>
+      </section>
+      <section>
+        <div class="rc-card">
+          <div class="rc-head">
+            <div>
+              <h1 id="pipeName">connect-ota-api</h1>
+              <div class="meta" id="pipeMeta"></div>
+            </div>
+            <div class="rc-actions"><button class="rc-btn" id="runBtn" type="button" disabled><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>Run pipeline</button></div>
+          </div>
+          <div class="rc-run">
+            <div><span>Run</span><b id="runNumber">—</b></div>
+            <div><span>Status</span><b id="runStatus"><span class="pill">Not started</span></b></div>
+            <div><span>Release</span><b id="runRelease">2026.12.3</b></div>
+            <div><span>Triggered by</span><b>K. Osei · manual</b></div>
+            <div><span>Agent pool</span><b>paccar-connect-linux (Azure)</b></div>
+          </div>
+          <div class="rc-stages" id="stages"></div>
+        </div>
+        <div class="rc-grid">
+          <div class="rc-card">
+            <h2>Environments<small>AKS · Kubernetes</small></h2>
+            <table><thead><tr><th>Environment</th><th>Cluster</th><th>Fleet</th><th>Running</th></tr></thead><tbody id="envRows"></tbody></table>
+          </div>
+          <div class="rc-card">
+            <h2>Job log<small id="logStage">—</small></h2>
+            <div class="rc-log" id="log" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="rc-foot"><span>PACCAR Release Center · connect-platform · Azure Pipelines · <button type="button" id="resetBtn">Reset</button></span><span>Synthetic pipelines, clusters and fleet counts</span></footer>
+  </main>
+</div>
+<script>
+(function () {
+  var API = '/api/5e1aac13/runs';
+  var PIPELINES_API = '/api/oncall/pipelinerun/pipelines';
+  var STEP_MS = 700;
+  var DURATIONS = { build: '1m 42s', test: '3m 18s', push: '38s', 'deploy-stg-wus2': '2m 05s', 'deploy-prod-wus2': '4m 51s', 'deploy-prod-weu': '4m 37s' };
+  var data = null;
+  var pipeId = 'connect-ota-api';
+  var state = {};
+  var busy = false;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function pipe() { return data.pipelines.filter(function (p) { return p.id === pipeId; })[0]; }
+  function freshState(p) {
+    var running = {};
+    p.stages.forEach(function (s) { if (s.cluster) running[s.id] = data.previousRelease; });
+    return { stages: {}, run: null, status: 'idle', running: running, failed: null, log: [] };
+  }
+  function ensure(p) { if (!state[p.id]) state[p.id] = freshState(p); return state[p.id]; }
+
+  function statusPill(status) {
+    var map = { idle: ['', 'Not started'], queued: ['run', 'Queued'], running: ['run', 'In progress'], ok: ['ok', 'Succeeded'], bad: ['bad', 'Failed'] };
+    var m = map[status] || map.idle;
+    return el('span', 'pill ' + m[0], m[1]);
+  }
+
+  function renderList() {
+    var list = $('pipeList');
+    list.textContent = '';
+    data.pipelines.forEach(function (p) {
+      var s = ensure(p);
+      var b = el('button');
+      b.type = 'button';
+      if (p.id === pipeId) b.className = 'on';
+      var n = el('div', 'n');
+      var dotCls = s.status === 'bad' ? 'bad' : (s.status === 'running' || s.status === 'queued') ? 'run' : 'ok';
+      n.appendChild(el('span', 'dot ' + dotCls));
+      n.appendChild(document.createTextNode(p.name));
+      b.appendChild(n);
+      b.appendChild(el('div', 'd', p.description));
+      var last = s.run ? (s.run + ' · ' + (s.status === 'bad' ? 'failed' : s.status === 'ok' ? 'succeeded' : 'in progress')) : (p.lastRun.number + ' · ' + p.lastRun.result + ' · ' + p.lastRun.finished);
+      b.appendChild(el('div', 'l', 'Last run ' + last));
+      b.addEventListener('click', function () {
+        if (busy || pipeId === p.id) return;
+        pipeId = p.id;
+        render();
+      });
+      list.appendChild(b);
+    });
+  }
+
+  function renderHead(p, s) {
+    $('pipeName').textContent = p.name;
+    $('crumbPipe').textContent = p.name;
+    var meta = $('pipeMeta');
+    meta.textContent = '';
+    meta.appendChild(el('span', null, p.repo));
+    var br = el('span'); br.appendChild(document.createTextNode('branch ')); br.appendChild(el('code', null, p.branch)); meta.appendChild(br);
+    var c = el('span'); c.appendChild(el('code', null, p.commit)); c.appendChild(document.createTextNode(' ' + p.commitMessage + ' — ' + p.author)); meta.appendChild(c);
+    $('runNumber').textContent = s.run || '—';
+    var st = $('runStatus'); st.textContent = ''; st.appendChild(statusPill(s.status));
+    $('runRelease').textContent = data.release;
+    $('runBtn').disabled = busy;
+  }
+
+  function renderStages(p, s) {
+    var wrap = $('stages');
+    wrap.textContent = '';
+    p.stages.forEach(function (stage, i) {
+      if (i) wrap.appendChild(el('div', 'conn'));
+      var info = s.stages[stage.id] || {};
+      var card = el('div', 'stage ' + (info.status || ''));
+      card.setAttribute('data-stage', stage.id);
+      var t = el('div', 't'); t.appendChild(el('span', 'ico')); t.appendChild(document.createTextNode(stage.name)); card.appendChild(t);
+      var sub = info.detail || (stage.cluster ? stage.cluster + ' · ' + stage.region : (stage.id === 'push' ? 'Azure Container Registry' : stage.id === 'test' ? 'xUnit · Testcontainers' : '.NET 8 · linux-x64'));
+      card.appendChild(el('div', 's', sub));
+      var r = info.status === 'ok' ? 'Succeeded · ' + DURATIONS[stage.id] : info.status === 'bad' ? 'Failed · 3s' : info.status === 'run' ? 'Running…' : 'Not started';
+      card.appendChild(el('div', 'r', r));
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderEnvs(p, s) {
+    var body = $('envRows');
+    body.textContent = '';
+    p.stages.forEach(function (stage) {
+      if (!stage.cluster) return;
+      var tr = el('tr');
+      tr.appendChild(el('td', null, stage.name.replace(/^Deploy /, '')));
+      var c = el('td'); c.appendChild(el('code', null, stage.cluster)); c.appendChild(el('div', null, stage.region)); tr.appendChild(c);
+      tr.appendChild(el('td', null, stage.fleet + (stage.trucks ? ' · ' + stage.trucks.toLocaleString('en-US') + ' trucks' : '')));
+      var failed = s.failed && s.failed.id === stage.id;
+      tr.appendChild(el('td', failed ? 'bad' : null, s.running[stage.id] + (failed ? ' · deploy failed' : '')));
+      body.appendChild(tr);
+    });
+  }
+
+  function renderLog(s) {
+    var log = $('log');
+    log.textContent = '';
+    if (!s.log.length) { log.appendChild(el('div', 'm', 'No runs yet for ' + data.release + '. Select Run pipeline to start.')); return; }
+    s.log.forEach(function (line) { log.appendChild(el('div', line[0], line[1])); });
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderAlarm(p, s) {
+    var show = s.status === 'bad' && s.failed;
+    $('alarm').classList.toggle('show', !!show);
+    if (show) {
+      $('alarmTitle').textContent = p.name + ' ' + data.release + ' failed at ' + s.failed.name.replace(/^Deploy /, '');
+      $('alarmText').textContent = s.failed.cluster + ' (' + s.failed.fleet + ') remains on ' + data.previousRelease + '. Request ' + (s.requestId || '—') + '.';
+    }
+  }
+
+  function render() {
+    var p = pipe();
+    var s = ensure(p);
+    renderList(); renderHead(p, s); renderStages(p, s); renderEnvs(p, s); renderLog(s); renderAlarm(p, s);
+    $('logStage').textContent = s.logStage || '—';
+  }
+
+  function stageLog(p, stage) {
+    var lines = [['h', 'Starting: ' + stage.name]];
+    if (stage.kind === 'build') lines.push(['', 'dotnet publish src/' + p.name + ' -c Release -r linux-x64'], ['', 'Build succeeded. 0 warnings.']);
+    if (stage.kind === 'test') lines.push(['', 'dotnet test --logger trx'], ['', stage.detail]);
+    if (stage.kind === 'push') lines.push(['', 'az acr login --name acrconnectprod'], ['', 'docker push acrconnectprod.azurecr.io/' + stage.detail.split(' · ')[0]]);
+    if (stage.kind === 'deploy') {
+      lines.push(['', 'Resolving Key Vault references for ' + stage.cluster + ' (workload identity id-release-connect)']);
+      (stage.secrets || []).forEach(function (sec) { lines.push(['', '  ' + sec.key + ' ← ' + sec.vault + '/' + sec.secret + ' (' + sec.version + ')']); });
+      lines.push(['', 'kubectl apply -f manifests/ --namespace ' + p.name], ['', 'deployment.apps/' + p.name + ' successfully rolled out']);
+    }
+    lines.push(['g', 'Finishing: ' + stage.name]);
+    return lines;
+  }
+
+  function animate(p, s, stages, failed, done) {
+    var i = 0;
+    function step() {
+      if (i < stages.length) {
+        var stage = stages[i];
+        s.stages[stage.id] = { status: 'run' };
+        s.logStage = stage.name;
+        render();
+        setTimeout(function () {
+          s.stages[stage.id] = { status: 'ok', detail: stage.detail };
+          s.log = s.log.concat(stageLog(p, stage));
+          if (stage.cluster) s.running[stage.id] = data.release;
+          i += 1;
+          step();
+        }, STEP_MS);
+        return;
+      }
+      if (failed) {
+        s.stages[failed.id] = { status: 'run' };
+        s.logStage = failed.name;
+        render();
+        setTimeout(function () {
+          s.stages[failed.id] = { status: 'bad', detail: failed.cluster + ' · deployment not started' };
+          s.failed = failed;
+          s.log = s.log.concat([
+            ['h', 'Starting: ' + failed.name],
+            ['', 'Resolving Key Vault references for ' + failed.cluster + ' (workload identity id-release-connect)'],
+            ['e', '##[error] Release Center API returned 500 Internal Server Error (request ' + (s.requestId || 'unknown') + ')'],
+            ['e', '##[error] Deployment to ' + failed.cluster + ' was not started; environment remains on ' + data.previousRelease + '.'],
+            ['e', 'Finishing: ' + failed.name + ' — failed']
+          ]);
+          done();
+        }, STEP_MS);
+        return;
+      }
+      done();
+    }
+    step();
+  }
+
+  $('runBtn').addEventListener('click', function () {
+    if (busy || !data) return;
+    var p = pipe();
+    var s = state[p.id] = freshState(p);
+    busy = true;
+    s.status = 'queued';
+    s.log = [['m', 'Run requested by K. Osei for ' + p.name + ' @ ' + p.commit]];
+    render();
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pipelineId: p.id, branch: p.branch }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, status: res.status, body: body }; }); })
+      .then(function (r) {
+        s.run = r.body.runNumber || null;
+        s.requestId = r.body.requestId || null;
+        s.status = 'running';
+        render();
+        var stages = r.ok ? (r.body.stages || []) : (r.body.completedStages || []);
+        var failed = r.ok ? null : (r.body.failedStage || null);
+        if (!r.ok && !failed) {
+          s.status = 'bad';
+          s.log = s.log.concat([['e', '##[error] Release Center API returned HTTP ' + r.status + ' before the run started' + (s.requestId ? ' (request ' + s.requestId + ')' : '') + '. Try again.']]);
+          busy = false;
+          render();
+          return;
+        }
+        animate(p, s, stages, failed, function () {
+          s.status = r.ok ? 'ok' : 'bad';
+          busy = false;
+          render();
+        });
+      })
+      .catch(function () {
+        s.status = 'bad';
+        s.log = s.log.concat([['e', '##[error] Could not reach Release Center. Check your connection and try again.']]);
+        busy = false;
+        render();
+      });
+  });
+
+  $('resetBtn').addEventListener('click', function () {
+    if (busy || !data) return;
+    state = {};
+    pipeId = 'connect-ota-api';
+    render();
+  });
+
+  fetch(PIPELINES_API).then(function (res) { return res.json(); }).then(function (d) {
+    data = d;
+    render();
+  }).catch(function () {
+    $('log').textContent = 'Could not load pipelines.';
+  });
+})();
+</script>
+</body>
+</html>
