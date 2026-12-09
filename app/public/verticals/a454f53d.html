@@ -95,7 +95,7 @@ button{font:inherit}
       <div class="lo-flow" id="lo-flow"></div>
       <p class="lo-queue" id="lo-queue"></p>
       <div class="lo-actions">
-        <button type="button" class="lo-cta" id="lo-pulse-btn">Pulse line</button>
+        <button type="button" class="lo-cta" id="lo-pulse-btn" disabled>Pulse line</button>
         <span class="lo-ready" id="lo-ready"><b>Ready</b> · all 7 stations signed off, torque tools calibrated</span>
       </div>
     </section>
@@ -113,7 +113,6 @@ button{font:inherit}
   var lines = {};
   var state = {};
   var lineId = 'L2';
-  var pending = 0;
   var btn = document.getElementById('lo-pulse-btn');
   var flow = document.getElementById('lo-flow');
   var log = document.getElementById('lo-log');
@@ -178,25 +177,23 @@ button{font:inherit}
     });
     document.getElementById('lo-queue').innerHTML = '';
     document.getElementById('lo-queue').append('Next in queue: ', el('b', null, line.nextInQueue ? 'ESN ' + line.nextInQueue : 'none'), ' · ' + line.model + ' for ' + line.aircraft);
-    btn.disabled = !line.nextInQueue;
+    btn.disabled = s.busy || !line.nextInQueue;
+    btn.textContent = s.busy ? 'Pulsing…' : 'Pulse line';
   }
   document.getElementById('lo-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('.lo-tab');
     if (!b) return;
     lineId = b.getAttribute('data-line');
     document.querySelectorAll('.lo-tab').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-    pending += 1;
-    btn.textContent = 'Pulse line';
     render(false);
   });
   btn.addEventListener('click', function () {
     var id = lineId;
     var line = lines[id];
     var s = state[id];
-    pending += 1;
-    var ticket = pending;
-    btn.disabled = true;
-    btn.textContent = 'Pulsing…';
+    var moved = false;
+    s.busy = true;
+    render(false);
     addLog(line.name + ': pulse ' + (line.pulseNumber + 1).toLocaleString('en-US') + ' requested, loading station programs');
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lineId: id, pulse: line.pulse }) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; }); })
@@ -213,10 +210,10 @@ button{font:inherit}
         }
         var d = r.data;
         if (s.downSince) { s.downAccum += Math.floor((Date.now() - s.downSince) / 1000); s.downSince = 0; addLog(line.name + ': andon cleared, line running', 'ok'); }
-        s.shiftPulses = Math.min(2, s.shiftPulses + 1);
+        s.shiftPulses += 1;
         lines[id] = d;
         addLog(line.name + ': pulse ' + d.pulseNumber.toLocaleString('en-US') + ' released. ESN ' + d.shipped + ' to test cell, ESN ' + d.loaded + ' loaded at ST10', 'ok');
-        if (ticket === pending) render(true);
+        moved = true;
       })
       .catch(function () {
         if (!s.downSince) s.downSince = Date.now();
@@ -224,13 +221,12 @@ button{font:inherit}
         addLog(line.name + ': pulse failed, LINE DOWN.', 'bad');
       })
       .then(function () {
-        if (ticket !== pending) return;
-        btn.textContent = 'Pulse line';
-        render(false);
+        s.busy = false;
+        if (id === lineId) render(moved);
       });
   });
   fetch(LINES_API).then(function (res) { return res.json(); }).then(function (data) {
-    data.lines.forEach(function (l) { lines[l.lineId] = l; state[l.lineId] = { shiftPulses: 0, downSince: 0, downAccum: 0, message: '' }; });
+    data.lines.forEach(function (l) { lines[l.lineId] = l; state[l.lineId] = { shiftPulses: 0, downSince: 0, downAccum: 0, message: '', busy: false }; });
     addLog('Shift B started · ' + data.plant);
     render(false);
   }).catch(function () { addLog('Could not load the line board. Refresh to retry.', 'bad'); });
