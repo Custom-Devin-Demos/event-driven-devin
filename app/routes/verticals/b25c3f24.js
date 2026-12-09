@@ -1,13 +1,25 @@
 const express = require('express');
-const { verifyIdentity, PAYMENT_PLANS } = require('../../services/verticals/b25c3f24');
+const { verifyIdentity, quotePlans } = require('../../services/verticals/b25c3f24');
 
 const router = express.Router();
 
 /**
- * GET /api/b25c3f24/plans — returns Affirm pay-over-time plans
+ * GET /api/b25c3f24/plans?amount=500&merchant=solstice — plan quotes for a
+ * purchase amount. Used by the web checkout and the Affirm iOS app.
  */
-router.get('/api/b25c3f24/plans', (_req, res) => {
-  res.json({ plans: PAYMENT_PLANS });
+router.get('/api/b25c3f24/plans', (req, res) => {
+  try {
+    res.json(quotePlans({
+      amount: req.query.amount === undefined ? undefined : req.query.amount,
+      merchant: req.query.merchant || undefined,
+    }));
+  } catch (error) {
+    res.status(error.statusCode || 500).json({
+      error: error.message,
+      errorClass: error.name,
+      code: error.code || 'PLAN_QUOTE_FAILED',
+    });
+  }
 });
 
 /**
