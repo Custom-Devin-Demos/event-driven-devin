@@ -228,7 +228,11 @@ const PROMPT_APPENDIX = 'Release Center (/release-center) runs Azure Pipelines f
 
 /** Teams alert for the Devin automation; the responder owns the session and thread updates. */
 function dispatchAlert(error, { pipeline, runNumber, environment, identity = {} }) {
-  const errorValue = [error.message, ...(error.stack || '').split('\n').slice(1, 4)].join('\n');
+  const where = environment ? ` at Deploy ${environment.name} (${environment.cluster})` : '';
+  const errorValue = [
+    `Pipeline ${pipeline.id} run ${runNumber} failed${where}.`,
+    error.message, ...(error.stack || '').split('\n').slice(1, 4),
+  ].join('\n');
   logger.info('Invoking createSessionAndAlert', { service: SERVICE, runNumber, alertDestination: 'teams' });
   runWithAlertDestination('teams', () => createSessionAndAlert({
     issueTitle: `${error.name}: ${error.message}`,
