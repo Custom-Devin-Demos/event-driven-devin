@@ -1331,7 +1331,7 @@ const ONCALL_SKINS = {
   'dacfe4a2': {
     slug: 'dacfe4a2',
     company: 'Quizlet',
-    vertical: 'telco',
+    vertical: 'insurance',
     oncallOnly: true,
     page: {
       file: 'dacfe4a2.html',
