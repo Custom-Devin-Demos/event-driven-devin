@@ -472,6 +472,7 @@
       document.querySelectorAll('.billing-toggle button').forEach(function (b) {
         b.addEventListener('click', function () {
           document.querySelectorAll('.billing-toggle button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+          syncLabel();
         });
       });
 
@@ -479,6 +480,7 @@
       document.querySelectorAll('.choose-plan').forEach(function (b) {
         b.addEventListener('click', function () {
           newPlan.value = b.getAttribute('data-plan');
+          syncLabel();
           document.querySelector('.plan.popular').scrollIntoView({ behavior: 'smooth', block: 'center' });
           newPlan.focus({ preventScroll: true });
         });
@@ -487,7 +489,14 @@
       var form = document.getElementById('upgradeForm');
       var btn = document.getElementById('submitBtn');
       var result = document.getElementById('result');
-      var idleLabel = btn.textContent;
+      newPlan.addEventListener('change', syncLabel);
+
+      function syncLabel() {
+        var annual = document.querySelector('.billing-toggle button[data-period="annual"]').getAttribute('aria-pressed') === 'true';
+        var trial = annual && newPlan.value !== 'FAMILY-PLUS-12';
+        btn.textContent = trial ? 'Start your free trial' : 'Upgrade now';
+        return trial;
+      }
 
       function show(kind, title, detail) {
         result.className = 'result-box show ' + kind;
@@ -512,8 +521,7 @@
           show('error', 'You’re already on ' + plan, 'Choose a different plan to upgrade.');
           return;
         }
-        var annual = document.querySelector('.billing-toggle button[data-period="annual"]').getAttribute('aria-pressed') === 'true';
-        var trial = annual && newPlan.value !== 'FAMILY-PLUS-12';
+        var trial = syncLabel();
         btn.disabled = true;
         btn.textContent = trial ? 'Starting your trial…' : 'Upgrading…';
         result.className = 'result-box pending';
@@ -543,7 +551,7 @@
           show('error', 'We couldn’t complete your upgrade', 'A network error occurred. Please try again.');
         } finally {
           btn.disabled = false;
-          btn.textContent = idleLabel;
+          syncLabel();
         }
       });
     })();
