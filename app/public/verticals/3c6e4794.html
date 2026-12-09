@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en-SG">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change mobile plan | StarHub</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #35db70;
+      --green-hover: #2bc663;
+      --teal: #117f6a;
+      --ink: #272b30;
+      --ink-strong: #1e1e1e;
+      --muted: #787878;
+      --line: #d2d2d2;
+      --line-soft: #ececec;
+      --tint: #eefbf3;
+      --page: #f8f9f9;
+      --paper: #ffffff;
+      --footer: #4b4b4b;
+      --font: Lato, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--page); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 24px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; }
+    ul { list-style: none; }
+    button, input, select { font: inherit; color: inherit; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    /* Segment bar + header */
+    .seg { background: var(--green); font-size: 15px; }
+    .seg .wrap { display: flex; align-items: center; justify-content: space-between; }
+    .seg nav { display: flex; gap: 16px; }
+    .seg a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; color: var(--ink); }
+    .seg a.on { font-weight: 700; color: var(--ink-strong); }
+    .hdr { background: #fff; box-shadow: 0 1px 0 var(--line-soft); }
+    .hdr .wrap { display: flex; align-items: center; height: 64px; gap: 36px; }
+    .mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 12px; background: var(--green); color: var(--ink-strong); font-weight: 900; font-size: 22px; text-decoration: none; flex: 0 0 auto; }
+    .nav { display: flex; gap: 32px; font-size: 20px; flex: 1 1 auto; }
+    .nav a { display: inline-flex; align-items: center; min-height: 64px; text-decoration: none; border-bottom: 3px solid transparent; }
+    .nav a.on { border-bottom-color: var(--green); }
+    .icons { display: flex; gap: 8px; align-items: center; font-size: 20px; }
+    .icons a { display: inline-flex; min-width: 44px; height: 44px; align-items: center; justify-content: center; text-decoration: none; }
+    .burger { display: none !important; }
+
+    /* Breadcrumb + hero */
+    .crumbs { font-size: 14px; line-height: 18px; }
+    .crumbs ol { display: flex; gap: 10px; list-style: none; flex-wrap: wrap; align-items: center; }
+    .crumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--teal); }
+    .crumbs li:not(:last-child)::after { content: '\203A'; margin-left: 10px; color: var(--muted); }
+    .hero { position: relative; overflow: hidden; border-radius: 16px; background: var(--green); min-height: 220px; display: flex; align-items: center; }
+    .hero::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 62%; background: #fff; clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%); }
+    .hero-inner { position: relative; z-index: 1; padding: 36px 44px; max-width: 640px; }
+    .hero .eyebrow { font-size: 15px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; }
+    .hero h1 { font-size: 36px; line-height: 44px; font-weight: 700; color: #3d3d3b; margin-top: 6px; }
+    .hero p { margin-top: 10px; font-size: 20px; line-height: 28px; color: #3d3d3b; }
+    .hero-art { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); z-index: 1; display: flex; align-items: flex-end; gap: 10px; }
+    .hero-art span { display: block; width: 26px; border-radius: 8px; background: rgba(255,255,255,.85); }
+    .usps { display: flex; flex-wrap: wrap; justify-content: space-around; gap: 12px 24px; padding: 18px 0; margin-top: 16px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); font-size: 16px; }
+    .usps li { display: flex; align-items: center; gap: 10px; }
+    .usps img { width: 28px; height: 28px; object-fit: contain; }
+
+    /* Change panel */
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; margin: 32px 0 56px; align-items: start; }
+    .card { background: var(--paper); border-radius: 16px; padding: 28px; border: 1px solid var(--line); }
+    .card h2 { font-size: 28px; line-height: 36px; font-weight: 700; color: var(--ink); }
+    .card .lede { margin-top: 6px; color: var(--muted); font-size: 16px; }
+    .step { margin-top: 24px; }
+    .step-title { font-size: 19px; line-height: 26px; font-weight: 700; margin-bottom: 12px; }
+    fieldset { border: 0; min-width: 0; }
+    legend { padding: 0; }
+    .field label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .field select { display: block; width: 100%; min-height: 48px; padding: 0 44px 0 16px; border: 1px solid var(--line); border-radius: 24px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23272b30' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 18px center; appearance: none; -webkit-appearance: none; font-size: 16px; cursor: pointer; }
+    .field select:focus, .plan input:focus-visible + .plan-body, .btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .current-note { margin-top: 8px; font-size: 14px; color: var(--muted); }
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .plan { position: relative; display: block; cursor: pointer; }
+    .plan input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .plan-body { display: block; height: 100%; border: 1px solid var(--line); border-radius: 16px; padding: 18px; background: #fff; }
+    .plan input:checked + .plan-body { border: 2px solid var(--teal); padding: 17px; background: var(--tint); }
+    .plan-top { display: flex; align-items: center; gap: 8px; min-height: 24px; flex-wrap: wrap; padding-right: 32px; }
+    .plan-top img { height: 18px; width: auto; }
+    .plan-flag { display: inline-block; background: var(--green); color: #fff; font-size: 13px; font-weight: 900; line-height: 18px; padding: 3px 10px; border-radius: 12px; }
+    .plan-name { display: block; margin-top: 10px; font-size: 19px; line-height: 26px; font-weight: 700; padding-right: 28px; }
+    .plan-price { display: block; margin-top: 6px; color: var(--teal); }
+    .plan-price b { font-size: 28px; line-height: 34px; }
+    .plan-cap { display: block; margin-top: 14px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .plan-list { display: block; font-size: 15px; line-height: 21px; }
+    .plan-list span { display: block; padding-left: 20px; position: relative; margin-top: 6px; }
+    .plan-list span::before { content: ''; position: absolute; left: 2px; top: 6px; width: 10px; height: 6px; border-left: 2px solid var(--teal); border-bottom: 2px solid var(--teal); transform: rotate(-45deg); }
+    .tick { position: absolute; top: 16px; right: 16px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #8a8a8a; background: #fff; }
+    .plan input:checked ~ .tick { border-color: var(--teal); background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") no-repeat center; }
+    .security { margin-top: 20px; padding: 14px 18px; border-radius: 12px; background: var(--tint); font-size: 15px; line-height: 21px; display: flex; gap: 12px; align-items: center; }
+    .security img { width: 32px; height: 32px; flex: 0 0 auto; }
+    .security b { display: block; }
+
+    /* Summary */
+    .summary h3 { font-size: 22px; line-height: 28px; font-weight: 700; }
+    .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); font-size: 15px; line-height: 22px; }
+    .sum-row span:first-child { color: var(--muted); }
+    .sum-row span:last-child { font-weight: 700; text-align: right; }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0 4px; }
+    .sum-total b { font-size: 30px; line-height: 36px; color: var(--teal); }
+    .sum-note { font-size: 13px; line-height: 19px; color: var(--muted); }
+    .btn { display: block; width: 100%; min-height: 48px; margin-top: 20px; border: 0; border-radius: 50px; background: var(--green); color: var(--ink-strong); font-size: 16px; font-weight: 700; cursor: pointer; padding: 12px 24px; }
+    .btn:hover { background: var(--green-hover); }
+    .btn:disabled { opacity: .7; cursor: progress; }
+    .help { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--muted); }
+    .help a { color: var(--teal); display: inline-block; padding: 12px 4px; min-width: 44px; text-align: center; }
+    .result-box { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 15px; line-height: 22px; border-left: 6px solid var(--teal); background: var(--tint); }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { border-left-color: #d9534f; background: #fdf1f0; }
+    .result-title { font-weight: 700; margin-bottom: 4px; }
+
+    /* FAQ */
+    .faq { margin-bottom: 56px; }
+    .faq h2 { font-size: 28px; line-height: 36px; margin-bottom: 12px; }
+    .faq details { background: #fff; border: 1px solid var(--line); border-radius: 16px; margin-top: 12px; }
+    .faq summary { display: flex; align-items: center; min-height: 56px; padding: 0 20px; font-weight: 700; cursor: pointer; }
+    .faq p { padding: 0 20px 18px; color: var(--ink); }
+
+    /* Footer */
+    .ftr { background: var(--footer); color: #fff; padding: 40px 0 28px; font-size: 15px; line-height: 22px; }
+    .ftr h4 { font-size: 19px; font-weight: 900; color: var(--green); margin-bottom: 12px; }
+    .ftr-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 24px; }
+    .ftr li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; text-decoration: none; color: #fff; }
+    .ftr-base { margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.2); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: rgba(255,255,255,.75); }
+
+    @media (max-width: 1100px) {
+      .nav { display: none; }
+      .burger { display: inline-flex !important; }
+      .hdr .wrap { justify-content: space-between; }
+      .panel { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 16px; }
+      .seg nav a:not(.on) { display: none; }
+      .hero::before { width: 100%; clip-path: none; }
+      .hero-art { display: none; }
+      .hero-inner { padding: 28px 20px; }
+      .hero h1 { font-size: 28px; line-height: 34px; }
+      .hero p { font-size: 17px; line-height: 24px; }
+      .usps { justify-content: flex-start; font-size: 15px; }
+      .usps li { width: 100%; }
+      .card { padding: 20px 16px; }
+      .card h2, .faq h2 { font-size: 24px; line-height: 30px; }
+      .plans { grid-template-columns: 1fr; }
+      .ftr-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="seg">
+    <div class="wrap">
+      <nav aria-label="Segments"><a href="#" class="on">Personal</a><a href="#">Business</a><a href="#">Enterprise</a><a href="#">About us</a></nav>
+      <a href="#">My Account</a>
+    </div>
+  </div>
+  <header class="hdr">
+    <div class="wrap">
+      <a href="#" class="mark" aria-label="StarHub home">S</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#" class="on">Mobile</a><a href="#">Broadband</a><a href="#">Entertainment</a><a href="#">Lifestyle &amp; Safety</a><a href="#">Perks &amp; Promos</a>
+      </nav>
+      <div class="icons">
+        <a href="#">Support</a>
+        <a href="#" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 7H6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="20" r="1.4" fill="currentColor"/><circle cx="17" cy="20" r="1.4" fill="currentColor"/></svg></a>
+        <a href="#" class="burger" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="1.8"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="#">My Account</a></li><li><a href="#">Mobile</a></li><li>Change plan</li></ol></nav>
+
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow">My Account</div>
+        <h1>Change your mobile plan</h1>
+        <p>Move to another Unlimited+ plan in a few taps. Your number and SIM stay the same, with no contract.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span style="height:34px"></span><span style="height:58px"></span><span style="height:86px"></span><span style="height:120px"></span></div>
+    </section>
+
+    <ul class="usps" aria-label="Included with every plan">
+      <li><img src="https://corporate.starhub.com/content/dam/mob-supernova/icon-5g-plus.png" alt="" onerror="this.remove()">Unlimited 5G+ on all plans</li>
+      <li><img src="https://corporate.starhub.com/content/dam/mob-supernova/roaming.svg" alt="" onerror="this.remove()">Built-in global roaming</li>
+      <li><img src="https://corporate.starhub.com/content/dam/mob-supernova/unlimited.svg" alt="" onerror="this.remove()">No contract</li>
+    </ul>
+
+    <form id="upgradeForm" class="panel" novalidate>
+      <section class="card" aria-labelledby="planTitle">
+        <h2 id="planTitle">Choose your new Unlimited+ plan</h2>
+        <p class="lede">Hi Wei Ling. You&rsquo;re changing the plan for 9123 4567.</p>
+
+        <div class="step field">
+          <label for="currentPlan">Your current plan</label>
+          <select id="currentPlan">
+            <option value="BASIC-12" selected>Unlimited+ Lite &middot; $28.00/mth</option>
+          </select>
+          <p class="current-note">200GB data in Singapore, 1GB global data and 1GB SEA data when roaming.</p>
+        </div>
+
+        <fieldset class="step">
+          <legend class="step-title">Your new plan</legend>
+          <select id="newPlan" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="PLUS-24">Unlimited+ Core</option>
+            <option value="ULTRA-36" selected>Unlimited+ Plus</option>
+            <option value="UNLIMITED-24">Unlimited+ Max</option>
+          </select>
+          <div class="plans">
+            <label class="plan">
+              <input type="radio" name="planCard" value="PLUS-24" data-name="Unlimited+ Core" data-local="Unlimited data, calls &amp; SMS" data-roam="3GB global + 5GB SEA data" data-price="38.00">
+              <span class="plan-body">
+                <span class="plan-top"><img src="https://corporate.starhub.com/content/dam/mob-supernova/icon-5g-plus.png" alt="5G+" onerror="this.remove()"></span>
+                <span class="plan-name">Unlimited+ Core</span>
+                <span class="plan-price"><b>$38.00</b> /mth</span>
+                <span class="plan-cap">When in Singapore</span>
+                <span class="plan-list"><span>Unlimited data, calls &amp; SMS</span></span>
+                <span class="plan-cap">When roaming overseas</span>
+                <span class="plan-list"><span>3GB global data</span><span>5GB SEA data</span></span>
+              </span>
+              <span class="tick" aria-hidden="true"></span>
+            </label>
+            <label class="plan">
+              <input type="radio" name="planCard" value="ULTRA-36" data-name="Unlimited+ Plus" data-local="Unlimited data, calls &amp; SMS" data-roam="5GB global + 10GB APAC data" data-price="58.00" checked>
+              <span class="plan-body">
+                <span class="plan-top"><img src="https://corporate.starhub.com/content/dam/mob-supernova/icon-5g-plus.png" alt="5G+" onerror="this.remove()"></span>
+                <span class="plan-name">Unlimited+ Plus</span>
+                <span class="plan-price"><b>$58.00</b> /mth</span>
+                <span class="plan-cap">When in Singapore</span>
+                <span class="plan-list"><span>Unlimited data, calls &amp; SMS</span></span>
+                <span class="plan-cap">When roaming overseas</span>
+                <span class="plan-list"><span>5GB global data</span><span>10GB APAC data</span></span>
+              </span>
+              <span class="tick" aria-hidden="true"></span>
+            </label>
+            <label class="plan">
+              <input type="radio" name="planCard" value="UNLIMITED-24" data-name="Unlimited+ Max" data-local="Unlimited data, calls &amp; SMS" data-roam="20GB global data" data-price="78.00">
+              <span class="plan-body">
+                <span class="plan-top"><img src="https://corporate.starhub.com/content/dam/mob-supernova/icon-5g-plus.png" alt="5G+" onerror="this.remove()"><span class="plan-flag">Most roaming data</span></span>
+                <span class="plan-name">Unlimited+ Max</span>
+                <span class="plan-price"><b>$78.00</b> /mth</span>
+                <span class="plan-cap">When in Singapore</span>
+                <span class="plan-list"><span>Unlimited data, calls &amp; SMS</span></span>
+                <span class="plan-cap">When roaming overseas</span>
+                <span class="plan-list"><span>20GB global data</span></span>
+              </span>
+              <span class="tick" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="security"><img src="https://corporate.starhub.com/content/dam/mob-supernova/scamsafe.svg" alt="" onerror="this.remove()"><span><b>Security included</b>Caller number display and ScamSafe come with every Unlimited+ plan.</span></div>
+        </fieldset>
+      </section>
+
+      <aside class="card summary" aria-labelledby="sumTitle">
+        <h3 id="sumTitle">Your new plan</h3>
+        <div class="sum-row"><span>Plan</span><span id="sumPlan"></span></div>
+        <div class="sum-row"><span>In Singapore</span><span id="sumLocal"></span></div>
+        <div class="sum-row"><span>Roaming</span><span id="sumRoam"></span></div>
+        <div class="sum-row"><span>Mobile number</span><span>9123 4567</span></div>
+        <div class="sum-total"><span>Monthly</span><b id="sumPrice"></b></div>
+        <p class="sum-note">Billed on your next StarHub bill. Prices include GST.</p>
+        <button type="submit" class="btn" id="submitBtn">Change plan</button>
+        <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        <p class="help">Need help? Call <a href="#">1633</a> or chat with us in the <a href="#">StarHub App</a>.</p>
+      </aside>
+    </form>
+
+    <section class="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle">Frequently asked questions</h2>
+      <details><summary>When does my new plan start?</summary><p>Your new plan is active as soon as you confirm the change. Charges are prorated on your next bill.</p></details>
+      <details><summary>What is 5G+?</summary><p>5G+ is StarHub&rsquo;s enhanced 5G network, included on every Unlimited+ plan.</p></details>
+      <details><summary>Which destinations are covered?</summary><p>Global data covers 165 destinations, APAC data covers 20 and SEA data covers 5.</p></details>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="wrap">
+      <h4>Other Useful Links</h4>
+      <div class="ftr-cols">
+        <ul><li><a href="#">Check out our latest promotions!</a></li><li><a href="#">Switch to StarHub</a></li><li><a href="#">Store Locations</a></li></ul>
+        <ul><li><a href="#">Support</a></li><li><a href="#">Contact Us</a></li><li><a href="#">FAQ</a></li></ul>
+        <ul><li><a href="#">StarHub App</a></li><li><a href="#">Legal Notices</a></li><li><a href="#">Data Protection Policy</a></li></ul>
+      </div>
+      <div class="ftr-base"><span>Internal demo page. Not a StarHub service.</span><span>Prices shown in SGD.</span></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var select = document.getElementById('newPlan');
+      var cards = document.querySelectorAll('input[name="planCard"]');
+      function sync() {
+        var picked = document.querySelector('input[name="planCard"]:checked');
+        if (!picked) return;
+        select.value = picked.value;
+        document.getElementById('sumPlan').textContent = picked.getAttribute('data-name');
+        document.getElementById('sumLocal').textContent = picked.getAttribute('data-local');
+        document.getElementById('sumRoam').textContent = picked.getAttribute('data-roam');
+        document.getElementById('sumPrice').textContent = '$' + picked.getAttribute('data-price');
+      }
+      Array.prototype.forEach.call(cards, function (c) { c.addEventListener('change', sync); });
+      document.getElementById('upgradeForm').addEventListener('reset', function () {
+        document.getElementById('result').className = 'result-box';
+        document.getElementById('result').innerHTML = '';
+        setTimeout(sync, 0);
+      });
+      sync();
+    })();
+  </script>
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    document.getElementById('upgradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const currentPlan = document.getElementById('currentPlan');
+      const newPlan = document.getElementById('newPlan');
+      result.className = 'result-box';
+      result.innerHTML = '';
+      if (!currentPlan.value || !newPlan.value) {
+        result.className = 'result-box error';
+        result.innerHTML = '<div class="result-title">Choose a plan</div><div>Pick the Unlimited+ plan you&rsquo;d like, then confirm the change.</div>';
+        return;
+      }
+      const picked = document.querySelector('input[name="planCard"]:checked');
+      const planLabel = picked ? picked.getAttribute('data-name') : newPlan.options[newPlan.selectedIndex].text;
+      btn.disabled = true; btn.textContent = 'Changing your plan\u2026';
+      try {
+        const res = await fetch('/api/telco/upgrade', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId: 'CUST-3001', currentPlanCode: currentPlan.value, targetPlanCode: newPlan.value, billingDay: 15, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          result.className = 'result-box error';
+          result.innerHTML = '<div class="result-title">We couldn&rsquo;t change your plan right now</div><div>Please try again in a few minutes. You&rsquo;re still on your current plan.</div>';
+        } else {
+          result.className = 'result-box success';
+          result.innerHTML = `<div class="result-title">You&rsquo;re now on ${escapeHtml(planLabel)}</div><div>Reference ${escapeHtml(String(data.upgradeId || '').slice(0, 8).toUpperCase())}. Your new plan is active now, and we&rsquo;ll send you a confirmation by SMS.</div>`;
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        result.innerHTML = '<div class="result-title">We couldn&rsquo;t change your plan right now</div><div>Please check your connection and try again.</div>';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Change plan';
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
