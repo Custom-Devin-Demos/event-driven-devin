@@ -11983,6 +11983,43 @@ const ONCALL_SKINS = {
     supportCenter: 'Sysco Customer Service',
     disclaimer: 'NOT ACTUALLY A SYSCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Sysco product.',
   },
+  '6160f4f9': {
+    slug: '6160f4f9',
+    company: 'Royal Canin',
+    brandMark: 'RC',
+    vertical: 'banking',
+    oncallOnly: true,
+    hideRibbon: true,
+    showAlertOperationalContext: true,
+    // Teams-routed: posts the card to ONCALL_TEAMS_WEBHOOK_URL; without a Teams
+    // webhook it falls back to the shared Slack #oncall-alerts responder.
+    teamsAlerts: true,
+    alertDestination: 'teams',
+    // The page pins accountTier to standard, so every Place Order degrades.
+    triggerWhen: { accountTier: 'standard' },
+    page: { file: '6160f4f9.html', title: 'Checkout | Veterinary Diet Reorder | Royal Canin' },
+    alertCard: {
+      title: 'New Relic APM \u2014 p95 order-submit latency: Place Order (vet-authorized reorders) \u2014 INC0048217',
+      service: 'vet-diet-order-api',
+      release: 'vetdiet-checkout@2026.12.2',
+      team: 'vet-ecommerce-oncall',
+      metricQuery: "SELECT percentile(duration, 95) FROM Transaction WHERE appName = 'vet-diet-order-api' AND request.method = 'POST' AND request.uri = '/api/oncall/banking/transfer' SINCE 30 minutes ago TIMESERIES",
+      metricValue: '8.7s p95 order-submit latency',
+      threshold: '> 2000 ms budget',
+      baseline: '~450ms (7-day p95, before vetdiet-checkout@2026.12.2)',
+      symptom: 'New Relic APM alert on vet-diet-order-api, ServiceNow incident INC0048217: Place Order on the veterinary diet reorder checkout hangs ~8\u20139s before the order confirmation appears, against a 2000 ms p95 budget. Error rate is normal \u2014 orders are placed. Transaction traces show the order path re-verifying each line\u2019s vet authorization one call at a time.',
+      impact: 'Pet owners reordering vet-authorized therapeutic diets (e.g. Gastrointestinal Low Fat, Urinary SO) wait ~9 seconds on Place Order; some click again or call the clinic about duplicate Autoship orders. ServiceNow INC0048217.',
+    },
+    theme: {
+      '--accent': '#E2001A',
+      '--ink': '#2B2B2B',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#E2001A',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Royal Canin Consumer Care',
+    disclaimer: 'NOT ACTUALLY A ROYAL CANIN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Mars, Royal Canin or Banfield product.',
+  },
   'd8bfe8cb': {
     slug: 'd8bfe8cb',
     company: 'Gap',
