@@ -32,6 +32,7 @@ const { quoteRates } = require('../services/oncall-verticals/shippingrates');
 const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
 const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { createDraft } = require('../services/oncall-verticals/reportdraft');
+const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
 const { lookupEsn } = require('../services/oncall-verticals/esnlookup');
@@ -1299,6 +1300,33 @@ router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'REPORT_DRAFT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * GET /api/oncall/linepulse/lines — LEAP final-assembly pulse lines (board)
+ */
+router.get('/api/oncall/linepulse/lines', (_req, res) => {
+  res.json(listLines());
+});
+
+/**
+ * POST /api/oncall/linepulse/pulse — pulse a final-assembly line one station
+ * forward and load each station's work instruction and torque program
+ */
+router.post('/api/oncall/linepulse/pulse', async (req, res) => {
+  try {
+    res.json(await pulseLine(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't pulse the line. The line is held at its current position.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'LINE_PULSE_FAILED',
       requestId: req.requestId,
     });
   }
