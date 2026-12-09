@@ -99,6 +99,7 @@ describe('5e1aac13 Release Center (automations demo)', () => {
       extra: expect.objectContaining({ pipelineId: 'connect-ota-api', environment: 'prod-weu', cluster: 'aks-connect-prod-weu' }),
     });
     expect(alert).not.toHaveProperty('customer');
+    expect(alert.skipVulnerablePr).toBe(true);
     expect(alert.errorValue).toContain(`Pipeline connect-ota-api run ${body.runNumber} failed at Deploy Production \u00b7 Europe (aks-connect-prod-weu).`);
     expect(alert.promptAppendix).toContain('Do not deploy or merge');
     expect(alert.promptAppendix).not.toMatch(/VaultName=|SecretName=|parseKeyVaultReference|paccar/i);

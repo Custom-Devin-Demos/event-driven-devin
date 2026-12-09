@@ -241,7 +241,7 @@ function dispatchAlert(error, { pipeline, runNumber, environment, identity = {} 
     errorType: error.name, errorValue,
     devinUserId: identity.devinUserId, devinOrgId: identity.devinOrgId, devinEmail: identity.devinEmail,
     service: SERVICE, verticalLabel: 'Release Center',
-    promptAppendix: PROMPT_APPENDIX,
+    promptAppendix: PROMPT_APPENDIX, skipVulnerablePr: true,
     tags: [{ key: 'service', value: SERVICE }, { key: 'route', value: ROUTE }, { key: 'pipeline', value: pipeline.id }],
     extra: { pipelineId: pipeline.id, runNumber, environment: environment && environment.id, cluster: environment && environment.cluster },
     level: 'error', platform: 'node',
