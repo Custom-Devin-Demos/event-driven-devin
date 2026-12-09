@@ -77,6 +77,7 @@ describe('Affirm plan quotes', () => {
     ['/api/b25c3f24/plans?amount=10&merchant=solstice', 'INVALID_AMOUNT'],
     ['/api/b25c3f24/plans?amount=abc', 'INVALID_AMOUNT'],
     ['/api/b25c3f24/plans?amount=500&merchant=unknown', 'UNKNOWN_MERCHANT'],
+    ['/api/b25c3f24/plans?amount=500&merchant=toString', 'UNKNOWN_MERCHANT'],
   ])('GET %s is rejected with 400', async (path, code) => {
     const { status, body } = await getJson(path);
     expect(status).toBe(400);

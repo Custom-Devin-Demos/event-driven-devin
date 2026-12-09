@@ -99,7 +99,7 @@ function quotePlan(term, amountCents) {
  * Affirm checkout surface (web and iOS).
  */
 function quotePlans({ amount = DEFAULT_ORDER_TOTAL, merchant = 'brilliant-earth' } = {}) {
-  const menu = MERCHANT_PLAN_MENUS[merchant];
+  const menu = Object.hasOwn(MERCHANT_PLAN_MENUS, merchant) ? MERCHANT_PLAN_MENUS[merchant] : null;
   if (!menu) {
     throw planValidationError(`Unknown merchant: ${merchant}`, 'UNKNOWN_MERCHANT');
   }
