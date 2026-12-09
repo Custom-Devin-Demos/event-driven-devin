@@ -32,7 +32,7 @@ const { quoteRates } = require('../services/oncall-verticals/shippingrates');
 const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
 const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { createDraft } = require('../services/oncall-verticals/reportdraft');
-const { runProbe: runUpfProbe } = require('../services/oncall-verticals/upfsla');
+const { readWindows: readUpfWindows, receiveAlarmEvent: receiveUpfAlarmEvent } = require('../services/oncall-verticals/upfsla');
 const { createCase } = require('../services/oncall-verticals/supportcase');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
@@ -1307,21 +1307,36 @@ router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
   }
 });
 
+function sendUpfError(req, res, error, fallback) {
+  const invalid = error.code === 'INVALID_REQUEST';
+  res.status(invalid ? 400 : 500).json({
+    success: false,
+    error: invalid ? error.message : fallback,
+    field: invalid ? error.field : undefined,
+    code: error.code || 'UPF_TELEMETRY_FAILED',
+    requestId: req.requestId,
+  });
+}
+
 /**
- * POST /api/oncall/upfsla/probes — izzi NOC UPF busy-hour latency probe
+ * GET /api/oncall/upfsla/windows — izzi NOC live UPF telemetry (2 s windows)
  */
-router.post('/api/oncall/upfsla/probes', async (req, res) => {
+router.get('/api/oncall/upfsla/windows', (req, res) => {
   try {
-    res.json(await runUpfProbe(req.body || {}));
+    res.json(readUpfWindows(req.query));
   } catch (error) {
-    const invalid = error.code === 'INVALID_REQUEST';
-    res.status(invalid ? 400 : 500).json({
-      success: false,
-      error: invalid ? error.message : 'No se pudo ejecutar el sondeo. Intenta de nuevo.',
-      field: invalid ? error.field : undefined,
-      code: error.code || 'PROBE_FAILED',
-      requestId: req.requestId,
-    });
+    sendUpfError(req, res, error, 'No se pudo leer la telemetría del UPF.');
+  }
+});
+
+/**
+ * POST /api/oncall/upfsla/alarms — izzi NOC monitor alarm.raise / alarm.clear
+ */
+router.post('/api/oncall/upfsla/alarms', (req, res) => {
+  try {
+    res.json(receiveUpfAlarmEvent(req.body || {}));
+  } catch (error) {
+    sendUpfError(req, res, error, 'No se pudo registrar la alarma.');
   }
 });
 
