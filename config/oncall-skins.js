@@ -11507,15 +11507,26 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A INFOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Infor product.',
   },
-  '017f2855': {
-    slug: '017f2855',
+  'ce1a7f3c': {
+    slug: 'ce1a7f3c',
     company: 'Epicor',
-    vertical: 'hightech',
+    vertical: 'vaccines',
+    oncallOnly: true,
+    alertDestination: 'slack',
     page: {
-      file: '017f2855.html',
-      title: 'Kinetic ERP | Cloud Software for Discrete Manufacturing ERP | Epicor',
+      file: 'ce1a7f3c.html',
+      title: 'Fulfillment Workbench',
     },
-    disclaimer: 'NOT ACTUALLY A EPICOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Epicor product.',
+    alertCard: {
+      title: 'Allocate failing with 504 \u2014 Kinetic Fulfillment Workbench',
+      service: 'erp-fulfillment-api',
+      release: 'kinetic-erp@2026.1.4',
+      team: 'erp-fulfillment-oncall',
+      metricValue: '504 on ~100% of Allocate By Part submissions',
+      symptom: 'Allocate By Part in Fulfillment Workbench hangs ~8s and then fails with 504 Gateway Timeout for every part, quantity and warehouse. Order search, demand lines and reservations load normally.',
+      impact: 'Shipping and materials planners cannot hard-allocate on-hand stock to sales order releases; every allocation waits about 8 seconds and fails, so lines are not released for picking and shipments miss their ship-by dates.',
+    },
+    disclaimer: 'NOT ACTUALLY AN EPICOR SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Epicor product.',
   },
   'e26d4dad': {
     slug: 'e26d4dad',

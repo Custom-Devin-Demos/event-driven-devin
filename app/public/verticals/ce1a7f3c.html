@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fulfillment Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rail: #025064;
+      --rail-icon: #ffffff;
+      --page: #eef2f5;
+      --panel: #d1dfe3;
+      --panel-rule: #91bec9;
+      --grid-head: #c1e4f7;
+      --grid-line: #c9d3d7;
+      --row-alt: #eef5f7;
+      --row-sel: #dcefff;
+      --action: #0d6da0;
+      --action-hover: #0b5d89;
+      --icon: #0d75ab;
+      --field-label: #5b6770;
+      --field-line: #3f6f80;
+      --readonly: #f2f2f2;
+      --ink: #000000;
+      --muted: #47555c;
+      --ok: #2e7d32;
+      --ok-bg: #e6f3e7;
+      --err: #c62828;
+      --err-bg: #fdecea;
+      --font: 'Source Sans Pro', 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: var(--font); font-size: 14px; line-height: 20px; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; }
+    button, input, select { font-family: inherit; }
+    a { color: var(--icon); }
+
+    .shell { display: flex; min-height: 100vh; }
+
+    /* Left navigation rail */
+    .rail { position: sticky; top: 0; align-self: flex-start; height: 100vh; width: 48px; flex: 0 0 48px; background: var(--rail); display: flex; flex-direction: column; align-items: center; padding-top: 8px; z-index: 20; }
+    .rail a { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: var(--rail-icon); }
+    .rail a:hover { background: rgba(255,255,255,.12); }
+    .rail svg { width: 22px; height: 22px; display: block; }
+    .rail .spacer { flex: 1; }
+    .rail .avatar { width: 30px; height: 30px; border-radius: 50%; background: #6c9aa8; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+    .mbar { display: none; }
+
+    .app { flex: 1; min-width: 0; padding: 0 16px 32px 12px; }
+
+
+    /* Title row */
+    .titlebar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 4px 0 0 4px; }
+    .titlebar h1 { margin: 0; font-size: 30px; line-height: 36px; font-weight: 400; color: var(--ink); letter-spacing: 0; }
+    .tools { display: flex; align-items: center; gap: 4px; }
+    .tool { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--icon); cursor: pointer; border-radius: 3px; position: relative; padding: 0; }
+    .tool:hover { background: rgba(13,117,171,.1); }
+    .tool svg { width: 20px; height: 20px; display: block; }
+
+    /* Overflow (action) menu */
+    .menu { position: absolute; right: 0; top: 40px; width: 240px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); border-radius: 2px; padding: 4px 0; display: none; z-index: 30; text-align: left; }
+    .menu.open { display: block; }
+    .menu button { display: flex; justify-content: space-between; align-items: center; width: 100%; height: 44px; padding: 0 16px 0 44px; background: none; border: 0; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+    .menu button:hover, .menu button.hl { background: #edf1f4; }
+    .menu .caret { font-size: 10px; color: #333; }
+    .submenu { display: none; position: absolute; right: 100%; top: 140px; width: 200px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 4px 0; }
+    .submenu button { padding-left: 24px; }
+    .menu.sub .submenu { display: block; }
+
+    /* Panel cards */
+    .card { background: var(--panel); margin: 0 0 12px; border-radius: 2px; }
+    .card-head { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 16px; border-bottom: 1px solid var(--panel-rule); }
+    .chev { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--icon); cursor: pointer; padding: 0; }
+    .chev svg { width: 14px; height: 14px; }
+    .card-head h2 { margin: 0 8px 0 0; font-size: 20px; line-height: 24px; font-weight: 600; color: #000; white-space: nowrap; }
+    .card-body { padding: 12px 16px 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .grow { flex: 1; }
+
+    /* Kinetic fields: floating label, underline */
+    .field { position: relative; background: #fff; height: 44px; border-bottom: 1px solid var(--field-line); padding: 4px 10px 0; min-width: 140px; }
+    .field label, .field .lbl { display: block; font-size: 12px; line-height: 14px; color: var(--field-label); }
+    .field input, .field select, .field .val { display: block; width: 100%; border: 0; outline: 0; background: transparent; font-size: 14px; line-height: 20px; height: 22px; padding: 0; color: var(--ink); appearance: none; -webkit-appearance: none; }
+    .field select { padding-right: 22px; cursor: pointer; }
+    .field.sel::after { content: ''; position: absolute; right: 12px; top: 19px; border: 5px solid transparent; border-top: 6px solid #22313a; pointer-events: none; }
+    .field.ro { background: var(--readonly); border-bottom-color: transparent; }
+    .field.ro .val { color: #47555c; }
+    .field:focus-within { border-bottom: 2px solid var(--icon); }
+    .w140 { width: 140px; } .w160 { width: 160px; } .w200 { width: 200px; } .w240 { width: 240px; } .w280 { width: 280px; }
+
+    .btn { height: 32px; padding: 0 18px; border: 1px solid var(--action); background: var(--action); color: #fff; font-size: 14px; font-weight: 400; border-radius: 3px; cursor: pointer; white-space: nowrap; position: relative; }
+    .btn:hover { background: var(--action-hover); }
+    .btn.secondary { background: #fff; color: #22313a; border-color: #b9c4c9; }
+    .btn:disabled { background: #c9d2d6; border-color: #c9d2d6; color: #6c7880; cursor: default; }
+    .btn::before { content: ''; position: absolute; left: 0; right: 0; top: -6px; bottom: -6px; }
+    .icon-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: none; color: var(--icon); cursor: pointer; padding: 0; }
+    .icon-btn svg { width: 16px; height: 16px; }
+    .tag { font-size: 16px; font-weight: 600; margin-right: 8px; }
+
+    /* Grid */
+    .grid-wrap { background: #fff; margin: 12px 0 0; }
+    .grid-group { font-size: 12px; color: #47555c; padding: 10px 8px; border-bottom: 1px solid var(--grid-line); }
+    .grid-scroll { overflow-x: auto; }
+    table.grid { border-collapse: collapse; width: 100%; min-width: 1240px; font-size: 14px; }
+    .grid th { background: var(--grid-head); font-weight: 600; text-align: left; padding: 0 8px; height: 34px; border-right: 1px solid #fff; border-bottom: 1px solid var(--grid-line); white-space: nowrap; }
+    .grid td { height: 26px; padding: 0 8px; border-right: 1px solid #e3e8ea; border-bottom: 1px solid #e3e8ea; white-space: nowrap; }
+    .grid tr.filters td { height: 34px; background: #fff; padding: 3px 4px; }
+    .grid tr.filters span { display: flex; align-items: center; gap: 4px; }
+    .grid tr.filters i { flex: 1; height: 24px; border: 1px solid #c9d3d7; border-bottom-color: var(--field-line); border-radius: 1px; display: block; min-width: 20px; }
+    .grid tr.filters b { width: 24px; height: 24px; background: #eef2f5; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; }
+    .grid tr.filters b svg { width: 12px; height: 12px; color: #333; }
+    .grid tbody.data tr:nth-child(even) td { background: var(--row-alt); }
+    .grid tbody.data tr { cursor: pointer; }
+    .grid tbody.data tr.sel td { background: var(--row-sel); }
+    .grid .num { text-align: right; }
+    .grid .chk { width: 36px; text-align: center; padding: 0; }
+    .cb { width: 16px; height: 16px; border: 1.5px solid #3c4a52; border-radius: 2px; display: inline-block; vertical-align: middle; background: #fff; position: relative; }
+    .sel .cb { background: var(--icon); border-color: var(--icon); }
+    .sel .cb::after { content: ''; position: absolute; left: 4px; top: 0; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .pill { display: inline-block; font-size: 12px; line-height: 18px; padding: 0 8px; border-radius: 9px; background: #e3ebee; color: #22313a; }
+    .pill.part { background: #fff4d6; color: #7a5300; }
+    .pill.done { background: var(--ok-bg); color: var(--ok); }
+    .grid-foot { display: flex; justify-content: space-between; font-size: 12px; color: #47555c; padding: 8px; }
+
+    /* Allocation Process Criteria */
+    .criteria { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 48px; }
+    .criteria h3 { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 700; color: #000; }
+    .stack { display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .adhoc { display: flex; align-items: center; gap: 10px; height: 32px; font-size: 14px; }
+    .adhoc input { width: 18px; height: 18px; margin: 0; accent-color: var(--icon); }
+    .alloc-actions { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+    .alloc-actions .btn { height: 36px; padding: 0 28px; font-size: 15px; }
+    .status { font-size: 13px; color: #47555c; }
+    .result-box { display: none; margin-top: 14px; max-width: 760px; border-left: 4px solid; padding: 10px 14px; background: #fff; font-size: 14px; line-height: 20px; }
+    .result-box.success { display: block; border-color: var(--ok); background: var(--ok-bg); }
+    .result-box.error { display: block; border-color: var(--err); background: var(--err-bg); }
+    .result-box .rt { font-weight: 700; margin-bottom: 2px; }
+
+    .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; vertical-align: -2px; margin-right: 8px; animation: sp .8s linear infinite; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+
+    @media (max-width: 760px) {
+      .shell { flex-direction: column; }
+      .rail { display: none; }
+      .mbar { display: flex; align-items: center; gap: 6px; height: 48px; background: var(--rail); color: #fff; padding: 0 4px; position: sticky; top: 0; z-index: 20; }
+      .mbar button { width: 44px; height: 44px; border: 0; background: none; color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+      .mbar svg { width: 22px; height: 22px; }
+      .mbar span { font-size: 16px; font-weight: 600; }
+      .app { padding: 0 10px 24px; }
+      .titlebar { height: auto; padding: 10px 0 6px; align-items: flex-start; flex-direction: column; gap: 4px; }
+      .titlebar h1 { font-size: 24px; line-height: 30px; }
+      .tools { margin-left: -6px; }
+      .tool { width: 44px; height: 44px; }
+      .menu { left: auto; right: 0; }
+      .card-head { padding: 6px 10px; flex-wrap: wrap; }
+      .card-body { padding: 10px; }
+      .row > .field { flex: 1 1 140px; width: auto; }
+      .hide-sm { display: none !important; }
+      .btn { height: 44px; }
+      .criteria { grid-template-columns: 1fr; gap: 16px; }
+      .stack { max-width: none; }
+      .alloc-actions { flex-direction: column; align-items: stretch; }
+      .alloc-actions .btn { height: 44px; }
+      .adhoc { height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="rail" aria-label="Main">
+      <a href="#" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></a>
+      <a href="#" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6" stroke-linecap="round"/></svg></a>
+      <a href="#" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="5" height="5"/><rect x="9.5" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="9.5" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="16" y="9.5" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><rect x="9.5" y="16" width="5" height="5"/><rect x="16" y="16" width="5" height="5"/></svg></a>
+      <span class="spacer"></span>
+      <a href="#" title="Help" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7" stroke-linecap="round"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></a>
+      <span class="avatar" title="Dana Morales">DM</span>
+    </nav>
+    <div class="mbar">
+      <button type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span>Fulfillment Workbench</span>
+    </div>
+
+    <div class="app">
+      <div class="titlebar">
+        <h1>Fulfillment Workbench</h1>
+        <div class="tools">
+          <button type="button" class="tool" title="Save" aria-label="Save"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h13l4 4v14H3V3h1zm2 2v5h10V5H6zm6 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+          <button type="button" class="tool" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 4v4h-4" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="tool" title="Clear" aria-label="Clear"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m14.5 3.5 6 6-5 2.5-3.5-3.5zM11 9.5l3.5 3.5-2 1L10 11.5zM9 12.5 11.5 15 7 21H3v-4z"/></svg></button>
+          <button type="button" class="tool" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button type="button" class="tool" title="Search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5" stroke-linecap="round"/></svg></button>
+          <span style="position:relative">
+            <button type="button" class="tool" id="overflowBtn" title="More" aria-label="More actions" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+            <div class="menu" id="overflowMenu" role="menu">
+              <button type="button" role="menuitem">Reserve <span class="caret">&#9654;</span></button>
+              <button type="button" role="menuitem">Reserve and Release for Picking <span class="caret">&#9654;</span></button>
+              <button type="button" role="menuitem">Unreserve</button>
+              <button type="button" role="menuitem" id="allocateItem">Allocate <span class="caret">&#9654;</span></button>
+              <button type="button" role="menuitem">Release For Picking</button>
+              <button type="button" role="menuitem">Unallocate</button>
+              <button type="button" role="menuitem">Unallocate And Unreserve</button>
+              <div class="submenu" role="menu">
+                <button type="button" role="menuitem" id="allocByPart">Allocate By Part</button>
+                <button type="button" role="menuitem">Allocate By Lot/Bin</button>
+                <button type="button" role="menuitem">Allocate By Serial Number</button>
+              </div>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <section class="card" aria-label="Search criteria">
+        <div class="card-head">
+          <button type="button" class="chev" aria-label="Collapse"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 9 5-5 5 5"/></svg></button>
+          <div class="row grow">
+            <div class="field sel w140"><label for="optSel">Option</label><select id="optSel"><option>Order</option><option>Job</option><option>Transfer Order</option><option>All</option></select></div>
+            <div class="field w280"><label for="fillPct">Fulfillment % &gt;=</label><input id="fillPct" value="0.00" inputmode="decimal"></div>
+            <div class="field w280 hide-sm"><label for="lineCt">Line Count &lt;=</label><input id="lineCt" value="0" inputmode="numeric"></div>
+            <div class="field w280 hide-sm"><label for="relCt">Release Count &lt;=</label><input id="relCt" value="0" inputmode="numeric"></div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="row">
+            <span class="tag">Sales Orders</span>
+            <div class="field ro w160 hide-sm"><span class="lbl">Selected Weight</span><span class="val" id="selWeight">0.00000</span></div>
+            <div class="field ro w140 hide-sm"><span class="lbl">UOM</span><span class="val">lb</span></div>
+            <div class="field ro w160 hide-sm"><span class="lbl">Selected Volume</span><span class="val">0.00000</span></div>
+            <div class="field ro w140 hide-sm"><span class="lbl">UOM</span><span class="val">CF</span></div>
+            <span class="grow"></span>
+            <button type="button" class="icon-btn hide-sm" aria-label="Filter"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></button>
+            <button type="button" class="btn hide-sm">Supply</button>
+            <button type="button" class="btn hide-sm">Select Filter</button>
+            <button type="button" class="btn hide-sm">Discard All</button>
+            <button type="button" class="btn hide-sm">Refresh Fulfillment</button>
+          </div>
+
+          <div class="grid-wrap">
+            <div class="grid-group">Drag a column header and drop it here to group by that column</div>
+            <div class="grid-scroll">
+              <table class="grid" aria-label="Sales order demand">
+                <thead>
+                  <tr>
+                    <th class="chk"><span class="cb"></span></th>
+                    <th>Order Fill %</th><th>Avail To Fulfill</th><th>Order</th><th>Line</th><th>Rel</th><th>Part</th><th>Description</th><th>Our Req Qty</th><th>UOM</th><th>Ship By</th><th>Customer</th><th>Warehouse</th><th>Reserved</th><th>Allocated</th><th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="filters">
+                    <td></td>
+                    <td><span><i></i><b><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></b></span></td>
+                    <td><span><i></i><b><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></b></span></td>
+                    <td><span><i></i><b><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></b></span></td>
+                    <td><span><i></i></span></td><td><span><i></i></span></td>
+                    <td><span><i></i><b><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></b></span></td>
+                    <td><span><i></i><b><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></b></span></td>
+                    <td><span><i></i></span></td><td><span><i></i></span></td><td><span><i></i></span></td>
+                    <td><span><i></i><b><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14L9.5 8.5V14l-3-1.5v-4z"/></svg></b></span></td>
+                    <td><span><i></i></span></td><td><span><i></i></span></td><td><span><i></i></span></td><td><span><i></i></span></td>
+                  </tr>
+                </tbody>
+                <tbody class="data" id="demandRows"></tbody>
+              </table>
+            </div>
+            <div class="grid-foot"><span id="rowCount"></span><span>Page 1 of 1</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="allocPanel" aria-labelledby="h-alloc">
+        <div class="card-head">
+          <button type="button" class="chev" aria-label="Collapse"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="m2 9 5-5 5 5"/></svg></button>
+          <h2 id="h-alloc">Allocation Process Criteria</h2>
+        </div>
+        <div class="card-body">
+          <form id="allocForm" novalidate>
+            <div class="criteria">
+              <div class="stack">
+                <div class="field sel"><label for="allocType">Allocation Type</label><select id="allocType"><option>Order</option><option>Job</option><option>Transfer Order</option></select></div>
+                <div class="field sel"><label for="productSelect">Order / Line / Rel &middot; Part</label><select id="productSelect"></select></div>
+                <div class="pair">
+                  <div class="field"><label for="orderQty">Allocate Qty</label><input id="orderQty" type="number" min="1" max="50" step="1" inputmode="numeric"></div>
+                  <div class="field ro"><span class="lbl">UOM</span><span class="val" id="uomText">EA</span></div>
+                </div>
+                <div class="field ro"><span class="lbl">On Hand / Available</span><span class="val" id="availText"></span></div>
+              </div>
+              <div class="stack">
+                <h3>Allocation Template</h3>
+                <label class="adhoc"><input type="checkbox" id="adHoc"> Ad Hoc</label>
+                <div class="field sel"><label for="accountTier">Allocation Template</label>
+                  <select id="accountTier">
+                    <option value="standard">STD-FIFO &middot; Standard FIFO by bin</option>
+                    <option value="premium">PRI-SHIP &middot; Priority ship-by date</option>
+                    <option value="basic">FULL-ONLY &middot; Fill complete lines only</option>
+                  </select>
+                </div>
+                <div class="pair">
+                  <div class="field sel"><label for="warehouse">Warehouse</label>
+                    <select id="warehouse">
+                      <option value="MAIN">MAIN &middot; Main Warehouse</option>
+                      <option value="CHI">CHI &middot; Chicago DC</option>
+                      <option value="DAL">DAL &middot; Dallas DC</option>
+                    </select>
+                  </div>
+                  <div class="field sel"><label for="binNum">Zone / Bin</label>
+                    <select id="binNum">
+                      <option value="A-01">A-01 &middot; Pick face</option>
+                      <option value="B-14">B-14 &middot; Bulk rack</option>
+                      <option value="STG-1">STG-1 &middot; Staging</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field ro"><span class="lbl">Wave</span><span class="val" id="waveText">0</span></div>
+              </div>
+            </div>
+            <div class="alloc-actions">
+              <button type="submit" class="btn" id="submitBtn">Allocate</button>
+              <span class="status" id="allocStatus">Allocated quantity is hard-reserved to the order release and held for picking.</span>
+            </div>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.defaultUserId && !localStorage.getItem('devinUserId')) localStorage.setItem('devinUserId', cfg.defaultUserId);
+        if (cfg.defaultOrgId && !localStorage.getItem('devinOrgId')) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    const LINES = [
+      { id: 'l1', ndc: '5816084952', order: 5473, line: 1, rel: 1, part: 'BCN-200-AMB', desc: 'Beacon Light, Amber, 24V LED', qty: 24, uom: 'EA', shipBy: '12/11/2026', customer: 'Addison, Inc.', onHand: 180, reserved: 0, allocated: 0, lb: 3.2 },
+      { id: 'l2', ndc: '5816084811', order: 5473, line: 2, rel: 1, part: 'HC-4410-SS', desc: 'Hydraulic Cylinder, 4in Bore, Stainless', qty: 6, uom: 'EA', shipBy: '12/11/2026', customer: 'Addison, Inc.', onHand: 14, reserved: 6, allocated: 0, lb: 41.5 },
+      { id: 'l3', ndc: '5816084252', order: 5481, line: 1, rel: 1, part: 'MTR-750-3P', desc: 'Motor, 7.5 HP, 3-Phase, TEFC', qty: 4, uom: 'EA', shipBy: '12/12/2026', customer: 'Dalton Manufacturing', onHand: 9, reserved: 0, allocated: 0, lb: 118 },
+      { id: 'l4', ndc: '5816082152', order: 5481, line: 2, rel: 1, part: 'PCB-CTRL-12', desc: 'Control Board, 12-Channel PLC I/O', qty: 12, uom: 'EA', shipBy: '12/12/2026', customer: 'Dalton Manufacturing', onHand: 40, reserved: 12, allocated: 12, lb: 0.8 },
+      { id: 'l5', ndc: '5816082111', order: 5496, line: 1, rel: 2, part: 'BRG-6205-2RS', desc: 'Bearing, Deep Groove, Sealed 25mm', qty: 50, uom: 'EA', shipBy: '12/14/2026', customer: 'Toledo Stamping', onHand: 620, reserved: 0, allocated: 0, lb: 0.29 },
+      { id: 'l6', ndc: '5816082652', order: 5502, line: 1, rel: 1, part: 'AL-6061-T6-2', desc: 'Aluminum Bar, 6061-T6, 2in x 12ft', qty: 30, uom: 'EA', shipBy: '12/15/2026', customer: 'Sampson Supply', onHand: 52, reserved: 30, allocated: 0, lb: 16.4 },
+      { id: 'l7', ndc: '5816081552', order: 5502, line: 2, rel: 1, part: 'GSK-NBR-40', desc: 'Gasket Kit, Nitrile, 40-Piece', qty: 20, uom: 'KIT', shipBy: '12/15/2026', customer: 'Sampson Supply', onHand: 75, reserved: 0, allocated: 0, lb: 1.1 },
+    ];
+    const DEFAULT_LINE = 'l1';
+
+    const form = document.getElementById('allocForm');
+    const button = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const status = document.getElementById('allocStatus');
+    const productSelect = document.getElementById('productSelect');
+    const qtyInput = document.getElementById('orderQty');
+    const warehouse = document.getElementById('warehouse');
+    const binNum = document.getElementById('binNum');
+    const accountTier = document.getElementById('accountTier');
+    const idleStatus = status.textContent;
+    const fmt = new Intl.NumberFormat('en-US');
+
+    LINES.forEach((l) => productSelect.add(new Option(l.order + ' / ' + l.line + ' / ' + l.rel + ' \u00b7 ' + l.part, l.id)));
+
+    function currentLine() { return LINES.find((l) => l.id === productSelect.value) || LINES[0]; }
+    function currentQty() {
+      const q = Math.round(Number(qtyInput.value));
+      return Number.isFinite(q) ? Math.min(50, Math.max(1, q)) : 1;
+    }
+    function fill(l) { return Math.min(100, Math.round(((l.reserved + l.allocated) / 2 / l.qty) * 10000) / 100); }
+    function statusPill(l) {
+      if (l.allocated >= l.qty) return '<span class="pill done">Allocated</span>';
+      if (l.reserved > 0) return '<span class="pill part">Reserved</span>';
+      return '<span class="pill">Open</span>';
+    }
+
+    function renderGrid() {
+      const sel = productSelect.value;
+      document.getElementById('demandRows').innerHTML = LINES.map((l) => {
+        const avail = Math.max(0, l.onHand - l.allocated);
+        return '<tr data-id="' + l.id + '"' + (l.id === sel ? ' class="sel"' : '') + '>'
+          + '<td class="chk"><span class="cb"></span></td>'
+          + '<td class="num">' + fill(l).toFixed(2) + '</td><td class="num">' + fmt.format(avail) + '.00</td>'
+          + '<td class="num">' + l.order + '</td><td class="num">' + l.line + '</td><td class="num">' + l.rel + '</td>'
+          + '<td>' + l.part + '</td><td>' + l.desc + '</td><td class="num">' + l.qty.toFixed(2) + '</td><td>' + l.uom + '</td>'
+          + '<td>' + l.shipBy + '</td><td>' + l.customer + '</td><td>MAIN</td>'
+          + '<td class="num">' + l.reserved.toFixed(2) + '</td><td class="num">' + l.allocated.toFixed(2) + '</td><td>' + statusPill(l) + '</td></tr>';
+      }).join('');
+      document.getElementById('rowCount').textContent = LINES.length + ' rows';
+    }
+
+    function renderSummary() {
+      const l = currentLine();
+      document.getElementById('uomText').textContent = l.uom;
+      document.getElementById('availText').textContent = fmt.format(l.onHand) + ' / ' + fmt.format(Math.max(0, l.onHand - l.allocated)) + ' ' + l.uom;
+      document.getElementById('selWeight').textContent = (l.lb * currentQty()).toFixed(5);
+      renderGrid();
+    }
+
+    function clearResult() { result.className = 'result-box'; result.innerHTML = ''; status.textContent = idleStatus; }
+    function onChange() { if (!button.disabled) clearResult(); renderSummary(); }
+    function selectLine(id) { productSelect.value = id; qtyInput.value = Math.min(50, currentLine().qty); onChange(); }
+
+    document.getElementById('demandRows').addEventListener('click', (e) => {
+      const tr = e.target.closest('tr[data-id]');
+      if (tr && !button.disabled) selectLine(tr.dataset.id);
+    });
+    productSelect.addEventListener('change', () => selectLine(productSelect.value));
+    [warehouse, binNum, accountTier].forEach((el) => el.addEventListener('change', onChange));
+    qtyInput.addEventListener('input', onChange);
+    qtyInput.addEventListener('blur', () => { qtyInput.value = currentQty(); renderSummary(); });
+
+    const menu = document.getElementById('overflowMenu');
+    document.getElementById('overflowBtn').addEventListener('click', (e) => { e.stopPropagation(); menu.classList.toggle('open'); menu.classList.remove('sub'); });
+    document.getElementById('allocateItem').addEventListener('click', (e) => { e.stopPropagation(); menu.classList.add('sub'); });
+    document.getElementById('allocByPart').addEventListener('click', () => {
+      menu.classList.remove('open', 'sub');
+      document.getElementById('allocPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      qtyInput.focus({ preventScroll: true });
+    });
+    document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.classList.remove('open', 'sub'); });
+
+    function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+    selectLine(DEFAULT_LINE);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      qtyInput.value = currentQty();
+      const l = currentLine();
+      const qty = currentQty();
+      const ref = l.order + '/' + l.line + '/' + l.rel;
+      const locked = Array.from(form.elements).filter((el) => !el.disabled);
+      locked.forEach((el) => { el.disabled = true; });
+      button.innerHTML = '<span class="spin"></span>Allocating\u2026';
+      status.textContent = 'Allocating ' + qty + ' ' + l.uom + ' of ' + l.part + ' to order release ' + ref + '\u2026';
+      result.className = 'result-box';
+      result.innerHTML = '';
+      try {
+        const response = await fetch('/api/vaccines/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ndc: l.ndc,
+            quantity: qty,
+            practiceAccount: warehouse.value,
+            shipTo: binNum.value,
+            accountTier: accountTier.value,
+            delivery: 'standard',
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.orderId) {
+          const err = new Error('Allocation failed.');
+          err.status = response.status;
+          err.requestId = data.requestId;
+          throw err;
+        }
+        l.allocated = Math.min(l.qty, l.allocated + qty);
+        l.reserved = Math.max(l.reserved, l.allocated);
+        result.className = 'result-box success';
+        result.innerHTML = '<div class="rt">Allocation complete</div>' + esc(qty + ' ' + l.uom + ' of ' + l.part + ' allocated to order release ' + ref + ' (' + l.customer + ') from ' + warehouse.value + ' bin ' + binNum.value + '. Reference ' + (data.allocationRef || data.orderId) + '.');
+        status.textContent = 'Allocated.';
+      } catch (error) {
+        result.className = 'result-box error';
+        result.innerHTML = '<div class="rt">Allocation could not be completed' + (error.status ? ' (error ' + esc(error.status) + ')' : '') + '</div>'
+          + esc('No quantity was allocated to order release ' + ref + ' for ' + l.part + '. Try again in a few minutes. If the problem continues, contact your Epicor system administrator'
+          + (error.requestId ? ' and share reference ' + error.requestId : '') + '.');
+        status.textContent = 'Not allocated.';
+      } finally {
+        locked.forEach((el) => { el.disabled = false; });
+        button.textContent = 'Allocate';
+        renderSummary();
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
