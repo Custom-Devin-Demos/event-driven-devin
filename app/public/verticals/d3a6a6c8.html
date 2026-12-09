@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core Móvil 5G · User Plane · NOC</title>
+  <style>
+    :root { --bg:#f3f4f6; --panel:#fff; --line:#d7dbe0; --line-soft:#eceef1; --text:#1d2329; --muted:#5f6b77; --head:#2b3440; --accent:#1f5f99; --critical:#b3261e; --major:#d9480f; --minor:#c99700; --ok:#2f7d32; }
+    * { box-sizing:border-box; }
+    html, body { margin:0; background:var(--bg); color:var(--text); }
+    body { font:13px/1.35 "Segoe UI","Helvetica Neue",Arial,sans-serif; }
+    .rainbow { height:4px; background:linear-gradient(90deg,#ffd200,#ff8a00,#e6007e,#7a2bd6,#00a3e0,#7ac143); }
+    .topbar { display:flex; align-items:stretch; min-height:40px; background:var(--head); color:#dfe4ea; padding:0 16px; flex-wrap:wrap; }
+    .product { display:flex; align-items:center; font-weight:700; font-size:15px; color:#fff; margin-right:28px; }
+    .product span { font-weight:400; color:#aab4bf; margin-left:6px; }
+    nav { display:flex; overflow-x:auto; }
+    nav a { display:flex; align-items:center; padding:0 14px; color:#c3cbd4; text-decoration:none; border-bottom:3px solid transparent; white-space:nowrap; }
+    nav a.active { color:#fff; border-bottom-color:#8fb8de; }
+    .user { margin-left:auto; display:flex; align-items:center; color:#aab4bf; font-size:12px; }
+    .subbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:var(--panel); border-bottom:1px solid var(--line); padding:8px 16px; }
+    .crumbs { font-weight:600; }
+    .crumbs span { color:var(--muted); font-weight:400; margin:0 4px; }
+    .controls { display:flex; align-items:center; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px; }
+    .controls select { font:inherit; color:var(--text); border:1px solid var(--line); background:#fff; padding:4px 6px; margin-left:4px; min-height:32px; }
+    .build, .clock { font-variant-numeric:tabular-nums; }
+    .build b, .clock b { color:var(--text); font-weight:600; }
+    #run { min-height:44px; padding:0 18px; border:0; border-radius:3px; background:var(--accent); color:#fff; font:600 13px/1 inherit; font-family:inherit; cursor:pointer; }
+    #run:disabled { opacity:.65; cursor:progress; }
+    main { padding:12px 16px; }
+    .alarmbar { display:none; border:1px solid #e3b5b2; background:#fbeeed; color:#7a1c16; padding:7px 10px; margin-bottom:12px; }
+    .alarmbar.on { display:block; }
+    .alarmbar b { color:var(--critical); }
+    .status { color:var(--muted); margin-bottom:12px; min-height:18px; }
+    .block { background:var(--panel); border:1px solid var(--line); margin-bottom:12px; }
+    .block-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 10px; border-bottom:1px solid var(--line); background:#fafbfc; }
+    h2 { margin:0; font-size:13px; font-weight:600; }
+    .hint { color:var(--muted); font-size:12px; }
+    .scroll { overflow-x:auto; }
+    table.grid { width:100%; border-collapse:collapse; }
+    .grid th { text-align:left; font-weight:600; color:var(--muted); font-size:12px; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    .grid td { padding:6px 10px; border-bottom:1px solid var(--line-soft); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .grid tr:last-child td { border-bottom:0; }
+    .grid .num { text-align:right; }
+    .grid td.over { color:var(--critical); font-weight:600; }
+    .sites td:first-child { font-weight:600; }
+    .sub { color:var(--muted); }
+    .sev { display:inline-block; width:10px; height:10px; margin-right:6px; vertical-align:-1px; }
+    .sev.major { background:var(--major); } .sev.minor { background:var(--minor); } .sev.ok { background:var(--ok); }
+    .state-active { color:var(--critical); }
+    .legend { display:flex; gap:14px; color:var(--muted); font-size:12px; }
+    .legend i { display:inline-block; width:14px; height:2px; margin-right:5px; vertical-align:3px; }
+    #chart { display:block; width:100%; height:240px; padding:6px 4px 0; }
+    .cols { display:grid; grid-template-columns:3fr 2fr; gap:12px; }
+    .log { font:12px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",monospace; padding:6px 10px; height:200px; overflow:auto; }
+    .log div { white-space:nowrap; }
+    .log .t { color:var(--muted); } .log .raise { color:var(--critical); } .log .ok { color:var(--ok); }
+    .empty { color:var(--muted); padding:8px 10px; }
+    footer { color:var(--muted); font-size:11px; padding:0 16px 14px; }
+    @media (max-width:760px) { .cols { grid-template-columns:1fr; } .user { display:none; } #run { width:100%; } .controls { width:100%; } }
+  </style>
+</head>
+<body>
+  <div class="rainbow"></div>
+  <header class="topbar">
+    <div class="product">izzi <span>NOC</span></div>
+    <nav>
+      <a class="active" href="#">User Plane</a>
+      <a href="#">Control Plane</a>
+      <a href="#">Transporte</a>
+      <a href="#">Alarmas</a>
+      <a href="#">Cambios</a>
+    </nav>
+    <div class="user">noc-n2 · turno B</div>
+  </header>
+
+  <div class="subbar">
+    <div class="crumbs">Core Móvil 5G <span>/</span> UPF <span>/</span> Latencia N3–N6</div>
+    <div class="controls">
+      <label>Perfil de tráfico
+        <select id="profile">
+          <option value="hora-pico" selected>Hora pico (20:00–22:00)</option>
+          <option value="valle">Valle (03:00–05:00)</option>
+        </select>
+      </label>
+      <span class="build" id="build"></span>
+      <span class="clock" id="clock"></span>
+      <button id="run" type="button">Ejecutar sondeo</button>
+    </div>
+  </div>
+
+  <main>
+    <div id="alarmbar" class="alarmbar" role="alert"></div>
+    <div id="status" class="status" aria-live="polite"></div>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>Sitios UPF</h2>
+        <span class="hint" id="slahint">SLA latencia user plane p95 ≤ 10 ms · 3 ventanas consecutivas</span>
+      </div>
+      <div class="scroll">
+        <table class="grid sites">
+          <thead>
+            <tr>
+              <th>Sitio</th><th>Nodo UPF</th><th>DC</th>
+              <th class="num">Sesiones PDU</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">p99 ms</th>
+              <th class="num">UL p95</th><th class="num">DL p95</th><th class="num">µs/pkt</th><th class="num">Drops</th><th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="sites"><tr><td colspan="12" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>Latencia user plane p95 (ms) · últimas 10 ventanas</h2>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="chart" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-label="Latencia p95 por sitio"></svg>
+    </section>
+
+    <div class="cols">
+      <section class="block">
+        <div class="block-head"><h2>Lista de alarmas</h2><span class="hint" id="alarmcount">0 activas</span></div>
+        <div class="scroll">
+          <table class="grid">
+            <thead>
+              <tr><th>Sev.</th><th>ID</th><th>Hora alta</th><th>Sitio</th><th>Objeto</th><th>Regla</th>
+                <th class="num">Valor</th><th class="num">Umbral</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="alarms"><tr><td colspan="9" class="empty">Sin alarmas</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="block">
+        <div class="block-head"><h2>Bitácora</h2></div>
+        <div id="events" class="log"><div class="empty">Sin eventos</div></div>
+      </section>
+    </div>
+  </main>
+
+  <footer>upf-telemetry · Open5GS UPF · PLMN 999-70</footer>
+
+  <script>
+    (function () {
+      var LINE = { 'CDMX-01': '#1f5f99', 'GDL-01': '#6b4fa3', 'MTY-01': '#2a8a7a' };
+      var slaMs = 10;
+      var events = [];
+      var $ = function (id) { return document.getElementById(id); };
+      var fmt = function (v, d) { return v == null ? '—' : Number(v).toFixed(d == null ? 2 : d); };
+      var hhmmss = function (ts) { return new Date(ts * 1000).toLocaleTimeString('es-MX', { hour12: false }); };
+
+      function renderSites(data) {
+        $('sites').innerHTML = data.sites.map(function (s) {
+          var w = s.windows[s.windows.length - 1];
+          var cell = function (v) { return '<td class="num' + (v > slaMs ? ' over' : '') + '">' + fmt(v) + '</td>'; };
+          var state = s.status === 'breach' ? '<span class="sev major"></span>SLA incumplido' : '<span class="sev ok"></span>Normal';
+          return '<tr><td>' + s.site + '</td><td>' + s.nodeId + '</td><td class="sub">' + s.dc + '</td>' +
+            '<td class="num">' + w.sessions.toLocaleString('es-MX') + '</td><td class="num">' + fmt(w.p50Ms) + '</td>' +
+            cell(s.p95Ms) + cell(w.p99Ms) + cell(w.ulP95Ms) + cell(w.dlP95Ms) +
+            '<td class="num">' + fmt(w.usPerPkt, 1) + '</td><td class="num">' + (w.dropRatio * 100).toFixed(3) + '%</td><td>' + state + '</td></tr>';
+        }).join('');
+      }
+
+      function renderChart(data) {
+        var W = 1200, H = 240, L = 44, R = 12, T = 10, B = 26;
+        var all = []; data.sites.forEach(function (s) { all = all.concat(s.windows); });
+        var tMin = Math.min.apply(null, all.map(function (w) { return w.ts; }));
+        var tMax = Math.max.apply(null, all.map(function (w) { return w.ts; }));
+        var vMax = Math.ceil(Math.max(slaMs * 1.5, Math.max.apply(null, all.map(function (w) { return w.p95Ms; }))) * 1.1 / 5) * 5;
+        var x = function (t) { return L + ((t - tMin) / Math.max(1, tMax - tMin)) * (W - L - R); };
+        var y = function (v) { return H - B - (v / vMax) * (H - T - B); };
+        var out = '', step = vMax > 40 ? 10 : 5;
+        for (var v = 0; v <= vMax; v += step) {
+          out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#eceef1"/>';
+          out += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" fill="#5f6b77" font-size="11" text-anchor="end">' + v + '</text>';
+        }
+        for (var t = tMin; t <= tMax; t += 3) {
+          out += '<text x="' + x(t) + '" y="' + (H - 8) + '" fill="#5f6b77" font-size="11" text-anchor="middle">' + hhmmss(t) + '</text>';
+        }
+        out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(slaMs) + '" y2="' + y(slaMs) + '" stroke="#b3261e" stroke-dasharray="5 4"/>';
+        out += '<text x="' + (W - R - 4) + '" y="' + (y(slaMs) - 5) + '" fill="#b3261e" font-size="11" text-anchor="end">Umbral SLA ' + slaMs + ' ms</text>';
+        data.sites.forEach(function (s) {
+          var pts = s.windows.map(function (w) { return x(w.ts).toFixed(1) + ',' + y(w.p95Ms).toFixed(1); }).join(' ');
+          out += '<polyline fill="none" stroke="' + (LINE[s.site] || '#555') + '" stroke-width="1.8" points="' + pts + '"/>';
+        });
+        $('chart').innerHTML = out;
+        $('legend').innerHTML = data.sites.map(function (s) { return '<span><i style="background:' + LINE[s.site] + '"></i>' + s.site + '</span>'; }).join('');
+      }
+
+      function renderAlarms(data) {
+        $('alarmcount').textContent = data.alarms.length + ' activas';
+        $('alarms').innerHTML = data.alarms.length ? data.alarms.map(function (a) {
+          return '<tr><td><span class="sev ' + a.severity + '"></span>' + a.severity + '</td><td>' + a.id + '</td><td>' + hhmmss(a.raisedAt) +
+            '</td><td>' + a.site + '</td><td class="sub">' + a.nodeId + '</td><td>' + a.rule + '</td><td class="num">' + fmt(a.value) +
+            '</td><td class="num">' + fmt(a.threshold, 1) + '</td><td class="state-active">Activa</td></tr>';
+        }).join('') : '<tr><td colspan="9" class="empty">Sin alarmas</td></tr>';
+        var bar = $('alarmbar');
+        bar.classList.toggle('on', data.alarms.length > 0);
+        bar.innerHTML = data.alarms.length ? '<b>' + data.alarms.length + ' alarma(s) activa(s)</b> · upf-user-plane-latency · ' +
+          data.alarms.map(function (a) { return a.site + ' p95 ' + fmt(a.value) + ' ms'; }).join(' · ') + ' · umbral ' + slaMs + ' ms' : '';
+      }
+
+      function renderEvents(data) {
+        var now = Math.floor(Date.now() / 1000);
+        var line = '<div><span class="t">' + hhmmss(now) + '</span> PROBE ' + data.profile + ' build=' + data.build + ' sitios=' + data.sites.length + '</div>';
+        var raised = data.alarms.map(function (a) {
+          return '<div><span class="t">' + hhmmss(a.raisedAt) + '</span> <span class="raise">RAISE</span> ' + a.id + ' ' + a.site + ' ' + a.metric + '=' + fmt(a.value) + ' thr=' + fmt(a.threshold, 1) + '</div>';
+        });
+        if (!raised.length) raised = ['<div><span class="t">' + hhmmss(now) + '</span> <span class="ok">OK</span> todos los sitios dentro de SLA</div>'];
+        events = raised.concat([line]).concat(events).slice(0, 50);
+        $('events').innerHTML = events.join('');
+      }
+
+      function run(profile) {
+        var btn = $('run');
+        btn.disabled = true;
+        btn.textContent = 'Ejecutando sondeo…';
+        $('status').textContent = 'Reproduciendo tráfico ' + (profile === 'valle' ? 'de valle' : 'de hora pico') + ' en CDMX-01, GDL-01 y MTY-01…';
+        return fetch('/api/d3a6a6c8/probes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile: profile }),
+        }).then(function (r) {
+          return r.json().then(function (body) { if (!r.ok) throw new Error(body.error || 'Error'); return body; });
+        }).then(function (data) {
+          slaMs = data.sla.thresholdMs;
+          $('build').innerHTML = 'build <b>' + data.build + '</b>';
+          renderSites(data); renderChart(data); renderAlarms(data); renderEvents(data);
+          $('status').textContent = 'Sondeo ' + data.profileLabel + ' completado · ' +
+            (data.alarms.length ? data.alarms.length + ' sitio(s) fuera de SLA.' : 'todos los sitios dentro de SLA.');
+        }).catch(function () {
+          $('status').textContent = 'No se pudo ejecutar el sondeo. Intenta de nuevo en unos minutos.';
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = 'Ejecutar sondeo';
+        });
+      }
+
+      function tick() { $('clock').innerHTML = '<b>' + new Date().toLocaleTimeString('es-MX', { hour12: false }) + '</b> CST'; }
+      tick();
+      setInterval(tick, 1000);
+      $('run').addEventListener('click', function () { run($('profile').value); });
+      run('valle');
+    })();
+  </script>
+</body>
+</html>
