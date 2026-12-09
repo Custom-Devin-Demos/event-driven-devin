@@ -272,20 +272,7 @@
       <p class="sub">We&rsquo;re not big on fees, so we don&rsquo;t charge any.</p>
 
       <div class="plans" id="plans">
-        <div class="badge">0% APR</div>
-        <div class="plan" data-plan="plan-6" data-term="6">
-          <div class="radio"></div>
-          <div><div class="amt"><b>$324.06</b> every month for 6 months</div><div class="detail">$0 interest &nbsp;&middot;&nbsp; $0 due today</div></div>
-        </div>
-        <div class="plan selected" data-plan="plan-12" data-term="12">
-          <div class="radio"></div>
-          <div><div class="amt"><b>$190.85</b> every month for 12 months</div><div class="detail">$345.87 interest &nbsp;&middot;&nbsp; $0 due today</div></div>
-        </div>
-        <div class="badge">Lowest monthly payment</div>
-        <div class="plan" data-plan="plan-24" data-term="24">
-          <div class="radio"></div>
-          <div><div class="amt"><b>$110.13</b> every month for 24 months</div><div class="detail">$698.86 interest &nbsp;&middot;&nbsp; $0 due today</div></div>
-        </div>
+        <div id="plan-list"><div class="detail" style="padding: 12px 0;">Loading plans&hellip;</div></div>
         <div class="fine">Plans are subject to approval. Pick one to apply.</div>
       </div>
 
@@ -295,7 +282,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="#101820" stroke-width="1.8"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
             Total of payments
           </span>
-          <span id="sum-total">$2,290.26</span>
+          <span id="sum-total">$2,290.16</span>
         </div>
         <div class="row"><span class="lbl" style="padding-left: 44px;">APR%</span><span id="sum-apr">31.35%</span></div>
       </div>
@@ -356,27 +343,78 @@
   var DEVIN_USER_ID_FALLBACK = '';
   var DEVIN_ORG_ID_FALLBACK = 'org_69IXJFLrljx8zSAw';
 
-  var PLAN_SUMMARY = {
-    'plan-6': { total: '$1,944.39', apr: '0.00%', count: 6 },
-    'plan-12': { total: '$2,290.26', apr: '31.35%', count: 12 },
-    'plan-24': { total: '$2,643.25', apr: '31.35%', count: 24 }
+  var ORDER_TOTAL = 1944.39;
+  var MERCHANT = 'brilliant-earth';
+  var DEFAULT_PLAN_ID = 'plan-12';
+  var PLAN_SUMMARY = {};
+
+  function usd(value) {
+    return '$' + Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function shortUsd(value) {
+    return Number(value) === 0 ? '$0' : usd(value);
+  }
+
+  // Each cadence the checkout knows how to describe; plans with any other cadence are not shown.
+  var CADENCE_COPY = {
+    monthly: function (plan) {
+      return '<b>' + usd(plan.payment) + '</b> every month for ' + plan.installments + ' months';
+    },
+    biweekly: function (plan) {
+      return '<b>' + usd(plan.payment) + '</b> every 2 weeks for ' + ((plan.installments - 1) * 2) + ' weeks';
+    }
   };
 
   function selectedPlan() {
     var el = document.querySelector('.plan.selected');
-    return el ? el.getAttribute('data-plan') : 'plan-12';
+    return el ? el.getAttribute('data-plan') : DEFAULT_PLAN_ID;
   }
 
-  document.querySelectorAll('.plan').forEach(function (plan) {
-    plan.addEventListener('click', function () {
-      document.querySelectorAll('.plan').forEach(function (p) { p.classList.remove('selected'); });
-      plan.classList.add('selected');
-      var s = PLAN_SUMMARY[plan.getAttribute('data-plan')];
-      document.getElementById('sum-total').textContent = s.total;
-      document.getElementById('sum-apr').textContent = s.apr;
-      document.getElementById('sum-count').textContent = s.count;
+  function showPlanSummary(planId) {
+    var s = PLAN_SUMMARY[planId];
+    if (!s) return;
+    document.getElementById('sum-total').textContent = s.total;
+    document.getElementById('sum-apr').textContent = s.apr;
+    document.getElementById('sum-count').textContent = s.count;
+  }
+
+  function renderPlans(quote) {
+    var plans = quote.plans.filter(function (plan) { return CADENCE_COPY[plan.cadence]; });
+    var lowest = plans.reduce(function (min, plan) { return !min || plan.payment < min.payment ? plan : min; }, null);
+    var shownZeroAprBadge = false;
+    var html = '';
+    plans.forEach(function (plan) {
+      if (plan.apr === 0 && !shownZeroAprBadge) {
+        html += '<div class="badge">0% APR</div>';
+        shownZeroAprBadge = true;
+      } else if (plan === lowest && plan.apr !== 0) {
+        html += '<div class="badge">Lowest monthly payment</div>';
+      }
+      PLAN_SUMMARY[plan.id] = { total: usd(plan.totalOfPayments), apr: plan.apr.toFixed(2) + '%', count: plan.installments };
+      html += '<div class="plan' + (plan.id === DEFAULT_PLAN_ID ? ' selected' : '') + '" data-plan="' + plan.id + '" data-term="' + plan.termMonths + '">'
+        + '<div class="radio"></div>'
+        + '<div><div class="amt">' + CADENCE_COPY[plan.cadence](plan) + '</div>'
+        + '<div class="detail">' + shortUsd(plan.interest) + ' interest &nbsp;&middot;&nbsp; ' + shortUsd(plan.dueToday) + ' due today</div></div>'
+        + '</div>';
     });
-  });
+    document.getElementById('plan-list').innerHTML = html;
+    document.querySelectorAll('.plan').forEach(function (plan) {
+      plan.addEventListener('click', function () {
+        document.querySelectorAll('.plan').forEach(function (p) { p.classList.remove('selected'); });
+        plan.classList.add('selected');
+        showPlanSummary(plan.getAttribute('data-plan'));
+      });
+    });
+    showPlanSummary(selectedPlan());
+  }
+
+  fetch('/api/b25c3f24/plans?amount=' + ORDER_TOTAL + '&merchant=' + MERCHANT)
+    .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(renderPlans)
+    .catch(function () {
+      document.getElementById('plan-list').innerHTML = '<div class="detail" style="padding: 12px 0;">We couldn&rsquo;t load plans. Refresh to try again.</div>';
+    });
 
   function openAffirm() { document.getElementById('affirm-backdrop').classList.remove('hidden'); }
   function closeAffirm() { document.getElementById('affirm-backdrop').classList.add('hidden'); }
@@ -439,8 +477,8 @@
       body: JSON.stringify({
         planId: selectedPlan(),
         ssnLast4: input.value,
-        orderTotal: 1944.39,
-        merchant: 'brilliant-earth',
+        orderTotal: ORDER_TOTAL,
+        merchant: MERCHANT,
         devinUserId: localStorage.getItem('devinUserId') || DEVIN_USER_ID_FALLBACK,
         devinOrgId: localStorage.getItem('devinOrgId') || DEVIN_ORG_ID_FALLBACK,
         devinEmail: localStorage.getItem('devinEmail') || ''
