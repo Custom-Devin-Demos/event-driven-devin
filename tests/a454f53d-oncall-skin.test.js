@@ -38,19 +38,18 @@ const pulse = (body) => fetch(`${baseUrl}/api/oncall/linepulse/pulse`, {
 });
 
 describe('a454f53d Line Ops on-call skin', () => {
-  test('is a native, unlisted linepulse skin alerting to Slack with an automatic Devin session', () => {
+  test('is a native, unlisted linepulse skin alerting to Teams with responder notes on the card', () => {
     const skin = getOncallSkin('a454f53d');
     expect(skin).toMatchObject({
-      company: 'GE Aerospace', vertical: 'linepulse', oncallOnly: true, alertDestination: 'slack',
+      company: 'GE Aerospace', vertical: 'linepulse', oncallOnly: true, teamsAlerts: true, alertDestination: 'teams',
       paths: ['/line-ops', '/line-ops/andon'], page: { file: 'a454f53d.html', title: TITLE }, theme: { '--cta': '#005EB8' },
-      devinSession: { auto: true },
     });
-    expect(skin.teamsAlerts).toBeUndefined();
+    expect(skin.devinSession.auto).toBeUndefined();
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY A GE AEROSPACE SYSTEM/);
     expect(skin.alertCard).toMatchObject({ title: '5xx rate \u2014 GE Aerospace Line Ops: Pulse line', release: 'lineops-web@2026.12.4', team: 'assembly-mes-oncall' });
     expect(skin.devinSession.promptAppendix).toContain('cc @Marcus Delgado (assembly-mes-oncall)');
     expect(ALERT_SCENARIOS.linepulse).toMatchObject({
-      page: 'a454f53d.html', apiPath: '/api/a454f53d/pulse', oncallApiPath: '/api/oncall/linepulse/pulse', alertOnStatus: [500], unlisted: true,
+      page: 'a454f53d.html', apiPath: '/api/a454f53d/pulse', oncallApiPath: '/api/oncall/linepulse/pulse', alertOnStatus: [500], defaultAlertDestination: 'teams', unlisted: true,
     });
     expect(JSON.stringify(ALERT_SCENARIOS.linepulse) + JSON.stringify(skin)).not.toMatch(/\.js|TypeError|TORQUE_PROGRAMS|programId|1B28/);
   });

@@ -10,7 +10,7 @@ Native On-Call skin: the Line Ops board operators and supervisors use on a LEAP 
 ## Flow
 
 1. Open `/line-ops`. Line 2 (LEAP-1B) is selected: KPIs (status RUNNING, pulse 1,482, shipped vs plan), the 7 stations with the engine (ESN) in each, and the line events feed.
-2. **Planted failure:** click **Pulse line** on Line 2 → HTTP 500. The board goes **LINE DOWN** (red banner with the request reference, stations Held, downtime clock running). The 500 posts the alert card `5xx rate — GE Aerospace Line Ops: Pulse line` to the Slack on-call channel (`alertDestination: 'slack'`, never Teams) and, with `devinSession.auto`, starts a normal Devin session in the alert thread with the skin's `devinSession.promptAppendix`.
+2. **Planted failure:** click **Pulse line** on Line 2 → HTTP 500. The board goes **LINE DOWN** (red banner with the request reference, stations Held, downtime clock running). The 500 posts the alert card `5xx rate — GE Aerospace Line Ops: Pulse line` to the On-Call Teams channel (`alertDestination: 'teams'` + `teamsAlerts`, via `ONCALL_TEAMS_WEBHOOK_URL`; without that webhook it falls back to #oncall-alerts). The card carries the skin's `devinSession.promptAppendix` for the Teams on-call responder, which starts the investigation.
 3. **Healthy path:** switch to Line 1 (LEAP-1A) → **Pulse line** → pulse 2,118 is released, every engine moves one station (ESN 598-231 to test cell, 598-238 loaded at ST10) and each bolting station shows its torque program.
 4. After Devin's fix PR is merged and deployed, Line 2 pulses and the andon clears ("get the line back up").
 

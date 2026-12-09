@@ -6359,10 +6359,10 @@ const ONCALL_SKINS = {
     brandMark: 'GE',
     vertical: 'linepulse',
     oncallOnly: true,
-    alertDestination: 'slack',
+    teamsAlerts: true,
+    alertDestination: 'teams',
     paths: ['/line-ops', '/line-ops/andon'],
     devinSession: {
-      auto: true,
       promptAppendix: [
         'Customer-facing context: this alert comes from the GE Aerospace Line Ops board linked above, the dashboard operators and supervisors use on the LEAP engine final-assembly pulse line at Lafayette, IN. Its "Pulse line" button moves every engine one station forward and releases each station\'s work instruction and nutrunner torque program, and it posts to the endpoint above, so that endpoint is the backend of this incident.',
         'In the alert thread the incident reads "5xx rate \u2014 GE Aerospace Line Ops: Pulse line", release lineops-web@2026.12.4, owner team assembly-mes-oncall: pulsing Line 2 (LEAP-1B, 737 MAX) fails immediately with HTTP 500 and the line is held (LINE DOWN, 6 h takt), while Line 1 (LEAP-1A) pulses normally. Treat it as a line-down event: the goal is to get Line 2 pulsing again.',

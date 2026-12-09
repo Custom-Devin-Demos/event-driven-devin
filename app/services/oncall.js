@@ -1383,6 +1383,7 @@ const ALERT_SCENARIOS = {
     symptom: 'Pulse line on the Line Ops board fails immediately with HTTP 500 for Line 2 (LEAP-1B, 737 MAX) at Lafayette final assembly, e.g. pulse 1483 with ESN 602-318 entering ST10; the line is held and no station programs are released. Line 1 (LEAP-1A) pulses normally and latency is normal. Onset coincides with the tooling-sync@2026.12.07 torque program import.',
     impact: "LEAP-1B final assembly is down: engines can't move to the next station, so every missed pulse puts the line one engine (6 h takt) further behind its weekly ship plan; the board shows \"LINE DOWN\".",
     alertOnStatus: [500],
+    defaultAlertDestination: 'teams',
     unlisted: true,
   },
   aogrequest: {
