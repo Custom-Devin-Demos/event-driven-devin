@@ -32,6 +32,7 @@ const { quoteRates } = require('../services/oncall-verticals/shippingrates');
 const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
 const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { createDraft } = require('../services/oncall-verticals/reportdraft');
+const { runProbe: runUpfProbe } = require('../services/oncall-verticals/upfsla');
 const { createCase } = require('../services/oncall-verticals/supportcase');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
@@ -1301,6 +1302,24 @@ router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'REPORT_DRAFT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/upfsla/probes — izzi NOC UPF busy-hour latency probe
+ */
+router.post('/api/oncall/upfsla/probes', async (req, res) => {
+  try {
+    res.json(await runUpfProbe(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : 'No se pudo ejecutar el sondeo. Intenta de nuevo.',
+      field: invalid ? error.field : undefined,
+      code: error.code || 'PROBE_FAILED',
       requestId: req.requestId,
     });
   }
