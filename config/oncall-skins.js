@@ -11983,6 +11983,41 @@ const ONCALL_SKINS = {
     supportCenter: 'Sysco Customer Service',
     disclaimer: 'NOT ACTUALLY A SYSCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Sysco product.',
   },
+  'd8bfe8cb': {
+    slug: 'd8bfe8cb',
+    company: 'Gap',
+    brandMark: 'G',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack-routed: the #oncall-alerts responder triages the card, so no
+    // devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // Only ship-to-address orders degrade; free pickup (premium) is the
+    // healthy path and posts nothing.
+    triggerWhen: { accountTier: 'standard' },
+    hideRibbon: true,
+    page: { file: 'd8bfe8cb.html', title: 'Checkout | Gap' },
+    alertCard: {
+      title: 'p95 latency \u2014 Place Order (ship-to-address orders)',
+      service: 'order-placement-api',
+      release: 'web-checkout@2026.12.1',
+      team: 'checkout-oncall',
+      metricValue: '9.2s',
+      threshold: '> 2s',
+      baseline: '~400ms (7-day p95, before web-checkout@2026.12.1)',
+      symptom: 'Place Order hangs ~9s before the order confirmation is returned for ship-to-address orders. Error rate is normal \u2014 orders are placed. Free pickup orders are unaffected.',
+      impact: 'Shoppers checking out for home delivery wait ~9 seconds on Place Order; some select it again or abandon checkout and contact customer service about duplicate charges.',
+    },
+    theme: {
+      '--accent': '#002664',
+      '--ink': '#000000',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#002664',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Gap Customer Service',
+    disclaimer: 'NOT ACTUALLY A GAP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Gap Inc. product.',
+  },
   '60d908d3': {
     slug: '60d908d3',
     company: 'Bitdefender',
