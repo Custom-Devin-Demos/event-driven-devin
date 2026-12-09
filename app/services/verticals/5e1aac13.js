@@ -232,8 +232,8 @@ const PROMPT_APPENDIX = 'Release Center (/release-center) runs Azure Pipelines f
   + '(4) Re-run the step 1 curl and show all six stages succeeding, and run connect-remote-diagnostics to show it is unchanged. '
   + '(5) Record the verification as a screen recording that shows the terminal, not just the browser: open a terminal window on the desktop '
   + 'next to the browser and, on camera, run `git diff --stat`, the new regression test, `npm test` and the step 1 curl for both pipelines, '
-  + 'pausing on each result. Then switch to /release-center in the browser, run connect-ota-api and connect-remote-diagnostics, '
-  + 'and open the Production \u00b7 Europe job log. Take a screenshot of each pipeline.\n\n'
+  + 'pausing on each result. Then switch to /release-center in the browser, run connect-ota-api and pause on its job log through '
+  + 'the Production \u00b7 Europe stage, then run connect-remote-diagnostics. Take a screenshot of each pipeline.\n\n'
   + 'Open a PR whose description lists each connect-ota-api deploy stage after the fix with its cluster and the Key Vault each secret resolves from, '
   + 'and includes the before and after terminal output and the recording. Reply in the alert thread with findings and the PR link. Do not deploy or merge.';
 
