@@ -222,9 +222,17 @@ function listPipelines() {
 const PROMPT_APPENDIX = 'Release Center (/release-center) runs Azure Pipelines for connected-vehicle services: Run pipeline builds connect-ota-api, '
   + 'pushes the image to ACR, then deploys to AKS Staging, Production \u00b7 North America and Production \u00b7 Europe, resolving each environment\'s '
   + 'Key Vault-referenced app settings at deploy time. Release 2026.12.3 fails at Production \u00b7 Europe (aks-connect-prod-weu) with HTTP 500 after '
-  + 'North America deploys, so the EU fleet stays on 2026.12.2; connect-remote-diagnostics deploys to all three environments. '
-  + 'Find the root cause, fix it with a regression test, and open a PR whose description lists each connect-ota-api deploy stage after the fix '
-  + 'with its cluster and the Key Vault each secret resolves from. Reply in the alert thread with findings and the PR link. Do not deploy or merge.';
+  + 'North America deploys, so the EU fleet stays on 2026.12.2; connect-remote-diagnostics deploys to all three environments.\n\n'
+  + 'Work in the terminal first, step by step: (1) Reproduce: start the app with no alert webhooks '
+  + '(`env -i PATH="$PATH" HOME="$HOME" PORT=3000 npm start`), then `curl -s -X POST localhost:3000/api/5e1aac13/runs '
+  + '-H \'Content-Type: application/json\' -d \'{"pipelineId":"connect-ota-api"}\' | jq` and show the 500 with completedStages and failedStage. '
+  + '(2) Prove the cause: write a short node script that prints, for every environment of both pipelines, each app setting, its vault and whether '
+  + 'the reference resolves; it should show only Production \u00b7 Europe failing. '
+  + '(3) Fix test-first: add a regression test, run it and show it failing, fix the code, show it passing, then run `npm test`. '
+  + '(4) Re-run the step 1 curl and show all six stages succeeding, and run connect-remote-diagnostics to show it is unchanged. '
+  + '(5) Only then open /release-center in the browser, run both pipelines and take a screenshot of each.\n\n'
+  + 'Open a PR whose description lists each connect-ota-api deploy stage after the fix with its cluster and the Key Vault each secret resolves from, '
+  + 'and includes the before and after terminal output. Reply in the alert thread with findings and the PR link. Do not deploy or merge.';
 
 /** Teams alert for the Devin automation; the responder owns the session and thread updates. */
 function dispatchAlert(error, { pipeline, runNumber, environment, identity = {} }) {

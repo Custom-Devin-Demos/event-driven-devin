@@ -102,6 +102,7 @@ describe('5e1aac13 Release Center (automations demo)', () => {
     expect(alert.skipVulnerablePr).toBe(true);
     expect(alert.errorValue).toContain(`Pipeline connect-ota-api run ${body.runNumber} failed at Deploy Production \u00b7 Europe (aks-connect-prod-weu).`);
     expect(alert.promptAppendix).toContain('Do not deploy or merge');
+    expect(alert.promptAppendix).toMatch(/curl -s -X POST localhost:3000\/api\/5e1aac13\/runs[\s\S]*npm test[\s\S]*\/release-center in the browser/);
     expect(alert.promptAppendix).not.toMatch(/VaultName=|SecretName=|parseKeyVaultReference|paccar/i);
     await expect(createSessionAndAlert.mock.results[0].value).resolves.toEqual({ destination: 'teams' });
   });
