@@ -33,7 +33,6 @@ const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
 const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { createDraft } = require('../services/oncall-verticals/reportdraft');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
-const { runPipeline, listPipelines } = require('../services/oncall-verticals/pipelinerun');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
 const { lookupEsn } = require('../services/oncall-verticals/esnlookup');
@@ -1328,36 +1327,6 @@ router.post('/api/oncall/linepulse/pulse', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'LINE_PULSE_FAILED',
-      requestId: req.requestId,
-    });
-  }
-});
-
-/**
- * GET /api/oncall/pipelinerun/pipelines — Azure release pipelines (Release Center)
- */
-router.get('/api/oncall/pipelinerun/pipelines', (_req, res) => {
-  res.json(listPipelines());
-});
-
-/**
- * POST /api/oncall/pipelinerun/runs — run a release pipeline: build, test,
- * push the image to ACR, then deploy to each AKS environment in order
- */
-router.post('/api/oncall/pipelinerun/runs', async (req, res) => {
-  try {
-    res.json(await runPipeline(req.body || {}));
-  } catch (error) {
-    const invalid = error.code === 'INVALID_REQUEST';
-    res.status(invalid ? 400 : 500).json({
-      success: false,
-      error: invalid ? error.message : "Release Center couldn't start this deployment. The environment stays on its current release.",
-      field: invalid ? error.field : undefined,
-      errorClass: error.name,
-      code: error.code || 'PIPELINE_RUN_FAILED',
-      runNumber: error.runNumber,
-      completedStages: invalid ? undefined : error.completedStages,
-      failedStage: invalid ? undefined : error.failedStage,
       requestId: req.requestId,
     });
   }

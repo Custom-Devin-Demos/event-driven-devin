@@ -79,9 +79,11 @@ td.bad{color:var(--bad);font-weight:600}
 .rc-foot button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:0}
 @media (max-width:1280px){.rc-stages{flex-wrap:wrap;gap:10px}.stage{flex:1 1 30%}.stage+.conn{display:none}}
 @media (max-width:1100px){.rc-wrap{grid-template-columns:1fr}.rc-grid{grid-template-columns:1fr}.rc-rail{display:none}.rc-crumb{display:none}}
+.rc-disclaimer { background: #fff4ce; color: #5c4400; font: 600 11px/1.6 'Segoe UI', system-ui, sans-serif; text-align: center; padding: 2px 8px; letter-spacing: .02em; }
 </style>
 </head>
 <body>
+<div class="rc-disclaimer" role="note">Internal demo only — synthetic pipelines, clusters and fleet data; not a real customer system.</div>
 <header class="rc-top">
   <svg class="rc-glyph" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z" fill="currentColor"/><path d="M13 13h7v7h-7z" fill="#0078D4"/></svg>
   <div class="rc-app">Release Center</div>
@@ -142,7 +144,23 @@ td.bad{color:var(--bad);font-weight:600}
 <script>
 (function () {
   var API = '/api/5e1aac13/runs';
-  var PIPELINES_API = '/api/oncall/pipelinerun/pipelines';
+  var PIPELINES_API = '/api/5e1aac13/pipelines';
+  var identityReady = fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+    if (c.lockOrg && c.defaultOrgId) localStorage.setItem('devinOrgId', c.defaultOrgId);
+    if (c.lockUser && c.defaultUserId) localStorage.setItem('devinUserId', c.defaultUserId);
+    if (c.defaultEmail && !localStorage.getItem('devinEmail')) localStorage.setItem('devinEmail', c.defaultEmail);
+  }).catch(function () {});
+  function headers() {
+    var h = { 'Content-Type': 'application/json' };
+    var secret = localStorage.getItem('sessionSecret');
+    if (secret) h['x-session-secret'] = secret;
+    return h;
+  }
+  function identity() {
+    var out = {};
+    ['devinEmail', 'devinUserId', 'devinOrgId'].forEach(function (k) { var v = localStorage.getItem(k); if (v) out[k] = v; });
+    return out;
+  }
   var STEP_MS = 700;
   var DURATIONS = { build: '1m 42s', test: '3m 18s', push: '38s', 'deploy-stg-wus2': '2m 05s', 'deploy-prod-wus2': '4m 51s', 'deploy-prod-weu': '4m 37s' };
   var data = null;
@@ -328,7 +346,9 @@ td.bad{color:var(--bad);font-weight:600}
     s.status = 'queued';
     s.log = [['m', 'Run requested by K. Osei for ' + p.name + ' @ ' + p.commit]];
     render();
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pipelineId: p.id, branch: p.branch }) })
+    identityReady.then(function () {
+      return fetch(API, { method: 'POST', headers: headers(), body: JSON.stringify(Object.assign(identity(), { pipelineId: p.id, branch: p.branch })) });
+    })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { ok: res.ok, status: res.status, body: body }; }); })
       .then(function (r) {
         s.run = r.body.runNumber || null;

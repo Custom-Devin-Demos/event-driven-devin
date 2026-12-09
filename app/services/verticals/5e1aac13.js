@@ -2,8 +2,11 @@ const crypto = require('crypto');
 const logger = require('../../telemetry/logger');
 const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
 const { Sentry } = require('../../telemetry/sentry');
+const { createSessionAndAlert } = require('../devin-session');
+const { runWithAlertDestination } = require('../alert-destination');
 
-const ROUTE = '/api/oncall/pipelinerun/runs';
+const SERVICE = '5e1aac13-api';
+const ROUTE = '/api/5e1aac13/runs';
 const RELEASE = '2026.12.3';
 const PREVIOUS_RELEASE = '2026.12.2';
 const REGISTRY = 'acrconnectprod.azurecr.io';
@@ -216,6 +219,38 @@ function listPipelines() {
   };
 }
 
+const PROMPT_APPENDIX = 'Release Center (/release-center) runs Azure Pipelines for connected-vehicle services: Run pipeline builds connect-ota-api, '
+  + 'pushes the image to ACR, then deploys to AKS Staging, Production \u00b7 North America and Production \u00b7 Europe, resolving each environment\'s '
+  + 'Key Vault-referenced app settings at deploy time. Release 2026.12.3 fails at Production \u00b7 Europe (aks-connect-prod-weu) with HTTP 500 after '
+  + 'North America deploys, so the EU fleet stays on 2026.12.2; connect-remote-diagnostics deploys to all three environments. '
+  + 'Find the root cause, fix it with a regression test, and open a PR whose description lists each connect-ota-api deploy stage after the fix '
+  + 'with its cluster and the Key Vault each secret resolves from. Reply in the alert thread with findings and the PR link. Do not deploy or merge.';
+
+/** Teams alert for the Devin automation; the responder owns the session and thread updates. */
+function dispatchAlert(error, { pipeline, runNumber, environment, identity = {} }) {
+  const where = environment ? ` at Deploy ${environment.name} (${environment.cluster})` : '';
+  const errorValue = [
+    `Pipeline ${pipeline.id} run ${runNumber} failed${where}.`,
+    error.message, ...(error.stack || '').split('\n').slice(1, 4),
+  ].join('\n');
+  logger.info('Invoking createSessionAndAlert', { service: SERVICE, runNumber, alertDestination: 'teams' });
+  runWithAlertDestination('teams', () => createSessionAndAlert({
+    issueTitle: `${error.name}: ${error.message}`,
+    issueUrl: `https://${process.env.SENTRY_ORG_SLUG || 'sentry-org'}.sentry.io/issues/`,
+    culprit: 'app/services/verticals/5e1aac13.js \u2014 runPipeline',
+    errorType: error.name, errorValue,
+    devinUserId: identity.devinUserId, devinOrgId: identity.devinOrgId, devinEmail: identity.devinEmail,
+    service: SERVICE, verticalLabel: 'Release Center',
+    promptAppendix: PROMPT_APPENDIX, skipVulnerablePr: true,
+    tags: [{ key: 'service', value: SERVICE }, { key: 'route', value: ROUTE }, { key: 'pipeline', value: pipeline.id }],
+    extra: { pipelineId: pipeline.id, runNumber, environment: environment && environment.id, cluster: environment && environment.cluster },
+    level: 'error', platform: 'node',
+    firstSeen: '', lastSeen: new Date().toISOString(), count: '', shortId: '',
+    project: 'event-driven-devin', release: process.env.SENTRY_RELEASE || `5e1aac13@${RELEASE}`,
+    environment: process.env.DD_ENV || 'prod', triggeredRule: '',
+  })).catch(err => logger.error('Session dispatch failed', { service: SERVICE, error: err.message }));
+}
+
 async function runPipeline(body = {}) {
   const started = Date.now();
   const request = normalizeRequest(body);
@@ -230,7 +265,7 @@ async function runPipeline(body = {}) {
       current = environment;
       stages.push(deployEnvironment(pipeline, environment, image));
     }
-    incrementMetric('pipelinerun.run.success', tags);
+    incrementMetric('5e1aac13.run.success', tags);
     logger.info('Pipeline run succeeded', { route: ROUTE, pipelineId: pipeline.id, runNumber });
     return {
       success: true,
@@ -251,15 +286,16 @@ async function runPipeline(body = {}) {
       fleet: current.fleet,
     };
     error.runNumber = runNumber;
-    incrementMetric('pipelinerun.run.error', tags);
+    incrementMetric('5e1aac13.run.error', tags);
     logger.error('Pipeline run failed', { route: ROUTE, pipelineId: pipeline.id, runNumber, environment: current && current.id, error: error.message });
     Sentry.captureException(error, {
-      tags: { vertical: 'pipelinerun', route: ROUTE },
+      tags: { service: SERVICE, route: ROUTE, alert_path: 'instant' },
       extra: { pipelineId: pipeline.id, runNumber, environment: current && current.id, cluster: current && current.cluster },
     });
+    dispatchAlert(error, { pipeline, runNumber, environment: current, identity: body });
     throw error;
   } finally {
-    recordTiming('pipelinerun.run.duration', Date.now() - started, tags);
+    recordTiming('5e1aac13.run.duration', Date.now() - started, tags);
   }
 }
 
