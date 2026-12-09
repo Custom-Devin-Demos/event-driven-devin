@@ -20,8 +20,8 @@ button{font:inherit}
 .mes-user b{color:#fff;font-weight:600}
 .mes-env{background:#1F7A3A;color:#fff;font-weight:700;font-size:11px;padding:2px 6px;border-radius:2px;letter-spacing:.04em}
 .mes-nav{display:flex;gap:0;background:var(--navy2);padding:0 8px;overflow-x:auto}
-.mes-nav a{color:#C9D4E5;text-decoration:none;padding:9px 14px;font-size:13px;white-space:nowrap;border-bottom:3px solid transparent}
-.mes-nav a.on{color:#fff;border-bottom-color:#4C9BE8;font-weight:600}
+.mes-nav span{color:#C9D4E5;text-decoration:none;padding:9px 14px;font-size:13px;white-space:nowrap;border-bottom:3px solid transparent}
+.mes-nav span.on{color:#fff;border-bottom-color:#4C9BE8;font-weight:600}
 .mes-alarm{display:none;align-items:center;gap:12px;background:var(--bad);color:#fff;padding:7px 16px;font-weight:600}
 .mes-alarm.show{display:flex}
 .mes-alarm .p{background:#fff;color:var(--bad);font-size:11px;font-weight:700;padding:1px 6px;border-radius:2px}
@@ -87,7 +87,7 @@ td.wrap{white-space:normal;min-width:220px}
   <span class="mes-user"><span class="mes-env">PROD</span><span class="hide-sm">Shift <b>B</b></span><span class="hide-sm"><b>J. Ramirez</b> · Line Supervisor</span><span id="clock">--:--:--</span></span>
 </header>
 <nav class="mes-nav" aria-label="Line Ops">
-  <a href="#">Overview</a><a href="#" class="on" aria-current="page">Line Control</a><a href="#">Work Orders</a><a href="#">Quality</a><a href="#">Torque</a><a href="#">Maintenance</a><a href="#">Andon</a><a href="#">Reports</a>
+  <span>Overview</span><span class="on" aria-current="page">Line Control</span><span>Work Orders</span><span>Quality</span><span>Torque</span><span>Maintenance</span><span>Andon</span><span>Reports</span>
 </nav>
 <div class="mes-alarm" id="alarm" role="alert"><span class="p">P1</span><span id="alarm-title">LINE 2 DOWN</span><span id="alarm-msg"></span></div>
 <main class="mes-wrap">
@@ -246,7 +246,7 @@ td.wrap{white-space:normal;min-width:220px}
           var ref = r.data.requestId ? ' Ref ' + r.data.requestId : '';
           if (!s.downSince) s.downSince = Date.now();
           s.message = 'MES-PLS-' + r.status + ': ' + (r.data.error || "We couldn't pulse the line. The line is held at its current position.") + ref;
-          s.alarm = { time: now(), text: 'Pulse transaction failed (HTTP ' + r.status + '). Line held at pulse ' + line.pulseNumber.toLocaleString('en-US') + '.' + ref };
+          s.alarm = { time: s.alarm ? s.alarm.time : now(), text: 'Pulse transaction failed (HTTP ' + r.status + '). Line held at pulse ' + line.pulseNumber.toLocaleString('en-US') + '.' + ref };
           addLog(id, 'Pulse failed (MES-PLS-' + r.status + '). Line held. Andon raised.');
           return;
         }
@@ -261,7 +261,7 @@ td.wrap{white-space:normal;min-width:220px}
       .catch(function () {
         if (!s.downSince) s.downSince = Date.now();
         s.message = "MES-PLS: We couldn't pulse the line. The line is held at its current position.";
-        s.alarm = { time: now(), text: 'Pulse transaction failed (no response). Line held.' };
+        s.alarm = { time: s.alarm ? s.alarm.time : now(), text: 'Pulse transaction failed (no response). Line held.' };
         addLog(id, 'Pulse failed. Line held.');
       })
       .then(function () {
