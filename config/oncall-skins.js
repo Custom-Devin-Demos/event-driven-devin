@@ -12032,6 +12032,7 @@ const ONCALL_SKINS = {
     oncallOnly: true,
     paths: ['/royal-caribbean', '/rccl'],
     hideRibbon: true,
+    alertDestination: 'slack',
     page: { file: '8ec31d7a.html', title: 'Royal Caribbean | My Royal Cruise' },
     theme: { '--accent': '#ffbd00' },
     disclaimer: 'INTERNAL DEMO — not affiliated with Royal Caribbean. All reservations and purchases are simulated.',
