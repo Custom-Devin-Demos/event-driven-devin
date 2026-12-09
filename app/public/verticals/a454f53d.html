@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line Ops — LEAP final assembly | GE Aerospace</title>
+<meta name="description" content="Line Ops board for the LEAP engine final-assembly pulse line.">
+<style>
+:root{--bg:#0B1220;--panel:#111A2C;--panel2:#16213A;--line:#24314D;--ink:#E6EBF2;--muted:#8A97AD;--blue:#005EB8;--blue-hi:#1F7AD6;--green:#22C55E;--amber:#F59E0B;--red:#EF4444}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+.lo-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#060A12;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lo-brand{display:flex;align-items:center;gap:14px}
+.lo-mark{width:34px;height:34px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:italic 700 14px Georgia,serif;color:#fff}
+.lo-word{font-weight:600;font-size:18px;letter-spacing:.01em}
+.lo-app{color:var(--muted);font-size:13px;padding-left:14px;border-left:1px solid var(--line)}
+.lo-meta{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.lo-meta b{color:var(--ink);font-weight:600}
+.lo-wrap{max-width:1440px;margin:0 auto;padding:20px 24px 32px}
+.lo-tabs{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}
+.lo-tab{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;display:flex;align-items:center;gap:10px;border-radius:4px}
+.lo-tab[aria-pressed="true"]{border-color:var(--blue-hi);box-shadow:inset 0 -3px 0 var(--blue-hi)}
+.lo-tab small{color:var(--muted)}
+.lo-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.lo-dot.down{background:var(--red);box-shadow:0 0 8px var(--red)}
+.lo-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.lo-kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.lo-kpi p{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.lo-kpi strong{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.lo-kpi small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.lo-status strong{color:var(--green)}
+.lo-status.down{border-color:var(--red);background:#2A1215}
+.lo-status.down strong{color:var(--red)}
+.lo-banner{display:none;align-items:flex-start;gap:14px;background:#2A1215;border:1px solid var(--red);border-left:6px solid var(--red);color:#FECACA;padding:14px 16px;border-radius:4px;margin-bottom:18px}
+.lo-banner.show{display:flex}
+.lo-banner b{display:block;color:#fff;font-size:16px;margin-bottom:2px}
+.lo-banner span{font-size:14px;line-height:1.45}
+.lo-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+.lo-panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px}
+.lo-panel h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;gap:12px}
+.lo-flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.lo-st{background:var(--panel2);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:4px;padding:12px 10px;min-height:168px;display:flex;flex-direction:column;gap:6px;position:relative}
+.lo-st.held{border-top-color:var(--red)}
+.lo-st.moved{animation:lo-pop .6s ease}
+@keyframes lo-pop{0%{background:#1E3A66}100%{background:var(--panel2)}}
+.lo-st .code{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lo-st .name{font-size:13px;font-weight:600;line-height:1.25;min-height:32px}
+.lo-st .esn{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.lo-st .esn small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.lo-chip{align-self:flex-start;font-size:11px;padding:2px 8px;border-radius:10px;background:#123D24;color:#86EFAC}
+.lo-st.held .lo-chip{background:#4A1418;color:#FCA5A5}
+.lo-tq{margin-top:auto;font-size:11px;color:var(--muted);line-height:1.35;border-top:1px dashed var(--line);padding-top:6px}
+.lo-tq b{color:var(--ink);font-weight:600}
+.lo-actions{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.lo-cta{background:var(--blue);color:#fff;border:0;border-radius:4px;padding:12px 22px;min-height:48px;font-size:16px;font-weight:600;cursor:pointer}
+.lo-cta:hover{background:var(--blue-hi)}.lo-cta[disabled]{opacity:.6;cursor:progress}
+.lo-ready{font-size:13px;color:var(--muted)}
+.lo-ready b{color:var(--green)}
+.lo-log{list-style:none;margin:0;padding:0;font-size:13px;max-height:420px;overflow:auto}
+.lo-log li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr;gap:8px;line-height:1.4}
+.lo-log time{color:var(--muted);font-variant-numeric:tabular-nums}
+.lo-log li.bad span{color:#FCA5A5}
+.lo-log li.ok span{color:#BBF7D0}
+.lo-queue{font-size:13px;color:var(--muted);margin:14px 0 0}
+.lo-queue b{color:var(--ink)}
+.lo-foot{padding:0 24px 24px;max-width:1440px;margin:0 auto;font-size:12px;color:var(--muted)}
+@media (max-width:1200px){.lo-flow{grid-template-columns:repeat(4,minmax(0,1fr))}.lo-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.lo-grid{grid-template-columns:1fr}}
+@media (max-width:600px){.lo-wrap{padding:16px}.lo-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.lo-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lo-app{display:none}.lo-top{padding:12px 16px}.lo-cta{width:100%}}
+</style>
+</head>
+<body>
+<header class="lo-top">
+  <div class="lo-brand"><span class="lo-mark" aria-hidden="true">GE</span><span class="lo-word">GE Aerospace</span><span class="lo-app">Line Ops</span></div>
+  <div class="lo-meta"><span>Plant <b>Lafayette, IN</b></span><span>Area <b>LEAP final assembly</b></span><span>Shift <b>B · 14:00–22:30</b></span><span id="lo-clock">--:--</span></div>
+</header>
+<main class="lo-wrap">
+  <div class="lo-tabs" id="lo-tabs" role="group" aria-label="Lines">
+    <button type="button" class="lo-tab" data-line="L2" aria-pressed="true"><span class="lo-dot" data-dot="L2"></span>Line 2 · LEAP-1B <small>737 MAX</small></button>
+    <button type="button" class="lo-tab" data-line="L1" aria-pressed="false"><span class="lo-dot" data-dot="L1"></span>Line 1 · LEAP-1A <small>A320neo family</small></button>
+  </div>
+  <div class="lo-banner" id="lo-banner" role="alert"><div><b>LINE DOWN</b><span id="lo-banner-msg"></span></div></div>
+  <section class="lo-kpis" aria-label="Line KPIs">
+    <div class="lo-kpi lo-status" id="lo-status"><p>Line status</p><strong id="lo-status-v">RUNNING</strong><small id="lo-status-s">All stations signed off</small></div>
+    <div class="lo-kpi"><p>Pulse</p><strong id="lo-pulse">—</strong><small>Takt 6.0 h</small></div>
+    <div class="lo-kpi"><p>Pulses this shift</p><strong id="lo-shift">0 / 2</strong><small>Plan 2 per shift</small></div>
+    <div class="lo-kpi"><p>Shipped this week</p><strong id="lo-shipped">—</strong><small id="lo-plan">vs plan</small></div>
+    <div class="lo-kpi"><p>First pass yield</p><strong>98.6%</strong><small>Test cell, 30 days</small></div>
+    <div class="lo-kpi"><p>Downtime this shift</p><strong id="lo-down">00:00</strong><small id="lo-down-s">No open andon</small></div>
+  </section>
+  <div class="lo-grid">
+    <section class="lo-panel" aria-label="Pulse line">
+      <h2><span id="lo-line-title">Line 2 · LEAP-1B pulse line</span><span id="lo-updated"></span></h2>
+      <div class="lo-flow" id="lo-flow"></div>
+      <p class="lo-queue" id="lo-queue"></p>
+      <div class="lo-actions">
+        <button type="button" class="lo-cta" id="lo-pulse-btn">Pulse line</button>
+        <span class="lo-ready" id="lo-ready"><b>Ready</b> · all 7 stations signed off, torque tools calibrated</span>
+      </div>
+    </section>
+    <aside class="lo-panel" aria-label="Line events">
+      <h2>Line events</h2>
+      <ul class="lo-log" id="lo-log"></ul>
+    </aside>
+  </div>
+</main>
+<footer class="lo-foot">Line Ops · MES board for LEAP final assembly. Synthetic engine serials and line data.</footer>
+<script>
+(function () {
+  var API = '/api/a454f53d/pulse';
+  var LINES_API = '/api/oncall/linepulse/lines';
+  var lines = {};
+  var state = {};
+  var lineId = 'L2';
+  var pending = 0;
+  var btn = document.getElementById('lo-pulse-btn');
+  var flow = document.getElementById('lo-flow');
+  var log = document.getElementById('lo-log');
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function now() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function addLog(text, cls) {
+    var li = el('li', cls);
+    li.append(el('time', null, now()), el('span', null, text));
+    log.prepend(li);
+  }
+  function tick() {
+    document.getElementById('lo-clock').textContent = now();
+    var s = state[lineId];
+    if (s && s.downSince) {
+      var sec = Math.floor((Date.now() - s.downSince) / 1000) + s.downAccum;
+      document.getElementById('lo-down').textContent = pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
+    }
+  }
+  function render(moved) {
+    var line = lines[lineId];
+    var s = state[lineId];
+    if (!line) return;
+    var down = !!s.downSince;
+    document.getElementById('lo-line-title').textContent = line.name + ' · ' + line.model + ' pulse line';
+    document.getElementById('lo-pulse').textContent = line.pulseNumber.toLocaleString('en-US');
+    document.getElementById('lo-shift').textContent = s.shiftPulses + ' / 2';
+    document.getElementById('lo-shipped').textContent = line.shippedThisWeek + ' / ' + line.weeklyPlan;
+    document.getElementById('lo-plan').textContent = line.model + ' engines vs weekly plan';
+    document.getElementById('lo-status').classList.toggle('down', down);
+    document.getElementById('lo-status-v').textContent = down ? 'LINE DOWN' : 'RUNNING';
+    document.getElementById('lo-status-s').textContent = down ? 'Held at pulse ' + line.pulseNumber.toLocaleString('en-US') : 'All stations signed off';
+    document.getElementById('lo-down-s').textContent = down ? 'Andon open · MES on-call paged' : 'No open andon';
+    if (!down) {
+      var sec = s.downAccum;
+      document.getElementById('lo-down').textContent = pad(Math.floor(sec / 60)) + ':' + pad(sec % 60);
+    }
+    document.getElementById('lo-banner').classList.toggle('show', down);
+    document.getElementById('lo-banner-msg').textContent = down ? s.message : '';
+    document.getElementById('lo-ready').innerHTML = '';
+    var ready = document.getElementById('lo-ready');
+    if (down) ready.append('Line held · engines cannot move to the next station');
+    else { ready.append(el('b', null, 'Ready'), ' · all 7 stations signed off, torque tools calibrated'); }
+    document.querySelectorAll('[data-dot]').forEach(function (d) { var x = state[d.getAttribute('data-dot')]; d.classList.toggle('down', !!(x && x.downSince)); });
+    flow.innerHTML = '';
+    line.stations.forEach(function (st) {
+      var card = el('div', 'lo-st' + (down ? ' held' : '') + (moved ? ' moved' : ''));
+      card.append(el('span', 'code', st.id), el('span', 'name', st.name));
+      var esn = el('span', 'esn', st.esn);
+      esn.prepend(el('small', null, 'ESN'));
+      card.append(esn, el('span', 'lo-chip', down ? 'Held' : 'In work'));
+      if (st.torqueProgram) {
+        var tq = el('span', 'lo-tq');
+        tq.append(el('b', null, st.torqueProgram.id), document.createElement('br'), st.torqueProgram.joints + ' joints · ' + st.torqueProgram.targetNm + ' N·m');
+        card.append(tq);
+      } else if (st.workInstruction) {
+        var wi = el('span', 'lo-tq');
+        wi.append(el('b', null, st.workInstruction));
+        card.append(wi);
+      }
+      flow.append(card);
+    });
+    document.getElementById('lo-queue').innerHTML = '';
+    document.getElementById('lo-queue').append('Next in queue: ', el('b', null, line.nextInQueue ? 'ESN ' + line.nextInQueue : 'none'), ' · ' + line.model + ' for ' + line.aircraft);
+    btn.disabled = !line.nextInQueue;
+  }
+  document.getElementById('lo-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('.lo-tab');
+    if (!b) return;
+    lineId = b.getAttribute('data-line');
+    document.querySelectorAll('.lo-tab').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    pending += 1;
+    btn.textContent = 'Pulse line';
+    render(false);
+  });
+  btn.addEventListener('click', function () {
+    var id = lineId;
+    var line = lines[id];
+    var s = state[id];
+    pending += 1;
+    var ticket = pending;
+    btn.disabled = true;
+    btn.textContent = 'Pulsing…';
+    addLog(line.name + ': pulse ' + (line.pulseNumber + 1).toLocaleString('en-US') + ' requested, loading station programs');
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lineId: id, pulse: line.pulse }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; }); })
+      .then(function (r) {
+        if (!r.ok || !r.data.success) {
+          var msg = r.data.error || "We couldn't pulse the line. The line is held at its current position.";
+          if (r.data.requestId && r.data.code !== 'INVALID_REQUEST') msg += ' Reference: ' + r.data.requestId;
+          if (r.data.code !== 'INVALID_REQUEST') {
+            if (!s.downSince) s.downSince = Date.now();
+            s.message = msg + ' Andon raised to assembly MES on-call.';
+            addLog(line.name + ': pulse failed, LINE DOWN. Andon raised.', 'bad');
+          } else addLog(line.name + ': ' + msg, 'bad');
+          return;
+        }
+        var d = r.data;
+        if (s.downSince) { s.downAccum += Math.floor((Date.now() - s.downSince) / 1000); s.downSince = 0; addLog(line.name + ': andon cleared, line running', 'ok'); }
+        s.shiftPulses = Math.min(2, s.shiftPulses + 1);
+        lines[id] = d;
+        addLog(line.name + ': pulse ' + d.pulseNumber.toLocaleString('en-US') + ' released. ESN ' + d.shipped + ' to test cell, ESN ' + d.loaded + ' loaded at ST10', 'ok');
+        if (ticket === pending) render(true);
+      })
+      .catch(function () {
+        if (!s.downSince) s.downSince = Date.now();
+        s.message = "We couldn't pulse the line. The line is held at its current position.";
+        addLog(line.name + ': pulse failed, LINE DOWN.', 'bad');
+      })
+      .then(function () {
+        if (ticket !== pending) return;
+        btn.textContent = 'Pulse line';
+        render(false);
+      });
+  });
+  fetch(LINES_API).then(function (res) { return res.json(); }).then(function (data) {
+    data.lines.forEach(function (l) { lines[l.lineId] = l; state[l.lineId] = { shiftPulses: 0, downSince: 0, downAccum: 0, message: '' }; });
+    addLog('Shift B started · ' + data.plant);
+    render(false);
+  }).catch(function () { addLog('Could not load the line board. Refresh to retry.', 'bad'); });
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
