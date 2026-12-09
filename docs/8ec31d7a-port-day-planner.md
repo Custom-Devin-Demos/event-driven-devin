@@ -4,7 +4,7 @@ As a guest with a confirmed reservation, I want to preview a realistic itinerary
 
 ## Scope
 
-Build the feature from scratch in COG-GTM/event-driven-devin, vertical 8ec31d7a. Create the feature branch from the merged RCCL vertical. Replace the Port Day Planner “Coming Soon” content in the existing Cruise Planner tab. Do not change the planted pricing break, telemetry, or any other vertical. Use synthetic data only; no AWS deployment, external services, authentication, live ship schedules, purchases, or forecasts in v1.
+Build the feature from scratch in COG-GTM/event-driven-devin, vertical 8ec31d7a (`/oncall/c/8ec31d7a`). Create the feature branch from the merged RCCL vertical. Replace the Port Day Planner “Coming Soon” content in the existing Cruise Planner tab. Do not change the planted pricing break, telemetry, or any other vertical. Use synthetic data only; no AWS deployment, external services, authentication, live ship schedules, purchases, or forecasts in v1.
 
 ## Guest experience and acceptance criteria
 
