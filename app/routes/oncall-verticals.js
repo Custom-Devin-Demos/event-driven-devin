@@ -34,6 +34,7 @@ const { evaluateLog } = require('../services/oncall-verticals/loginterp');
 const { createDraft } = require('../services/oncall-verticals/reportdraft');
 const { readWindows: readUpfWindows, receiveAlarmEvent: receiveUpfAlarmEvent } = require('../services/oncall-verticals/upfsla');
 const { createCase } = require('../services/oncall-verticals/supportcase');
+const { placeGiftOrder } = require('../services/oncall-verticals/giftcheckout');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
@@ -1354,6 +1355,25 @@ router.post('/api/oncall/supportcase/cases', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'CASE_CREATE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/giftcheckout/checkout — Marshalls gift checkout: Place Order
+ */
+router.post('/api/oncall/giftcheckout/checkout', async (req, res) => {
+  try {
+    res.json(await placeGiftOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "Sorry, we couldn't place your order. You have not been charged. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'CHECKOUT_FAILED',
       requestId: req.requestId,
     });
   }
