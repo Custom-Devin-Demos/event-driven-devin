@@ -12308,6 +12308,8 @@ const ONCALL_SKINS = {
     alertDestination: 'teams',
     alertCard: {
       title: '5xx rate — Vertiv Support: Submit Support Request',
+      release: 'support-portal@2026.12.0',
+      team: 'service-request-oncall',
       symptom: 'Support request submissions hang ~8s and then fail with 504 Gateway Timeout. Upstream service latency is elevated.',
       impact: 'Customers cannot open service cases for installed equipment through the support site; every submission times out after a long hang.',
     },
