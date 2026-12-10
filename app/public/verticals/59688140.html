@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logicbroker | The Agentic Commerce Orchestration Engine</title>
+  <link rel="icon" href="https://logicbroker.com/wp-content/uploads/2025/12/cropped-LB-favicon-1-32x32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --purple:#4D30F2; --purple-dk:#3a1fd6; --ink:#012237; --text:#374151; --muted:#6b7280; --line:#e5e7eb; --soft:#F9FAFB; --orange:#FB9A32; --red:#E40C0C; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Poppins', Arial, sans-serif; color:var(--ink); background:#fff; -webkit-font-smoothing:antialiased; }
+    a { color:inherit; text-decoration:none; }
+    img { max-width:100%; }
+    .wrap { max-width:1280px; margin:0 auto; padding:0 112px; }
+    .view { display:none; } .view.on { display:block; }
+
+    /* header */
+    .utility { background:#fff; font-size:14px; }
+    .utility .wrap { display:flex; justify-content:flex-end; gap:28px; padding-top:14px; padding-bottom:14px; }
+    .utility a { color:var(--ink); } .utility a::after { content:' \203A'; color:var(--muted); margin-left:4px; }
+    .site-head { position:relative; z-index:5; padding:20px 0 0; }
+    .nav { display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,.82); backdrop-filter:blur(14px); border-radius:28px; padding:14px 26px 14px 24px; box-shadow:0 8px 30px rgba(1,34,55,.08); border:1px solid rgba(255,255,255,.9); }
+    .nav .logo img { height:30px; display:block; }
+    .nav ul { display:flex; gap:34px; list-style:none; font-size:15px; font-weight:400; }
+    .nav ul li::after { content:''; display:inline-block; width:6px; height:6px; border-right:1.6px solid var(--ink); border-bottom:1.6px solid var(--ink); transform:rotate(45deg); margin-left:9px; position:relative; top:-3px; }
+    .nav-right { display:flex; align-items:center; gap:22px; }
+    .search-ic { width:18px; height:18px; border:2px solid var(--ink); border-radius:50%; position:relative; }
+    .search-ic::after { content:''; position:absolute; width:2px; height:7px; background:var(--ink); right:-4px; bottom:-6px; transform:rotate(-45deg); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--purple); color:#fff; border:0; border-radius:999px; padding:13px 24px; font:500 15px 'Poppins', sans-serif; cursor:pointer; transition:background .15s; }
+    .btn:hover { background:var(--purple-dk); }
+    .btn.sm { padding:9px 20px; font-size:13px; }
+
+    /* hero */
+    .hero-bg { position:relative; overflow:hidden; background:
+      radial-gradient(60% 70% at 68% 18%, rgba(228,12,60,.75), transparent 60%),
+      radial-gradient(45% 60% at 92% 30%, rgba(98,48,242,.85), transparent 62%),
+      radial-gradient(55% 55% at 15% 75%, rgba(251,154,50,.35), transparent 65%),
+      radial-gradient(40% 50% at 10% 10%, rgba(140,120,255,.55), transparent 60%),
+      linear-gradient(180deg, #fbf6ff 0%, #fff 100%); }
+    .hero-bg::after { content:''; position:absolute; left:0; right:0; bottom:0; height:220px; background:linear-gradient(180deg, transparent, #fff); }
+    .hero { position:relative; z-index:2; display:grid; grid-template-columns:1.05fr 1fr; gap:40px; padding:60px 0 90px; align-items:center; }
+    .hero h1 { font-size:58px; line-height:1.1; font-weight:400; letter-spacing:-.5px; color:#0a0a0a; }
+    .hero h1 em { font-style:normal; color:var(--purple); }
+    .hero p { font-size:19px; line-height:1.6; color:var(--text); margin:26px 0 34px; max-width:520px; }
+    .recognized { margin-top:56px; font-size:13px; color:var(--text); }
+    .badges { display:flex; gap:34px; margin-top:16px; align-items:center; }
+    .badges img { height:66px; }
+    .iso { position:relative; height:420px; }
+    .iso .grid { position:absolute; inset:30px 0 0 0; background-image:linear-gradient(rgba(77,48,242,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(77,48,242,.12) 1px, transparent 1px); background-size:44px 44px; transform:perspective(900px) rotateX(58deg) rotateZ(-35deg); border-radius:24px; mask-image:radial-gradient(circle at center, #000 30%, transparent 70%); }
+    .iso .hub { position:absolute; left:50%; top:58%; width:150px; height:96px; transform:translate(-50%,-50%) rotate(-30deg) skewX(25deg); background:linear-gradient(135deg, #fff, #ece8ff); border-radius:18px; box-shadow:0 20px 40px rgba(77,48,242,.25), inset 0 0 0 1px rgba(77,48,242,.25); }
+    .iso .node { position:absolute; width:62px; height:42px; background:rgba(255,255,255,.85); border-radius:10px; transform:rotate(-30deg) skewX(25deg); box-shadow:0 10px 20px rgba(1,34,55,.08), inset 0 0 0 1px rgba(77,48,242,.18); }
+    .card-float { position:absolute; background:#fff; border-radius:10px; padding:12px 14px; box-shadow:0 12px 30px rgba(1,34,55,.12); font-size:11px; color:var(--text); }
+    .card-float b { display:block; font-size:24px; font-weight:400; color:var(--ink); margin:6px 0 2px; }
+    .card-float .tick { display:inline-block; width:12px; height:12px; background:var(--purple); border-radius:3px; margin-right:6px; vertical-align:-2px; }
+    .chip-float { position:absolute; background:#fff; border-radius:999px; padding:6px 14px; font-size:12px; box-shadow:0 8px 20px rgba(1,34,55,.1); }
+
+    /* logos */
+    .logos { display:flex; justify-content:space-between; align-items:center; padding:20px 0 40px; gap:30px; }
+    .logos img { height:46px; max-width:170px; object-fit:contain; }
+
+    /* stats */
+    .center { text-align:center; }
+    .h2 { font-size:38px; line-height:1.3; font-weight:400; color:var(--ink); }
+    .sub { color:var(--text); font-size:16px; line-height:1.7; }
+    .eyebrow { color:var(--purple); font-size:13px; font-weight:500; margin-bottom:18px; display:block; }
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); margin:50px 0 120px; text-align:center; }
+    .stats b { display:block; font-size:38px; font-weight:400; color:var(--purple); }
+    .stats span { color:var(--text); font-size:16px; }
+
+    /* panel */
+    .panel { background:var(--soft); border-radius:28px; padding:64px 80px 80px; margin-bottom:40px; text-align:center; }
+    .panel .sub { max-width:880px; margin:22px auto 40px; }
+    .appwin { background:#fff; border-radius:14px; box-shadow:0 24px 60px rgba(1,34,55,.12); max-width:980px; margin:0 auto; text-align:left; overflow:hidden; border:1px solid var(--line); }
+    .appwin .bar { display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line); font-size:11px; color:var(--muted); }
+    .appwin .bar i { width:9px; height:9px; border-radius:50%; background:#e5e7eb; }
+    .appwin .bar span { margin-left:10px; background:var(--soft); border-radius:6px; padding:4px 12px; flex:1; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; padding:18px; }
+    .kpi { border:1px solid var(--line); border-radius:10px; padding:14px; }
+    .kpi small { font-size:10px; letter-spacing:.6px; color:var(--muted); text-transform:uppercase; }
+    .kpi b { display:block; font-size:24px; font-weight:600; margin:6px 0; }
+    .kpi em { font-style:normal; font-size:11px; color:#059669; background:#ecfdf5; border-radius:6px; padding:2px 6px; }
+    .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; padding:0 18px 18px; }
+    .box { border:1px solid var(--line); border-radius:10px; padding:16px; font-size:12px; }
+    .box h5 { font-size:12px; font-weight:600; margin-bottom:12px; }
+    .donut { width:120px; height:120px; border-radius:50%; background:conic-gradient(var(--purple) 0 24%, var(--orange) 24% 41%, #fbbf24 41% 55%, #8b7cf8 55% 66%, #c7bffc 66% 100%); position:relative; margin:6px 0 0 10px; }
+    .donut::after { content:'$184K'; position:absolute; inset:22px; background:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:15px; }
+    .act { display:flex; justify-content:space-between; background:var(--soft); border-radius:8px; padding:9px 12px; margin-bottom:7px; }
+    .act span:last-child { color:var(--muted); }
+
+    /* stories */
+    .stories { padding:100px 0 60px; }
+    .stories .sub { max-width:620px; margin:18px 0 26px; }
+    .story { margin-top:40px; border-radius:16px; overflow:hidden; min-height:300px; background:linear-gradient(90deg, rgba(228,43,37,.96) 0%, rgba(228,43,37,.85) 55%, rgba(120,20,20,.55)), url('https://logicbroker.com/wp-content/uploads/2026/01/Social-Card-1.webp') center/cover, #e42b25; color:#fff; display:flex; justify-content:space-between; align-items:flex-end; padding:48px 64px; }
+    .story h3 { font-size:22px; font-weight:400; max-width:520px; line-height:1.45; }
+    .story p { font-size:15px; max-width:480px; margin:40px 0 26px; line-height:1.5; }
+    .story a { font-size:12px; }
+    .story img { height:44px; filter:brightness(0) invert(1); }
+    .story-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:20px; }
+    .story-tabs div { background:var(--soft); border-radius:8px; height:80px; display:flex; align-items:center; justify-content:center; border:1px solid var(--line); }
+    .story-tabs div:first-child { background:#fff; box-shadow:0 4px 14px rgba(1,34,55,.08); }
+    .story-tabs img { height:30px; max-width:160px; filter:brightness(0); opacity:.85; }
+
+    /* why */
+    .why { background:var(--purple); border-radius:32px; color:#fff; text-align:center; padding:60px 70px 70px; margin:60px -70px 100px; background-image:radial-gradient(80% 60% at 50% 0%, rgba(255,255,255,.12), transparent 60%); }
+    .why .num { color:#fde047; font-size:13px; }
+    .why h3 { font-size:26px; font-weight:400; margin:14px 0 10px; }
+    .why .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:44px; text-align:left; }
+    .why .cards div { background:#fff; color:var(--ink); border-radius:16px; padding:28px; }
+    .why .cards b { display:block; margin-bottom:6px; font-weight:600; }
+    .why .cards span { color:var(--text); font-size:15px; line-height:1.6; }
+
+    /* cta */
+    .cta { border-radius:20px; padding:64px 66px; margin-bottom:100px; border:1px solid var(--line); background:linear-gradient(90deg, #fff 18%, rgba(253,224,71,.55) 45%, rgba(244,114,94,.6) 70%, rgba(139,124,248,.7) 100%); }
+    .cta h3 { font-size:32px; font-weight:400; margin-bottom:24px; }
+
+    /* footer */
+    footer { background:linear-gradient(180deg, #fff 0%, #fff7ec 100%); padding:60px 0 30px; font-size:13px; }
+    .fcols { display:grid; grid-template-columns:repeat(4,1fr); gap:30px; }
+    .fcols h6 { font-size:13px; font-weight:600; margin:0 0 12px; }
+    .fcols ul { list-style:none; margin-bottom:26px; }
+    .fcols li { color:var(--text); margin-bottom:9px; }
+    .hiring { background:#eae7fd; color:var(--purple); font-size:10px; padding:2px 8px; border-radius:999px; margin-left:6px; }
+    .fbottom { display:flex; justify-content:space-between; align-items:center; margin-top:50px; }
+    .fbottom img { height:38px; }
+    .fcopy { display:flex; justify-content:space-between; color:var(--text); margin-top:30px; font-size:12px; }
+    .demo-note { text-align:center; font-size:11px; color:var(--muted); padding:10px; background:#fff; }
+
+    /* talk to sales */
+    .tts-bg { position:relative; background:
+      radial-gradient(45% 60% at 72% 0%, rgba(98,48,242,.95), transparent 60%),
+      radial-gradient(40% 55% at 48% 22%, rgba(236,72,95,.75), transparent 62%),
+      radial-gradient(40% 45% at 100% 40%, rgba(120,100,250,.7), transparent 60%),
+      radial-gradient(35% 40% at 30% 60%, rgba(251,154,50,.3), transparent 65%),
+      #fff; overflow:hidden; }
+    .tts-bg::after { content:''; position:absolute; left:0; right:0; bottom:0; height:200px; background:linear-gradient(180deg, transparent, #fff); }
+    .tts { position:relative; z-index:2; display:grid; grid-template-columns:600px 1fr; gap:40px; padding:56px 0 80px; }
+    .tts .logo img { height:28px; }
+    .tts h1 { font-size:38px; font-weight:400; line-height:1.3; margin:28px 0 18px; }
+    .tts .lead { font-size:16px; line-height:1.6; color:var(--text); max-width:580px; }
+    .tts h4 { font-size:16px; font-weight:600; margin:34px 0 18px; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { margin-bottom:14px; position:relative; }
+    .field label.over { display:block; font-size:12px; color:var(--muted); margin-bottom:8px; }
+    .field input, .field select, .field textarea { width:100%; border:1px solid #d1d5db; border-radius:6px; background:rgba(255,255,255,.95); padding:16px 18px; font:400 14px 'Poppins', sans-serif; color:var(--ink); outline:none; appearance:none; }
+    .field select { background-image:linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position:calc(100% - 22px) 50%, calc(100% - 17px) 50%; background-size:5px 5px; background-repeat:no-repeat; }
+    .field textarea { min-height:86px; resize:vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color:var(--purple); box-shadow:0 0 0 3px rgba(77,48,242,.12); }
+    .field .ph { position:absolute; left:19px; top:-8px; font-size:11px; color:var(--muted); background:#fff; padding:0 4px; border-radius:4px; }
+    .field .ph i { color:var(--red); font-style:normal; }
+    .field.bad input, .field.bad select { border-color:var(--red); }
+    .phone { display:grid; grid-template-columns:48px 1fr; }
+    .phone .flag { border:1px solid #d1d5db; border-right:0; border-radius:6px 0 0 6px; display:flex; align-items:center; justify-content:center; font-size:14px; background:#fff; }
+    .phone input { border-radius:0 6px 6px 0; }
+    .captcha { display:inline-flex; align-items:center; border:1px solid #d1d5db; border-radius:3px; overflow:hidden; margin:4px 0 22px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+    .captcha span { background:#1a73e8; color:#fff; font-size:10px; padding:12px 14px; }
+    .captcha b { width:42px; height:38px; background:#f9f9f9; display:block; position:relative; }
+    .captcha b::after { content:''; position:absolute; inset:9px; border:3px solid #4a90e2; border-right-color:#bbb; border-radius:50%; }
+    #submit-btn { padding:12px 30px; }
+    #submit-btn.busy::before { content:''; width:14px; height:14px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:spin .8s linear infinite; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .wait { display:none; margin-top:14px; font-size:13px; color:var(--text); }
+    .wait.on { display:block; }
+    .proof { display:flex; align-items:center; gap:10px; justify-content:center; padding-top:190px; flex-wrap:wrap; }
+    .proof div { background:rgba(255,255,255,.45); border-radius:6px; padding:8px 16px; height:40px; display:flex; align-items:center; backdrop-filter:blur(6px); }
+    .proof div.on { background:#fff; box-shadow:0 6px 16px rgba(1,34,55,.08); }
+    .proof img { height:20px; max-width:90px; }
+    .stat-pop { margin:28px auto 0; background:#fff; border-radius:14px; padding:22px 26px; max-width:360px; box-shadow:0 18px 40px rgba(1,34,55,.15); }
+    .stat-pop small { color:var(--text); font-size:13px; }
+    .stat-pop b { display:block; font-size:34px; font-weight:400; color:var(--purple); margin:4px 0; }
+    .thanks { display:none; background:rgba(255,255,255,.97); border:1px solid var(--line); border-radius:12px; padding:28px; box-shadow:0 12px 30px rgba(1,34,55,.08); }
+    .thanks h4 { margin:0 0 8px; font-size:20px; font-weight:500; }
+    .thanks .ok { display:inline-flex; align-items:center; gap:8px; background:#ecfdf5; color:#047857; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:500; margin-bottom:14px; }
+    .thanks p { color:var(--text); font-size:14px; line-height:1.6; margin-bottom:18px; }
+    .thanks dl { display:grid; grid-template-columns:170px 1fr; gap:10px 16px; font-size:13px; margin-bottom:20px; }
+    .thanks dt { color:var(--muted); } .thanks dd { color:var(--ink); }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; }
+    .chips span { background:#eae7fd; color:var(--purple); border-radius:999px; padding:3px 10px; font-size:11px; }
+    .chips span.no { background:#f3f4f6; color:var(--muted); text-decoration:line-through; }
+    .recog { display:grid; grid-template-columns:1.2fr 1fr 1fr; background:var(--soft); border:1px solid var(--line); border-radius:24px; padding:30px 0; margin:30px 0 70px; }
+    .recog > div { padding:10px 30px; display:flex; align-items:center; gap:18px; }
+    .recog > div + div { border-left:1px solid var(--line); }
+    .recog h5 { font-size:20px; font-weight:400; } .recog p { color:var(--muted); font-size:15px; }
+    .recog img { height:62px; }
+    .quote { padding:20px 0 90px; }
+    .quote blockquote { font-size:22px; line-height:1.6; max-width:960px; margin:24px 0 26px; }
+    .quote b { color:var(--purple); font-weight:500; display:block; font-size:14px; } .quote small { font-size:13px; color:var(--text); }
+
+    .toast { position:fixed; right:24px; bottom:24px; background:#fff; border-left:4px solid var(--red); border-radius:8px; box-shadow:0 14px 40px rgba(1,34,55,.2); padding:16px 20px; max-width:380px; font-size:13px; transform:translateY(160%); visibility:hidden; transition:transform .25s, visibility .25s; z-index:50; }
+    .toast.show { transform:none; visibility:visible; }
+    .toast strong { display:block; margin-bottom:4px; color:var(--ink); } .toast span { color:var(--text); }
+    @media (max-width:1000px) { .wrap { padding:0 24px; } .hero, .tts { grid-template-columns:1fr; } .nav ul, .iso { display:none; } .stats, .kpis, .fcols, .why .cards, .recog { grid-template-columns:1fr 1fr; } .why { margin:40px 0; } }
+  </style>
+</head>
+<body>
+  <!-- ============ HOME ============ -->
+  <div class="view" id="view-home">
+    <div class="utility"><div class="wrap"><a href="#">Work at Logicbroker</a><a href="/logicbroker-com/talk-to-sales/">Contact Us</a><a href="#">Login</a></div></div>
+    <div class="hero-bg">
+      <div class="wrap site-head">
+        <nav class="nav">
+          <a class="logo" href="/logicbroker-com"><img src="https://logicbroker.com/wp-content/uploads/2025/10/Logicbroker-Logo-01-1.svg" alt="Logicbroker" onerror="this.outerHTML='<b style=&quot;font-size:22px&quot;>Logicbroker</b>'"></a>
+          <ul><li>Solutions</li><li>Agentic Platform</li><li>Resources</li><li>Why Logicbroker</li></ul>
+          <div class="nav-right"><span class="search-ic"></span><a class="btn" id="hdr-book-demo" href="/logicbroker-com/talk-to-sales/">Book a demo</a></div>
+        </nav>
+      </div>
+      <div class="wrap">
+        <section class="hero">
+          <div>
+            <h1>Commerce that<br>works, <em>for you.</em></h1>
+            <p>One network for retailers, brands, distributors, and 3PLs — catalog, availability, and fulfillment in sync in real time.</p>
+            <a class="btn" id="hero-talk-to-sales" href="/logicbroker-com/talk-to-sales/">Talk to sales</a>
+            <div class="recognized">Recognized by Industry Leaders</div>
+            <div class="badges">
+              <img src="https://logicbroker.com/wp-content/uploads/2026/08/Inc5000_Medallion_Black-adj-1.webp" alt="Inc. 5000" onerror="this.style.display='none'">
+              <img src="https://logicbroker.com/wp-content/uploads/2026/08/users-love-us-1.svg" alt="G2 Users Love Us" onerror="this.style.display='none'">
+            </div>
+          </div>
+          <div class="iso" aria-hidden="true">
+            <div class="grid"></div>
+            <div class="node" style="left:16%;top:22%"></div><div class="node" style="left:70%;top:20%"></div>
+            <div class="node" style="left:6%;top:56%"></div><div class="node" style="left:84%;top:52%"></div>
+            <div class="node" style="left:22%;top:80%"></div><div class="node" style="left:66%;top:82%"></div>
+            <div class="hub"></div>
+            <div class="card-float" style="left:45%;top:2%"><span class="tick"></span>Data Synchronization<b>&lt;500ms</b>Product &amp; Inventory Updates</div>
+            <div class="chip-float" style="right:2%;top:32%">Distributors</div>
+            <div class="chip-float" style="left:2%;top:40%">Retailers</div>
+            <div class="chip-float" style="left:40%;bottom:4%">3PLs</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="logos">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/1800Flowers.svg" alt="1-800-Flowers" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/McKesson_logo-1.svg" alt="McKesson" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/GE_Appliances_logo.svg-1-1.png" alt="GE Appliances" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/Toys-R-Us.svg" alt="Toys R Us" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/Samsung.svg" alt="Samsung" onerror="this.style.display='none'">
+      </div>
+
+      <section class="center" style="padding-top:60px">
+        <h2 class="h2">Leading enterprises trust Logicbroker's Intelligent<br>Commerce Network</h2>
+        <p class="sub" style="margin-top:14px;font-size:14px">Trusted by thousands, proven by billions.</p>
+        <div class="stats">
+          <div><b>$11.85B</b><span>GMV Processed</span></div>
+          <div><b>22.73M</b><span>SKUs Cataloged</span></div>
+          <div><b>18.04k</b><span>Suppliers in Network</span></div>
+          <div><b>448M+</b><span>API Calls Per Month</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <span class="eyebrow">Connected Commerce, Unified Control</span>
+        <h2 class="h2">Single pane of glass for your entire commerce<br>ecosystem</h2>
+        <p class="sub">Monitor and manage your entire commerce operation, from supplier performance to order fulfillment, through one unified platform. Real-time visibility across every partner, transaction, and exception transforms complexity into control.</p>
+        <div class="appwin">
+          <div class="bar"><i></i><i></i><i></i><span>app.logicbroker.com / dashboard</span></div>
+          <div class="kpis">
+            <div class="kpi"><small>Orders today</small><b>12,481</b><em>&uarr; +8.2%</em></div>
+            <div class="kpi"><small>Suppliers active</small><b>347</b><em>&uarr; +3 new</em></div>
+            <div class="kpi"><small>Exceptions</small><b>47</b><em>&uarr; 43 resolved</em></div>
+            <div class="kpi"><small>GMV (today)</small><b>$184,210</b><em>&uarr; +12.4%</em></div>
+          </div>
+          <div class="two">
+            <div class="box"><h5>GMV by supplier · today</h5><div class="donut"></div></div>
+            <div class="box"><h5>Live activity</h5>
+              <div class="act"><span><b>Exception</b> resolved — backorder cleared</span><span>just now</span></div>
+              <div class="act"><span><b>Order #45822</b> validated against inventory</span><span>just now</span></div>
+              <div class="act"><span><b>Tracking</b> received from FedEx for SO-1083</span><span>just now</span></div>
+              <div class="act"><span><b>Order #45821</b> routed to Reno Fulfillment</span><span>just now</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="stories">
+        <span class="eyebrow">Client Stories</span>
+        <h2 class="h2">Real results from real commerce leaders</h2>
+        <p class="sub">Real-world examples of how leading commerce organizations modernize operations and scale with confidence.</p>
+        <a class="btn sm" href="#">View all customer stories</a>
+        <div class="story">
+          <div>
+            <h3>Discover how Walgreens migrated their dropship program in under 6 weeks with Logicbroker.</h3>
+            <p>With no barriers to commerce, Walgreens has retained more customers while expanding assortment.</p>
+            <a href="#">Read full story &rsaquo;</a>
+          </div>
+          <img src="https://logicbroker.com/wp-content/uploads/2025/12/Walgreens-1.svg" alt="Walgreens" onerror="this.style.display='none'">
+        </div>
+        <div class="story-tabs">
+          <div><img src="https://logicbroker.com/wp-content/uploads/2025/12/walgreens.svg" alt="Walgreens" onerror="this.style.display='none'"></div>
+          <div><img src="https://logicbroker.com/wp-content/uploads/2025/12/Boscovs_Logo-1.svg" alt="Boscov's" onerror="this.style.display='none'"></div>
+          <div><b style="font-size:22px;letter-spacing:2px;font-weight:600">WHP</b>&nbsp;<span style="font-size:22px;letter-spacing:2px">GLOBAL</span></div>
+        </div>
+      </section>
+
+      <section class="why">
+        <div class="num">03.</div>
+        <h3>Why it matters</h3>
+        <p style="opacity:.9">Leverage to scale partners, orders, and complexity—without burning out your team.</p>
+        <div class="cards">
+          <div><b>Scale without burnout</b><span>Manage more partners, orders, and complexity with the same team.</span></div>
+          <div><b>Better CX and margins</b><span>Fewer errors, faster delivery, smarter spend.</span></div>
+          <div><b>Enterprise confidence</b><span>Transparent controls, measurable impact, audit-ready from day one.</span></div>
+        </div>
+      </section>
+
+      <section class="cta">
+        <h3>Ready to accelerate supplier launches?</h3>
+        <a class="btn" id="cta-talk-to-sales" href="/logicbroker-com/talk-to-sales/">Talk to sales</a>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ TALK TO SALES ============ -->
+  <div class="view" id="view-talk">
+    <div class="tts-bg">
+      <div class="wrap">
+        <section class="tts">
+          <div>
+            <a class="logo" href="/logicbroker-com"><img src="https://logicbroker.com/wp-content/uploads/2025/10/Logicbroker-Logo-01-1.svg" alt="Logicbroker" onerror="this.outerHTML='<b style=&quot;font-size:22px&quot;>Logicbroker</b>'"></a>
+            <h1>Stop wrestling with commerce<br>chaos.</h1>
+            <p class="lead">Logicbroker powers the world’s fastest-growing digital commerce programs. Discover how to connect, orchestrate, and grow your AI-driven commerce with ease.</p>
+            <h4>Contact our sales team</h4>
+            <form id="talk-form" novalidate>
+              <div class="row2">
+                <div class="field"><span class="ph">First name<i>*</i></span><input id="firstName" autocomplete="given-name"></div>
+                <div class="field"><span class="ph">Last name<i>*</i></span><input id="lastName" autocomplete="family-name"></div>
+              </div>
+              <div class="field"><label class="over" for="phone">Phone number</label><div class="phone"><span class="flag">&#127482;&#127480;</span><input id="phone" type="tel" placeholder="+1"></div></div>
+              <div class="field"><span class="ph">Work email<i>*</i></span><input id="email" type="email" autocomplete="email"></div>
+              <div class="field"><span class="ph">Company name</span><input id="company" autocomplete="organization"></div>
+              <div class="field"><span class="ph">I'm a…<i>*</i></span><select id="businessModel"></select></div>
+              <div class="field"><span class="ph">What are you looking to solve?</span><textarea id="message"></textarea></div>
+              <div class="captcha"><span>protected by reCAPTCHA</span><b></b></div><br>
+              <button class="btn" id="submit-btn" type="submit"><span id="submit-label">Submit</span></button>
+              <div class="wait" id="wait">Matching you with the right Logicbroker team and checking connector coverage for your stack…</div>
+            </form>
+            <div class="thanks" id="thanks">
+              <span class="ok">&#10003; Request received</span>
+              <h4>Thanks for reaching out</h4>
+              <p id="thanks-copy"></p>
+              <dl id="thanks-dl"></dl>
+              <button class="btn sm" id="again" type="button">Submit another request</button>
+            </div>
+          </div>
+          <div>
+            <div class="proof">
+              <div><img src="https://logicbroker.com/wp-content/uploads/2025/12/Ace_Hardware_Logo-1.svg" alt="Ace Hardware" onerror="this.style.display='none'"></div>
+              <div class="on"><img src="https://logicbroker.com/wp-content/uploads/2025/12/Samsung-1.svg" alt="Samsung" onerror="this.style.display='none'"></div>
+              <div><img src="https://logicbroker.com/wp-content/uploads/2026/01/nanit-blue.svg" alt="Nanit" onerror="this.style.display='none'"></div>
+              <div><img src="https://logicbroker.com/wp-content/uploads/2025/12/Robert-Dyas.svg" alt="Robert Dyas" onerror="this.style.display='none'"></div>
+            </div>
+            <div class="stat-pop"><small>Samsung saw a</small><b>51% increase</b><small>in GMV CAGR</small></div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="logos">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/1800Flowers.svg" alt="1-800-Flowers" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/McKesson_logo-1.svg" alt="McKesson" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/GE_Appliances_logo.svg-1-1.png" alt="GE Appliances" onerror="this.style.display='none'">
+        <img src="https://logicbroker.com/wp-content/uploads/2025/12/Toys-R-Us.svg" alt="Toys R Us" onerror="this.style.display='none'">
+      </div>
+      <div class="recog">
+        <div style="display:block"><h5>Trusted. Proven. Recognized</h5><p>Industry recognition for innovation, growth, and customer success</p></div>
+        <div><img src="https://logicbroker.com/wp-content/uploads/2026/08/Inc5000_Medallion_Black-adj-1.webp" alt="Inc. 5000" onerror="this.style.display='none'"><span>America’s Fastest Growing Companies</span></div>
+        <div><img src="https://logicbroker.com/wp-content/uploads/2026/08/users-love-us-1.svg" alt="G2" onerror="this.style.display='none'"><span>Read our reviews on G2</span></div>
+      </div>
+      <section class="quote">
+        <blockquote>"Logicbroker is a key technology partner to Robert Dyas and has enabled us to deliver huge online growth. Well over half of our sales are now driven by dropshipping and Logicbroker has allowed us to scale this business profitably whilst also improving customer experience."</blockquote>
+        <b>Theo Paphitis</b><small>Chairman, Theo Paphitis Retail Group</small>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="fcols">
+        <div><h6>Business Model Solutions</h6><ul><li>Retail</li><li>Distributor</li><li>Vendor</li><li>Agentic</li></ul><h6>Integrations</h6><ul><li>Commerce Connectors</li><li>Partner Integrations</li><li>Model Context Protocol (MCP) Server</li><li>Marketplace Connectors</li></ul></div>
+        <div><h6>Use Cases</h6><ul><li>Agentic Commerce</li><li>Supplier Onboarding</li><li>Category Expansion</li><li>Product Onboarding</li><li>Product Content Syndication</li><li>Wholesale Replenishment</li><li>Wholesale Fulfillment</li><li>3PL &amp; 3P Store Routing</li><li>Marketplace Connections</li><li>Multi-Channel Distribution</li></ul></div>
+        <div><h6>Features</h6><ul><li>Automated Order Routing</li><li>Universal Connectivity</li><li>Rapid Supplier Onboarding</li><li>Centralized Catalog Management</li><li>Price &amp; Inventory Visibility</li><li>Compliance Tracking</li><li>Reporting &amp; Analytics</li><li>Supplier Self Service Tools</li><li>Supplier Management</li><li>MCP Agentic Integrations</li></ul></div>
+        <div><h6>Resources</h6><ul><li>Content</li><li>Events &amp; Webinars</li><li>Customer Stories</li><li>Help Center</li></ul><h6>Company</h6><ul><li>Why Logicbroker</li><li>Partner Ecosystem</li><li>Seller Network</li><li>Work at Logicbroker<span class="hiring">We're hiring!</span></li><li><a href="/logicbroker-com/talk-to-sales/">Contact Us</a></li><li>Login</li></ul></div>
+      </div>
+      <div class="fbottom"><img src="https://logicbroker.com/wp-content/uploads/2025/10/Logicbroker-Logo-01-1.svg" alt="Logicbroker" onerror="this.style.display='none'"></div>
+      <div class="fcopy"><span>© Copyright 2026 Logicbroker Inc.</span><span>Terms of Use &nbsp;&nbsp; Privacy Policy</span></div>
+    </div>
+  </footer>
+  <div class="demo-note">NOT A LOGICBROKER SITE — internal demo only, not affiliated with or endorsed by Logicbroker.</div>
+
+  <div class="toast" id="toast" role="alert"><strong>We couldn't submit your request</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/59688140';
+    var isTalk = /talk-to-sales\/?$/.test(location.pathname) || location.hash === '#talk-to-sales';
+    document.getElementById(isTalk ? 'view-talk' : 'view-home').classList.add('on');
+    if (isTalk) document.title = 'Talk to Logicbroker Sales | Stop Wrestling with Commerce Chaos';
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    var form = document.getElementById('talk-form');
+    var required = ['firstName', 'lastName', 'email', 'businessModel'];
+    var fields = required.concat(['phone', 'company', 'message']);
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    if (isTalk) {
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (cfg) {
+          var sel = document.getElementById('businessModel');
+          ((cfg.options || {}).businessModels || []).forEach(function (item) {
+            var opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.label;
+            sel.appendChild(opt);
+          });
+          var prefill = cfg.prefill || {};
+          fields.forEach(function (f) { if (prefill[f] !== undefined) document.getElementById(f).value = prefill[f]; });
+        })
+        .catch(function () { showToast('The form could not be loaded. Please refresh the page.'); });
+    }
+
+    function row(dl, k, v) {
+      var dt = document.createElement('dt'); dt.textContent = k;
+      var dd = document.createElement('dd');
+      if (typeof v === 'string') dd.textContent = v; else dd.appendChild(v);
+      dl.appendChild(dt); dl.appendChild(dd);
+    }
+
+    document.getElementById('again').addEventListener('click', function () {
+      document.getElementById('thanks').style.display = 'none';
+      form.style.display = 'block';
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var body = {};
+      var missing = [];
+      fields.forEach(function (f) {
+        var el = document.getElementById(f);
+        el.closest('.field').classList.remove('bad');
+        body[f] = el.value.trim();
+        if (required.indexOf(f) !== -1 && !body[f]) { el.closest('.field').classList.add('bad'); missing.push(f); }
+      });
+      if (missing.length) { showToast('Please complete all required fields.'); return; }
+
+      var btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.classList.add('busy');
+      document.getElementById('submit-label').textContent = 'Submitting…';
+      document.getElementById('wait').classList.add('on');
+
+      identityReady.then(function () {
+        body.devinUserId = localStorage.getItem('devinUserId') || '';
+        body.devinOrgId = localStorage.getItem('devinOrgId') || '';
+        body.devinEmail = localStorage.getItem('devinEmail') || '';
+        return fetch(API + '/sales-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) {
+            var err = res.data || {};
+            var badField = { INVALID_EMAIL: 'email', INVALID_PHONE: 'phone', INVALID_BUSINESS_MODEL: 'businessModel', CONTACT_DETAILS_REQUIRED: 'firstName' }[err.code];
+            if (badField) document.getElementById(badField).closest('.field').classList.add('bad');
+            throw new Error(err.error || 'Something went wrong. Please try again.');
+          }
+          var req = res.data.request || {};
+          var to = req.routedTo || {};
+          var dl = document.getElementById('thanks-dl');
+          dl.innerHTML = '';
+          row(dl, 'Reference', req.id || res.data.requestId || '');
+          row(dl, 'Business model', req.businessModelLabel || '');
+          if (to.name) row(dl, 'Your Logicbroker contact', to.name + (to.title ? ', ' + to.title : ''));
+          if (to.email) row(dl, 'Email', to.email);
+          var coverage = req.connectorCoverage || [];
+          if (coverage.length) {
+            var chips = document.createElement('div');
+            chips.className = 'chips';
+            coverage.forEach(function (c) {
+              var s = document.createElement('span');
+              s.textContent = c.connector;
+              if (!c.supported) s.className = 'no';
+              chips.appendChild(s);
+            });
+            row(dl, 'Pre-built connectors (' + (req.supportedConnectors || 0) + '/' + coverage.length + ')', chips);
+          }
+          document.getElementById('thanks-copy').textContent = req.nextStep || '';
+          window.__salesRequest = res.data;
+          form.style.display = 'none';
+          document.getElementById('thanks').style.display = 'block';
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          btn.disabled = false;
+          btn.classList.remove('busy');
+          document.getElementById('submit-label').textContent = 'Submit';
+          document.getElementById('wait').classList.remove('on');
+        });
+    });
+  </script>
+</body>
+</html>

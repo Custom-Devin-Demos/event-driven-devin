@@ -167,6 +167,7 @@ INSTANT_PATH_SLUGS.push('c03fbe3d');
 INSTANT_PATH_SLUGS.push('cfe13c8b');
 INSTANT_PATH_SLUGS.push('6d7f6f98');
 INSTANT_PATH_SLUGS.push('7c3e9a52');
+INSTANT_PATH_SLUGS.push('59688140');
 INSTANT_PATH_SLUGS.push('7137d615');
 INSTANT_PATH_SLUGS.push('ea983805');
 INSTANT_PATH_SLUGS.push('43e4e1fb');
@@ -199,6 +200,7 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/568ac329/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/cb10db31/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/4a59074c/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/6568bdd6/');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/59688140/');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
