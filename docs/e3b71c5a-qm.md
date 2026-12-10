@@ -12,7 +12,7 @@ Everything is synthetic. Open every run with: "this is dummy data, not your inst
 | Page in the app | `/quinn-health#/application/shop-plans/review-options` | `/quinn-health#/application/pharmacy-refill/delivery-options` |
 | API | `POST /api/e3b71c5a/v1/review-options` | `POST /api/e3b71c5a/v1/refill` |
 | What the member sees | “We couldn’t load your plan options” for the prefilled applicant (born 1959) | “ZIP code must be 5 digits” for the prefilled Boston address (02118) |
-| Signal in our stack | HTTP 500, error log, Sentry event | HTTP 422 and a warn log only. No 5xx, no Sentry issue, no alert |
+| Signal in our stack | HTTP 500 and an error log; a Sentry event only on the first `reports=on` failure | HTTP 422 and a warn log only. No 5xx, no Sentry issue, no alert |
 | Code | `app/services/verticals/e3b71c5a-plans.js` | `app/services/verticals/e3b71c5a-address.js` |
 | Works for | Applicants under 65 | ZIP codes that do not start with 0 |
 
