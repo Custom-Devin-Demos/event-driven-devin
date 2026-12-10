@@ -181,7 +181,7 @@
     return node;
   }
 
-  function show(flowName, index) {
+  function show(flowName, index, replace) {
     const flow = FLOWS[flowName];
     state[flowName] = index;
     reached[flowName] = Math.max(reached[flowName], index);
@@ -196,7 +196,7 @@
     byId(flowName + '-back').hidden = index === 0 || last;
     byId(flowName + '-next').hidden = last;
     const hash = '#' + flow.base + flow.steps[index][0];
-    if (location.hash !== hash) history.pushState(null, '', hash + location.search);
+    if (location.hash !== hash) history[replace ? 'replaceState' : 'pushState'](null, '', hash);
   }
 
   function route() {
@@ -204,8 +204,8 @@
     for (const [name, flow] of Object.entries(FLOWS)) {
       if (!path.startsWith(flow.base)) continue;
       const index = flow.steps.findIndex(([slug]) => slug === path.slice(flow.base.length));
-      // Deep links restart the journey: later steps depend on answers held in memory.
-      return show(name, index > 0 && index <= reached[name] ? index : 0);
+      // Steps not reached with the current answers are not reopened: a cold deep link starts at step 1.
+      return show(name, index >= 0 && index <= reached[name] ? index : state[name], true);
     }
     document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== 'view-home'; });
   }
@@ -275,6 +275,8 @@
       show('shop', 4);
     });
   });
+  // Editing an answer invalidates the later steps, so Forward cannot reopen them with stale data.
+  for (const name of Object.keys(FLOWS)) byId(name + '-form').addEventListener('input', () => { reached[name] = state[name]; });
   byId('shop-back').addEventListener('click', () => show('shop', state.shop - 1));
 
   const selectedRx = () => [...document.querySelectorAll('[name=rx]:checked')].map(input => input.value);
