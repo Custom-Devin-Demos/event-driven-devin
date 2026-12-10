@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmar pedido | Mercadona</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cucumber: #00ab61;
+      --cucumber-10: rgba(0, 171, 97, .1);
+      --cucumber-black-20: #00894e;
+      --cta: #007f48;
+      --cta-dark: #006b3c;
+      --egg: #fcb831;
+      --egg-white-15: #fcc350;
+      --chocolat: #714000;
+      --tomato: #d90000;
+      --blueberry: #346e78;
+      --black: #000;
+      --smoked-70: rgba(59, 57, 53, .7);
+      --smoked-20: rgba(59, 57, 55, .2);
+      --smoked-8: rgba(59, 57, 55, .08);
+      --white-cream: #e6e6e6;
+      --white-cream-light: rgba(230, 229, 227, .3);
+      --font: 'Open Sans', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; }
+    body { font-family: var(--font); font-size: 14px; line-height: 21px; color: var(--black); background: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: var(--cucumber-black-20); }
+    button, input, select { font-family: inherit; font-size: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--cucumber); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    header.header { position: sticky; top: 0; z-index: 20; height: 76px; background: #fff; border-bottom: .5px solid var(--white-cream); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; gap: 16px; }
+    .header__left, .header__right { display: flex; align-items: center; min-width: 0; }
+    .header__left { flex: 1; gap: 32px; }
+    .header__right { gap: 16px; flex: 0 0 auto; }
+    .logo { display: flex; align-items: center; flex: 0 0 auto; width: 211px; height: 44px; overflow: hidden; }
+    .logo svg { display: block; flex: 0 0 auto; width: 211px; height: 40px; max-width: none; }
+    .search { position: relative; flex: 0 1 317px; min-width: 0; }
+    .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--smoked-70); pointer-events: none; }
+    .search input { width: 100%; height: 38px; border: 1px solid var(--smoked-20); border-radius: 20px; background: var(--white-cream-light); padding: 0 16px 0 38px; font-size: 16px; color: var(--black); outline: none; }
+    .search input::placeholder { color: var(--smoked-70); }
+    .search input:focus { border-color: var(--cucumber); }
+    .menu { display: flex; gap: 8px; }
+    .menu a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; font-weight: 600; color: var(--black); text-decoration: none; }
+    .menu a:hover { color: var(--cucumber-black-20); }
+    .account { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 8px; border: 0; background: none; font-weight: 700; color: var(--black); text-decoration: none; cursor: pointer; }
+    .account svg { width: 16px; height: 16px; }
+    .cart-button { display: inline-flex; align-items: center; gap: 8px; min-width: 120px; height: 44px; padding: 0 12px 0 10px; border: 0; border-radius: 6px; background: var(--egg); color: var(--chocolat); text-decoration: none; cursor: pointer; }
+    .cart-button:hover { background: var(--egg-white-15); }
+    .cart-button svg { width: 28px; height: 28px; flex: 0 0 auto; }
+    .cart-button__bubble { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 12px; background: var(--chocolat); color: #fff; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; }
+    .cart-button__label { font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+    .page { max-width: 1016px; margin: 0 auto; padding: 24px 24px 48px; }
+    .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--cucumber-black-20); font-weight: 600; text-decoration: none; }
+    .back svg { width: 16px; height: 16px; transform: rotate(180deg); }
+    h1 { font-size: 28px; line-height: 35px; font-weight: 700; margin: 4px 0 16px; }
+    .info-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 24px; border-radius: 6px; background: var(--white-cream-light); color: var(--blueberry); font-weight: 600; }
+    .info-bar svg { width: 24px; height: 24px; flex: 0 0 auto; }
+    .layout { display: grid; grid-template-columns: minmax(0, 674px) 308px; gap: 34px; justify-content: space-between; align-items: start; }
+    .section { padding: 24px 0; border-top: 1px solid var(--white-cream); }
+    .section:first-child { border-top: 0; padding-top: 0; }
+    .section__header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .section__header h2 { font-size: 18px; line-height: 22px; font-weight: 700; letter-spacing: -.1px; }
+    .section__header .aside { color: var(--smoked-70); }
+    .section__header a { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; margin: -11px 0; }
+    .address { display: flex; gap: 12px; align-items: flex-start; }
+    .address svg { width: 24px; height: 24px; flex: 0 0 auto; color: var(--cucumber); }
+    .address p { color: var(--smoked-70); }
+    .address strong { color: var(--black); font-weight: 600; }
+    .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border: 0; }
+    .slot { position: relative; display: block; cursor: pointer; }
+    .slot input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .slot span { display: block; height: 100%; padding: 12px; border: 1px solid var(--smoked-20); border-radius: 6px; background: #fff; }
+    .slot b { display: block; font-weight: 600; }
+    .slot small { display: block; font-size: 14px; color: var(--smoked-70); }
+    .slot input:checked + span { border: 2px solid var(--cucumber); padding: 11px; background: var(--cucumber-10); }
+    .slot input:focus-visible + span { outline: 2px solid var(--cucumber); outline-offset: 2px; }
+    .slot input:disabled + span { opacity: .55; cursor: default; }
+    .help { color: var(--smoked-70); margin-top: 12px; }
+    .help.warn { color: var(--tomato); font-weight: 600; }
+    label.lbl { display: block; font-weight: 600; margin-bottom: 8px; }
+    select { width: 100%; min-height: 48px; border: 1px solid var(--smoked-20); border-radius: 6px; background: #fff; padding: 0 12px; font-size: 16px; }
+    select:focus { border-color: var(--cucumber); outline: none; }
+
+    .line { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; padding: 12px 0; border-top: 1px solid var(--white-cream); }
+    .line:first-child { border-top: 0; padding-top: 0; }
+    .thumb { grid-row: span 2; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 11px; color: var(--smoked-70); text-align: center; }
+    .thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .info h3 { font-size: 14px; line-height: 21px; font-weight: 400; }
+    .info .format { color: var(--smoked-70); }
+    .info .unit-price { margin-top: 4px; font-weight: 700; }
+    .info .unit-price small { font-weight: 400; color: var(--smoked-70); font-size: 14px; }
+    .price { text-align: right; font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .qty { grid-column: 2 / 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--white-cream); }
+    .qty .in-cart { font-size: 12px; line-height: 14px; color: var(--chocolat); }
+    .qty output { display: block; font-size: 18px; line-height: 22px; font-weight: 700; }
+    .qty .ctrls { display: flex; gap: 4px; }
+    .qty button { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .qty button i { width: 32px; height: 32px; border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+    .qty .minus i { border: 1px solid var(--egg); color: var(--chocolat); background: #fff; }
+    .qty .plus i { background: var(--egg); color: var(--chocolat); }
+    .qty button svg { width: 16px; height: 16px; }
+    .qty button:hover:not(:disabled) .plus-i, .qty .plus:hover:not(:disabled) i { background: var(--egg-white-15); }
+    .qty button:disabled { opacity: .35; cursor: default; }
+
+    aside.summary { position: sticky; top: 100px; border: 1px solid var(--white-cream); border-radius: 6px; padding: 20px; }
+    aside.summary h2 { font-size: 18px; line-height: 22px; font-weight: 700; margin-bottom: 12px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    .row span:first-child { color: var(--smoked-70); }
+    .row.total { border-top: 1px solid var(--white-cream); margin-top: 8px; padding-top: 12px; font-size: 18px; line-height: 22px; font-weight: 700; }
+    .row.total span:first-child { color: var(--black); }
+    .summary .note { color: var(--smoked-70); font-size: 12px; line-height: 18px; margin-top: 8px; }
+    .pay { margin-top: 16px; }
+    .btn-pay { width: 100%; min-height: 48px; margin-top: 20px; border: 1px solid var(--cta); border-radius: 4px; background: var(--cta); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+    .btn-pay:hover { background: var(--cta-dark); border-color: var(--cta-dark); }
+    .btn-pay:disabled { opacity: .75; cursor: progress; }
+    .btn-pay .spin { display: inline-block; width: 16px; height: 16px; margin: 0 10px -3px 0; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .btn-pay .spin { animation-duration: 2.4s; } }
+    .btn-reset { width: 100%; min-height: 44px; margin-top: 8px; border: 1px solid var(--cucumber); border-radius: 4px; background: #fff; color: var(--cucumber-black-20); font-weight: 600; cursor: pointer; }
+    .btn-reset:disabled { opacity: .5; cursor: default; }
+    .result-box { display: none; margin-top: 12px; padding: 12px; border-radius: 6px; }
+    .result-box.success { display: block; background: var(--cucumber-10); color: #00502e; border-left: 4px solid var(--cucumber); }
+    .result-box.notice { display: block; background: #fff4dc; color: #5a3d00; border-left: 4px solid var(--egg); }
+    .result-box .ttl { font-weight: 700; margin-bottom: 2px; }
+    .status { color: var(--smoked-70); font-size: 12px; line-height: 18px; margin-top: 10px; text-align: center; min-height: 18px; }
+
+    footer { border-top: 1px solid var(--white-cream); padding: 24px 0 96px; }
+    footer .inner { max-width: 1016px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; }
+    footer a { color: var(--black); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+    footer a:hover { color: var(--cucumber-black-20); }
+    footer .copy { width: 100%; color: var(--smoked-70); font-size: 12px; }
+    .help-fab { position: fixed; left: 20px; bottom: 20px; z-index: 15; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 22px 0 18px; border: 0; border-radius: 22px; background: var(--cta); color: #fff; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer; }
+    .help-fab svg { width: 20px; height: 20px; }
+
+    @media (max-width: 1240px) { .help-fab { display: none; } }
+    @media (max-width: 1080px) { .menu a + a { display: none; } .header__left { gap: 16px; } }
+    @media (max-width: 900px) { .account { display: none; } }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      aside.summary { position: static; }
+    }
+    @media (max-width: 640px) {
+      header.header { position: static; height: 64px; padding: 0 12px; gap: 8px; }
+      .logo svg { height: 40px; }
+      .logo { width: 44px; padding: 0 2px; }
+      .header__left, .header__right { gap: 8px; }
+      .search input { padding: 0 10px 0 34px; }
+      .logo svg { width: 277px; }
+      .search { flex: 1 1 auto; }
+      .menu a { padding: 0 4px; }
+      .account { display: none; }
+      .cart-button { min-width: 0; padding: 0 8px; gap: 4px; }
+      .cart-button__label { display: none; }
+      .page { padding: 16px 16px 72px; }
+      h1 { font-size: 22px; line-height: 28px; }
+      .slots { grid-template-columns: minmax(0, 1fr); }
+      .line { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; }
+      .thumb { width: 64px; height: 64px; }
+      .qty { grid-column: 1 / 4; }
+      footer .inner { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" role="banner">
+    <div class="header__left">
+      <a class="logo" href="#" aria-label="Mercadona, inicio"><svg viewBox="0 0 208 30" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.06214 15C1.06214 7.30491 7.30491 1.06214 15 1.06214C22.6951 1.06214 28.9379 7.30491 28.9379 15C28.9379 22.6951 22.6951 28.9379 15 28.9379C7.30491 28.9379 1.06214 22.6951 1.06214 15ZM0 15C0 23.2587 6.71965 30 15 30C23.2803 30 30 23.2803 30 15C30 6.71965 23.2803 0 15 0C6.71965 0 0 6.71965 0 15Z" fill="#009342"/><path d="M22.5271 13.5043C23.4161 11.7702 22.7656 11.0765 23.6979 9.73261C24.3484 8.80053 24.3918 8.93059 24.5869 8.6488C24.7387 8.41036 24.6736 8.17192 24.305 7.86845C23.8931 7.58666 23.6546 7.58666 23.4594 7.86845C23.2643 8.15024 23.3727 8.15024 22.7222 9.08232C21.7899 10.4263 20.5757 10.0578 19.188 12.0303L18.1689 13.4826H22.5271V13.5043Z" fill="#AE2062"/><path d="M23.1129 13.5043C24.2404 13.5043 24.3271 14.1979 24.9342 14.1979C25.3462 14.1979 25.4546 13.9595 25.5413 13.721C25.628 13.3959 25.6931 13.3526 25.9966 13.2658C26.1484 13.2225 26.3652 13.0708 26.3652 12.789C26.3652 12.2254 25.7148 12.2254 25.7148 11.9436C25.7148 11.7485 25.9099 11.6184 25.9099 11.38C25.9099 11.1416 25.7148 10.9248 25.3028 10.9248C24.6957 10.9248 23.8935 11.5317 23.5682 11.8135C23.5249 12.2687 23.3731 12.9841 23.0479 13.526H23.1129V13.5043Z" fill="#B1C81B"/><path d="M6.43945 21.2428C6.43945 22.7818 7.32843 23.6705 8.86788 23.6705H21.1184C22.6578 23.6705 23.5468 22.7818 23.5468 21.2428V14.7182C23.5468 14.2413 23.3083 13.9812 22.8096 13.9812H15.8062V6.06936C15.8062 5.61415 15.6111 5.41907 15.1558 5.41907H14.8305C14.3752 5.41907 14.18 5.61415 14.18 6.06936V13.9812H7.17665C6.69964 13.9812 6.43945 14.2196 6.43945 14.7182V21.2428Z" fill="#FCB300"/><path d="M17.5839 13.5043L18.603 12.052C18.9716 11.5317 19.4486 10.8381 20.2292 10.3179C20.3159 10.2312 20.4677 9.94936 20.4677 9.62422C20.4677 9.25572 20.1425 8.84387 19.6654 8.84387C19.015 8.84387 18.6897 9.3641 18.3211 9.3641C17.9959 9.3641 17.7574 8.95225 17.1937 8.95225C16.6299 8.95225 16.3047 9.3641 16.3047 10.1661V13.4826H17.5839V13.5043Z" fill="#B1C81B"/><path d="M11.665 13.0491C11.665 13.2876 11.7084 13.5043 11.7084 13.5043H13.7032V11.4884C13.5731 11.4451 13.4213 11.4451 13.2912 11.4451C12.3155 11.4234 11.665 12.117 11.665 13.0491Z" fill="#DE462F"/><path d="M8.75879 12.8106C8.75879 13.0491 8.80215 13.2875 8.88888 13.5043H11.2306C11.2306 13.5043 11.1872 13.3092 11.1872 13.0491C11.1872 12.2037 11.5558 11.7051 12.0762 11.3366C11.751 11.0115 11.2739 10.8164 10.7319 10.8164C9.6044 10.8164 8.75879 11.6618 8.75879 12.8106Z" fill="#DE462F"/><path d="M10.9922 10.3396C11.5993 10.4263 12.1197 10.6648 12.5316 11.12C12.7701 10.9899 13.052 10.9682 13.3122 10.9682C13.5507 10.9682 13.7242 11.0116 13.7242 11.0116V9.88443C13.529 9.55929 13.0303 9.32085 12.51 9.32085C11.7077 9.2775 11.1873 9.7327 10.9922 10.3396Z" fill="#DE462F"/><path d="M4.89941 13.6127C4.89941 13.9812 5.13792 14.2197 5.50652 14.2197C6.20035 14.2197 5.98353 13.4827 7.21942 13.4827H8.3469C8.30354 13.3526 8.26018 13.1575 8.26018 12.8757C7.9783 12.6806 7.32784 12.2688 6.634 12.2688C6.15699 12.2688 5.8968 12.4205 5.74503 12.724C5.63661 12.9191 4.89941 12.8974 4.89941 13.6127Z" fill="#B1C81B"/><path d="M6.39551 8.47548C6.39551 8.99572 6.91588 9.12577 6.91588 9.53762C6.91588 9.73271 6.78579 9.86277 6.78579 10.1012C6.78579 10.383 7.06766 10.4264 7.24112 10.4697C8.13009 10.6648 8.58542 10.9466 8.82393 11.2501C9.14916 10.7948 9.75627 10.4047 10.6452 10.3613C10.2766 9.94947 10.2333 9.5593 10.2333 8.86566C10.2333 8.54051 10.1032 8.12866 9.75627 8.12866C9.51776 8.12866 9.51776 8.2804 9.30094 8.2804C8.97571 8.2804 8.9757 7.8252 8.52038 7.8252C8.15178 7.8252 8.15178 8.23705 7.86991 8.23705C7.58803 8.23705 7.41458 7.86855 6.98093 7.86855C6.61233 7.86855 6.39551 8.15034 6.39551 8.47548Z" fill="#B1C81B"/><path d="M3.68555 10.5781C3.68555 11.185 4.42275 11.0333 4.42275 11.5535C4.42275 11.6402 4.33602 11.922 4.33602 12.0304C4.33602 12.3989 4.61789 12.5073 4.85639 12.5073C5.00817 12.5073 5.18163 12.4639 5.37677 12.2688C5.57191 12.0737 5.89714 11.7919 6.59098 11.7919C7.32818 11.7919 7.84855 12.1171 8.30388 12.3555C8.39061 11.9437 8.45566 11.7919 8.54239 11.6185C8.21715 11.25 7.80519 11.0549 6.91621 10.8382C6.59098 10.7515 6.30911 10.5997 6.30911 10.1445C6.30911 9.9061 6.39584 9.77604 6.39584 9.58095C6.39584 9.34251 6.2007 8.93066 5.65864 8.93066C5.24667 8.93066 5.0949 9.21246 5.00817 9.49425C4.92144 9.77604 4.85639 9.9061 4.55284 9.9061C3.92405 9.92777 3.68555 10.2529 3.68555 10.5781Z" fill="#009342"/><path d="M198.302 12.9585H198.371L199.859 17.1799H196.848L198.302 12.9585ZM120.841 12.9585H120.91L122.398 17.1799H119.387L120.841 12.9585ZM137.42 11.4014H138.493C140.742 11.4014 141.85 13.0969 141.85 15.0346C141.85 16.9723 140.742 18.6678 138.493 18.6678H137.42V11.4014ZM155.66 15.0346C155.66 12.7855 157.287 11.0554 159.502 11.0554C161.752 11.0554 163.344 12.7509 163.344 15.0346C163.344 17.3183 161.717 19.0138 159.502 19.0138C157.287 18.9792 155.66 17.3183 155.66 15.0346ZM82.3525 10.8131H83.9793C85.1907 10.8131 85.6407 11.7128 85.6407 12.4048C85.6407 13.0969 85.2253 13.9965 83.9793 13.9965H82.3525V10.8131ZM131.259 21.5744C131.259 23.3737 132.505 24.5848 134.305 24.5848H136.624C139.912 24.5848 142.819 24.1696 145.138 22.0934C147.111 20.3287 148.253 17.8028 148.253 15.0346C148.253 12.2664 147.111 9.70588 145.138 7.97578C142.819 5.89965 139.912 5.48443 136.624 5.48443H134.305C132.505 5.48443 131.259 6.6955 131.259 8.49481V21.5744ZM76.1917 21.7474C76.1917 23.5467 77.4723 24.827 79.2721 24.827C81.0719 24.827 82.3525 23.5467 82.3525 21.7474V18.4602H82.4218L86.4713 23.4083C86.8867 23.9619 87.752 24.827 89.1018 24.827C90.7978 24.827 92.1476 23.6159 92.1476 21.8512C92.1476 20.8478 91.6631 20.1557 91.1439 19.5675L89.3787 17.5606C90.7978 16.4533 91.8361 14.6886 91.8361 12.3356C91.8361 9.39447 90.3478 7.17993 87.8558 6.14187C86.5752 5.58824 85.2253 5.48443 83.114 5.48443H79.4105C77.5415 5.48443 76.2609 6.76471 76.2609 8.59862V21.7474H76.1917ZM60.1664 21.5744C60.1664 23.3737 61.4125 24.5848 63.2123 24.5848H72.1075C73.6996 24.5848 74.8764 23.4083 74.8764 21.8166C74.8764 20.2249 73.6996 19.0484 72.1075 19.0484H66.3965V17.526H71.1037C72.6267 17.526 73.665 16.4533 73.665 14.9654C73.665 13.4775 72.6267 12.4048 71.1037 12.4048H66.3965V10.8824H71.8998C73.4919 10.8824 74.6687 9.70589 74.6687 8.11419C74.6687 6.52249 73.4919 5.34602 71.8998 5.34602H63.2123C61.4125 5.34602 60.1664 6.5571 60.1664 8.3564V21.5744ZM188.887 21.8166C188.887 23.4775 190.237 24.827 191.899 24.827C193.56 24.827 194.529 23.6851 194.771 22.8893L195.083 22.0242H201.521L201.832 22.8893C202.109 23.6851 203.078 24.827 204.705 24.827C206.366 24.827 207.716 23.4429 207.716 21.782C207.716 21.1246 207.508 20.6055 207.093 19.6713L202.559 8.80623C201.59 6.52249 200.517 5.24222 198.267 5.24222C196.017 5.24222 194.979 6.52249 194.01 8.80623L189.476 19.6713C189.164 20.5017 188.887 21.1246 188.887 21.8166ZM170.993 21.7474C170.993 23.5467 172.274 24.827 174.074 24.827C175.839 24.827 177.154 23.5467 177.154 21.7474V16.2111H177.223L181.446 22.6125C182.38 24.0311 183.315 24.827 184.872 24.827C186.707 24.827 188.022 23.5467 188.022 21.7128V8.3218C188.022 6.52249 186.741 5.24222 184.942 5.24222C183.176 5.24222 181.861 6.52249 181.861 8.3218V13.8581H181.792L177.569 7.45675C176.635 6.03806 175.7 5.24222 174.143 5.24222C172.308 5.24222 170.993 6.52249 170.993 8.3564V21.7474ZM111.461 21.8166C111.461 23.4775 112.811 24.827 114.472 24.827C116.134 24.827 117.103 23.6851 117.345 22.8893L117.656 22.0242H124.094L124.406 22.8893C124.683 23.6851 125.652 24.827 127.279 24.827C128.94 24.827 130.29 23.4429 130.29 21.782C130.29 21.1246 130.082 20.6055 129.667 19.6713L125.133 8.80623C124.163 6.52249 123.09 5.24222 120.841 5.24222C118.591 5.24222 117.553 6.52249 116.584 8.80623L112.049 19.6713C111.738 20.5017 111.461 21.1246 111.461 21.8166ZM34 21.7128C34 23.7543 35.4883 24.827 37.0804 24.827C38.7418 24.827 39.9878 23.7543 40.2647 21.6436L40.957 16.0381H41.0262L42.9298 22.2664C43.4836 24.1003 44.7988 24.827 46.2872 24.827C47.7755 24.827 49.0907 24.1003 49.6445 22.2664L51.5481 16.0381H51.6174L52.3096 21.6436C52.5865 23.7543 53.8325 24.827 55.4939 24.827C57.086 24.827 58.5743 23.7889 58.5743 21.7128C58.5743 21.5398 58.5397 21.263 58.5051 21.0554L56.4976 8.70242C56.1515 6.52249 54.767 5.24222 52.6903 5.24222C50.6828 5.24222 49.333 6.38409 48.71 8.46021L46.3218 16.1073H46.2525L43.8643 8.46021C43.2067 6.38409 41.8915 5.24222 39.884 5.24222C37.8073 5.24222 36.4228 6.52249 36.0767 8.70242L34.0692 21.0554C34.0346 21.263 34 21.5398 34 21.7128ZM149.361 15.0346C149.361 20.6747 153.791 25 159.537 25C165.282 25 169.712 20.6747 169.712 15.0346C169.712 9.39447 165.282 5.06921 159.537 5.06921C153.756 5.0346 149.361 9.39447 149.361 15.0346ZM92.9091 15.0346C92.9091 20.8478 97.1317 25 102.773 25C105.681 25 108.519 23.8927 110.076 21.8858C110.7 21.1246 111.011 20.3633 111.011 19.4637C111.011 17.699 109.627 16.4533 108 16.4533C105.577 16.4533 105.542 18.737 102.773 18.737C100.904 18.737 99.243 17.4567 99.2084 15C99.243 12.5433 100.904 11.263 102.773 11.263C105.542 11.263 105.577 13.5467 108 13.5467C109.627 13.5467 111.011 12.3356 111.011 10.5363C111.011 9.63668 110.7 8.87544 110.076 8.11419C108.519 6.10727 105.681 5 102.773 5C97.1317 5.0346 92.9091 9.22146 92.9091 15.0346Z" fill="#009342"/></svg></a>
+      <form class="search" role="search" onsubmit="return false">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 13A6 6 0 107 1a6 6 0 000 12zm0-13a7 7 0 015.6 11.2l2.75 2.74a1 1 0 01-1.41 1.42l-2.75-2.75A7 7 0 117 0z"/></svg>
+        <input id="search" type="search" placeholder="Buscar productos" aria-label="Buscar productos" autocomplete="off" spellcheck="false">
+      </form>
+      <nav class="menu" aria-label="Menú principal"><a href="#">Categorías</a><a href="#">Listas</a></nav>
+    </div>
+    <div class="header__right">
+      <a class="account" href="#" aria-label="Mi cuenta, Lucía">Hola, Lucía<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.9 5.03a1.07 1.07 0 011.5 0L8 9.53l4.6-4.5a1.07 1.07 0 011.5 1.5L8 12.53 1.9 6.53a1.04 1.04 0 010-1.5z"/></svg></a>
+      <a class="cart-button" href="#carritoCard" id="cartButton" aria-label="Mostrar carro">
+        <svg viewBox="0 0 28 29" aria-hidden="true"><path transform="translate(0 2)" fill="currentColor" d="M7.75 19a2.25 2.25 0 110 4.5 2.25 2.25 0 010-4.5zm10.3 0a2.25 2.25 0 110 4.5 2.25 2.25 0 010-4.5zM22.59 4a1 1 0 01.99 1.17l-.9 5.33a3 3 0 01-2.96 2.5H7.53L5.5 4.01 22.59 4zM3.84 0a3 3 0 012.95 2.45l2.39 12.73a1 1 0 00.98.82H20a1 1 0 010 2h-9.84a3 3 0 01-2.95-2.45L4.82 2.82A1 1 0 003.84 2H1.5a1 1 0 010-2h2.34z"/></svg>
+        <span class="cart-button__bubble" id="hdrCount">0</span>
+        <span class="cart-button__label" id="hdrTotal">0,00&nbsp;€</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page">
+    <a class="back" href="#"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.03 1.9a1.07 1.07 0 011.5 0l6 6.1-6 6.1a1.07 1.07 0 01-1.5-1.5L9.53 8l-4.5-4.6a1.04 1.04 0 010-1.5z"/></svg>Volver a la tienda</a>
+    <h1>Confirmar pedido</h1>
+    <p class="info-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#346e78"/><path d="M12 6v6.5l4 2.3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Tu tramo de entrega está reservado. Confirma el pedido antes de las 23:00 para mantenerlo.</p>
+
+    <form id="transferForm" novalidate>
+      <div class="layout">
+        <div>
+          <section class="section" id="entregaCard" aria-labelledby="entregaTitle">
+            <div class="section__header"><h2 id="entregaTitle">Dirección de entrega</h2><a href="#">Modificar</a></div>
+            <div class="address">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>
+              <p><strong>Lucía Martín</strong><br>Calle de Colón 14, 3.º B<br>46004 Valencia</p>
+            </div>
+          </section>
+
+          <section class="section" aria-labelledby="slotTitle">
+            <div class="section__header"><h2 id="slotTitle">Día y hora de entrega</h2><span class="aside">Coste de entrega 8,20&nbsp;€</span></div>
+            <fieldset class="slots" id="slotPicker">
+              <legend class="sr-only">Tramo de entrega</legend>
+              <label class="slot"><input type="radio" name="slot" value="ACCT-1002" checked><span><b>Jueves 10 dic.</b><small>19:00 – 20:00</small></span></label>
+              <label class="slot"><input type="radio" name="slot" value="ACCT-1003"><span><b>Viernes 11 dic.</b><small>09:00 – 10:00</small></span></label>
+              <label class="slot"><input type="radio" name="slot" value="ACCT-EXT-001"><span><b>Sábado 12 dic.</b><small>12:00 – 13:00</small></span></label>
+            </fieldset>
+            <select id="toAccount" class="sr-only" aria-hidden="true" tabindex="-1">
+              <option value="ACCT-1002" data-name="jueves 10 de diciembre, de 19:00 a 20:00" selected>Jueves 10 dic · 19:00–20:00</option>
+              <option value="ACCT-1003" data-name="viernes 11 de diciembre, de 09:00 a 10:00">Viernes 11 dic · 09:00–10:00</option>
+              <option value="ACCT-EXT-001" data-name="sábado 12 de diciembre, de 12:00 a 13:00">Sábado 12 dic · 12:00–13:00</option>
+            </select>
+            <p class="help" id="slotHelp">&nbsp;</p>
+          </section>
+
+          <section class="section" id="carritoCard" aria-labelledby="carritoTitle">
+            <div class="section__header"><h2 id="carritoTitle">Productos</h2><span class="aside" id="cartCount">&nbsp;</span></div>
+            <div id="lines"></div>
+          </section>
+        </div>
+
+        <aside class="summary" aria-labelledby="sumTitle">
+          <h2 id="sumTitle">Resumen</h2>
+          <div class="row"><span>Productos (<span id="sumCount">0</span>)</span><span id="sumItems">0,00&nbsp;€</span></div>
+          <div class="row"><span>Coste de entrega</span><span id="sumDelivery">0,00&nbsp;€</span></div>
+          <div class="row total"><span>Total</span><span id="sumTotal">0,00&nbsp;€</span></div>
+          <p class="note">Total aproximado. Los productos al peso se cobran por el peso real el día de la entrega.</p>
+
+          <div class="pay">
+            <label class="lbl" for="fromAccount">Método de pago</label>
+            <select id="fromAccount">
+              <option value="ACCT-1001" data-name="la Visa terminada en 4421" selected>Visa •••• 4421</option>
+              <option value="ACCT-1004" data-name="la Mastercard terminada en 0190">Mastercard •••• 0190</option>
+            </select>
+          </div>
+          <input type="hidden" id="amount" value="0">
+          <select id="accountTier" hidden aria-hidden="true" tabindex="-1"><option value="standard" selected>standard</option><option value="premium">premium</option></select>
+
+          <button type="submit" class="btn-pay" id="submitBtn">Hacer pedido</button>
+          <button type="reset" class="btn-reset" id="resetBtn">Restablecer carro</button>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          <p class="status" id="payStatus">Carro y tarjetas de ejemplo. No se realiza ningún cobro.</p>
+        </aside>
+      </div>
+    </form>
+  </main>
+
+  <footer>
+    <div class="inner">
+      <a href="#">Ayuda</a><a href="#">Zonas de reparto</a><a href="#">Mis pedidos</a><a href="#">Condiciones de compra</a><a href="#">Privacidad</a><a href="#">Cookies</a>
+      <p class="copy">Pedido de ejemplo solo para ilustración.</p>
+    </div>
+  </footer>
+  <button type="button" class="help-fab"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.8 2 11.5c0 2.4 1.2 4.6 3.1 6.1L4.5 21l3.9-2c1.1.3 2.3.5 3.6.5 5.5 0 10-3.8 10-8.5S17.5 3 12 3zm-4 9.7a1.2 1.2 0 110-2.4 1.2 1.2 0 010 2.4zm4 0a1.2 1.2 0 110-2.4 1.2 1.2 0 010 2.4zm4 0a1.2 1.2 0 110-2.4 1.2 1.2 0 010 2.4z"/></svg>Ayuda</button>
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      try { if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return; } catch (_e) { return; }
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const form = $('transferForm'); const button = $('submitBtn'); const resetBtn = $('resetBtn');
+      const result = $('result'); const status = $('payStatus');
+      const fromAccount = $('fromAccount'); const toAccount = $('toAccount'); const amountInput = $('amount'); const accountTier = $('accountTier');
+      const slots = [...document.querySelectorAll('input[name="slot"]')];
+      const CDN = 'https://prod-mercadona.imgix.net/images/';
+      const ITEMS = [
+        { n: 'Leche semidesnatada Hacendado', u: '6 bricks x 1 L · 0,83 €/L', p: 498, q: 3, img: 'c15010ddd0e6fc881e5ef94446d43bef.jpg' },
+        { n: 'Huevos', u: 'Paquete 24 ud.', p: 525, q: 1, img: '3a0b8ec917c50794e9aed65bbfea018b.jpg' },
+        { n: 'Plátano de Canarias IGP', u: 'Pieza 0,16 kg · 2,95 €/kg', p: 47, q: 6, img: 'e4a37940916985bf5ca166e266580c37.jpg' },
+        { n: 'Pan de molde blanco familiar Hacendado', u: 'Paquete 820 g', p: 115, q: 1, img: '84cbbb09e0aaec1b17a520a4b171247e.jpeg' },
+        { n: 'Filetes pechuga de pollo', u: 'Bandeja 0,56 kg · 7,70 €/kg', p: 431, q: 2, img: 'cfbe3b741d3a64cc637efe0c7bf0bb93.jpg' },
+        { n: 'Aceite de oliva virgen extra Hacendado', u: 'Garrafa 3 L · 3,67 €/L', p: 1100, q: 1, img: 'bda0f6a8c3a5f96a424b98c0df93f2e8.jpg' },
+        { n: 'Agua mineral grande Bronchales', u: 'Pack 6 x 1,5 L', p: 234, q: 2, img: 'e4215d66bb098663185fe46567197389.jpg' },
+        { n: 'Yogur natural Hacendado', u: 'Pack-6 x 125 g', p: 100, q: 2, img: '0689561ce98dba5c0b3ad43e69be0f5f.jpg' },
+        { n: 'Tomate frito Hacendado', u: 'Pack-3 x 400 g', p: 135, q: 2, img: 'e589c8259daf4b9335098fb9ade7ee09.jpg' },
+        { n: 'Queso semicurado mezcla Hacendado', u: 'Pieza 0,42 kg · 9,70 €/kg', p: 407, q: 1, img: '15998e3937eafce26125047dde97e3ad.jpeg' },
+        { n: 'Aguacates', u: 'Malla 0,73 kg · 5,30 €/kg', p: 387, q: 1, img: '3626a39afce23381b73d55fb7a4a3c7d.jpg' },
+      ];
+      const START_QTY = ITEMS.map((it) => it.q);
+      const START_TO = toAccount.value; const START_FROM = fromAccount.value;
+      const TIER = new URLSearchParams(location.search).get('tier') === 'premium' ? 'premium' : 'standard';
+      const MIN_CENTS = 6000; const DELIVERY_CENTS = 820; const MAX_QTY = 10;
+      const IDLE = 'Hacer pedido'; const IDLE_STATUS = 'Carro y tarjetas de ejemplo. No se realiza ningún cobro.';
+      const money = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, useGrouping: true });
+      const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+      const fmt = (c) => money.format(c / 100);
+      const selected = (s) => s.options[s.selectedIndex];
+      const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+      let pending = false; let placed = false;
+
+      const MINUS = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="2" rx="1" fill="currentColor"/></svg>';
+      const TRASH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6 1h4a1 1 0 011 1v1h3a1 1 0 010 2h-.6l-.7 8.6A2 2 0 0110.7 15H5.3a2 2 0 01-2-1.4L2.6 5H2a1 1 0 010-2h3V2a1 1 0 011-1zm-1.4 4l.7 8h5.4l.7-8H4.6zM6.5 6.5h1v5h-1zm2 0h1v5h-1z"/></svg>';
+      const host = $('lines');
+      ITEMS.forEach((it) => {
+        const row = document.createElement('div');
+        row.className = 'line';
+        const thumb = document.createElement('div'); thumb.className = 'thumb';
+        const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.src = CDN + it.img + '?fit=crop&h=300&w=300';
+        img.onerror = () => { thumb.textContent = it.n.split(' ').slice(0, 2).join(' '); };
+        thumb.appendChild(img);
+        const info = document.createElement('div'); info.className = 'info';
+        const h = document.createElement('h3'); h.textContent = it.n;
+        const format = document.createElement('div'); format.className = 'format'; format.textContent = it.u;
+        const unit = document.createElement('div'); unit.className = 'unit-price';
+        unit.append(fmt(it.p) + ' ');
+        const per = document.createElement('small'); per.textContent = '/ud.'; unit.appendChild(per);
+        info.append(h, format, unit);
+        const price = document.createElement('div'); price.className = 'price';
+        const qty = document.createElement('div'); qty.className = 'qty';
+        qty.innerHTML = '<div><div class="in-cart">En carro</div><output>0 ud.</output></div><div class="ctrls">'
+          + '<button type="button" class="minus" data-step="-1"><i>' + MINUS + '</i></button>'
+          + '<button type="button" class="plus" data-step="1"><i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4z" fill="currentColor"/></svg></i></button></div>';
+                qty.querySelector('[data-step="1"]').setAttribute('aria-label', 'Añadir una unidad de ' + it.n);
+        row.append(thumb, info, price, qty);
+        it.out = qty.querySelector('output'); it.price = price; it.btns = qty.querySelectorAll('button');
+        qty.addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-step]');
+          if (!b || pending) return;
+          it.q = Math.max(0, Math.min(MAX_QTY, it.q + Number(b.dataset.step)));
+          placed = false; clearResult(); render();
+        });
+        host.appendChild(row);
+      });
+
+      const itemsCents = () => ITEMS.reduce((s, it) => s + it.p * it.q, 0);
+      const count = () => ITEMS.reduce((n, it) => n + it.q, 0);
+
+      function render() {
+        const items = itemsCents(); const n = count();
+        const total = items > 0 ? items + DELIVERY_CENTS : 0;
+        ITEMS.forEach((it) => {
+          it.out.textContent = it.q + ' ud.';
+          it.btns[0].disabled = pending || it.q <= 0;
+          const last = it.q <= 1;
+          if (it.btns[0].dataset.icon !== String(last)) {
+            it.btns[0].dataset.icon = String(last);
+            it.btns[0].querySelector('i').innerHTML = last ? TRASH : MINUS;
+            it.btns[0].setAttribute('aria-label', (last ? 'Eliminar ' : 'Quitar una unidad de ') + it.n);
+          } it.btns[1].disabled = pending || it.q >= MAX_QTY;
+          it.price.textContent = fmt(it.p * it.q);
+        });
+        amountInput.value = (total / 100).toFixed(2);
+        accountTier.value = TIER;
+        set('cartCount', n + (n === 1 ? ' producto' : ' productos'));
+        set('sumCount', String(n));
+        set('sumItems', fmt(items));
+        set('sumDelivery', items > 0 ? fmt(DELIVERY_CENTS) : fmt(0));
+        set('sumTotal', fmt(total));
+        set('hdrTotal', fmt(items));
+        set('hdrCount', String(n));
+        const help = $('slotHelp');
+        if (items < MIN_CENTS) { help.className = 'help warn'; help.textContent = 'Te faltan ' + fmt(MIN_CENTS - items) + ' para llegar al pedido mínimo de ' + fmt(MIN_CENTS) + '.'; }
+        else { help.className = 'help'; help.textContent = 'Tramo reservado. Puedes modificar el pedido hasta el día anterior a la entrega.'; }
+        [fromAccount, toAccount, resetBtn, ...slots].forEach((el) => { el.disabled = pending; });
+        if (!pending) { button.disabled = placed; button.textContent = placed ? 'Pedido realizado' : IDLE; }
+      }
+      function clearResult() { result.className = 'result-box'; result.textContent = ''; }
+      function show(kind, title, body) {
+        result.className = 'result-box ' + kind; result.textContent = '';
+        const t = document.createElement('div'); t.className = 'ttl'; t.textContent = title;
+        const b = document.createElement('div'); b.textContent = body;
+        result.append(t, b);
+      }
+
+      const syncSlots = () => { slots.forEach((r) => { r.checked = r.value === toAccount.value; }); };
+      slots.forEach((r) => r.addEventListener('change', () => { if (r.checked && !pending) { toAccount.value = r.value; toAccount.dispatchEvent(new Event('change')); } }));
+      toAccount.addEventListener('change', () => { syncSlots(); if (!pending) { placed = false; clearResult(); render(); } });
+      fromAccount.addEventListener('change', () => { if (!pending) { placed = false; clearResult(); render(); } });
+      form.addEventListener('reset', (e) => {
+        if (pending) { e.preventDefault(); return; }
+        setTimeout(() => {
+          ITEMS.forEach((it, i) => { it.q = START_QTY[i]; });
+          toAccount.value = START_TO; fromAccount.value = START_FROM; accountTier.value = TIER; syncSlots();
+          placed = false; clearResult(); status.textContent = IDLE_STATUS; render();
+        });
+      });
+      render();
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        const items = itemsCents();
+        if (items < MIN_CENTS) { show('notice', 'No llegas al pedido mínimo', 'Añade ' + fmt(MIN_CENTS - items) + ' más a tu carro para hacer el pedido.'); return; }
+        const devin = { devinUserId: '', devinOrgId: '', devinEmail: '' };
+        try { devin.devinUserId = localStorage.getItem('devinUserId') || ''; devin.devinOrgId = localStorage.getItem('devinOrgId') || ''; devin.devinEmail = localStorage.getItem('devinEmail') || ''; } catch (_e) {}
+        const slotName = selected(toAccount).dataset.name; const cardName = selected(fromAccount).dataset.name;
+        pending = true; render();
+        button.disabled = true; button.textContent = 'Realizando tu pedido\u2026';
+        const spin = document.createElement('span'); spin.className = 'spin'; spin.setAttribute('aria-hidden', 'true'); button.prepend(spin);
+        status.textContent = 'Cobrando y confirmando tu tramo de entrega\u2026';
+        clearResult();
+        let response;
+        try {
+          response = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromAccount.value,
+              toAccount: toAccount.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: TIER,
+              devinUserId: devin.devinUserId,
+              devinOrgId: devin.devinOrgId,
+              devinEmail: devin.devinEmail,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error('not placed');
+          if (!data || !data.receipt) throw new Error('unknown');
+          const at = timeFmt.format(new Date(data.receipt.timestamp));
+          const paid = Math.round(Number(data.receipt.amount) * 100);
+          placed = true;
+          if (data.duplicate) {
+            show('notice', 'Este pedido ya está hecho', 'El pedido ' + data.receipt.receiptId + ' se realizó a las ' + at + '. No se te ha vuelto a cobrar.');
+            status.textContent = IDLE_STATUS;
+            return;
+          }
+          show('success', '¡Gracias, Lucía! Tu pedido está hecho', 'Pedido ' + data.receipt.receiptId + ' realizado a las ' + at + '. ' + fmt(paid) + ' cobrados con ' + cardName + '. Entrega el ' + slotName + '.');
+          status.textContent = 'Te hemos enviado la confirmación por correo electrónico.';
+        } catch (_error) {
+          show('notice', 'No hemos podido hacer tu pedido', response && !response.ok
+            ? 'No se te ha cobrado. Tu carro y tu tramo de entrega siguen guardados. Inténtalo de nuevo en unos minutos.'
+            : 'Revisa tu correo por si te ha llegado la confirmación antes de volver a intentarlo, para no pagar dos veces.');
+          status.textContent = IDLE_STATUS;
+        } finally {
+          pending = false;
+          render();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
