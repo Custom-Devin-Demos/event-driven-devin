@@ -12298,6 +12298,23 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A STARHUB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real StarHub product.',
   },
+  '848ea684': {
+    slug: '848ea684',
+    company: 'Vertiv',
+    vertical: 'insurance',
+    page: { file: '848ea684.html', title: 'Find the Support You Need | Vertiv Critical Infrastructure' },
+    teamsAlerts: true,
+    teamsWebhookEnv: 'ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI',
+    alertDestination: 'teams',
+    alertCard: {
+      title: '5xx rate — Vertiv Support: Submit Support Request',
+      release: 'support-portal@2026.12.0',
+      team: 'service-request-oncall',
+      symptom: 'Support request submissions hang ~8s and then fail with 504 Gateway Timeout. Upstream service latency is elevated.',
+      impact: 'Customers cannot open service cases for installed equipment through the support site; every submission times out after a long hang.',
+    },
+    disclaimer: 'NOT ACTUALLY A VERTIV SITE — internal demo only, not affiliated with, endorsed by, or a real Vertiv product.',
+  },
 };
 
 function getOncallSkin(slug) {
