@@ -19,7 +19,7 @@ const QM_SIGNAL = {
   event: 'API 500 Error on /api/v1/review-options',
   segment: 'Shop Plans · Review Plan Options',
   affectedSessions: '4,792',
-  window: 'last 7 days, QM health demo data',
+  window: '4–10 Dec 2026 snapshot, QM health demo data',
   rageClicks: '8,732',
   rageClickTarget: 'Next Step',
   conversionDrop: '7.2% of affected sessions reach Payment Details',
@@ -125,7 +125,8 @@ function submitRefill({ rxIds, address, optionId, requestId = uuidv4() }) {
   if (!selected) return { status: 400, body: { error: 'Select at least one prescription with refills remaining.' } };
   const option = DELIVERY_OPTIONS.find(item => item.id === optionId);
   if (!option) return { status: 400, body: { error: 'Choose a delivery option.' } };
-  const { errors, address: normalized } = validateDeliveryAddress(address);
+  const pickup = option.id === 'pickup';
+  const { errors, address: normalized } = pickup ? { errors: {} } : validateDeliveryAddress(address);
   if (Object.keys(errors).length) {
     logger.warn('Refill delivery address rejected', { service: SERVICE, requestId, route: REFILL_ROUTE, fields: Object.keys(errors) });
     incrementMetric('e3b71c5a.refill.validation_error', { service: SERVICE });

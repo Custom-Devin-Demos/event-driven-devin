@@ -153,6 +153,7 @@
     },
   };
   const state = { shop: 0, refill: 0, plans: null, planId: null };
+  const reached = { shop: 0, refill: 0 };
 
   const identity = (async () => {
     try {
@@ -183,6 +184,7 @@
   function show(flowName, index) {
     const flow = FLOWS[flowName];
     state[flowName] = index;
+    reached[flowName] = Math.max(reached[flowName], index);
     document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== 'view-' + flowName; });
     const form = byId(flowName + '-form');
     form.querySelectorAll('[data-step]').forEach(step => { step.hidden = step.dataset.step !== flow.steps[index][0]; });
@@ -203,7 +205,7 @@
       if (!path.startsWith(flow.base)) continue;
       const index = flow.steps.findIndex(([slug]) => slug === path.slice(flow.base.length));
       // Deep links restart the journey: later steps depend on answers held in memory.
-      return show(name, index > 0 && index <= state[name] ? index : 0);
+      return show(name, index > 0 && index <= reached[name] ? index : 0);
     }
     document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== 'view-home'; });
   }

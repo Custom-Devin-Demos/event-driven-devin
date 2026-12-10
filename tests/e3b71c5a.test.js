@@ -160,6 +160,18 @@ describe('Prescription refill delivery', () => {
     expect((await refill('85004', { optionId: 'drone' })).status).toBe(400);
   });
 
+  test('pharmacy pickup does not need a delivery address', async () => {
+    const { status, body } = await refill('02118', { optionId: 'pickup' });
+    expect(status).toBe(200);
+    expect(body.address).toBeUndefined();
+  });
+
+  test('a missing address is a validation error, not an exception', async () => {
+    const { status, body } = await refill('85004', { address: null });
+    expect(status).toBe(422);
+    expect(body.errors.zip).toBe('ZIP code must be 5 digits');
+  });
+
   // Planted demo defect: the ZIP is normalised through Number(), which drops leading zeros, so valid
   // New England and New Jersey ZIP codes are rejected. No 5xx, no Sentry event, no alert: only the
   // experience layer sees it. The fix PR should replace this test with one that expects a 200.

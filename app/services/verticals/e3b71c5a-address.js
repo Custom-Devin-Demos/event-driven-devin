@@ -3,7 +3,8 @@ const ZIP_MESSAGE = 'ZIP code must be 5 digits';
 
 const normalizeZip = value => String(Number(String(value ?? '').trim()));
 
-function validateDeliveryAddress({ street, city, state, zip } = {}) {
+function validateDeliveryAddress(input) {
+  const { street, city, state, zip } = input || {};
   const errors = {};
   if (typeof street !== 'string' || !street.trim()) errors.street = 'Street address is required';
   if (typeof city !== 'string' || !city.trim()) errors.city = 'City is required';
