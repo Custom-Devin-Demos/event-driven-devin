@@ -258,7 +258,7 @@
         </div>
       </div>
       <div data-step="prescription-confirmation" hidden>
-        <div class="summary" data-testid="refill-confirmation"><span>Your refill is on its way</span><strong id="refill-number"></strong><span id="refill-detail"></span></div>
+        <div class="summary" data-testid="refill-confirmation"><span>Your refill is confirmed</span><strong id="refill-number"></strong><span id="refill-detail"></span></div>
       </div>
       <div class="actions"><button type="button" class="btn secondary" id="refill-back">Previous</button><button type="submit" class="btn primary" id="refill-next">Next Step</button></div>
     </form>
@@ -356,10 +356,12 @@
     });
   }
 
-  byId('haio-form').addEventListener('submit', event => {
+  const haioOffline = event => {
     event.preventDefault();
     byId('haio-reply').textContent = 'Haio is not connected in this demo replica. Try one of the suggestions above.';
-  });
+  };
+  byId('haio-form').addEventListener('submit', haioOffline);
+  document.querySelectorAll('.haio .chip').forEach(chip => chip.addEventListener('click', haioOffline));
 
   async function busy(button, work) {
     button.disabled = true;
