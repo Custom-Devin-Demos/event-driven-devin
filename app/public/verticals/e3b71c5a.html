@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Quinn Health</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--q-orange:#ff6b35;--q-orange-dark:#e2551f;--q-ink:#14143c;--q-text:#4a4a68;--q-cream:#fff3ea;--q-border:#e4e4ee;--q-error:#c62828}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Jost,system-ui,sans-serif;color:var(--q-ink);background:#fff}
+  header{background:var(--q-cream);padding:14px 32px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-weight:700;font-size:26px;color:var(--q-orange);text-decoration:none;letter-spacing:.5px}
+  .brand span{color:var(--q-ink);font-weight:500;font-size:16px;margin-left:8px}
+  header nav a{color:var(--q-ink);text-decoration:none;margin-left:22px;font-weight:500}
+  main{max-width:960px;margin:0 auto;padding:36px 24px 72px;min-height:70vh}
+  h1{font-size:30px;margin:0 0 6px}
+  .lede{color:var(--q-text);margin:0 0 28px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+  .card{border:1px solid var(--q-border);border-radius:10px;padding:22px;background:#fff;box-shadow:0 4px 18px rgba(20,20,60,.06)}
+  .card h2{margin:0 0 8px;font-size:20px}
+  .card p{color:var(--q-text);margin:0 0 16px}
+  .btn{display:inline-block;border:0;border-radius:4px;padding:12px 22px;font:600 15px Jost,sans-serif;cursor:pointer;text-decoration:none}
+  .btn.primary{background:var(--q-orange);color:#fff}
+  .btn.primary:hover{background:var(--q-orange-dark)}
+  .btn.secondary{background:#f2f2f6;color:var(--q-ink)}
+  .btn[disabled]{opacity:.55;cursor:progress}
+  .stepper{display:flex;list-style:none;padding:0;margin:0 0 30px;border-top:3px solid var(--q-border)}
+  .stepper li{flex:1;text-align:center;font-size:13px;font-weight:500;color:#9a9ab0;padding-top:14px;position:relative}
+  .stepper li b{display:block;width:26px;height:26px;line-height:26px;border-radius:50%;background:var(--q-border);color:#fff;margin:0 auto 8px}
+  .stepper li.done,.stepper li.current{color:var(--q-ink)}
+  .stepper li.done b,.stepper li.current b{background:var(--q-orange)}
+  .stepper li.done::before,.stepper li.current::before{content:"";position:absolute;top:-3px;left:0;right:0;height:3px;background:var(--q-orange)}
+  fieldset{border:0;padding:0;margin:0 0 18px}
+  legend,label.field{display:block;font-weight:600;margin-bottom:6px}
+  input[type=text],input[type=date],select{width:100%;padding:11px 12px;border:1px solid var(--q-border);border-radius:4px;font:16px Jost,sans-serif}
+  input[aria-invalid=true]{border-color:var(--q-error)}
+  .row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+  .choice{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--q-border);border-radius:6px;margin-bottom:10px;cursor:pointer}
+  .field-error{color:var(--q-error);font-size:14px;margin-top:5px;min-height:18px}
+  .banner{border:1px solid #f1b0b0;background:#fdecec;color:var(--q-error);padding:14px 16px;border-radius:6px;margin-bottom:18px}
+  .banner small{display:block;color:#7a4a4a;margin-top:4px;font-family:ui-monospace,monospace}
+  .plan{border:1px solid var(--q-border);border-radius:8px;padding:18px;margin-bottom:14px;background:#f9f9fc;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;cursor:pointer}
+  .plan h3{margin:0 0 6px}
+  .plan dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;color:var(--q-text);font-size:14px}
+  .plan dt{display:inline}.plan dd{display:inline;margin:0}
+  .price{color:var(--q-orange);font-weight:700;font-size:24px}
+  .price small{color:var(--q-text);font-size:13px;font-weight:400}
+  .actions{display:flex;gap:12px;justify-content:center;margin-top:26px}
+  .summary{background:var(--q-cream);border-radius:10px;padding:26px;text-align:center}
+  .summary strong{font-size:22px;display:block;margin:8px 0}
+  footer{background:var(--q-cream);padding:20px 32px;font-size:13px;color:var(--q-text);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  footer a{color:var(--q-ink);margin-right:16px}
+  [hidden]{display:none!important}
+  @media(max-width:640px){.row{grid-template-columns:1fr}.stepper li{font-size:0}.plan{grid-template-columns:auto 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#/">Quinn<span>Health</span></a>
+  <nav aria-label="Primary"><a href="#/application/shop-plans/coverage-needs">Shop Plans</a><a href="#/application/pharmacy-refill/select-prescription">Pharmacy</a></nav>
+</header>
+<main>
+  <section id="view-home" data-view>
+    <h1>Welcome back</h1>
+    <p class="lede">Shop for a health plan or refill a prescription.</p>
+    <div class="cards">
+      <div class="card"><h2>Shop Plans</h2><p>Compare plans and enroll in a few steps.</p><a class="btn primary" href="#/application/shop-plans/coverage-needs">Shop Plans</a></div>
+      <div class="card"><h2>Prescription Refill</h2><p>Refill and have it delivered to your door.</p><a class="btn primary" href="#/application/pharmacy-refill/select-prescription">Refill a prescription</a></div>
+    </div>
+  </section>
+
+  <section id="view-shop" data-view hidden>
+    <h1 id="shop-title">Shop Plans</h1>
+    <ol class="stepper" id="shop-stepper" aria-label="Shop Plans progress"></ol>
+    <form id="shop-form" novalidate>
+      <div data-step="coverage-needs">
+        <fieldset><legend>Who needs coverage?</legend>
+          <label class="choice"><input type="radio" name="coverage" value="individual" checked> Just me</label>
+          <label class="choice"><input type="radio" name="coverage" value="family"> Me and my family</label>
+        </fieldset>
+      </div>
+      <div data-step="personal-details" hidden>
+        <fieldset><label class="field" for="full-name">Full name</label><input type="text" id="full-name" value="Dana Whitfield" autocomplete="off"></fieldset>
+        <fieldset><label class="field" for="dob">Date of birth</label><input type="date" id="dob" value="1959-03-14"><div class="field-error" id="dob-error" role="alert"></div></fieldset>
+        <fieldset><label class="choice"><input type="checkbox" id="tobacco"> I have used tobacco in the last 6 months</label></fieldset>
+      </div>
+      <div data-step="review-options" hidden>
+        <div class="banner" id="shop-error" role="alert" hidden><span id="shop-error-copy"></span><small id="shop-error-ref"></small></div>
+        <h2 id="plans-heading">Available Plans Based On Your Needs</h2>
+        <div id="plans" role="radiogroup" aria-labelledby="plans-heading"></div>
+      </div>
+      <div data-step="payment-details" hidden>
+        <p class="lede">You selected <strong id="selected-plan"></strong>.</p>
+        <fieldset><label class="field" for="card">Card number (demo)</label><input type="text" id="card" value="4242 4242 4242 4242" readonly></fieldset>
+      </div>
+      <div data-step="plan-summary" hidden>
+        <div class="summary" data-testid="enrollment-confirmation"><span>You're enrolled in</span><strong id="enrolled-plan"></strong><span>Confirmation <b id="enrollment-number"></b></span></div>
+      </div>
+      <div class="actions"><button type="button" class="btn secondary" id="shop-back">Previous</button><button type="submit" class="btn primary" id="shop-next">Next Step</button></div>
+    </form>
+  </section>
+
+  <section id="view-refill" data-view hidden>
+    <h1 id="refill-title">Prescription Refill</h1>
+    <ol class="stepper" id="refill-stepper" aria-label="Prescription Refill progress"></ol>
+    <form id="refill-form" novalidate>
+      <div data-step="select-prescription">
+        <fieldset><legend>Select prescriptions to refill</legend><div id="rx-list"></div><div class="field-error" id="rx-error" role="alert"></div></fieldset>
+      </div>
+      <div data-step="confirm-details" hidden>
+        <p class="lede">Confirm what we're refilling.</p>
+        <div id="rx-summary"></div>
+      </div>
+      <div data-step="delivery-options" hidden>
+        <fieldset><legend>Choose a delivery option</legend><div id="delivery-list"></div></fieldset>
+        <h2>Delivery address</h2>
+        <fieldset><label class="field" for="street">Street address</label><input type="text" id="street" value="48 Harbor Street, Apt 3" autocomplete="off"><div class="field-error" id="street-error" role="alert"></div></fieldset>
+        <div class="row">
+          <fieldset><label class="field" for="city">City</label><input type="text" id="city" value="Boston" autocomplete="off"><div class="field-error" id="city-error" role="alert"></div></fieldset>
+          <fieldset><label class="field" for="state">State</label><select id="state"></select><div class="field-error" id="state-error" role="alert"></div></fieldset>
+          <fieldset><label class="field" for="zip">ZIP code</label><input type="text" id="zip" value="02118" inputmode="numeric" autocomplete="off"><div class="field-error" id="zip-error" role="alert"></div></fieldset>
+        </div>
+      </div>
+      <div data-step="prescription-confirmation" hidden>
+        <div class="summary" data-testid="refill-confirmation"><span>Your refill is on its way</span><strong id="refill-number"></strong><span id="refill-detail"></span></div>
+      </div>
+      <div class="actions"><button type="button" class="btn secondary" id="refill-back">Previous</button><button type="submit" class="btn primary" id="refill-next">Next Step</button></div>
+    </form>
+  </section>
+</main>
+<footer>
+  <nav aria-label="Presenter links"><a href="/">← All Demos</a><a href="https://health.quantummetric.com/#/dashboard/1b5b5d98-b11e-4188-af50-f5687fb27972?teamID=2a425e88-72ce-4767-9f2d-d46e2e6c119b" target="_blank" rel="noopener">Quantum Metric dashboard</a></nav>
+  <span>Demo approximation · Synthetic members, plans and prescriptions · Not a real health plan or pharmacy</span>
+</footer>
+<script>
+  const api = '/api/e3b71c5a/v1';
+  const params = new URLSearchParams(location.search);
+  const reports = params.get('reports') === 'on' ? 'on' : 'off';
+  const sessionSecret = reports === 'on' ? params.get('sessionSecret') : null;
+  const byId = id => document.getElementById(id);
+  const money = cents => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+  const FLOWS = {
+    shop: {
+      base: '/application/shop-plans/',
+      steps: [['coverage-needs', 'Coverage Needs'], ['personal-details', 'Personal Details'], ['review-options', 'Review Plans'], ['payment-details', 'Payment Details'], ['plan-summary', 'Plan Summary']],
+    },
+    refill: {
+      base: '/application/pharmacy-refill/',
+      steps: [['select-prescription', 'Select Prescription'], ['confirm-details', 'Confirm Details'], ['delivery-options', 'Delivery Options'], ['prescription-confirmation', 'Confirmation']],
+    },
+  };
+  const state = { shop: 0, refill: 0, plans: null, planId: null };
+
+  const identity = (async () => {
+    try {
+      const devinOrgId = localStorage.getItem('devinOrgId');
+      const devinUserId = localStorage.getItem('devinUserId');
+      const devinEmail = localStorage.getItem('devinEmail');
+      if (devinOrgId && devinUserId) return { devinOrgId, devinUserId, devinEmail };
+      const config = await fetch('/api/config').then(response => response.json());
+      return { devinOrgId: devinOrgId || config.defaultOrgId, devinUserId: devinUserId || config.defaultUserId, devinEmail };
+    } catch {
+      return {};
+    }
+  })();
+
+  async function post(action, body) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (sessionSecret) headers['x-session-secret'] = sessionSecret;
+    const response = await fetch(api + action, { method: 'POST', headers, body: JSON.stringify(body) });
+    return { status: response.status, body: await response.json().catch(() => ({})) };
+  }
+
+  function el(tag, props = {}, children = []) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  }
+
+  function show(flowName, index) {
+    const flow = FLOWS[flowName];
+    state[flowName] = index;
+    document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== 'view-' + flowName; });
+    const form = byId(flowName + '-form');
+    form.querySelectorAll('[data-step]').forEach(step => { step.hidden = step.dataset.step !== flow.steps[index][0]; });
+    byId(flowName + '-title').textContent = flow.steps[index][1];
+    byId(flowName + '-stepper').replaceChildren(...flow.steps.map(([, label], i) => el('li', {
+      className: i < index ? 'done' : i === index ? 'current' : '',
+    }, [el('b', { textContent: String(i + 1) }), label])));
+    const last = index === flow.steps.length - 1;
+    byId(flowName + '-back').hidden = index === 0 || last;
+    byId(flowName + '-next').hidden = last;
+    const hash = '#' + flow.base + flow.steps[index][0];
+    if (location.hash !== hash) history.pushState(null, '', hash + location.search);
+  }
+
+  function route() {
+    const path = location.hash.slice(1);
+    for (const [name, flow] of Object.entries(FLOWS)) {
+      if (!path.startsWith(flow.base)) continue;
+      const index = flow.steps.findIndex(([slug]) => slug === path.slice(flow.base.length));
+      // Deep links restart the journey: later steps depend on answers held in memory.
+      return show(name, index > 0 && index <= state[name] ? index : 0);
+    }
+    document.querySelectorAll('[data-view]').forEach(view => { view.hidden = view.id !== 'view-home'; });
+  }
+
+  async function busy(button, work) {
+    button.disabled = true;
+    try { await work(); } finally { button.disabled = false; }
+  }
+
+  function renderPlans(plans) {
+    state.plans = plans;
+    state.planId = plans[0].id;
+    byId('plans').replaceChildren(...plans.map((plan, i) => el('label', { className: 'plan' }, [
+      el('input', { type: 'radio', name: 'plan', value: plan.id, checked: i === 0 }),
+      el('div', {}, [
+        el('h3', { textContent: plan.name }),
+        el('dl', {}, [
+          ['Annual Deductible', '$' + plan.deductible.toLocaleString('en-US')],
+          ['Out of Pocket Max', '$' + plan.outOfPocketMax.toLocaleString('en-US')],
+          ['Network', plan.network],
+          ['Specialist Visits', '$' + plan.specialistCopay + ' Copay'],
+          ['Prescriptions', `Generic $${plan.generic} / Brand $${plan.brand}`],
+        ].map(([term, value]) => el('div', {}, [el('dt', { textContent: term + ': ' }), el('dd', { textContent: value })]))),
+      ]),
+      el('div', { className: 'price' }, [money(plan.monthlyCents).replace('.00', ''), el('small', { textContent: '/month' })]),
+    ])));
+  }
+
+  async function loadPlans() {
+    byId('shop-error').hidden = true;
+    const applicant = {
+      dateOfBirth: byId('dob').value,
+      tobacco: byId('tobacco').checked,
+      coverage: document.querySelector('[name=coverage]:checked').value,
+    };
+    const { status, body } = await post('/review-options', { applicant, reports, ...(reports === 'on' ? await identity : {}) });
+    if (status === 400) {
+      byId('dob-error').textContent = body.error;
+      return show('shop', 1);
+    }
+    byId('dob-error').textContent = '';
+    show('shop', 2);
+    byId('plans-heading').hidden = status !== 200;
+    if (status === 200) return renderPlans(body.plans);
+    state.plans = null;
+    byId('plans').replaceChildren();
+    byId('shop-error-copy').textContent = body.error || 'We couldn’t load your plan options. Please try again.';
+    byId('shop-error-ref').textContent = body.requestId ? 'Reference ' + body.requestId : '';
+    byId('shop-error').hidden = false;
+  }
+
+  byId('shop-form').addEventListener('submit', event => {
+    event.preventDefault();
+    busy(byId('shop-next'), async () => {
+      const step = state.shop;
+      if (step === 0) return show('shop', 1);
+      if (step === 1 || (step === 2 && !state.plans)) return loadPlans();
+      if (step === 2) {
+        state.planId = document.querySelector('[name=plan]:checked').value;
+        byId('selected-plan').textContent = state.plans.find(plan => plan.id === state.planId).name;
+        return show('shop', 3);
+      }
+      const { status, body } = await post('/payment-details', { planId: state.planId });
+      if (status !== 200) return;
+      byId('enrolled-plan').textContent = body.planName;
+      byId('enrollment-number').textContent = body.confirmation;
+      show('shop', 4);
+    });
+  });
+  byId('shop-back').addEventListener('click', () => show('shop', state.shop - 1));
+
+  const selectedRx = () => [...document.querySelectorAll('[name=rx]:checked')].map(input => input.value);
+  const address = () => ({ street: byId('street').value, city: byId('city').value, state: byId('state').value, zip: byId('zip').value });
+
+  function showAddressErrors(errors = {}) {
+    for (const field of ['street', 'city', 'state', 'zip']) {
+      byId(field + '-error').textContent = errors[field] || '';
+      byId(field).setAttribute('aria-invalid', errors[field] ? 'true' : 'false');
+    }
+  }
+
+  byId('refill-form').addEventListener('submit', event => {
+    event.preventDefault();
+    busy(byId('refill-next'), async () => {
+      const step = state.refill;
+      if (step === 0) {
+        const chosen = selectedRx();
+        byId('rx-error').textContent = chosen.length ? '' : 'Select at least one prescription.';
+        if (!chosen.length) return;
+        byId('rx-summary').replaceChildren(...catalog.prescriptions.filter(rx => chosen.includes(rx.id))
+          .map(rx => el('div', { className: 'choice', textContent: `${rx.name} · ${rx.quantity} count · ${money(rx.copayCents)} copay` })));
+        return show('refill', 1);
+      }
+      if (step === 1) return show('refill', 2);
+      const { status, body } = await post('/refill', { rxIds: selectedRx(), address: address(), optionId: document.querySelector('[name=delivery]:checked').value });
+      showAddressErrors(status === 422 ? body.errors : {});
+      if (status !== 200) return;
+      byId('refill-number').textContent = body.confirmation;
+      byId('refill-detail').textContent = `${body.delivery} · Copay total ${money(body.totalCents)}`;
+      show('refill', 3);
+    });
+  });
+  byId('refill-back').addEventListener('click', () => show('refill', state.refill - 1));
+
+  let catalog = { prescriptions: [] };
+  fetch(api + '/catalog').then(response => response.json()).then(data => {
+    catalog = data;
+    byId('state').replaceChildren(...catalog.states.map(code => el('option', { value: code, textContent: code, selected: code === 'MA' })));
+    byId('rx-list').replaceChildren(...catalog.prescriptions.map((rx, i) => el('label', { className: 'choice' }, [
+      el('input', { type: 'checkbox', name: 'rx', value: rx.id, checked: i === 0, disabled: rx.refillsLeft === 0 }),
+      `${rx.name} · ${rx.quantity} count · ` + (rx.refillsLeft ? `${rx.refillsLeft} refills left · ${money(rx.copayCents)} copay` : 'No refills left'),
+    ])));
+    byId('delivery-list').replaceChildren(...catalog.deliveryOptions.map((option, i) => el('label', { className: 'choice' }, [
+      el('input', { type: 'radio', name: 'delivery', value: option.id, checked: i === 0 }),
+      option.label + (option.feeCents ? ' · ' + money(option.feeCents) : ' · Free'),
+    ])));
+  });
+  addEventListener('hashchange', route);
+  addEventListener('popstate', route);
+  route();
+</script>
+<script src="/session-cap-banner.js"></script>
+</body>
+</html>
