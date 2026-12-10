@@ -105,7 +105,7 @@ function quantumMetricFields(qm) {
 
 /** Teams responders only read top-level TextBlocks, so the signal is repeated in the footer. */
 function quantumMetricFooter(qm) {
-  return `Quantum Metric: ${qm.event}; ${qm.affectedSessions} sessions (${qm.window}), ${qm.rageClicks} rage clicks on "${qm.rageClickTarget}", conversion ${qm.conversionDrop}, ${qm.revenueAtRisk} at risk; replay ${qm.sessionId} ${qm.replayUrl}`;
+  return `Quantum Metric: ${qm.event}; ${qm.affectedSessions} sessions (${qm.window}), ${qm.rageClicks} rage clicks on "${qm.rageClickTarget}", conversion ${qm.conversionDrop}, ${qm.revenueAtRisk} at risk; ${qm.linkLabel || 'replay'} ${qm.sessionId} ${qm.replayUrl}`;
 }
 
 /**
