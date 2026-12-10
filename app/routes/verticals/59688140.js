@@ -28,9 +28,9 @@ router.post('/api/59688140/sales-requests', async (req, res) => {
       company: body.company,
       businessModel: body.businessModel,
       message: body.message,
-      devinUserId: body.devinUserId,
-      devinOrgId: body.devinOrgId,
-      devinEmail: body.devinEmail,
+      devinUserId: typeof body.devinUserId === 'string' ? body.devinUserId : '',
+      devinOrgId: typeof body.devinOrgId === 'string' ? body.devinOrgId : '',
+      devinEmail: typeof body.devinEmail === 'string' ? body.devinEmail : '',
     });
     res.json(result);
   } catch (error) {
