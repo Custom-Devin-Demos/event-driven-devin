@@ -99,7 +99,7 @@ function quantumMetricFields(qm) {
     ['Rage clicks', `${qm.rageClicks} on "${qm.rageClickTarget}"`],
     ['Conversion', qm.conversionDrop],
     ['Revenue at risk', qm.revenueAtRisk],
-    ['Session replay', qm.sessionId, { mono: true }],
+    [qm.linkLabel ? 'Source' : 'Session replay', qm.sessionId, { mono: true }],
   ];
 }
 
@@ -177,7 +177,7 @@ function buildTeamsAlertCardForAlert(alertData) {
       { title: t.watchDevin, url: config.teamsAutomationUrl || process.env.AUTOMATIONS_TEAMS_AUTOMATION_URL || DEFAULT_TEAMS_AUTOMATION_URL },
       { title: t.viewSentry, url: alertData.issueUrl },
       alertData.omitDatadogLink ? null : { title: t.viewDatadog, url: alertData.datadogUrl || process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com' },
-      alertData.quantumMetric ? { title: 'View session replay in Quantum Metric', url: alertData.quantumMetric.replayUrl } : null,
+      alertData.quantumMetric ? { title: alertData.quantumMetric.linkLabel || 'View session replay in Quantum Metric', url: alertData.quantumMetric.replayUrl } : null,
       alertData.newRelic ? { title: 'View incident in New Relic', url: alertData.newRelic.incidentUrl } : null,
       alertData.runEvidence?.url ? { title: 'View pipeline run', url: alertData.runEvidence.url } : null,
     ].filter(Boolean),
@@ -262,7 +262,7 @@ function buildPrompt(alertData) {
     lines.push(
       `*Experience signal:* Quantum Metric — ${qm.event}; ${qm.affectedSessions} sessions affected in the ${qm.window}, ${qm.rageClicks} rage clicks on "${qm.rageClickTarget}", conversion ${qm.conversionDrop}, ${qm.revenueAtRisk} revenue at risk`,
       qm.segment ? `*Quantum Metric segment:* ${qm.segment}` : null,
-      qm.replayUrl ? `*Quantum Metric session replay:* ${qm.replayUrl} (session ${qm.sessionId})` : null,
+      qm.replayUrl ? `*${qm.linkLabel || 'Quantum Metric session replay'}:* ${qm.replayUrl} (${qm.linkLabel ? '' : 'session '}${qm.sessionId})` : null,
     );
   }
   if (alertData.newRelic) {

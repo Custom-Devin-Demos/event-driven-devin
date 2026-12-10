@@ -102,6 +102,7 @@ describe('Shop Plans review-options', () => {
     const alert = createSessionAndAlert.mock.calls[0][0];
     expect(alert).toMatchObject({ customer: 'e3b71c5a', service: 'e3b71c5a-api', devinUserId: 'user-1' });
     expect(alert.quantumMetric.event).toContain('/api/v1/review-options');
+    expect(alert.quantumMetric.linkLabel).toBe('Open in QM Triage Center');
     expect(alert.promptAppendix).toContain('quantum-metric-health-triage');
     expect(alert.promptAppendix).toContain('not fired by Quantum Metric');
     expect(Sentry.captureException).toHaveBeenCalledTimes(1);
@@ -127,7 +128,7 @@ describe('Shop Plans review-options', () => {
   test('enrolls in a selected plan', async () => {
     const { status, body } = await post('/payment-details', { planId: 'premium-care-elite' });
     expect(status).toBe(200);
-    expect(body).toMatchObject({ planName: 'Premium Care Elite', confirmation: expect.stringMatching(/^QH-[0-9A-F]{8}$/) });
+    expect(body).toMatchObject({ planName: 'Premium Care Elite', confirmation: expect.stringMatching(/^H100-[0-9A-F]{8}$/) });
     expect((await post('/payment-details', { planId: 'nope' })).status).toBe(400);
   });
 });
@@ -190,3 +191,20 @@ test('catalog lists states, prescriptions and delivery options', async () => {
   expect(body.prescriptions).toHaveLength(3);
   expect(body.deliveryOptions.map(option => option.id)).toEqual(['standard', 'two-day', 'pickup']);
 });
+
+describe('Quantum Metric link label on the alert card', () => {
+  const { buildAlertBlocks } = jest.requireActual('../app/services/slack');
+  const qm = { event: 'e', segment: 's', affectedSessions: '1', window: 'w', rageClicks: '1', rageClickTarget: 't', conversionDrop: 'c', revenueAtRisk: 'r', sessionId: 'id', replayUrl: 'https://health.quantummetric.com/#/dashboard/x' };
+  const qmButton = quantumMetric => JSON.stringify(buildAlertBlocks({ issueTitle: 't', customer: 'e3b71c5a', quantumMetric }));
+
+  test('a dashboard link is not labelled as a session replay', () => {
+    const blocks = qmButton({ ...qm, linkLabel: 'Open in QM Triage Center' });
+    expect(blocks).toContain('Open in QM Triage Center');
+    expect(blocks).not.toContain('View session replay');
+  });
+
+  test('other verticals keep the session replay label', () => {
+    expect(qmButton(qm)).toContain('View session replay in Quantum Metric');
+  });
+});
+

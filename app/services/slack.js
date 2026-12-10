@@ -272,7 +272,7 @@ function buildAlertBlocks(alertData, options = {}) {
   if (alertData.quantumMetric && alertData.quantumMetric.replayUrl) {
     actions.push({
       type: 'button',
-      text: { type: 'plain_text', text: ':movie_camera: View session replay in Quantum Metric', emoji: true },
+      text: { type: 'plain_text', text: alertData.quantumMetric.linkLabel || ':movie_camera: View session replay in Quantum Metric', emoji: true },
       url: alertData.quantumMetric.replayUrl,
     });
   }

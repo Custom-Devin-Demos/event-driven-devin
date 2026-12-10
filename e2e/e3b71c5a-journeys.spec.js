@@ -62,3 +62,21 @@ test.describe('Prescription refill', () => {
     await expect(page.getByText('ZIP code must be 5 digits')).toBeVisible();
   });
 });
+
+test.describe('Demo replica framing', () => {
+  for (const path of ['', '#/home', '#/benefits', '#/application/shop-plans/coverage-needs', '#/application/pharmacy-refill/select-prescription']) {
+    test(`the synthetic-data strip is shown on /e3b71c5a${path}`, async ({ page }) => {
+      await page.goto('/e3b71c5a' + path);
+      await expect(page.getByTestId('demo-strip')).toBeInViewport();
+      await expect(page.getByTestId('demo-strip')).toContainText('Not connected to CVS Health or Health100 production systems');
+    });
+  }
+
+  test('the member home shows Haio and links to both journeys', async ({ page }) => {
+    await page.goto('/health100#/home');
+    await expect(page.getByTestId('haio')).toContainText('Hi Sophia');
+    await page.getByRole('link', { name: 'Compare plans for next year' }).click();
+    await expect(page).toHaveURL(/#\/application\/shop-plans\/coverage-needs$/);
+  });
+});
+

@@ -13,7 +13,7 @@ const REFILL_ROUTE = '/api/e3b71c5a/v1/refill';
 const QM_SKILL = 'quantum-metric-health-triage';
 const QM_DASHBOARD_URL = 'https://health.quantummetric.com/#/dashboard/1b5b5d98-b11e-4188-af50-f5687fb27972?teamID=2a425e88-72ce-4767-9f2d-d46e2e6c119b';
 
-// Snapshot of the Quantum Metric `health` demo subscription (synthetic Quinn & Murray traffic), 4-10 Dec 2026 UTC.
+// Snapshot of the Quantum Metric `health` demo subscription (Quantum Metric's synthetic "Quinn & Murray" demo traffic), 4-10 Dec 2026 UTC.
 // The alert is posted by this app, not by Quantum Metric; the responder re-queries QM for current numbers.
 const QM_SIGNAL = {
   event: 'API 500 Error on /api/v1/review-options',
@@ -24,11 +24,13 @@ const QM_SIGNAL = {
   rageClickTarget: 'Next Step',
   conversionDrop: '7.2% of affected sessions reach Payment Details',
   revenueAtRisk: 'not estimated (enrollment journey)',
-  sessionId: 'QM health demo workspace',
+  sessionId: 'QM health demo workspace, Triage Center dashboard',
   replayUrl: QM_DASHBOARD_URL,
+  // The link opens the Triage Center dashboard, not a session replay, so the alert labels it as such.
+  linkLabel: 'Open in QM Triage Center',
 };
 
-const REMEDIATION_DIRECTIVE = `Use the ${QM_SKILL} skill. This alert was posted by the Quinn Health demo app, not fired by Quantum Metric, and all data is synthetic. Use the Quantum Metric MCP as the only experience connector: confirm the API 500 Error on /api/v1/review-options in the Shop Plans funnel, quantify affected sessions and how many reach Payment Details, and pull one example session. Then reproduce POST ${REVIEW_ROUTE} in COG-GTM/event-driven-devin, find the root cause in the plan quoting code, and open a reviewable fix PR with a Playwright regression in e2e/e3b71c5a-journeys.spec.js. Report impact and root cause in this alert's thread. No merge or deploy.`;
+const REMEDIATION_DIRECTIVE = `Use the ${QM_SKILL} skill. This alert was posted by the Health100 demo replica app, not fired by Quantum Metric, and all data is synthetic. Use the Quantum Metric MCP as the only experience connector: confirm the API 500 Error on /api/v1/review-options in the Shop Plans funnel, quantify affected sessions and how many reach Payment Details, and pull one example session. Then reproduce POST ${REVIEW_ROUTE} in COG-GTM/event-driven-devin, find the root cause in the plan quoting code, and open a reviewable fix PR with a Playwright regression in e2e/e3b71c5a-journeys.spec.js. Report impact and root cause in this alert's thread. No merge or deploy.`;
 
 const PRESCRIPTIONS = [
   { id: 'rx-7741203', name: 'Atorvastatin 20 mg tablet', quantity: 90, refillsLeft: 3, copayCents: 1000 },
@@ -38,7 +40,7 @@ const PRESCRIPTIONS = [
 const DELIVERY_OPTIONS = [
   { id: 'standard', label: 'Standard delivery · 3–5 business days', feeCents: 0 },
   { id: 'two-day', label: '2-day delivery', feeCents: 599 },
-  { id: 'pickup', label: 'Pick up at Quinn Pharmacy', feeCents: 0 },
+  { id: 'pickup', label: 'Pick up at Demo Pharmacy', feeCents: 0 },
 ];
 
 let alertAttempted = false;
@@ -74,7 +76,7 @@ function reportFailure(error, context, presenter) {
     errorValue: error.message,
     ...presenter,
     service: SERVICE,
-    verticalLabel: 'Quinn Health — Shop Plans',
+    verticalLabel: 'Health100 demo replica — Shop Plans',
     promptAppendix: REMEDIATION_DIRECTIVE,
     customer: CUSTOMER,
     quantumMetric: QM_SIGNAL,
@@ -111,7 +113,7 @@ function reviewOptions({ applicant, reports, synthetic, presenter, requestId = u
 function enroll({ planId, requestId = uuidv4() }) {
   const plan = PLANS.find(item => item.id === planId);
   if (!plan) return { status: 400, body: { error: 'Choose a plan.' } };
-  return { status: 200, body: { requestId, confirmation: `QH-${uuidv4().slice(0, 8).toUpperCase()}`, planName: plan.name } };
+  return { status: 200, body: { requestId, confirmation: `H100-${uuidv4().slice(0, 8).toUpperCase()}`, planName: plan.name } };
 }
 
 function readRefill(rxIds) {

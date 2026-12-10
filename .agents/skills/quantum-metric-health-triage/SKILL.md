@@ -1,11 +1,11 @@
 ---
 name: quantum-metric-health-triage
-description: Turn a Quantum Metric friction in the health demo subscription (Shop Plans, Prescription Refill) into a diagnosed root cause and a fix PR against the Quinn Health demo journeys.
+description: Turn a Quantum Metric friction in the health demo subscription (Shop Plans, Prescription Refill) into a diagnosed root cause and a fix PR against the Health100 demo replica journeys.
 ---
 
 # Quantum Metric health friction triage
 
-Everything here is synthetic: Quantum Metric's `health` demo subscription (Quinn & Murray traffic) and the Quinn Health demo app (`/e3b71c5a`, `/quinn-health`). Never describe either as a customer's production data. Any alert for this demo is posted by the app or the presenter, not fired by Quantum Metric; say so if asked.
+Everything here is synthetic: Quantum Metric's `health` demo subscription (Quinn & Murray traffic) and the Health100 demo replica app (`/e3b71c5a`, `/health100`). Never describe either as a customer's production data. Any alert for this demo is posted by the app or the presenter, not fired by Quantum Metric; say so if asked.
 
 1. Use the **Quantum Metric** MCP as the only source of experience evidence. Call `get_context` first and confirm the `health` subscription. If the MCP is unavailable or unauthorized, report the gap; do not substitute another observability connector or invent numbers.
 2. Quantify the friction for the last 7 days with `run_query` (pass `time_phrase`), `run_funnel` or the Triage Center dashboard cards (`get_dashboard_card_data`, dashboard `1b5b5d98-b11e-4188-af50-f5687fb27972`). Report sessions affected, where the journey stops, and the device split when it matters. Pull one or two example sessions (`run_query` for session IDs, then `get_session_summary`) and link their replays.
