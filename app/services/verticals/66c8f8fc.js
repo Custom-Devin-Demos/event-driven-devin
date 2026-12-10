@@ -74,6 +74,7 @@ function login({ userId, password, rememberMe, deviceId } = {}) {
     throw httpError(401, 'INVALID_CREDENTIALS', 'Your user ID or password is incorrect.');
   }
   const result = { sessionToken: openSession(DEMO_USER.userId), name: DEMO_USER.name };
+  if (deviceId) rememberTokens.delete(String(deviceId));
   if (rememberMe && deviceId) {
     const rememberToken = newToken();
     rememberTokens.set(String(deviceId), {

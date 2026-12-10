@@ -44,6 +44,12 @@ describe('My Verizon (66c8f8fc)', () => {
       expect(() => resumeSession({ token: undefined, deviceId: 'ios-no-remember' })).toThrow(/expired/);
     });
 
+    test('signing in without Remember me revokes the device\'s earlier token', () => {
+      const { rememberToken } = signIn('ios-opt-out');
+      signIn('ios-opt-out', false);
+      expect(() => resumeSession({ token: rememberToken, deviceId: 'ios-opt-out' })).toThrow(/expired/);
+    });
+
     test('sign out forgets the device', () => {
       const { sessionToken, rememberToken } = signIn('ios-signout');
       logout({ sessionToken, token: rememberToken });
