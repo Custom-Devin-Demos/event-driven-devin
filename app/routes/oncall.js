@@ -453,7 +453,6 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
       const oncallApiPath = ${JSON.stringify(scenario.oncallApiPath)};
       const vertical = ${JSON.stringify(scenario.vertical)};
       const skinSlug = ${JSON.stringify(skinSlug || null)};
-      const telemetryOnly = ${JSON.stringify(Boolean(scenario.telemetryOnly))};
       const automatedAlertPath = ${JSON.stringify(Boolean(skin && skin.alertPath === 'automated'))};
       const failAfterHang = ${JSON.stringify(Boolean(skin && skin.failAfterHang))};
       var skinAlertDestination = ${JSON.stringify(skin && ['teams', 'slack', 'devin'].includes(skin.alertDestination) ? skin.alertDestination : null)};
@@ -609,7 +608,7 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
           // alongside. Legacy endpoints are untouched.
           // Scenarios with triggerWhen only page on-call for the request
           // shape that actually degrades; other requests are just rerouted.
-          if (telemetryOnly || !shouldTrigger(opts)) {
+          if (!shouldTrigger(opts)) {
             return oncallFetch(url, opts);
           }
           // Automated-alert skins: the on-call route raises the legacy
@@ -761,7 +760,7 @@ router.post('/api/oncall/regions/bill-pay/submit', (req, res, next) => {
  */
 router.post('/api/oncall/trigger/:vertical', (req, res, next) => {
   const scenario = ALERT_SCENARIOS[req.params.vertical];
-  if (!scenario || scenario.webhookOnly || scenario.telemetryOnly) {
+  if (!scenario || scenario.webhookOnly) {
     return res.status(404).json({ ok: false, error: `Unknown vertical: ${req.params.vertical}` });
   }
   next();

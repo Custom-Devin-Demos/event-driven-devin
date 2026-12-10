@@ -82,9 +82,21 @@ const ALERT_SCENARIOS = {
   cruiseplanner: {
     vertical: 'cruiseplanner',
     unlisted: true,
-    telemetryOnly: true,
     apiPath: '/api/8ec31d7a/checkout',
     oncallApiPath: '/api/oncall/cruiseplanner/checkout',
+    owner: 'cruise-planner-oncall',
+    brand: 'Cruise Planner',
+    service: 'checkout-api',
+    endpoint: 'POST /api/oncall/cruiseplanner/checkout',
+    monitor: '5xx rate — Cruise Planner add-on checkout',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/cruiseplanner/checkout,http.status_code:500}.as_count() / sum:trace.express.request.hits{service:checkout-api,resource:POST /api/oncall/cruiseplanner/checkout}.as_count() * 100',
+    metricValue: 'HTTP 500 on affected add-on checkouts',
+    threshold: '> 5% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'cruise-planner-web',
+    symptom: 'Confirm Add-On returns HTTP 500 for some checkouts that apply Crown & Anchor pricing.',
+    impact: 'Affected guests cannot confirm their selected add-on. Their selection stays in the cart and no payment is taken.',
+    alertOnStatus: [500],
   },
   batchsettlement: {
     vertical: 'batchsettlement', page: 'db10f6b2.html', unlisted: true, webhookOnly: true,
@@ -2452,10 +2464,6 @@ async function postOncallAlert(scenarioId, options = {}) {
   if (!scenario) {
     return { ok: false, error: `Unknown scenario: ${scenarioId}` };
   }
-  if (scenario.telemetryOnly) {
-    return { ok: false, error: 'This scenario reports through its telemetry integration.' };
-  }
-
   const skin = options.skin || null;
   if (skin && skin.alertDestination === 'devin') return startDevinOnlyIncident(scenario, skin, options);
   const env = resolveOncallEnv();
