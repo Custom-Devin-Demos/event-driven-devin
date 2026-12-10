@@ -376,7 +376,7 @@
   if (remembered) {
     api('/session/resume', { method: 'POST', body: { token: remembered, deviceId: deviceId() } })
       .then(enter)
-      .catch(function (e) { localStorage.removeItem('mvz.remember'); showLogin(e.message); });
+      .catch(function (e) { if (e.code === 'SESSION_EXPIRED') localStorage.removeItem('mvz.remember'); showLogin(e.message); });
   } else {
     showLogin();
   }

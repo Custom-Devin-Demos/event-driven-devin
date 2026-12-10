@@ -74,11 +74,11 @@ function login({ userId, password, rememberMe, deviceId } = {}) {
     throw httpError(401, 'INVALID_CREDENTIALS', 'Your user ID or password is incorrect.');
   }
   const result = { sessionToken: openSession(DEMO_USER.userId), name: DEMO_USER.name };
-  if (rememberMe) {
+  if (rememberMe && deviceId) {
     const rememberToken = newToken();
-    rememberTokens.set(DEMO_USER.userId, {
+    rememberTokens.set(String(deviceId), {
       token: rememberToken,
-      deviceId,
+      userId: DEMO_USER.userId,
       expiresAt: Date.now() + REMEMBER_ME_DAYS * DAY_MS,
     });
     result.rememberToken = rememberToken;
@@ -87,11 +87,11 @@ function login({ userId, password, rememberMe, deviceId } = {}) {
 }
 
 function resumeSession({ token, deviceId } = {}) {
-  const record = rememberTokens.get(deviceId);
-  if (!record || record.token !== token || record.expiresAt < Date.now()) {
+  const record = rememberTokens.get(String(deviceId));
+  if (!record || !token || record.token !== token || record.expiresAt < Date.now()) {
     throw httpError(401, 'SESSION_EXPIRED', 'Your session has expired. Please sign in again.');
   }
-  return { sessionToken: openSession(DEMO_USER.userId), name: DEMO_USER.name };
+  return { sessionToken: openSession(record.userId), name: DEMO_USER.name };
 }
 
 function getAccount(sessionToken) {
