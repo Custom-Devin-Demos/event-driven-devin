@@ -75,6 +75,7 @@ function login({ userId, password, rememberMe, deviceId } = {}) {
   }
   const result = { sessionToken: openSession(DEMO_USER.userId), name: DEMO_USER.name };
   if (deviceId) rememberTokens.delete(String(deviceId));
+  for (const [key, record] of rememberTokens) if (record.expiresAt < Date.now()) rememberTokens.delete(key);
   if (rememberMe && deviceId) {
     const rememberToken = newToken();
     rememberTokens.set(String(deviceId), {
@@ -88,7 +89,9 @@ function login({ userId, password, rememberMe, deviceId } = {}) {
 }
 
 function resumeSession({ token, deviceId } = {}) {
-  const record = rememberTokens.get(String(deviceId || ''));
+  const key = String(deviceId || '');
+  const record = rememberTokens.get(key);
+  if (record && record.expiresAt < Date.now()) rememberTokens.delete(key);
   if (!record || record.token !== token || record.expiresAt < Date.now()) {
     throw httpError(401, 'SESSION_EXPIRED', 'Your session has expired. Please sign in again.');
   }
