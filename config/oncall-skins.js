@@ -12298,6 +12298,13 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A STARHUB SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real StarHub product.',
   },
+  '7d2be352': {
+    slug: '7d2be352',
+    company: 'PayJoy',
+    vertical: 'telco',
+    page: { file: '7d2be352.html', title: 'PayJoy - Finance for the next billion' },
+    disclaimer: 'NOT ACTUALLY A PAYJOY SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real PayJoy product.',
+  },
 };
 
 function getOncallSkin(slug) {
