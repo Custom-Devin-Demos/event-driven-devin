@@ -73,6 +73,12 @@ describe('My Verizon (66c8f8fc)', () => {
       expect(() => resumeSession({ token: rememberToken, deviceId: 'android-1' })).toThrow(/sign in again/);
     });
 
+    test('signing in again without Remember me forgets the device', () => {
+      const { rememberToken } = signIn(true);
+      signIn(false);
+      expect(() => resumeSession({ token: rememberToken, deviceId: 'iphone-1' })).toThrow(/sign in again/);
+    });
+
     test('remembering a second device keeps the first one signed in', () => {
       const first = signIn(true, 'iphone-1');
       signIn(true, 'pixel-1');

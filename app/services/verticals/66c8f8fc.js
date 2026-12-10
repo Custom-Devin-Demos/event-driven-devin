@@ -82,6 +82,8 @@ function login({ userId, password, rememberMe, deviceId } = {}) {
       expiresAt: Date.now() + REMEMBER_ME_DAYS * DAY_MS,
     });
     result.rememberToken = rememberToken;
+  } else if (deviceId) {
+    rememberTokens.delete(String(deviceId));
   }
   return result;
 }
