@@ -124,7 +124,7 @@ function validateSalesRequest(data, requestId) {
     );
   }
 
-  if (typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+  if (typeof data.email !== 'string' || data.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
     throw createValidationError('Enter a valid work email address.', 'INVALID_EMAIL', requestId);
   }
 
