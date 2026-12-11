@@ -180,6 +180,7 @@ INSTANT_PATH_SLUGS.push('cb10db31');
 INSTANT_PATH_SLUGS.push('b1052435');
 INSTANT_PATH_SLUGS.push('5e1aac13');
 INSTANT_PATH_SLUGS.push('b4da80fe');
+INSTANT_PATH_SLUGS.push('407cccea');
 INSTANT_PATH_SLUGS.push('ea7a3763');
 // 6568bdd6 is latency-only: LATENCY_DIRECT_ALERT_ROUTES covers its breach titles,
 // so it stays out of INSTANT_PATH_SLUGS to avoid suppressing non-latency errors.
@@ -205,6 +206,7 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/b4da80fe/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/4a59074c/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/6568bdd6/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/59688140/');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/407cccea/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/074f3a26/');
 INSTANT_PATH_SLUGS.push('074f3a26');
 
