@@ -4,14 +4,12 @@ jest.mock('../app/services/devin-session', () => ({
 jest.mock('../app/services/datadog-incidents', () => ({
   declareDatadogIncident: jest.fn().mockResolvedValue(null),
 }));
-jest.mock('../app/services/jira', () => ({
-  isConfigured: jest.fn(() => true),
-  createIssue: jest.fn().mockResolvedValue(null),
-  transitionTo: jest.fn().mockResolvedValue(true),
-  addComment: jest.fn().mockResolvedValue({ id: '1' }),
+jest.mock('../app/services/linear', () => ({
+  createLinearIssue: jest.fn().mockResolvedValue(null),
+  addLinearComment: jest.fn().mockResolvedValue(null),
 }));
 jest.mock('../app/services/slack', () => ({
-  postThreadReply: jest.fn().mockResolvedValue({ ok: true }),
+  postLinearIssueLink: jest.fn().mockResolvedValue(null),
 }));
 jest.mock('../app/telemetry/sentry', () => ({ Sentry: { captureException: jest.fn() } }));
 jest.mock('../app/telemetry/logger', () => ({ info: jest.fn(), error: jest.fn(), warn: jest.fn() }));
@@ -23,8 +21,8 @@ const express = require('express');
 const { Sentry } = require('../app/telemetry/sentry');
 const { createSessionAndAlert } = require('../app/services/devin-session');
 const { declareDatadogIncident } = require('../app/services/datadog-incidents');
-const jira = require('../app/services/jira');
-const { postThreadReply } = require('../app/services/slack');
+const { createLinearIssue, addLinearComment } = require('../app/services/linear');
+const { postLinearIssueLink } = require('../app/services/slack');
 const { isInstantPathEvent } = require('../app/routes/sentry-webhook');
 const { resetLatencyAlertCooldowns } = require('../app/services/latency-alert-cooldown');
 const svc = require('../app/services/verticals/ea7a3763');
@@ -34,12 +32,11 @@ const { getCustomerConfig, listAliases } = require('../config/customers');
 const PUBLIC = path.join(__dirname, '../app/public');
 const identityFields = { devinUserId: 'user-1', devinOrgId: 'org-1', devinEmail: 'presenter@example.com' };
 const flushAsyncWork = () => new Promise((resolve) => setImmediate(resolve));
-const issue = { id: '10001', key: 'VS-99', url: 'https://cog-gtm.atlassian.net/browse/VS-99' };
+const issue = { id: 'lin-1', identifier: 'GTM-99', url: 'https://linear.app/cog-gtm/issue/GTM-99' };
 
 beforeEach(() => {
   jest.clearAllMocks();
   resetLatencyAlertCooldowns();
-  jira.isConfigured.mockReturnValue(true);
 });
 
 describe('CrossLab Connect registration and page', () => {
@@ -102,7 +99,7 @@ describe('dashboard and healthy refresh plans', () => {
 
 describe('planted failure: model missing from the lifecycle catalog', () => {
   test.each(['method-development', 'all'])('%s fails with a TypeError and starts one incident', async (labId) => {
-    jira.createIssue.mockResolvedValueOnce(issue);
+    createLinearIssue.mockResolvedValueOnce(issue);
     createSessionAndAlert.mockResolvedValueOnce({ session: { url: 'https://app.devin.ai/sessions/abc' }, threadTs: '1.2' });
     await expect(svc.generateRefreshPlan({ labId, ...identityFields })).rejects.toMatchObject({
       name: 'TypeError', message: "Cannot read properties of undefined (reading 'endOfSupport')", statusCode: 500, code: 'REFRESH_PLAN_FAILED',
@@ -114,28 +111,17 @@ describe('planted failure: model missing from the lifecycle catalog', () => {
       tags: expect.objectContaining({ service: svc.SERVICE, lab: labId, alert_path: 'instant' }),
     }));
     expect(declareDatadogIncident).toHaveBeenCalledWith(expect.objectContaining({ severity: 'SEV-2', service: svc.SERVICE }));
-    expect(jira.createIssue).toHaveBeenCalledWith(expect.objectContaining({ projectKey: 'VS', issueType: 'Bug', assigneeAccountId: expect.any(String) }));
-    expect(jira.createIssue.mock.calls[0][0].labels).toBeUndefined();
-    expect(jira.transitionTo).toHaveBeenCalledWith('VS-99', 'In Progress');
+    expect(createLinearIssue).toHaveBeenCalledWith(expect.objectContaining({
+      teamId: expect.any(String), assigneeId: expect.any(String), stateId: svc.LINEAR_STATE_IN_PROGRESS_ID, priority: 2,
+    }));
     const args = createSessionAndAlert.mock.calls[0][0];
     expect(args).toMatchObject({ customer: 'ea7a3763', service: svc.SERVICE, errorType: 'TypeError', skipVulnerablePr: true, ...identityFields });
-    expect(args.promptAppendix).toContain('VS-99');
+    expect(args.promptAppendix).toContain('GTM-99');
     expect(args.promptAppendix).toContain('do not merge or deploy');
-    expect(args.promptAppendix).toContain('Leave it In Progress');
-    expect(jira.addComment).toHaveBeenCalledWith('VS-99', expect.stringContaining('https://app.devin.ai/sessions/abc'));
-  });
-
-  test('posts the Jira link in the Slack alert thread when Slack is configured', async () => {
-    process.env.SLACK_BOT_TOKEN = 'xoxb-test';
-    process.env.SLACK_CHANNEL_ID = 'C_ONCALL';
-    jira.createIssue.mockResolvedValueOnce(issue);
-    createSessionAndAlert.mockResolvedValueOnce({ session: { url: 'https://app.devin.ai/sessions/abc' }, threadTs: '1.2' });
-    await expect(svc.generateRefreshPlan({ labId: 'method-development' })).rejects.toThrow(TypeError);
-    await flushAsyncWork();
-    await flushAsyncWork();
-    expect(postThreadReply).toHaveBeenCalledWith('xoxb-test', expect.any(String), '1.2', expect.stringContaining('VS-99'), expect.any(Array));
-    delete process.env.SLACK_BOT_TOKEN;
-    delete process.env.SLACK_CHANNEL_ID;
+    expect(args.promptAppendix).toContain(svc.LINEAR_STATE_IN_REVIEW_ID);
+    expect(args.promptAppendix).toContain('Do NOT move the ticket to Done');
+    expect(addLinearComment).toHaveBeenCalledWith(expect.objectContaining({ issueId: 'lin-1', body: expect.stringContaining('https://app.devin.ai/sessions/abc') }));
+    expect(postLinearIssueLink.mock.calls[0].slice(0, 2)).toEqual(['1.2', issue]);
   });
 
   test('repeat failures inside the cooldown capture to Sentry but alert once', async () => {
@@ -148,13 +134,12 @@ describe('planted failure: model missing from the lifecycle catalog', () => {
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
   });
 
-  test('still starts Devin when Jira is not configured', async () => {
-    jira.isConfigured.mockReturnValue(false);
+  test('still starts Devin when the Linear ticket cannot be created', async () => {
+    createLinearIssue.mockRejectedValueOnce(new Error('linear down'));
     await expect(svc.generateRefreshPlan({ labId: 'method-development' })).rejects.toThrow(TypeError);
     await flushAsyncWork();
-    expect(jira.createIssue).not.toHaveBeenCalled();
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
-    expect(createSessionAndAlert.mock.calls[0][0].promptAppendix).not.toContain('Jira ticket:');
+    expect(createSessionAndAlert.mock.calls[0][0].promptAppendix).not.toContain('Linear ticket:');
   });
 
   test('the Sentry webhook treats the event as instant-path so no second session starts', () => {

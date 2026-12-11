@@ -5,8 +5,8 @@ const { Sentry } = require('../../telemetry/sentry');
 const { getCustomerConfig } = require('../../../config/customers');
 const { createSessionAndAlert } = require('../devin-session');
 const { declareDatadogIncident } = require('../datadog-incidents');
-const jira = require('../jira');
-const { postThreadReply } = require('../slack');
+const { createLinearIssue, addLinearComment } = require('../linear');
+const { postLinearIssueLink } = require('../slack');
 const {
   claimLatencyAlert,
   latencyAlertKey,
@@ -18,11 +18,18 @@ const CUSTOMER = 'ea7a3763';
 const SERVICE = `customer-${CUSTOMER}-refresh-planner`;
 const ROUTE = `/api/${CUSTOMER}/refresh-plan`;
 const CULPRIT = `app/services/verticals/${CUSTOMER}.js — planInstrument`;
-// Agilent demo board (VS on cog-gtm.atlassian.net). Never add the `devin` label
-// here: it starts the board's own Jira automation and a second session.
-const JIRA_PROJECT_KEY = process.env.JIRA_PROJECT_KEY_EA7A3763 || 'VS';
-const JIRA_ASSIGNEE_ACCOUNT_ID = process.env.JIRA_ASSIGNEE_ACCOUNT_ID_EA7A3763
-  || '712020:1c031cda-60ab-4b9c-be78-20b1f5bb497b';
+const LINEAR_TEAM_ID = process.env.LINEAR_TEAM_ID_EA7A3763
+  || process.env.LINEAR_TEAM_ID_B25C3F24
+  || '3c9f0e1e-54da-442d-8949-a62489060822';
+const LINEAR_ASSIGNEE_ID = process.env.LINEAR_ASSIGNEE_ID_EA7A3763
+  || process.env.LINEAR_ASSIGNEE_ID_B25C3F24
+  || '4d616028-0c12-4ad9-b117-0661170e857e';
+const LINEAR_STATE_IN_PROGRESS_ID = process.env.LINEAR_STATE_IN_PROGRESS_EA7A3763
+  || process.env.LINEAR_STATE_IN_PROGRESS_B25C3F24
+  || '99c9b96f-39b3-4a09-9112-53c054f3dbab';
+const LINEAR_STATE_IN_REVIEW_ID = process.env.LINEAR_STATE_IN_REVIEW_EA7A3763
+  || process.env.LINEAR_STATE_IN_REVIEW_B25C3F24
+  || 'd79ea314-a400-4382-9140-d4861fb4e30f';
 
 const ORGANIZATION = { name: 'Northbridge Biopharma', site: 'Cambridge R&D and QC campus', user: 'r.alvarez' };
 
@@ -109,50 +116,11 @@ function buildRemediationDirective(issue) {
   return [
     REMEDIATION_DIRECTIVE,
     '',
-    `*Jira ticket:* ${issue.key} — ${issue.url}`,
-    'The app creates the ticket In Progress, comments your session link on it and posts the ticket link in the Slack alert thread. If either is missing, do only that update yourself first (Jira REST API with `JIRA_EMAIL`/`JIRA_API_TOKEN`, or the Atlassian MCP).',
-    `- Start the PR title with \`${issue.key}\` and link the ticket in the PR description.`,
-    '- As soon as your PR is open, comment the PR link, root cause and fix summary on the ticket. Leave it In Progress; the reviewer moves it to Done after merging.',
-    '- Do not add labels to the ticket.',
+    `*Linear ticket:* ${issue.identifier} — ${issue.url}`,
+    'The ticket is created in In Progress, and the app comments your session link on it and posts the ticket link in the Slack alert thread. If the ticket is not In Progress or your session link is missing, do only that missing update yourself first.',
+    `- As soon as your PR is open: comment on the ticket with the PR URL (Linear MCP \`create_comment\` / or the GraphQL API with \`LINEAR_API_KEY\`), add the PR link to the ticket, and move the ticket to the "In Review" state (id '${LINEAR_STATE_IN_REVIEW_ID}').`,
+    '- Do NOT move the ticket to Done. The reviewer moves it to Done after approving and merging the PR.',
   ].join('\n');
-}
-
-async function fileJiraTicket({ error, requestId, lab }) {
-  if (!jira.isConfigured()) {
-    logger.warn('Jira not configured — skipping CrossLab refresh plan ticket', { requestId });
-    return null;
-  }
-  const issue = await jira.createIssue({
-    projectKey: JIRA_PROJECT_KEY,
-    issueType: 'Bug',
-    summary: `CrossLab Connect: refresh plan fails for ${lab.name} (${error.name})`,
-    description: [
-      `Lab managers click Generate refresh plan on the CrossLab Connect dashboard and get an error for ${lab.name}. The ${PLAN_YEAR} technology refresh plan cannot be built.`,
-      [
-        `Service: ${SERVICE}`,
-        `Route: POST ${ROUTE}`,
-        `Lab: ${lab.name} (${lab.id})`,
-        `Request: ${requestId}`,
-        `Error: ${error.name}: ${error.message}`,
-      ].join('\n'),
-      `Repository: https://github.com/COG-GTM/event-driven-devin (app/services/verticals/${CUSTOMER}.js).`,
-      'Sentry has the stack trace for this service. Datadog has a SEV-2 incident "CrossLab Connect refresh plan generation failing".',
-    ].join('\n\n'),
-    priority: 'High',
-    assigneeAccountId: JIRA_ASSIGNEE_ACCOUNT_ID,
-  });
-  await jira.transitionTo(issue.key, 'In Progress')
-    .catch((err) => logger.warn('Failed to move CrossLab Jira ticket to In Progress', { key: issue.key, error: err.message }));
-  logger.info('CrossLab refresh plan Jira ticket created', { key: issue.key, requestId });
-  return issue;
-}
-
-async function postJiraLink(threadTs, issue) {
-  const token = process.env.SLACK_BOT_TOKEN;
-  const channel = getCustomerConfig(CUSTOMER).slackChannelId || process.env.SLACK_CHANNEL_ID;
-  if (!token || !channel) return null;
-  const text = `:ticket: Jira ticket <${issue.url}|${issue.key}> opened and set to In Progress. Devin will post the PR link on it.`;
-  return postThreadReply(token, channel, threadTs, text, [{ type: 'section', text: { type: 'mrkdwn', text } }]);
 }
 
 function findLab(labId) {
@@ -240,11 +208,30 @@ function reportFailure({ error, requestId, lab, data }) {
 
   const tags = { route: ROUTE, service: SERVICE, lab: lab.id, alert_path: 'instant' };
   return (async () => {
-    const issue = await fileJiraTicket({ error, requestId, lab })
-      .catch((err) => {
-        logger.warn('Failed to create Jira ticket for CrossLab refresh plan', { error: err.message, requestId });
-        return null;
+    let issue = null;
+    try {
+      issue = await createLinearIssue({
+        title: `[CrossLab Connect] Refresh plan fails for ${lab.name} — ${error.name}`,
+        description: [
+          `Lab managers click **Generate refresh plan** on the CrossLab Connect dashboard and get an error for ${lab.name}. The ${PLAN_YEAR} technology refresh plan cannot be built.`,
+          '',
+          `- Service: \`${SERVICE}\``,
+          `- Route: \`POST ${ROUTE}\``,
+          `- Lab: ${lab.name} (\`${lab.id}\`)`,
+          `- Request: \`${requestId}\``,
+          `- Error: \`${error.name}: ${error.message}\``,
+          '',
+          `Repository: https://github.com/COG-GTM/event-driven-devin (\`app/services/verticals/${CUSTOMER}.js\`).`,
+          'Sentry has the stack trace for this service; Datadog has a SEV-2 incident "CrossLab Connect refresh plan generation failing".',
+        ].join('\n'),
+        teamId: LINEAR_TEAM_ID,
+        assigneeId: LINEAR_ASSIGNEE_ID,
+        priority: 2,
+        stateId: LINEAR_STATE_IN_PROGRESS_ID,
       });
+    } catch (err) {
+      logger.warn('Failed to create Linear issue for CrossLab refresh plan', { error: err.message, requestId });
+    }
 
     let outcome = null;
     try {
@@ -281,12 +268,18 @@ function reportFailure({ error, requestId, lab, data }) {
     if (!startedInvestigation(outcome)) releaseLatencyAlert(alertKey, claim);
 
     if (issue && outcome && outcome.threadTs) {
-      await postJiraLink(outcome.threadTs, issue)
-        .catch((err) => logger.warn('Failed to post Jira link to Slack alert thread', { error: err.message, requestId }));
+      await postLinearIssueLink(outcome.threadTs, issue, getCustomerConfig(CUSTOMER).slackChannelId || undefined)
+        .catch((err) => logger.warn('Failed to post Linear issue link to Slack alert thread', { error: err.message, requestId }));
     }
     if (issue && outcome && outcome.session) {
-      await jira.addComment(issue.key, `Devin picked this up: ${outcome.session.url}\n\nThe PR link will be posted here once the fix is ready.`)
-        .catch((err) => logger.warn('Failed to comment Devin session on Jira ticket', { error: err.message, requestId }));
+      await addLinearComment({
+        issueId: issue.id,
+        body: [
+          `Devin picked this up: ${outcome.session.url}`,
+          '',
+          'The PR link will be posted here and the ticket moved to **In Review** once the fix is ready.',
+        ].join('\n'),
+      }).catch((err) => logger.warn('Failed to comment Devin session on Linear issue', { error: err.message, requestId }));
     }
     return { issue, outcome };
   })().catch((err) => {
@@ -337,7 +330,8 @@ module.exports = {
   INSTRUMENTS,
   INSTRUMENT_LIFECYCLE,
   PLAN_YEAR,
-  JIRA_PROJECT_KEY,
+  LINEAR_STATE_IN_PROGRESS_ID,
+  LINEAR_STATE_IN_REVIEW_ID,
   REMEDIATION_DIRECTIVE,
   buildRemediationDirective,
   getDashboard,
