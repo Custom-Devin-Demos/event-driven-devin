@@ -260,6 +260,7 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
   var FILTERS = [['fFuel', 'fuel'], ['fBody', 'body'], ['fModel', 'name']];
   var state = { fuel: [], body: [], name: [], sort: 'rec', zip: '94103' };
   var current = null;
+  var attempt = 0;
   var PAGE = [].slice.call(document.querySelectorAll('.q-head, main, .foot'));
   var $ = function (id) { return document.getElementById(id); };
   var money = function (n) { return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US'); };
@@ -330,6 +331,7 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
   function openDrawer(stock) {
     current = INVENTORY.filter(function (v) { return v.stock === stock; })[0];
     if (!current) return;
+    attempt++;
     $('veh').innerHTML = '<img class="' + (current.cut ? 'cut' : '') + '" src="' + IMG + current.img + '" alt=""><div><small>' + current.year + ' Chevrolet</small><b>' + esc(current.name) + '</b>' + esc(current.trim) + '<small>' + esc(current.color) + ' \u00b7 Stock #' + current.stock + '</small><small>Dealer price ' + money(current.msrp - current.discount) + '</small></div>';
     $('zip').value = state.zip;
     clearErrors();
@@ -340,6 +342,7 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
     setTimeout(function () { $('firstName').focus(); }, 50);
   }
   function closeDrawer() {
+    attempt++;
     document.body.classList.remove('open');
     PAGE.forEach(function (el) { el.inert = false; });
     current = null;
@@ -376,9 +379,9 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
     e.preventDefault();
     if (!current) return;
     clearErrors();
-    var reserving = current;
+    var reserving = ++attempt;
     var body = {
-      stockNumber: reserving.stock,
+      stockNumber: current.stock,
       firstName: $('firstName').value, lastName: $('lastName').value, email: $('email').value, phone: $('phone').value,
       zip: $('zip').value.trim(), paymentMethod: $('paymentMethod').value, acceptTerms: $('acceptTerms').checked
     };
@@ -386,7 +389,7 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
       .then(function (res) {
-        if (current !== reserving) return;
+        if (attempt !== reserving) return;
         if (res.status === 200 && res.d.success) { showConfirmation(res.d); return; }
         var d = res.d || {};
         if (res.status === 400) {
@@ -399,11 +402,11 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
         $('err').classList.add('show');
       })
       .catch(function () {
-        if (current !== reserving) return;
+        if (attempt !== reserving) return;
         $('err').innerHTML = "<b>We couldn't reach the reservation service.</b> Check your connection and try again.";
         $('err').classList.add('show');
       })
-      .then(function () { if (current === reserving) { $('go').disabled = false; $('go').textContent = 'Reserve for $500'; } });
+      .then(function () { if (attempt === reserving) { $('go').disabled = false; $('go').textContent = 'Reserve for $500'; } });
   });
 
   renderGrid();
