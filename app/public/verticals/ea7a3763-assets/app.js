@@ -89,19 +89,21 @@
 
   async function generate() {
     const button = $('generate');
+    const labId = selected();
     resetPlan();
     button.disabled = true; button.textContent = 'Generating…';
+    $('lab').disabled = true;
     try {
       const response = await fetch(`${API}/refresh-plan`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ labId: selected(), devinUserId: identity('devinUserId'), devinOrgId: identity('devinOrgId'), devinEmail: identity('devinEmail') }),
+        body: JSON.stringify({ labId, devinUserId: identity('devinUserId'), devinOrgId: identity('devinOrgId'), devinEmail: identity('devinEmail') }),
       });
       const body = await response.json().catch(() => ({}));
       if (!response.ok || !body.success) {
         const notice = $('notice');
         notice.replaceChildren(
-          `We couldn't generate the refresh plan for ${labName(selected())}. Our team has been notified.`,
+          `We couldn't generate the refresh plan for ${labName(labId)}. Our team has been notified.`,
           el('small', { textContent: `Reference ${body.requestId || 'unavailable'} · HTTP ${response.status}` }),
         );
         notice.hidden = false;
@@ -110,6 +112,7 @@
       renderPlan(body);
     } finally {
       button.disabled = false; button.textContent = 'Generate refresh plan';
+      $('lab').disabled = false;
     }
   }
 
