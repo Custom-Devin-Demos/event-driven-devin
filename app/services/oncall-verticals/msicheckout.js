@@ -17,6 +17,7 @@ const MSI_ACQUIRER_FEES = {
   6: { sobretasaBps: 775 },
   9: { sobretasaBps: 1075 },
   12: { sobretasaBps: 1350 },
+  18: { sobretasaBps: 1950 },
 };
 
 function quoteInstallments(totalCents, installments) {
