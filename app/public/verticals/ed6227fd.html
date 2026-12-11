@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Inventory | Chevrolet</title>
+<meta name="description" content="Search new Chevrolet inventory at dealers near you and reserve a vehicle online with a refundable deposit.">
+<link rel="icon" href="/verticals/ed6227fd/img/favicon.png" sizes="32x32" type="image/png">
+<style>
+@font-face{font-family:'Chevy Sans';font-weight:500;font-display:swap;src:url(/verticals/ed6227fd/fonts/ChevySans-Medium.woff2) format("woff2")}
+@font-face{font-family:'Chevy Sans';font-weight:600;font-display:swap;src:url(/verticals/ed6227fd/fonts/ChevySans-Demi.woff2) format("woff2")}
+@font-face{font-family:'Chevy Sans';font-weight:700;font-display:swap;src:url(/verticals/ed6227fd/fonts/ChevySans-Bold.woff2) format("woff2")}
+:root{--ink:#000;--text:#262626;--muted:#6e6e6e;--line:#d6d6d6;--soft:#f2f2f2;--softer:#f7f7f7;--blue:#0072ce;--blue-dk:#005ba6;--gold:#cd9834;--ok:#1d7a3a;--ok-bg:#ebf6ee;--bad:#c4161c;--bad-bg:#fdecec}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--text);font-family:'Chevy Sans',Helvetica,Arial,sans-serif;font-weight:500;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+.q-head{background:var(--soft);border-bottom:1px solid #e3e3e3}
+.q-head .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:76px}
+.q-left,.q-right{display:flex;align-items:center;gap:28px}
+.q-right{justify-content:flex-end;gap:22px}
+.q-burger{width:28px;height:18px;display:flex;flex-direction:column;justify-content:space-between;background:none;border:0;padding:0;cursor:pointer}
+.q-burger i{display:block;height:2px;background:#000}
+.q-left a,.q-right a{font-weight:600;font-size:15px;text-decoration:none;color:#000}
+.q-right a{display:flex;align-items:center;gap:7px;font-size:14px}
+.q-right svg{width:20px;height:20px}
+.q-logo{display:block;line-height:0}
+.q-logo img{height:44px;width:auto}
+.crumbs{font-size:13px;color:var(--muted);padding:18px 0 4px}
+.crumbs a{text-decoration:none;color:var(--blue)}
+.inv-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 0 18px;border-bottom:1px solid var(--line)}
+h1{font-weight:700;font-size:40px;letter-spacing:.5px;text-transform:uppercase;margin:0;color:#000;line-height:1.05}
+.inv-top p{margin:6px 0 0;color:var(--muted)}
+.zipbar{display:flex;align-items:center;gap:10px;background:var(--softer);border:1px solid var(--line);padding:8px 10px 8px 14px}
+.zipbar label{font-size:13px;color:var(--muted);white-space:nowrap}
+.zipbar input{width:92px;border:1px solid #9b9b9b;padding:7px 9px;background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;font-size:14px;letter-spacing:.8px;text-transform:uppercase;text-decoration:none;cursor:pointer;border-radius:0}
+.btn:hover{background:var(--blue-dk);border-color:var(--blue-dk)}
+.btn.ghost{background:#fff;color:var(--blue)}
+.btn.ghost:hover{background:#eef5fc}
+.btn.sm{min-height:36px;padding:0 14px;font-size:12px}
+.btn[disabled]{opacity:.55;cursor:progress}
+.inv{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding:24px 0 56px}
+.filters h2{font-weight:700;font-size:18px;text-transform:uppercase;margin:0 0 6px;color:#000}
+.fgroup{border-top:1px solid var(--line);padding:14px 0}
+.fgroup h3{font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px;color:#000}
+.fgroup label{display:flex;align-items:center;gap:10px;padding:4px 0;cursor:pointer;font-size:14px}
+.fgroup label span{margin-left:auto;color:var(--muted);font-size:13px}
+.fgroup input{width:18px;height:18px;accent-color:var(--blue)}
+.clear{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;cursor:pointer;font-size:13px}
+.results-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.results-bar b{font-weight:700;color:#000}
+.results-bar select{border:1px solid #9b9b9b;padding:8px 10px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--soft);border:1px solid var(--line);font-size:12px;padding:3px 10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+.card .ph{background:linear-gradient(#fafafa,#ececec);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ph img.cut{object-fit:contain;padding:8px 6px 0}
+.card .tag{position:absolute;left:10px;top:10px;background:#000;color:#fff;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px}
+.card .tag.ev{background:var(--blue)}
+.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:2px;flex:1}
+.card .yr{font-size:13px;color:var(--muted)}
+.card h3{font-weight:700;font-size:21px;text-transform:uppercase;margin:0;color:#000;line-height:1.15}
+.card .trim{font-size:14px}
+.card .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:6px 0 8px}
+.card .sw{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #999;margin-right:4px;vertical-align:-1px}
+.price{border-top:1px solid var(--line);padding-top:10px;margin-top:auto;font-size:13px}
+.price div{display:flex;justify-content:space-between}
+.price .big{font-weight:700;font-size:20px;color:#000;margin-top:2px}
+.price .note{color:var(--muted);font-size:12px;display:block;margin-top:2px}
+.card .acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.empty{border:1px dashed var(--line);padding:40px;text-align:center;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;z-index:41;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+body.open .scrim{display:block}
+body.open .drawer{transform:none}
+.dr-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+.dr-head h2{font-weight:700;font-size:20px;text-transform:uppercase;margin:0;color:#000}
+.x{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;width:44px;height:44px}
+.dr-body{overflow:auto;padding:18px 22px 28px;flex:1}
+.veh{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;background:var(--softer);border:1px solid var(--line);padding:10px}
+.veh img{width:150px;height:84px;object-fit:cover;background:#ececec}
+.veh img.cut{object-fit:contain}
+.veh b{display:block;font-weight:700;text-transform:uppercase;color:#000}
+.veh small{display:block;color:var(--muted);font-size:12px}
+.steps{display:flex;gap:6px;margin:16px 0 4px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.steps span{flex:1;border-top:3px solid var(--line);padding-top:6px}
+.steps span.on{border-color:var(--blue);color:#000;font-weight:700}
+form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px;color:#000}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:600}
+.fld input,.fld select{border:1px solid #8c8c8c;padding:10px 11px;background:#fff;min-height:44px;width:100%}
+.fld input:focus,.fld select:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+[aria-invalid="true"]{border-color:var(--bad)!important;background:#fff7f7!important}
+.dep{display:flex;justify-content:space-between;align-items:center;background:#eef5fc;border:1px solid #c4dcf2;padding:12px 14px;margin:6px 0 12px}
+.dep b{font-weight:700;font-size:22px;color:#000}
+.dep small{display:block;color:var(--muted);font-size:12px}
+.terms{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:4px 0 16px}
+.terms input{width:20px;height:20px;accent-color:var(--blue);flex:none;margin-top:1px}
+.fine{font-size:11px;color:var(--muted);margin-top:12px}
+.msg{display:none;padding:12px 14px;margin:0 0 14px;font-size:14px;border-left:4px solid}
+.msg.show{display:block}
+.msg.err{background:var(--bad-bg);border-color:var(--bad);color:#6d0b0f}
+.msg small{display:block;color:#7a4a4c;font-size:12px;margin-top:4px}
+.done{display:none}
+.done.show{display:block}
+.done .hd{display:flex;gap:12px;align-items:center;background:var(--ok-bg);border-left:4px solid var(--ok);padding:12px 14px;margin-bottom:14px}
+.done .hd svg{width:28px;height:28px;flex:none}
+.done .hd b{display:block;font-weight:700;color:#000}
+.kv{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 12px}
+.kv td{padding:7px 0;border-bottom:1px solid #eaeaea}
+.kv td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.kv tr.sub td{color:var(--ok)}
+.kv tr.tot td{font-weight:700;color:#000;border-top:2px solid #000;border-bottom:0}
+.next{background:var(--softer);border:1px solid var(--line);padding:12px 14px;font-size:13px}
+.next ol{margin:6px 0 0;padding-left:18px}
+.foot{background:#000;color:#cfcfcf;font-size:13px;padding:40px 0 22px}
+.foot .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.foot h4{color:#fff;font-weight:700;text-transform:uppercase;letter-spacing:.7px;font-size:13px;margin:0 0 10px}
+.foot a{display:block;text-decoration:none;color:#cfcfcf;padding:3px 0}
+.foot .legal{border-top:1px solid #333;margin-top:28px;padding-top:16px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:#9a9a9a}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){
+  .inv{grid-template-columns:minmax(0,1fr);gap:16px}
+  .filters h2,.filters .clear{display:none}
+  .fgroup{padding:8px 0}
+  .fgroup:first-of-type{border-top:0}
+  .fgroup h3{font-size:12px;margin-bottom:6px}
+  .fgroup>div{display:flex;flex-wrap:wrap;gap:6px}
+  .fgroup label{border:1px solid var(--line);padding:4px 10px;font-size:13px;gap:6px}
+  .fgroup label span{margin-left:0}
+  .fgroup input{width:15px;height:15px}
+  .q-left a,.q-right a span{display:none}
+  .foot .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  h1{font-size:30px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .zipbar{width:100%}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .veh{grid-template-columns:110px minmax(0,1fr)}
+  .veh img{width:110px;height:62px}
+  .q-logo img{height:36px}
+}
+</style>
+</head>
+<body>
+<header class="q-head">
+  <div class="wrap">
+    <div class="q-left">
+      <button class="q-burger" type="button" aria-label="Menu"><i></i><i></i><i></i></button>
+      <a href="#">Vehicles</a>
+      <a href="#">Shop</a>
+    </div>
+    <a class="q-logo" href="#" aria-label="Chevrolet home"><img src="/verticals/ed6227fd/img/chevrolet-logo.png" alt="Chevrolet" width="91" height="44"></a>
+    <div class="q-right">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Find a Dealer</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Sign In</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="#">Shop</a> / <a href="#">Shopping Tools</a> / Search Inventory</div>
+  <div class="inv-top">
+    <div>
+      <h1>Search Inventory</h1>
+      <p>Reserve online with a fully refundable $500 deposit. Shop. Click. Drive.</p>
+    </div>
+    <form class="zipbar" id="zipForm">
+      <label for="zipTop">Shopping near</label>
+      <input id="zipTop" inputmode="numeric" maxlength="5" value="94103" aria-label="ZIP code">
+      <button class="btn sm ghost" type="submit">Update</button>
+    </form>
+  </div>
+
+  <div class="inv">
+    <aside class="filters" aria-label="Filters">
+      <h2>Filters</h2>
+      <div class="fgroup"><h3>Fuel type</h3><div id="fFuel"></div></div>
+      <div class="fgroup"><h3>Body style</h3><div id="fBody"></div></div>
+      <div class="fgroup"><h3>Model</h3><div id="fModel"></div></div>
+      <button class="clear" type="button" id="clearF">Clear all filters</button>
+    </aside>
+    <section aria-label="Results">
+      <div class="results-bar">
+        <div><b id="count">7</b> vehicles near <b id="zipShow">94103</b></div>
+        <div class="chips" id="chips"></div>
+        <label>Sort <select id="sort"><option value="rec">Recommended</option><option value="lo">Price: Low to High</option><option value="hi">Price: High to Low</option></select></label>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drTitle">
+  <div class="dr-head"><h2 id="drTitle">Reserve this vehicle</h2><button class="x" type="button" id="drClose" aria-label="Close">&times;</button></div>
+  <div class="dr-body">
+    <div class="veh" id="veh"></div>
+    <div id="formView">
+      <div class="steps"><span class="on">1. Your info</span><span class="on">2. Deposit</span><span>3. Confirmation</span></div>
+      <div class="msg err" id="err" role="alert"></div>
+      <form id="resForm" novalidate>
+        <h3>Contact information</h3>
+        <div class="row">
+          <div class="fld"><label for="firstName">First name</label><input id="firstName" name="firstName" autocomplete="given-name" value="Jordan"></div>
+          <div class="fld"><label for="lastName">Last name</label><input id="lastName" name="lastName" autocomplete="family-name" value="Lee"></div>
+        </div>
+        <div class="row">
+          <div class="fld"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" value="jordan.lee@example.com"></div>
+          <div class="fld"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" value="(415) 555-0142"></div>
+        </div>
+        <div class="row">
+          <div class="fld"><label for="zip">ZIP code</label><input id="zip" name="zip" inputmode="numeric" maxlength="5" value="94103"></div>
+          <div class="fld"><label for="paymentMethod">Pay deposit with</label><select id="paymentMethod" name="paymentMethod"><option value="credit">Credit card</option><option value="debit">Debit card</option><option value="applepay">Apple Pay</option></select></div>
+        </div>
+        <h3>Deposit</h3>
+        <div class="dep"><div>Refundable reservation deposit<small>Applied to your purchase at the dealer. Refundable until you sign.</small></div><b>$500</b></div>
+        <label class="terms"><input type="checkbox" id="acceptTerms" name="acceptTerms" checked> <span>I agree to the reservation terms. The dealer holds this vehicle for 48 hours and will contact me to finish my purchase.</span></label>
+        <button class="btn" type="submit" id="go" style="width:100%">Reserve for $500</button>
+        <p class="fine">Estimated price includes eligible manufacturer and state incentives for your ZIP code, calculated when you reserve. Tax, title, license and dealer fees are extra. Not all buyers will qualify.</p>
+      </form>
+    </div>
+    <div class="done" id="done"></div>
+  </div>
+</aside>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><h4>Vehicles</h4><a href="#">Electric</a><a href="#">Trucks</a><a href="#">SUVs</a><a href="#">Performance</a></div>
+      <div><h4>Shopping Tools</h4><a href="#">Search Inventory</a><a href="#">Build &amp; Price</a><a href="#">Current Offers</a><a href="#">Estimate Payments</a></div>
+      <div><h4>Owners</h4><a href="#">myChevrolet App</a><a href="#">Vehicle Support</a><a href="#">Schedule Service</a><a href="#">Recalls</a></div>
+      <div><h4>Company</h4><a href="#">About Chevrolet</a><a href="#">Careers</a><a href="#">Contact Us</a><a href="#">Privacy</a></div>
+    </div>
+    <div class="legal"><span>&copy;2026 General Motors. All Rights Reserved.</span><span>Prices and incentives shown are representative for demo purposes.</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var API = '/api/ed6227fd/reservations';
+  var IMG = '/verticals/ed6227fd/img/';
+  var INVENTORY = [
+    { stock: '27SE48213', year: 2027, name: 'Silverado EV', trim: '3LT 4WD Crew Cab', color: 'Black', hex: '#111', fuel: 'Electric', body: 'Trucks', msrp: 83395, discount: 1250, spec: '478 mi est. range', img: 'sev-3lt.png', cut: true },
+    { stock: '27SE48877', year: 2027, name: 'Silverado EV', trim: 'Trail Boss 4WD Crew Cab', color: 'Radiant Red Tintcoat', hex: '#a3121c', fuel: 'Electric', body: 'Trucks', msrp: 90195, discount: 0, spec: '459 mi est. range', img: 'sev-tb.png', cut: true },
+    { stock: '27EQ31544', year: 2027, name: 'Equinox EV', trim: '2LT FWD', color: 'Riptide Blue Metallic', hex: '#1f5fbf', fuel: 'Electric', body: 'SUVs', msrp: 43795, discount: 500, spec: '319 mi est. range', img: 'equinox-ev.jpg' },
+    { stock: '27BZ22610', year: 2027, name: 'Blazer EV', trim: 'RS AWD', color: 'Radiant Red Tintcoat', hex: '#a3121c', fuel: 'Electric', body: 'SUVs', msrp: 56795, discount: 750, spec: '279 mi est. range', img: 'blazer-ev.jpg' },
+    { stock: '26SH70921', year: 2026, name: 'Silverado 2500 HD', trim: 'ZR2 4WD Crew Cab', color: 'Woodland Green', hex: '#3e5148', fuel: 'Diesel', body: 'Trucks', msrp: 74120, discount: 1500, spec: '6.6L Duramax Turbo-Diesel', img: 'silverado-hd.jpg' },
+    { stock: '26TA55102', year: 2026, name: 'Tahoe', trim: 'Z71 4WD', color: 'Woodland Green', hex: '#3e5148', fuel: 'Gas', body: 'SUVs', msrp: 72195, discount: 1000, spec: '5.3L EcoTec3 V8', img: 'tahoe.jpg' },
+    { stock: '27EQ40418', year: 2027, name: 'Equinox', trim: 'RS AWD', color: 'Radiant Red Tintcoat', hex: '#a3121c', fuel: 'Gas', body: 'SUVs', msrp: 36495, discount: 750, spec: '1.5L Turbo', img: 'equinox.jpg' }
+  ];
+  var FILTERS = [['fFuel', 'fuel'], ['fBody', 'body'], ['fModel', 'name']];
+  var state = { fuel: [], body: [], name: [], sort: 'rec', zip: '94103' };
+  var current = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var money = function (n) { return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US'); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  FILTERS.forEach(function (f) {
+    var values = [];
+    INVENTORY.forEach(function (v) { if (values.indexOf(v[f[1]]) < 0) values.push(v[f[1]]); });
+    $(f[0]).innerHTML = values.map(function (val) {
+      var n = INVENTORY.filter(function (v) { return v[f[1]] === val; }).length;
+      return '<label><input type="checkbox" data-key="' + f[1] + '" value="' + esc(val) + '"> ' + esc(val) + ' <span>(' + n + ')</span></label>';
+    }).join('');
+  });
+
+  function visible() {
+    var list = INVENTORY.filter(function (v) {
+      return FILTERS.every(function (f) { var sel = state[f[1]]; return !sel.length || sel.indexOf(v[f[1]]) >= 0; });
+    });
+    if (state.sort !== 'rec') list = list.slice().sort(function (a, b) { var d = (a.msrp - a.discount) - (b.msrp - b.discount); return state.sort === 'lo' ? d : -d; });
+    return list;
+  }
+
+  function renderGrid() {
+    var list = visible();
+    $('count').textContent = list.length;
+    $('zipShow').textContent = state.zip;
+    $('chips').innerHTML = [].concat(state.fuel, state.body, state.name).map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('');
+    $('grid').innerHTML = list.length ? list.map(function (v) {
+      return '<article class="card">' +
+        '<div class="ph"><span class="tag' + (v.fuel === 'Electric' ? ' ev' : '') + '">' + (v.fuel === 'Electric' ? 'EV' : 'In stock') + '</span><img class="' + (v.cut ? 'cut' : '') + '" src="' + IMG + v.img + '" alt="' + v.year + ' Chevrolet ' + esc(v.name) + ' ' + esc(v.trim) + '" loading="lazy"></div>' +
+        '<div class="bd"><span class="yr">' + v.year + ' Chevrolet</span><h3>' + esc(v.name) + '</h3><span class="trim">' + esc(v.trim) + '</span>' +
+        '<div class="meta"><span><i class="sw" style="background:' + v.hex + '"></i>' + esc(v.color) + '</span><span>' + esc(v.spec) + '</span><span>Stock #' + v.stock + '</span></div>' +
+        '<div class="price"><div><span>MSRP</span><span>' + money(v.msrp) + '</span></div>' +
+        (v.discount ? '<div><span>Dealer discount</span><span>' + money(-v.discount) + '</span></div>' : '') +
+        '<div class="big"><span>Dealer price</span><span>' + money(v.msrp - v.discount) + '</span></div>' +
+        '<span class="note">Eligible incentives for ' + esc(state.zip) + ' are applied when you reserve.</span></div>' +
+        '<div class="acts"><button class="btn" type="button" data-reserve="' + v.stock + '">Reserve this vehicle</button><button class="btn ghost sm" type="button">View details</button></div>' +
+        '</div></article>';
+    }).join('') : '<div class="empty">No vehicles match these filters. <button class="clear" type="button" onclick="document.getElementById(\'clearF\').click()">Clear all filters</button></div>';
+  }
+
+  document.querySelector('.filters').addEventListener('change', function (e) {
+    var key = e.target.getAttribute('data-key');
+    if (!key) return;
+    state[key] = [].map.call(document.querySelectorAll('input[data-key="' + key + '"]:checked'), function (i) { return i.value; });
+    renderGrid();
+  });
+  $('clearF').addEventListener('click', function () {
+    [].forEach.call(document.querySelectorAll('.filters input'), function (i) { i.checked = false; });
+    state.fuel = []; state.body = []; state.name = [];
+    renderGrid();
+  });
+  $('sort').addEventListener('change', function () { state.sort = this.value; renderGrid(); });
+  $('zipForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var z = $('zipTop').value.trim();
+    if (!/^\d{5}$/.test(z)) { $('zipTop').setAttribute('aria-invalid', 'true'); return; }
+    $('zipTop').removeAttribute('aria-invalid');
+    state.zip = z; $('zip').value = z;
+    renderGrid();
+  });
+
+  function clearErrors() {
+    $('err').classList.remove('show'); $('err').innerHTML = '';
+    [].forEach.call(document.querySelectorAll('#resForm [aria-invalid]'), function (el) { el.removeAttribute('aria-invalid'); });
+  }
+
+  function openDrawer(stock) {
+    current = INVENTORY.filter(function (v) { return v.stock === stock; })[0];
+    if (!current) return;
+    $('veh').innerHTML = '<img class="' + (current.cut ? 'cut' : '') + '" src="' + IMG + current.img + '" alt=""><div><small>' + current.year + ' Chevrolet</small><b>' + esc(current.name) + '</b>' + esc(current.trim) + '<small>' + esc(current.color) + ' \u00b7 Stock #' + current.stock + '</small><small>Dealer price ' + money(current.msrp - current.discount) + '</small></div>';
+    $('zip').value = state.zip;
+    clearErrors();
+    $('formView').style.display = ''; $('done').classList.remove('show'); $('done').innerHTML = '';
+    $('go').disabled = false; $('go').textContent = 'Reserve for $500';
+    document.body.classList.add('open');
+    setTimeout(function () { $('firstName').focus(); }, 50);
+  }
+  function closeDrawer() { document.body.classList.remove('open'); current = null; }
+  $('grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-reserve]');
+    if (b) openDrawer(b.getAttribute('data-reserve'));
+  });
+  $('drClose').addEventListener('click', closeDrawer);
+  $('scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('open')) closeDrawer(); });
+
+  function showConfirmation(d) {
+    var p = d.pricing;
+    var rows = '<tr><td>MSRP</td><td>' + money(p.msrp) + '</td></tr>' +
+      (p.dealerDiscount ? '<tr class="sub"><td>Dealer discount</td><td>' + money(-p.dealerDiscount) + '</td></tr>' : '') +
+      p.incentives.map(function (i) { return '<tr class="sub"><td>' + esc(i.name) + '</td><td>' + money(-i.amount) + '</td></tr>'; }).join('') +
+      '<tr class="tot"><td>Estimated price</td><td>' + money(p.estimatedPrice) + '</td></tr>' +
+      '<tr><td>Deposit paid today</td><td>' + money(-p.deposit) + '</td></tr>' +
+      '<tr><td><b>Due at dealer</b> (before tax &amp; fees)</td><td><b>' + money(p.dueAtDealer) + '</b></td></tr>';
+    var hold = new Date(d.holdExpiresAt).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    $('formView').style.display = 'none';
+    $('done').innerHTML = '<div class="hd"><svg viewBox="0 0 24 24" fill="none" stroke="#1d7a3a" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="m7 12.5 3.2 3L17 9"/></svg><div><b>Your ' + esc(d.vehicle.name) + ' is reserved</b>Reservation ' + esc(d.reservationNumber) + '</div></div>' +
+      '<div class="steps"><span class="on">1. Your info</span><span class="on">2. Deposit</span><span class="on">3. Confirmation</span></div>' +
+      '<table class="kv"><tr><td>Dealer</td><td>' + esc(d.dealer.name) + '<br><small>' + esc(d.dealer.city) + ' \u00b7 ' + esc(d.dealer.distance) + '</small></td></tr><tr><td>Held until</td><td>' + esc(hold) + '</td></tr></table>' +
+      '<h3 style="font-weight:700;text-transform:uppercase;font-size:15px;margin:14px 0 4px;color:#000">Price summary</h3><table class="kv" id="priceSummary">' + rows + '</table>' +
+      '<div class="next"><b>What happens next</b><ol><li>' + esc(d.dealer.name) + ' confirms your vehicle within 1 business hour.</li><li>Finish financing, trade-in and paperwork online or at the dealer.</li><li>Pick up your vehicle or schedule home delivery.</li></ol></div>' +
+      '<button class="btn ghost" type="button" style="width:100%;margin-top:16px" id="doneClose">Back to inventory</button>';
+    $('done').classList.add('show');
+    $('doneClose').addEventListener('click', closeDrawer);
+  }
+
+  $('resForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!current) return;
+    clearErrors();
+    var reserving = current;
+    var body = {
+      stockNumber: reserving.stock,
+      firstName: $('firstName').value, lastName: $('lastName').value, email: $('email').value, phone: $('phone').value,
+      zip: $('zip').value.trim(), paymentMethod: $('paymentMethod').value, acceptTerms: $('acceptTerms').checked
+    };
+    $('go').disabled = true; $('go').textContent = 'Reserving\u2026';
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; }); })
+      .then(function (res) {
+        if (current !== reserving) return;
+        if (res.status === 200 && res.d.success) { showConfirmation(res.d); return; }
+        var d = res.d || {};
+        if (res.status === 400) {
+          $('err').innerHTML = '<b>Check your information.</b> ' + esc(d.error || 'Some fields need attention.');
+          var f = d.field && $(d.field);
+          if (f) { f.setAttribute('aria-invalid', 'true'); f.focus(); }
+        } else {
+          $('err').innerHTML = '<b>' + esc(d.error || "We couldn't reserve this vehicle. Your deposit was not charged. Please try again.") + '</b>' + (d.requestId ? '<small>Reference: ' + esc(d.requestId) + '</small>' : '');
+        }
+        $('err').classList.add('show');
+      })
+      .catch(function () {
+        if (current !== reserving) return;
+        $('err').innerHTML = "<b>We couldn't reach the reservation service.</b> Check your connection and try again.";
+        $('err').classList.add('show');
+      })
+      .then(function () { if (current === reserving) { $('go').disabled = false; $('go').textContent = 'Reserve for $500'; } });
+  });
+
+  renderGrid();
+})();
+</script>
+</body>
+</html>
