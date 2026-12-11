@@ -75,6 +75,7 @@ const { checkoutOrder, defaultPickupSlot: defaultGroceryPickupSlot, CART_ITEMS: 
 const { processTransfer: processCibcTransfer } = require('../services/oncall-verticals/cibc-transfers');
 const { evaluateRouting, releaseSupplierPOs } = require('../services/oncall-verticals/logicbroker-routing');
 const { placeOrder: placeWalmartOrder } = require('../services/oncall-verticals/walmartorders');
+const { reserveVehicle } = require('../services/oncall-verticals/vehiclereserve');
 const router = express.Router();
 
 router.post('/api/oncall/walmartorders/orders', async (req, res) => {
@@ -1303,6 +1304,26 @@ router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'REPORT_DRAFT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/vehiclereserve/reservations — inventory "Reserve this
+ * vehicle": holds a dealer stock unit with a refundable deposit
+ */
+router.post('/api/oncall/vehiclereserve/reservations', async (req, res) => {
+  try {
+    res.json(await reserveVehicle(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't reserve this vehicle. Your deposit was not charged. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'RESERVATION_FAILED',
       requestId: req.requestId,
     });
   }
