@@ -74,9 +74,9 @@ h1{font-weight:700;font-size:40px;letter-spacing:.5px;text-transform:uppercase;m
 .card .acts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
 .empty{border:1px dashed var(--line);padding:40px;text-align:center;color:var(--muted)}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:40}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;z-index:41;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;z-index:41;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.18)}
 body.open .scrim{display:block}
-body.open .drawer{transform:none}
+body.open .drawer{transform:none;visibility:visible;transition:transform .25s ease}
 .dr-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
 .dr-head h2{font-weight:700;font-size:20px;text-transform:uppercase;margin:0;color:#000}
 .x{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;width:44px;height:44px}
@@ -260,6 +260,7 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
   var FILTERS = [['fFuel', 'fuel'], ['fBody', 'body'], ['fModel', 'name']];
   var state = { fuel: [], body: [], name: [], sort: 'rec', zip: '94103' };
   var current = null;
+  var PAGE = [].slice.call(document.querySelectorAll('.q-head, main, .foot'));
   var $ = function (id) { return document.getElementById(id); };
   var money = function (n) { return (n < 0 ? '\u2212$' : '$') + Math.abs(n).toLocaleString('en-US'); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -335,9 +336,14 @@ form h3{font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.
     $('formView').style.display = ''; $('done').classList.remove('show'); $('done').innerHTML = '';
     $('go').disabled = false; $('go').textContent = 'Reserve for $500';
     document.body.classList.add('open');
+    PAGE.forEach(function (el) { el.inert = true; });
     setTimeout(function () { $('firstName').focus(); }, 50);
   }
-  function closeDrawer() { document.body.classList.remove('open'); current = null; }
+  function closeDrawer() {
+    document.body.classList.remove('open');
+    PAGE.forEach(function (el) { el.inert = false; });
+    current = null;
+  }
   $('grid').addEventListener('click', function (e) {
     var b = e.target.closest('[data-reserve]');
     if (b) openDrawer(b.getAttribute('data-reserve'));
