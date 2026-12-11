@@ -46,14 +46,13 @@ const reserve = (body) => fetch(`${baseUrl}/api/oncall/vehiclereserve/reservatio
 });
 
 describe('Search Inventory reserve on-call skin (ed6227fd)', () => {
-  test('skin and scenario route a Slack alert and a normal Devin session', () => {
+  test('skin and scenario route a Teams alert with triage notes', () => {
     const skin = getOncallSkin('ed6227fd');
     expect(skin).toMatchObject({
-      slug: 'ed6227fd', company: 'General Motors', vertical: 'vehiclereserve', oncallOnly: true, alertDestination: 'slack',
+      slug: 'ed6227fd', company: 'General Motors', vertical: 'vehiclereserve', oncallOnly: true, alertDestination: 'teams', teamsAlerts: true,
       paths: ['/reserve-online', '/inventory-reserve'], page: { file: 'ed6227fd.html', title: TITLE },
-      devinSession: { auto: true },
     });
-    expect(skin.teamsAlerts).toBeUndefined();
+    expect(skin.devinSession.auto).toBeUndefined();
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY A CHEVROLET SITE/);
     expect(skin.alertCard).toMatchObject({ title: '5xx rate \u2014 Search Inventory: Reserve this vehicle', release: 'shop-web@2026.12.9', team: 'digital-retail-oncall' });
     expect(skin.devinSession.promptAppendix).toContain('cc @Marcus Bell (digital-retail-oncall)');

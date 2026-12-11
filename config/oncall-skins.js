@@ -6446,10 +6446,11 @@ const ONCALL_SKINS = {
     brandMark: 'chevrolet',
     vertical: 'vehiclereserve',
     oncallOnly: true,
-    alertDestination: 'slack',
+    teamsAlerts: true,
+    alertDestination: 'teams',
     paths: ['/reserve-online', '/inventory-reserve'],
+    // No auto: the Teams channel responder triages from the card's notes.
     devinSession: {
-      auto: true,
       promptAppendix: [
         'Customer-facing context: this alert comes from the Search Inventory page linked above (the online shopping flow where shoppers pick a dealer stock unit and hold it with a refundable $500 deposit). Its "Reserve this vehicle" button posts the stock number, shopper ZIP and contact details to the endpoint above, so that endpoint is the backend of this incident.',
         'In the alert thread the incident reads "5xx rate \u2014 Search Inventory: Reserve this vehicle", release shop-web@2026.12.9, owner team digital-retail-oncall: reserving the 2027 Silverado EV 3LT (stock 27SE48213) from ZIP 94103 fails immediately with HTTP 500, while the same truck reserves normally from ZIP 48226 and the Equinox EV reserves normally from 94103.',
