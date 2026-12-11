@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatient - Patient Access Platform for Healthcare</title>
+  <link rel="icon" href="https://www.relatient.com/wp-content/uploads/2025/11/fav-icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --evergreen: #004d44; --deep: #04202e; --hunter: #007167; --teal: #7de1c3;
+      --flash: #d9e021; --greige: #e8e5e0; --mint: #e6f4ef; --charcoal: #24272a;
+      --head: 'Outfit', 'Roboto', sans-serif;
+      --pattern: url('https://www.relatient.com/wp-content/uploads/2026/01/Relatient-Pattern-scaled.png');
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Roboto', sans-serif; color: var(--evergreen); background: #fff; line-height: 1.6; font-size: 16px; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3, h4 { font-family: var(--head); font-weight: 600; line-height: 1.12; letter-spacing: -0.01em; }
+
+    .view { display: none; }
+    .view.on { display: block; }
+
+    /* header */
+    header.site { background: var(--evergreen); position: sticky; top: 0; z-index: 50; border-bottom: 1px solid rgba(255,255,255,.18); }
+    .utility { max-width: 1400px; margin: 0 auto; padding: 4px 24px 0; display: flex; justify-content: flex-end; gap: 22px; font-size: 12px; color: rgba(255,255,255,.75); }
+    .nav { max-width: 1400px; margin: 0 auto; padding: 8px 24px 14px; display: flex; align-items: center; justify-content: space-between; }
+    .nav .logo img { height: 34px; display: block; }
+    .nav .logo .fallback { display: none; font-family: var(--head); font-weight: 700; color: #fff; font-size: 26px; }
+    .nav ul { list-style: none; display: flex; align-items: center; gap: 32px; }
+    .nav ul a { color: #fff; font-size: 14px; font-weight: 500; }
+    .nav ul a:hover { color: var(--teal); }
+    .btn-outline { display: inline-block; border: 2px solid var(--flash); color: #fff; font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 4px; transition: background .2s, color .2s; }
+    .btn-outline:hover { background: var(--flash); color: var(--evergreen); }
+    .btn-outline.dark { color: var(--evergreen); border-color: var(--evergreen); }
+    .btn-outline.dark:hover { background: var(--evergreen); color: #fff; }
+    .btn-solid { display: inline-block; background: var(--flash); color: var(--evergreen); border: 0; font-weight: 700; font-size: 15px; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+    .btn-solid:hover { background: #c9d01b; }
+
+    /* home hero */
+    .split-hero { display: grid; grid-template-columns: 2fr 3fr; min-height: 600px; }
+    .split-hero .copy { background: var(--evergreen) var(--pattern) center/cover; color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 60px 8% 60px 13%; }
+    .split-hero h1 { font-family: 'Roboto', sans-serif; font-weight: 500; font-size: 40px; line-height: 1.12; margin-bottom: 26px; }
+    .split-hero p { color: var(--teal); font-size: 17px; line-height: 1.6; margin-bottom: 34px; max-width: 320px; opacity: .9; }
+    .split-hero .photo { background: #cfd8d4 url('https://www.relatient.com/wp-content/uploads/2025/12/background-2.1-1-1536x1215.jpg') center/cover; }
+    sup { font-size: .55em; }
+
+    .intro { text-align: center; padding: 90px 24px 100px; }
+    .intro h2 { font-size: 50px; font-weight: 700; margin-bottom: 26px; }
+    .intro p { max-width: 760px; margin: 0 auto; font-size: 17px; color: var(--evergreen); }
+
+    .stats { background: var(--evergreen); color: #fff; padding: 64px 0; }
+    .stats .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+    .stats .num { font-family: var(--head); font-weight: 700; font-size: 66px; color: var(--teal); line-height: 1; }
+    .stats .num span { font-size: .7em; vertical-align: top; }
+    .stats p { margin-top: 18px; font-size: 17px; max-width: 240px; }
+
+    .feature { padding: 100px 0; }
+    .feature .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+    .feature h2 { font-size: 40px; font-weight: 700; margin-bottom: 26px; }
+    .feature p { font-size: 17px; margin-bottom: 26px; }
+    .feature img { border-radius: 18px; width: 100%; aspect-ratio: 4/3; object-fit: cover; box-shadow: 0 20px 50px rgba(0,77,68,.18); }
+
+    .quote { background: radial-gradient(circle at 15% 50%, #fff 0%, #d6efe6 45%, #86cfb9 100%); padding: 70px 0; }
+    .quote .card { position: relative; max-width: 1020px; margin: 0 auto; background: rgba(255,255,255,.55); border-radius: 14px; box-shadow: 0 6px 24px rgba(0,77,68,.18); padding: 60px 46px 46px; }
+    .quote .mark { position: absolute; left: -120px; top: 120px; font-family: Georgia, serif; font-size: 160px; color: var(--teal); line-height: 1; }
+    .quote blockquote { font-size: 27px; line-height: 1.4; color: var(--evergreen); margin-bottom: 30px; }
+    .quote cite { font-style: normal; font-size: 14px; }
+    .quote .dots { text-align: center; margin-top: 18px; }
+    .quote .dots i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cfd8d4; margin: 0 4px; }
+    .quote .dots i.on { background: var(--teal); }
+
+    .integrations { text-align: center; padding: 90px 0; }
+    .integrations h2 { font-size: 34px; font-weight: 700; margin-bottom: 18px; }
+    .integrations p { max-width: 780px; margin: 0 auto 54px; font-size: 16px; }
+    .logos { display: flex; justify-content: space-between; align-items: center; gap: 40px; flex-wrap: wrap; }
+    .logos img { height: 38px; max-width: 150px; object-fit: contain; filter: grayscale(1); opacity: .8; }
+
+    .approach { background: var(--greige); padding: 100px 0 160px; }
+    .approach h2 { font-size: 40px; font-weight: 700; text-align: center; max-width: 760px; margin: 0 auto 60px; }
+    .approach .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .approach .col { background: #fff; border-radius: 16px; padding: 38px; }
+    .approach h3 { font-size: 26px; margin-bottom: 4px; }
+    .approach .tag { color: var(--hunter); margin-bottom: 26px; }
+    .approach .pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .approach .pill { background: var(--mint); border-radius: 12px; padding: 22px 14px; text-align: center; font-family: var(--head); font-weight: 600; font-size: 17px; line-height: 1.2; border-bottom: 4px solid var(--flash); }
+
+    /* demo-dash */
+    .dash-hero { background: var(--evergreen) var(--pattern) center/cover; color: #fff; padding: 70px 0 80px; }
+    .dash-hero .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 60px; align-items: start; }
+    .dash-hero h1 { font-size: 66px; font-weight: 600; line-height: 1.08; margin: 26px 0 30px; }
+    .dash-hero h1 em { font-style: normal; color: var(--flash); }
+    .dash-hero .lead { font-size: 17px; max-width: 700px; margin-bottom: 90px; }
+    .dash-hero .kpis { border-top: 1px solid rgba(217,224,33,.6); padding-top: 34px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .dash-hero .kpis b { display: block; font-family: var(--head); font-size: 28px; color: var(--flash); line-height: 1; margin-bottom: 10px; }
+    .form-shell { background: var(--mint); border-radius: 12px; padding: 34px 30px 30px; color: var(--evergreen); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .form-shell h3 { font-family: 'Roboto', sans-serif; font-weight: 500; font-size: 21px; margin-bottom: 14px; }
+    .form-shell > p { font-size: 15.5px; margin-bottom: 26px; }
+    .form-card { background: #fff; border-radius: 16px; padding: 30px 30px 26px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--evergreen); margin-bottom: 4px; }
+    .field label .req { color: #e24912; }
+    .field input, .field select { width: 100%; background: var(--greige); border: 1px dashed transparent; border-radius: 6px; padding: 10px 12px; font: inherit; font-size: 14.5px; color: var(--charcoal); }
+    .field input:focus, .field select:focus { outline: none; border-color: var(--evergreen); background: #f1efeb; }
+    .field.bad input, .field.bad select { border: 1px solid #e24912; background: #fdf0ea; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .progress { margin: 8px 0 22px; font-size: 12px; }
+    .progress .bar { height: 8px; border-radius: 6px; background: var(--greige); overflow: hidden; margin-top: 4px; }
+    .progress .bar i { display: block; height: 100%; width: 50%; background: linear-gradient(90deg, var(--evergreen), var(--teal)); border-radius: 6px; transition: width .3s; }
+    .actions { display: flex; justify-content: space-between; align-items: center; }
+    .actions .back { background: none; border: 0; color: var(--evergreen); font: inherit; font-weight: 500; cursor: pointer; }
+    .step { display: none; }
+    .step.on { display: block; }
+    .btn-solid.busy { opacity: .8; cursor: wait; }
+    .spinner { display: none; width: 14px; height: 14px; border: 2px solid rgba(0,77,68,.3); border-top-color: var(--evergreen); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+    .busy .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .wait { display: none; margin-top: 14px; font-size: 13px; color: var(--hunter); }
+    .wait.on { display: block; }
+    .form-brand { text-align: center; margin-top: 30px; font-family: var(--head); font-weight: 700; letter-spacing: .02em; font-size: 20px; }
+    .form-brand span { border-bottom: 3px solid var(--flash); }
+    .thanks { display: none; }
+    .thanks .ok { background: var(--mint); border-left: 4px solid var(--flash); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+    .thanks .ok strong { display: block; font-family: var(--head); font-size: 18px; margin-bottom: 4px; }
+    .thanks dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 12px; font-size: 13.5px; margin-bottom: 18px; }
+    .thanks dt { color: var(--hunter); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips span { background: var(--mint); border-radius: 12px; padding: 2px 9px; font-size: 12px; }
+    .chips span.no { background: var(--greige); color: #777; text-decoration: line-through; }
+
+    .eyebrow { display: inline-block; background: var(--mint); border-left: 4px solid var(--flash); border-radius: 0 16px 16px 0; padding: 3px 30px; font-size: 13px; text-transform: uppercase; margin-bottom: 18px; }
+    .platform { padding: 90px 0; }
+    .platform h2, .serve h2 { font-size: 46px; max-width: 640px; margin-bottom: 24px; }
+    .platform > .wrap > p, .serve .wrap > p { max-width: 620px; margin-bottom: 44px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .cards .c { background: #fff; border-radius: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.14); overflow: hidden; }
+    .cards .c img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--greige); display: block; }
+    .cards .c div { padding: 22px 24px 26px; }
+    .cards h3 { font-size: 21px; font-weight: 700; padding-bottom: 12px; border-bottom: 3px solid var(--flash); margin-bottom: 14px; }
+    .serve { background: var(--evergreen); color: #fff; padding: 90px 0; }
+    .serve .eyebrow { color: var(--evergreen); }
+    .serve .tiles { display: grid; grid-template-columns: repeat(4, 1fr); background: #1c6359; border-radius: 12px; overflow: hidden; }
+    .serve .tile { padding: 26px 22px 40px; border-left: 1px solid rgba(255,255,255,.25); }
+    .serve .tile:first-child { border-left: 0; }
+    .serve .tile svg { width: 56px; height: 56px; margin-bottom: 12px; }
+    .serve .tile h3 { color: var(--flash); font-size: 20px; margin-bottom: 14px; }
+    .serve .tile p { font-size: 15px; }
+
+    /* footer */
+    footer.site { background: var(--greige); padding-top: 40px; }
+    footer .panel { background: var(--evergreen); color: #fff; border-radius: 22px 22px 0 0; padding: 60px 0 50px; }
+    footer .cols { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 40px; font-size: 14px; }
+    footer h4 { font-family: 'Roboto', sans-serif; font-weight: 700; font-size: 15px; color: var(--teal); margin-bottom: 14px; }
+    footer li { list-style: none; margin-bottom: 8px; }
+    footer .logo img { height: 36px; margin-bottom: 18px; }
+    footer .bottom { background: var(--flash); color: var(--evergreen); font-size: 14px; padding: 6px 0; }
+    .demo-note { background: #04202e; color: #9fb3b0; text-align: center; font-size: 11px; padding: 6px; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; max-width: 380px; background: #fff; border-left: 5px solid #e24912; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.2); padding: 14px 18px; color: var(--charcoal); transform: translateY(160%); visibility: hidden; transition: transform .3s, visibility .3s; z-index: 100; }
+    .toast.show { transform: none; visibility: visible; }
+    .toast strong { display: block; color: #e24912; margin-bottom: 4px; }
+
+    @media (max-width: 900px) {
+      .nav ul li:not(:last-child) { display: none; }
+      .split-hero, .feature .grid, .dash-hero .grid, .approach .cols { grid-template-columns: 1fr; }
+      .split-hero .photo { min-height: 320px; }
+      .stats .grid, .serve .tiles { grid-template-columns: 1fr 1fr; }
+      .cards, footer .cols { grid-template-columns: 1fr; }
+      .dash-hero h1 { font-size: 44px; }
+      .intro h2 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="utility"><span>About</span><span>Careers</span><span>Contact Us</span><span>Support</span><span>Login</span></div>
+    <nav class="nav">
+      <a class="logo" href="/relatient" id="logo-home">
+        <img src="https://www.relatient.com/wp-content/uploads/2025/07/Logo-white.svg" alt="Relatient" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+        <span class="fallback">Relatient</span>
+      </a>
+      <ul>
+        <li><a href="#">Who We Help</a></li>
+        <li><a href="#">How We Help</a></li>
+        <li><a href="#">Scheduling APIs</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Learn</a></li>
+        <li><a class="btn-outline" id="hdr-request-demo" href="/relatient/demo-dash/">Request a Demo</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Home -->
+  <main id="view-home" class="view">
+    <section class="split-hero">
+      <div class="copy">
+        <h1>Seamless Access Across<br>Every Touchpoint</h1>
+        <p>Patient journeys begin with a call or a click. AI-powered workflows improve both, reducing staff burden and simplifying online scheduling.</p>
+        <div><a class="btn-outline" id="hero-request-demo" href="/relatient/demo-dash/">See Dash<sup>&reg;</sup> in Action</a></div>
+      </div>
+      <div class="photo" role="img" aria-label="Patient booking an appointment on a phone"></div>
+    </section>
+
+    <section class="intro">
+      <h2>Simplifying Patient Access Begins<br>with Intelligent Scheduling</h2>
+      <p>Leading the way in patient access innovation, Dash<sup>&reg;</sup> applies AI-powered, rules-driven automation to strengthen call center performance, modernize the scheduling experience, and expand access for appointment volume growth.</p>
+    </section>
+
+    <section class="stats">
+      <div class="wrap grid">
+        <div><div class="num">97<span>%</span></div><p>fewer cancellations with self-scheduled appointments.</p></div>
+        <div><div class="num">10<span>%</span></div><p>increase in physician utilization.</p></div>
+        <div><div class="num">70<span>%</span></div><p>of online bookings come from new patients.</p></div>
+        <div><div class="num">60<span>%</span></div><p>of calls deflected through automation.</p></div>
+      </div>
+    </section>
+
+    <section class="feature">
+      <div class="wrap grid">
+        <div>
+          <h2>Leading the Future of Patient Access with Agentic AI</h2>
+          <p>Dash Voice AI sets the standard for agentic AI in healthcare, transforming patient access with unmatched accuracy, optimized efficiency, and a seamless digital experience that strengthens both patient satisfaction and organizational performance.</p>
+          <a class="btn-outline dark" href="/relatient/demo-dash/">See Dash<sup>&reg;</sup> in Action</a>
+        </div>
+        <img src="https://www.relatient.com/wp-content/uploads/2025/12/background-3-1-1-1024x811.jpg" alt="Call center agents using Dash Voice AI" onerror="this.style.visibility='hidden'">
+      </div>
+    </section>
+
+    <section class="quote">
+      <div class="wrap">
+        <div class="card">
+          <div class="mark">&ldquo;</div>
+          <blockquote>We focused on the high call volume that bogs down our staff, and then we focused on the ease of scheduling, and it&rsquo;s grown since then. Last time I looked, the AI had autonomously taken care of 56% of the calls.</blockquote>
+          <cite>- Erin Sandoval, Senior Director of Support Services</cite><br><br>
+          <img src="https://www.relatient.com/wp-content/uploads/2025/12/Complete-Health-172x155-1.png.webp" alt="Complete Health" style="height:64px" onerror="this.style.display='none'">
+        </div>
+        <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="integrations">
+      <div class="wrap">
+        <h2>Featured Integrations</h2>
+        <p>Integrated with leading PM and EHR systems to maximize ease-of-use for both patients and office staff to deliver better access to care.</p>
+        <div class="logos">
+          <img src="https://www.relatient.com/wp-content/uploads/2026/06/Epic_Systems.svg.png" alt="Epic" onerror="this.style.display='none'">
+          <img src="https://www.relatient.com/wp-content/uploads/2025/10/Oracle_Health_rgb.png.webp" alt="Oracle Health" onerror="this.style.display='none'">
+          <img src="https://www.relatient.com/wp-content/uploads/2025/12/Veradigm-logo.jpg" alt="Veradigm" onerror="this.style.display='none'">
+          <img src="https://www.relatient.com/wp-content/uploads/2025/11/athenahealth_logo.webp" alt="athenahealth" onerror="this.style.display='none'">
+          <img src="https://www.relatient.com/wp-content/uploads/2025/12/eClinicalWorks_logo-e1766092862560.jpg" alt="eClinicalWorks" onerror="this.style.display='none'">
+          <img src="https://www.relatient.com/wp-content/uploads/2025/12/Greenway-Left2-e1766093219617.png" alt="Greenway Health" onerror="this.style.display='none'">
+        </div>
+      </div>
+    </section>
+
+    <section class="approach">
+      <div class="wrap">
+        <h2>A Comprehensive, Orchestrated Approach to Patient Access</h2>
+        <div class="cols">
+          <div class="col">
+            <h3>Contact Center Optimization</h3>
+            <div class="tag">Efficiency in every interaction.</div>
+            <div class="pills"><div class="pill">Centralized Scheduling</div><div class="pill">AI-Enabled Virtual Agent</div><div class="pill">AI-Enabled Chat</div></div>
+          </div>
+          <div class="col">
+            <h3>Digital Patient Experience</h3>
+            <div class="tag">Access as a competitive advantage.</div>
+            <div class="pills"><div class="pill">Self-Scheduling</div><div class="pill">Financial Clearance</div><div class="pill">Digital Registration</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Request a Demo (/relatient/demo-dash) -->
+  <main id="view-dash" class="view">
+    <section class="dash-hero">
+      <div class="wrap grid">
+        <div>
+          <h1>The patient engagement platform redefining <em>healthcare access</em></h1>
+          <p class="lead">Dash<sup>&reg;</sup> by Relatient automates patient call handling, scheduling, and messaging so you can book more appointments without picking up the phone.</p>
+          <div class="kpis">
+            <div><b>170M<sup>+</sup></b>Optimized Appointments Annually</div>
+            <div><b>97%</b>Fewer Cancellations</div>
+            <div><b>70%</b>Calls Autonomously Managed</div>
+          </div>
+        </div>
+        <div class="form-shell">
+          <h3>See Dash<sup>&reg;</sup> In Action</h3>
+          <p>Fill out the form below and we&rsquo;ll reach out to schedule your personalized demo.</p>
+          <div class="form-card">
+            <form id="demo-form" novalidate>
+              <div class="step on" id="step-1">
+                <div class="field"><label for="email">Email<span class="req">*</span></label><input id="email" type="email" autocomplete="email"></div>
+              </div>
+              <div class="step" id="step-2">
+                <div class="row2">
+                  <div class="field"><label for="firstName">First name<span class="req">*</span></label><input id="firstName"></div>
+                  <div class="field"><label for="lastName">Last name<span class="req">*</span></label><input id="lastName"></div>
+                </div>
+                <div class="field"><label for="organization">Organization<span class="req">*</span></label><input id="organization"></div>
+                <div class="row2">
+                  <div class="field"><label for="jobTitle">Job title</label><input id="jobTitle"></div>
+                  <div class="field"><label for="phone">Phone</label><input id="phone" type="tel"></div>
+                </div>
+                <div class="field"><label for="organizationType">Organization type<span class="req">*</span></label><select id="organizationType"></select></div>
+                <div class="row2">
+                  <div class="field"><label for="primaryEhr">Primary EHR / PM<span class="req">*</span></label><select id="primaryEhr"></select></div>
+                  <div class="field"><label for="locations">Number of locations</label><input id="locations" inputmode="numeric"></div>
+                </div>
+              </div>
+              <div class="progress"><span id="step-label">1/2</span><div class="bar"><i id="step-bar"></i></div></div>
+              <div class="actions">
+                <button type="button" class="back" id="back-btn" style="visibility:hidden">&larr; Back</button>
+                <button type="submit" class="btn-solid" id="submit-btn"><span class="spinner"></span><span id="submit-label">Next</span></button>
+              </div>
+              <div class="wait" id="wait">Matching your request with the right Dash team&hellip;</div>
+            </form>
+            <div class="thanks" id="thanks">
+              <div class="ok"><strong>Thank you! Your demo request is in.</strong><span id="thanks-copy"></span></div>
+              <dl id="thanks-dl"></dl>
+              <button class="btn-outline dark" id="again" type="button" style="background:none;cursor:pointer">Submit another request</button>
+            </div>
+            <div class="form-brand"><span>RE</span>LATIENT</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="platform">
+      <div class="wrap">
+        <div class="eyebrow">The Platform</div>
+        <h2>One intelligent platform for patient access.</h2>
+        <p>Dash<sup>&reg;</sup> unifies voice AI, scheduling logic, and patient communication, so every interaction converts and nothing falls through the cracks.</p>
+        <div class="cards">
+          <div class="c"><img src="https://www.relatient.com/wp-content/uploads/2026/06/Self.png" alt="" onerror="this.style.visibility='hidden'"><div><h3>Rules-Driven Scheduling</h3><p>Your scheduling rules, automated. Dash<sup>&reg;</sup> matches patients to the right provider based on location, visit reason, and appointment type.</p></div></div>
+          <div class="c"><img src="https://www.relatient.com/wp-content/uploads/2026/06/Voice-AI.png" alt="" onerror="this.style.visibility='hidden'"><div><h3>Agentic Voice AI</h3><p>Dash Voice AI handles inbound calls, schedules appointments, and routes patients 24/7.</p></div></div>
+          <div class="c"><img src="https://www.relatient.com/wp-content/uploads/2026/06/Engage.png" alt="" onerror="this.style.visibility='hidden'"><div><h3>Patient Messaging</h3><p>Keep patient throughput high with automated reminders, digital intake, and recall via SMS, email, and IVR.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="serve">
+      <div class="wrap">
+        <div class="eyebrow">Who We Serve</div>
+        <h2>Built for the teams behind patient access.</h2>
+        <p>Whether you run a multi-provider clinic or a multi-location health system, Dash<sup>&reg;</sup> adapts to your scheduling workflows, rules, and growth.</p>
+        <div class="tiles">
+          <div class="tile"><svg viewBox="0 0 56 56" fill="none" stroke="#7de1c3" stroke-width="1.5"><rect x="8" y="18" width="40" height="34"/><rect x="22" y="6" width="12" height="12" stroke="#d9e021"/><path d="M28 9v6M25 12h6" stroke="#d9e021"/><path d="M24 52V40h8v12M14 26h6M36 26h6M14 34h6M36 34h6"/></svg><h3>Health Systems</h3><p>Centralize scheduling across locations and providers with configurable rules that scale with your system.</p></div>
+          <div class="tile"><svg viewBox="0 0 56 56" fill="none" stroke="#7de1c3" stroke-width="1.5"><rect x="6" y="8" width="44" height="36" rx="3"/><circle cx="28" cy="24" r="5" stroke="#d9e021"/><path d="M18 44c0-6 4-10 10-10s10 4 10 10"/></svg><h3>Medical Groups</h3><p>Enterprise-level scheduling for multi-specialty groups, without enterprise complexity.</p></div>
+          <div class="tile"><svg viewBox="0 0 56 56" fill="none" stroke="#7de1c3" stroke-width="1.5"><path d="M28 48S8 36 8 20a10 10 0 0 1 20-2 10 10 0 0 1 20 2c0 16-20 28-20 28z"/><path d="M14 28h8l3-6 4 10 3-6h10" stroke="#d9e021"/></svg><h3>Specialty Practices</h3><p>Whether it&rsquo;s primary care to specialty care, Dash<sup>&reg;</sup> books the right visit with the right provider, the first time.</p></div>
+          <div class="tile"><svg viewBox="0 0 56 56" fill="none" stroke="#7de1c3" stroke-width="1.5"><path d="M12 30a16 16 0 0 1 32 0v6"/><rect x="8" y="30" width="7" height="12" rx="3"/><rect x="41" y="30" width="7" height="12" rx="3"/><circle cx="30" cy="48" r="3" stroke="#d9e021"/></svg><h3>Call Centers</h3><p>Offload routine calls to Dash Voice AI so staff can focus on complex, high-value conversations.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="panel">
+      <div class="wrap cols">
+        <div>
+          <div class="logo"><img src="https://www.relatient.com/wp-content/uploads/2025/07/Logo-white.svg" alt="Relatient" onerror="this.style.display='none'"></div>
+          <h4>Corporate HQ</h4>
+          <p>3525 Piedmont Rd NE<br>Building 5, Suite #415<br>Atlanta, GA 30305</p>
+        </div>
+        <div><h4>Additional Links</h4><ul><li>Careers</li><li>Contact Us</li><li>Privacy Policy</li><li>Terms of Use</li><li>HIPAA</li><li>Security &amp; Compliance</li></ul></div>
+        <div><h4>Learn</h4><ul><li>Blog</li><li>Resources</li><li>Newsroom</li></ul></div>
+        <div><h4>Follow Us</h4><ul><li>LinkedIn</li><li>Facebook</li><li>Twitter</li></ul><h4 style="margin-top:18px">RFPs</h4><ul><li><a href="/relatient/demo-dash/">Demos</a></li><li>sales@relatient.com</li></ul></div>
+      </div>
+    </div>
+    <div class="bottom"><div class="wrap">&copy; 2026 Relatient. All rights reserved.</div></div>
+  </footer>
+  <div class="demo-note">NOT A RELATIENT SITE — internal demo only, not affiliated with or endorsed by Relatient.</div>
+
+  <div class="toast" id="toast" role="alert"><strong>We couldn't submit your request</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/b4da80fe';
+    var isDash = /demo-dash\/?$/.test(location.pathname) || location.hash === '#demo-dash';
+    document.getElementById(isDash ? 'view-dash' : 'view-home').classList.add('on');
+    if (isDash) document.title = 'Request a Dash Patient Engagement & Scheduling Platform Demo';
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    var form = document.getElementById('demo-form');
+    var required = ['email', 'firstName', 'lastName', 'organization', 'organizationType', 'primaryEhr'];
+    var fields = required.concat(['jobTitle', 'phone', 'locations']);
+    var step = 1;
+
+    function fillSelect(id, items) {
+      var sel = document.getElementById(id);
+      items.forEach(function (item) {
+        var opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = item.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    function setStep(n) {
+      step = n;
+      document.getElementById('step-1').classList.toggle('on', n === 1);
+      document.getElementById('step-2').classList.toggle('on', n === 2);
+      document.getElementById('step-label').textContent = n + '/2';
+      document.getElementById('step-bar').style.width = n === 1 ? '50%' : '100%';
+      document.getElementById('submit-label').textContent = n === 1 ? 'Next' : 'Submit';
+      document.getElementById('back-btn').style.visibility = n === 1 ? 'hidden' : 'visible';
+    }
+
+    if (isDash) {
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (cfg) {
+          var opts = cfg.options || {};
+          fillSelect('organizationType', opts.organizationTypes || []);
+          fillSelect('primaryEhr', opts.primaryEhrs || []);
+          var prefill = cfg.prefill || {};
+          fields.forEach(function (f) { if (prefill[f] !== undefined) document.getElementById(f).value = prefill[f]; });
+        })
+        .catch(function () { showToast('The form could not be loaded. Please refresh the page.'); });
+    }
+
+    function row(dl, k, v) {
+      var dt = document.createElement('dt'); dt.textContent = k;
+      var dd = document.createElement('dd');
+      if (typeof v === 'string') dd.textContent = v; else dd.appendChild(v);
+      dl.appendChild(dt); dl.appendChild(dd);
+    }
+
+    document.getElementById('back-btn').addEventListener('click', function () { setStep(1); });
+    document.getElementById('again').addEventListener('click', function () {
+      document.getElementById('thanks').style.display = 'none';
+      form.style.display = 'block';
+      setStep(1);
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var emailField = document.getElementById('email');
+      emailField.closest('.field').classList.remove('bad');
+      if (step === 1) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value.trim())) {
+          emailField.closest('.field').classList.add('bad');
+          showToast('Please enter a valid work email address.');
+          return;
+        }
+        setStep(2);
+        return;
+      }
+
+      var body = {};
+      var missing = [];
+      fields.forEach(function (f) {
+        var el = document.getElementById(f);
+        el.closest('.field').classList.remove('bad');
+        body[f] = el.value.trim();
+        if (required.indexOf(f) !== -1 && !body[f]) { el.closest('.field').classList.add('bad'); missing.push(f); }
+      });
+      if (missing.length) { showToast('Please complete all required fields.'); return; }
+
+      var btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.classList.add('busy');
+      document.getElementById('submit-label').textContent = 'Submitting';
+      document.getElementById('wait').classList.add('on');
+
+      identityReady.then(function () {
+        body.devinUserId = localStorage.getItem('devinUserId') || '';
+        body.devinOrgId = localStorage.getItem('devinOrgId') || '';
+        body.devinEmail = localStorage.getItem('devinEmail') || '';
+        return fetch(API + '/demo-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) {
+            var err = res.data || {};
+            var badField = { INVALID_EMAIL: 'email', INVALID_PHONE: 'phone', INVALID_ORGANIZATION_TYPE: 'organizationType', INVALID_PRIMARY_EHR: 'primaryEhr' }[err.code];
+            if (badField === 'email') setStep(1);
+            if (badField) document.getElementById(badField).closest('.field').classList.add('bad');
+            throw new Error(err.error || 'Something went wrong. Please try again.');
+          }
+          var req = res.data.request || {};
+          var to = req.routedTo || {};
+          var dl = document.getElementById('thanks-dl');
+          dl.innerHTML = '';
+          row(dl, 'Reference', req.id || res.data.requestId || '');
+          row(dl, 'Organization type', req.organizationTypeLabel || '');
+          row(dl, 'Primary EHR / PM', req.primaryEhrLabel || '');
+          if (to.name) row(dl, 'Your Relatient contact', to.name + (to.title ? ', ' + to.title : ''));
+          if (to.email) row(dl, 'Email', to.email);
+          var readiness = req.integrationReadiness || [];
+          if (readiness.length) {
+            var chips = document.createElement('div');
+            chips.className = 'chips';
+            readiness.forEach(function (c) {
+              var s = document.createElement('span');
+              s.textContent = c.connector;
+              if (!c.realTimeScheduling) s.className = 'no';
+              chips.appendChild(s);
+            });
+            row(dl, 'Real-time scheduling connectors (' + (req.readyConnectors || 0) + '/' + readiness.length + ')', chips);
+          }
+          document.getElementById('thanks-copy').textContent = req.nextStep || '';
+          window.__demoRequest = res.data;
+          form.style.display = 'none';
+          document.getElementById('thanks').style.display = 'block';
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          btn.disabled = false;
+          btn.classList.remove('busy');
+          document.getElementById('submit-label').textContent = step === 1 ? 'Next' : 'Submit';
+          document.getElementById('wait').classList.remove('on');
+        });
+    });
+  </script>
+</body>
+</html>
