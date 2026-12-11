@@ -217,6 +217,7 @@ function startRemediation(context) {
     verticalLabel: 'Home warranty plan quote',
     promptAppendix: buildPromptAppendix(context),
     customer: SLUG,
+    skipVulnerablePr: true,
     tags: [
       { key: 'route', value: ROUTE },
       { key: 'service', value: SERVICE },
@@ -233,7 +234,10 @@ function startRemediation(context) {
     release: process.env.SENTRY_RELEASE || `${SERVICE}@1.0.0`,
     environment: process.env.DD_ENV || 'prod',
     triggeredRule: '',
+  }).then((result) => {
+    if (!result) recentFailures.delete(context.signature);
   }).catch((alertError) => {
+    recentFailures.delete(context.signature);
     logger.error('Failed to start Devin remediation for 291b5b4e', { error: alertError.message, quoteId });
   });
 }
@@ -286,7 +290,7 @@ function getQuote(data) {
     });
     recentFailures.set(signature, { at: Date.now(), quoteId, sentryEventId });
     startRemediation({
-      error, quoteId, request, sentryEventId, sentryUrl: sentryIssueUrl(sentryEventId),
+      error, quoteId, request, signature, sentryEventId, sentryUrl: sentryIssueUrl(sentryEventId),
     });
 
     Object.assign(error, { quoteId, sentryEventId, devinAssigned });

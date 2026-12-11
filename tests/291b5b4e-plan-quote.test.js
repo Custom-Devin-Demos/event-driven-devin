@@ -115,3 +115,15 @@ describe('remediation prompt', () => {
     expect(OWNER.devinOrgId).toBe('org_69IXJFLrljx8zSAw');
   });
 });
+
+describe('remediation dispatch', () => {
+  test('skips the vulnerable-PR trigger and frees the dedupe slot when no session starts', async () => {
+    const { _recentFailures } = require('../app/services/verticals/291b5b4e');
+    createSessionAndAlert.mockResolvedValueOnce(null);
+    expect(() => getQuote({ zip: '94583', propertyType: 'condo' })).toThrow(TypeError);
+    expect(createSessionAndAlert).toHaveBeenCalledWith(expect.objectContaining({ skipVulnerablePr: true, customer: '291b5b4e' }));
+    expect(_recentFailures.size).toBe(1);
+    await new Promise((resolve) => { setTimeout(resolve, 0); });
+    expect(_recentFailures.size).toBe(0);
+  });
+});
