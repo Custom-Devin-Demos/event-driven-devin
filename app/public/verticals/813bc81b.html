@@ -172,7 +172,7 @@
           <input type="number" id="amount" inputmode="decimal" readonly aria-describedby="amountHelp">
           <div class="help" id="amountHelp"></div>
         </div>
-        <select id="accountTier" hidden aria-hidden="true" tabindex="-1"><option value="standard" selected>standard</option></select>
+        <select id="accountTier" hidden aria-hidden="true" tabindex="-1"><option value="standard" selected>standard</option><option value="premium">premium</option></select>
       </section>
     </div>
 
@@ -235,7 +235,8 @@
       const START_QTY = items.map((t) => Number(t.querySelector('output').textContent));
       const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
       const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
-      const FEE = { rate: 0.001, flat: 2.50 }; const MAX_QTY = 10;
+      const TIER = new URLSearchParams(location.search).get('tier') === 'premium' ? 'premium' : 'standard';
+      const FEE = TIER === 'premium' ? { rate: 0, flat: 0 } : { rate: 0.001, flat: 2.50 }; const MAX_QTY = 10;
       const IDLE_STATUS = 'Sample bag and payment methods. No real payment is made.';
       const START_BAL = {}; Array.from(fromAccount.options).forEach((o) => { START_BAL[o.value] = Number(o.dataset.balance) || 0; });
       const balances = Object.assign({}, START_BAL);
@@ -252,7 +253,7 @@
       function render() {
         const cents = subtotalCents(); const fee = cents > 0 ? feeCents(cents) : 0;
         amountInput.value = (cents / 100).toFixed(2);
-        accountTier.value = 'standard';
+        accountTier.value = TIER;
         items.forEach((t) => { const q = qtyOf(t); const [minus, plus] = t.querySelectorAll('button'); minus.disabled = pending || q <= 0; plus.disabled = pending || q >= MAX_QTY; });
         const from = selected(fromAccount); const to = toAccount.value ? selected(toAccount) : null;
         set('fromHelp', `${from.dataset.number} \u00b7 Available ${money.format(balances[fromAccount.value] || 0)}`);
@@ -282,7 +283,7 @@
         if (pending) { e.preventDefault(); return; }
         setTimeout(() => {
           items.forEach((t, i) => { t.querySelector('output').textContent = String(START_QTY[i]); });
-          fromAccount.value = START_FROM; toAccount.value = START_TO; accountTier.value = 'standard';
+          fromAccount.value = START_FROM; toAccount.value = START_TO; accountTier.value = TIER;
           Object.assign(balances, START_BAL);
           clearResult(); status.textContent = IDLE_STATUS;
           renderBalances(); render();
@@ -318,7 +319,7 @@
               fromAccount: fromAccount.value,
               toAccount: toAccount.value,
               amount: parseFloat(amountInput.value),
-              accountTier: accountTier.value,
+              accountTier: TIER,
               devinUserId: devin.devinUserId,
               devinOrgId: devin.devinOrgId,
               devinEmail: devin.devinEmail,

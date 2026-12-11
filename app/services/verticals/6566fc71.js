@@ -53,7 +53,7 @@ const MSI_ACQUIRER_FEES = {
 
 const REMEDIATION_DIRECTIVE = [
   'Investigate and fix COG-GTM/event-driven-devin. Open a pull request against main; do not merge or deploy.',
-  'Office Depot México checkout (/officedepot or /6566fc71, Grupo Gigante) fails on "Pagar ahora" when the customer pays with 18 meses sin intereses (MSI).',
+  'Office Depot México checkout (/office-depot-mx or /6566fc71, Grupo Gigante) fails on "Pagar ahora" when the customer pays with 18 meses sin intereses (MSI).',
   'Reproduce: Pantalla Smart TV LG 50" (SKU 100278405) → Añadir al carrito → Recoger en tienda → Banamex Visa Crédito → 18 meses sin intereses → Pagar ahora. Pago de contado and 3/6/9/12 MSI succeed.',
   'Inspect app/services/verticals/6566fc71.js, app/routes/verticals/6566fc71.js and app/public/verticals/6566fc71-assets/checkout.js.',
   'The Buen Fin product promotion (msiPlans) offers 18 MSI but MSI_ACQUIRER_FEES has no 18-month entry. The acquirer 18-month surcharge (sobretasa) is 1950 bps (19.50%) of the order total, absorbed by Office Depot; the customer still pays the order total in 18 equal monthly payments.',

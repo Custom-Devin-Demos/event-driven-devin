@@ -6440,6 +6440,41 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A HARRISON.AI SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Harrison.ai product.',
   },
+  'ed6227fd': {
+    slug: 'ed6227fd',
+    company: 'General Motors',
+    brandMark: 'chevrolet',
+    vertical: 'vehiclereserve',
+    oncallOnly: true,
+    teamsAlerts: true,
+    alertDestination: 'teams',
+    paths: ['/reserve-online', '/inventory-reserve'],
+    // No auto: the Teams channel responder triages from the card's notes.
+    devinSession: {
+      promptAppendix: [
+        'Customer-facing context: this alert comes from the Search Inventory page linked above (the online shopping flow where shoppers pick a dealer stock unit and hold it with a refundable $500 deposit). Its "Reserve this vehicle" button posts the stock number, shopper ZIP and contact details to the endpoint above, so that endpoint is the backend of this incident.',
+        'In the alert thread the incident reads "5xx rate \u2014 Search Inventory: Reserve this vehicle", release shop-web@2026.12.9, owner team digital-retail-oncall: reserving the 2027 Silverado EV 3LT (stock 27SE48213) from ZIP 94103 fails immediately with HTTP 500, while the same truck reserves normally from ZIP 48226 and the Equinox EV reserves normally from 94103.',
+        'Use "Reserve this vehicle" and "Silverado EV" in your thread replies, PR title and PR description. In the PR description list the incentives and estimated price the reservation returns for stock 27SE48213 at ZIP 94103 after the fix. Post your findings and the PR link back in the alert thread and cc the on-call engineer as plain text: "cc @Marcus Bell (digital-retail-oncall)". Marcus Bell is fictional; never resolve them to a real user. Do not deploy or merge.',
+      ].join('\n'),
+    },
+    page: { file: 'ed6227fd.html', title: 'Search Inventory | Chevrolet' },
+    theme: {
+      '--accent': '#0072CE',
+      '--ink': '#000000',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#F2F2F2',
+      '--chrome-text': '#000000',
+      '--cta': '#0072CE',
+    },
+    alertCard: {
+      title: '5xx rate \u2014 Search Inventory: Reserve this vehicle',
+      release: 'shop-web@2026.12.9',
+      team: 'digital-retail-oncall',
+      symptom: 'Reserve this vehicle fails immediately with HTTP 500 for 2027 Silverado EV units when the shopper ZIP is in California; no reservation number is returned. The same truck reserves normally from Michigan and Texas ZIPs, and the Equinox EV and Silverado HD reserve normally in California. Latency is normal.',
+      impact: "California shoppers can't hold a Silverado EV online with the $500 deposit; the page shows \"We couldn't reserve this vehicle. Your deposit was not charged.\"",
+    },
+    disclaimer: 'NOT ACTUALLY A CHEVROLET SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real General Motors product.',
+  },
   'f1a8d846': {
     slug: 'f1a8d846',
     company: 'Ubisoft',
@@ -9363,6 +9398,26 @@ const ONCALL_SKINS = {
       symptom: 'Delivery orders hang ~9s after the customer selects Place order before the order confirmation is shown. Error rate is normal — the order is placed and charged.',
       impact: 'Customers ordering from several restaurants in one delivery wait ~9 seconds at checkout; some place the order again and contact support about being charged twice.',
     },
+    // Only the default checkout pages on-call; /oncall/c/813bc81b?tier=premium is the fast path.
+    triggerWhen: { accountTier: 'standard' },
+    // No auto: the #oncall-alerts channel responder investigates from the card's
+    // notes and fans QA out to three child sessions (iOS, Android, desktop web).
+    devinSession: {
+      promptAppendix: [
+        'Demo investigation requirements:',
+        '1. Reproduce locally (main on PORT=3100, page /oncall/c/813bc81b) and record BEFORE on a local run. Never open or submit the live page on devindemos.com; block /api/oncall/trigger/**, and tell every child session the same.',
+        '2. Find the root cause from the code and Datadog telemetry, fix it, add a regression test that fails on main and passes on the fix, and push the fix branch.',
+        '3. As soon as the fix branch is pushed, create THREE child Devin sessions in parallel, one per platform. Do not wait for the PR or Devin Review. Each child runs the same order (default bag, Home address, Visa ending 4417, then Place order) in three phases, in this order, and reports after each phase:',
+        '   PHASE 1 BASELINE: run main on PORT=3100 with alerts blocked and record the failure on one device.',
+        '   PHASE 2 FIX: check out the fix branch you pushed (the child does not write its own fix), run it on PORT=3101, and run the regression test: it fails on main and passes on the fix.',
+        '   PHASE 3 FIX ON SEVERAL DEVICES AT ONCE: record the fix on all of the platform\'s devices at the same time, side by side in one video.',
+        '   Platforms: a macOS child (iOS Simulator Safari; baseline on one iPhone; fix on three iPhone models at once, two on the default checkout (accountTier=standard) and one on /oncall/c/813bc81b?tier=premium), a Linux child (Android emulator Chrome; baseline on one Pixel; fix on two Pixel devices at once, or, if the machine runs only one emulator, say so and record two screen sizes), a Linux child (desktop Chrome; baseline at 1440px; fix at 1440px and 390px at once). Children open no PRs and push nothing.',
+        '4. Every child recording must play as a test report. Label it inside the recording tool: a title per phase ("PHASE 1 BASELINE: Place order hangs on main", "PHASE 3 FIX: Place order on 3 iPhones at once"), one chapter per action, and one pass/fail check annotation per device phrased as a test, "It should <expected result> on <device>" plus what happened ("It should confirm the order in under 1.5s on iPhone Air \u2014 passed: 0.9s"; in the baseline "\u2014 failed: 9.5s"). The labels must be in the recording\'s *-annotations.json sidecar so the recording shows its checks as passed/failed tests; a label only in chat, a PR comment or a filename does not count. Paste this requirement verbatim into each child prompt and check every child sidecar before accepting it.',
+        '5. While the children run, open a PR with the summary, fix and test. Devin Review runs on it; do not reply to it. Do not merge.',
+        '6. Wait for the three children, add their baseline and multi-device fix recordings to the PR, and post the root cause, the PR and the recordings in the Slack alert thread.',
+        'Reply in the alert thread in English; use "Wonder", "checkout" and "Place order" in your replies, the PR title and the PR description.',
+      ].join('\n'),
+    },
     disclaimer: 'NOT ACTUALLY A WONDER SITE — internal demo only, not affiliated with, endorsed by, or a real Wonder product.',
   },
   '4f59cb55': {
@@ -10183,6 +10238,58 @@ const ONCALL_SKINS = {
       impact: "Holiday shoppers who add a gift set to their bag can't place their order; checkout shows \"Sorry, we couldn't place your order\" and the shopper is not charged.",
     },
     disclaimer: 'NOT ACTUALLY A MARSHALLS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real product of The TJX Companies, Inc.',
+  },
+  '3508ed8d': {
+    slug: '3508ed8d',
+    company: 'Office Depot México',
+    brandMark: 'OD',
+    vertical: 'msicheckout',
+    oncallOnly: true,
+    paths: ['/officedepot', '/officedepot-oncall'],
+    alertDestination: 'slack',
+    // Alert card, thread replies and demo ribbon in Spanish.
+    locale: 'es',
+    ribbonSide: 'left',
+    // No auto: the #oncall-alerts channel responder investigates from the card's
+    // notes and fans QA out to three child sessions (iOS, Android, desktop web).
+    devinSession: {
+      promptAppendix: [
+        'Customer-facing context: this alert comes from the Office Depot México product page linked above (/officedepot: Pantalla Smart TV LG 50" 4K, SKU 100278405). Its checkout (Añadir al carrito \u2192 Recoger en tienda \u2192 Banamex Visa Crédito \u2192 18 meses sin intereses \u2192 Pagar ahora) posts to the endpoint above, so that endpoint is the backend of this incident. Pago de contado and 3/6/9/12 MSI go through.',
+        'Fix the on-call endpoint\'s own service. The legacy checkout at /6566fc71 and its /api/6566fc71/checkout endpoint are a separate demo: leave them unchanged.',
+        'Demo investigation requirements:',
+        '1. Reproduce locally (main on PORT=3100, page /officedepot) and record BEFORE on a local run. Never open or submit the live page on devindemos.com; block /api/oncall/trigger/**, and tell every child session the same.',
+        '2. Find the root cause from the code and Datadog telemetry, fix it, add a regression test that fails on main and passes on the fix, and push the fix branch. Keep 18 MSI available, card/MSI eligibility, delivery rules, integer-cent math and the order response contract; do not hide the error behind a default.',
+        '3. As soon as the fix branch is pushed, create THREE child Devin sessions in parallel, one per platform. Do not wait for the PR or Devin Review. Each child runs the same purchase (Pantalla LG 50" \u2192 Añadir al carrito \u2192 Recoger en tienda \u2192 Banamex Visa Crédito \u2192 18 meses sin intereses \u2192 Pagar ahora) in three phases, in this order, and reports after each phase:',
+        '   PHASE 1 BASELINE: run main on PORT=3100 with alerts blocked and record the failure on one device.',
+        '   PHASE 2 FIX: check out the fix branch you pushed (the child does not write its own fix), run it on PORT=3101, and run the regression test: it fails on main and passes on the fix.',
+        '   PHASE 3 FIX ON SEVERAL DEVICES AT ONCE: record the fix on all of the platform\'s devices at the same time, side by side in one video.',
+        '   Platforms: a macOS child (iOS Simulator Safari; baseline on one iPhone; fix on three iPhone models at once, two on 18 meses sin intereses and one on 12 meses sin intereses), a Linux child (Android emulator Chrome; baseline on one Pixel; fix on two Pixel devices at once, or, if the machine runs only one emulator, say so and record two screen sizes), a Linux child (desktop Chrome; baseline at 1440px; fix at 1440px and 390px at once). Children open no PRs and push nothing.',
+        '4. Every child recording must play as a test report. Label it inside the recording tool: a title per phase ("FASE 1 BASELINE: 18 MSI falla en main", "FASE 3 FIX: 18 MSI en 3 iPhones a la vez"), one chapter per action, and one pass/fail check annotation per device phrased as a test, "It should <expected result> on <device>" plus what happened ("It should confirm the 18 MSI order on iPhone Air \u2014 passed: HTTP 200, pedido OD\u2026"; in the baseline "\u2014 failed: HTTP 500"). The labels must be in the recording\'s *-annotations.json sidecar so the recording shows its checks as passed/failed tests; a label only in chat, a PR comment or a filename does not count. Paste this requirement verbatim into each child prompt and check every child sidecar before accepting it.',
+        '5. While the children run, open a PR with the summary, fix and test. Devin Review runs on it; do not reply to it. Do not merge.',
+        '6. Wait for the three children, add their baseline and multi-device fix recordings to the PR, and post the root cause, the PR and the recordings in the Slack alert thread.',
+        'Reply in the alert thread in Spanish; use "Office Depot", "18 meses sin intereses" and "Pagar ahora" in your replies, the PR title and the PR description, and cc the on-call engineer as plain text: "cc @Mariana Ochoa (ecommerce-pagos-oncall)". Mariana Ochoa is fictional; never resolve her to a real user. Do not deploy or merge.',
+      ].join('\n'),
+    },
+    page: { file: '3508ed8d.html', title: 'Pantalla Smart TV LG 50 pulgadas 4K UHD AI 50UA7500PSA | Office Depot Mexico' },
+    theme: {
+      '--accent': '#cc0033',
+      '--ink': '#303030',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#cc0033',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Atención a clientes Office Depot',
+    alertCard: {
+      title: 'Tasa de errores 5xx \u2014 Finalizar compra: Pagar ahora con 18 MSI',
+      service: 'pagos-checkout-api',
+      release: 'promo-catalog@2026.11.3',
+      team: 'ecommerce-pagos-oncall',
+      metricValue: '500 en Pagar ahora con 18 meses sin intereses',
+      threshold: '> 1% de errores',
+      baseline: '<0.1% (7 días)',
+      symptom: 'Pagar ahora falla al instante con HTTP 500 cuando el cliente paga a 18 meses sin intereses con una tarjeta de crédito participante; no se genera número de pedido. Pago de contado y 3, 6, 9 y 12 MSI se procesan normal y la latencia es normal. Empezó con la publicación promo-catalog@2026.11.3 del Buen Fin ("Hasta 18 MSI").',
+      impact: 'Los clientes que eligen 18 meses sin intereses no pueden terminar su compra; el checkout muestra "No pudimos procesar tu pago" y no se hace ningún cargo.',
+    },
   },
   'ab699480': {
     slug: 'ab699480',

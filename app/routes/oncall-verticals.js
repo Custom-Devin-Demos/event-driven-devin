@@ -35,6 +35,7 @@ const { createDraft } = require('../services/oncall-verticals/reportdraft');
 const { readWindows: readUpfWindows, receiveAlarmEvent: receiveUpfAlarmEvent } = require('../services/oncall-verticals/upfsla');
 const { createCase } = require('../services/oncall-verticals/supportcase');
 const { placeGiftOrder } = require('../services/oncall-verticals/giftcheckout');
+const { placeMsiOrder } = require('../services/oncall-verticals/msicheckout');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
@@ -75,6 +76,7 @@ const { checkoutOrder, defaultPickupSlot: defaultGroceryPickupSlot, CART_ITEMS: 
 const { processTransfer: processCibcTransfer } = require('../services/oncall-verticals/cibc-transfers');
 const { evaluateRouting, releaseSupplierPOs } = require('../services/oncall-verticals/logicbroker-routing');
 const { placeOrder: placeWalmartOrder } = require('../services/oncall-verticals/walmartorders');
+const { reserveVehicle } = require('../services/oncall-verticals/vehiclereserve');
 const router = express.Router();
 
 router.post('/api/oncall/walmartorders/orders', async (req, res) => {
@@ -1308,6 +1310,26 @@ router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
   }
 });
 
+/**
+ * POST /api/oncall/vehiclereserve/reservations — inventory "Reserve this
+ * vehicle": holds a dealer stock unit with a refundable deposit
+ */
+router.post('/api/oncall/vehiclereserve/reservations', async (req, res) => {
+  try {
+    res.json(await reserveVehicle(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't reserve this vehicle. Your deposit was not charged. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'RESERVATION_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
 function sendUpfError(req, res, error, fallback) {
   const invalid = error.code === 'INVALID_REQUEST';
   res.status(invalid ? 400 : 500).json({
@@ -1374,6 +1396,24 @@ router.post('/api/oncall/giftcheckout/checkout', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/msicheckout/checkout — Office Depot México checkout: Pagar ahora
+ */
+router.post('/api/oncall/msicheckout/checkout', async (req, res) => {
+  try {
+    res.json(await placeMsiOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_CHECKOUT';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : 'No pudimos procesar tu pago. No se realizó ningún cargo a tu tarjeta. Intenta de nuevo.',
+      errorClass: invalid ? 'Revisa tu compra' : 'Pago no procesado',
+      code: invalid ? error.code : 'CHECKOUT_FAILED',
       requestId: req.requestId,
     });
   }

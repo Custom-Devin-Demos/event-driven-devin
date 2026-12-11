@@ -147,7 +147,7 @@ function buildTeamsQuantumMetricCard(qm) {
         spacing: 'Medium',
         actions: [
           { type: 'Action.OpenUrl', title: 'View friction dashboard', url: qm.dashboardUrl },
-          { type: 'Action.OpenUrl', title: 'Watch session replay', url: qm.replayUrl },
+          { type: 'Action.OpenUrl', title: qm.linkLabel || 'Watch session replay', url: qm.replayUrl },
         ],
       }] : []),
       {
