@@ -97,7 +97,7 @@ describe('Search Inventory reserve on-call skin (ed6227fd)', () => {
   });
 
   test('the same Silverado EV reserves from a Michigan ZIP with state incentives', async () => {
-    const res = await reserve({ ...RESERVATION, zip: '48226' });
+    const res = await reserve({ ...RESERVATION, zip: '48226', lastName: 'O’Connor' });
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data).toMatchObject({

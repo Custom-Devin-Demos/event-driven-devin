@@ -70,8 +70,8 @@ function normalizeRequest(body) {
   const state = stateForZip(zip);
   if (!state) throw invalid('Online reservations are not available in that ZIP code yet.', 'zip');
   const customer = {
-    firstName: readText(body, 'firstName', 'first name', /^[\p{L}' .-]+$/u, 40),
-    lastName: readText(body, 'lastName', 'last name', /^[\p{L}' .-]+$/u, 40),
+    firstName: readText(body, 'firstName', 'first name', /^[\p{L}'’ .-]+$/u, 40),
+    lastName: readText(body, 'lastName', 'last name', /^[\p{L}'’ .-]+$/u, 40),
     email: readText(body, 'email', 'email address', /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 120),
     phone: readText(body, 'phone', 'phone number', /^[\d ()+.-]{10,20}$/, 20),
   };
