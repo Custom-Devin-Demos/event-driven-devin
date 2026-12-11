@@ -34,9 +34,9 @@ router.post('/api/b4da80fe/demo-requests', async (req, res) => {
       organizationType: body.organizationType,
       primaryEhr: body.primaryEhr,
       locations: body.locations,
-      devinUserId: body.devinUserId,
-      devinOrgId: body.devinOrgId,
-      devinEmail: body.devinEmail,
+      devinUserId: typeof body.devinUserId === 'string' ? body.devinUserId : undefined,
+      devinOrgId: typeof body.devinOrgId === 'string' ? body.devinOrgId : undefined,
+      devinEmail: typeof body.devinEmail === 'string' ? body.devinEmail : undefined,
     });
     res.json(result);
   } catch (error) {

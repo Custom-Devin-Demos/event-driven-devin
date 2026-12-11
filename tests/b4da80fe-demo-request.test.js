@@ -218,6 +218,16 @@ describe('Relatient Request a Demo (Dash)', () => {
     expect(createSessionAndAlert).toHaveBeenCalledTimes(2);
   });
 
+  test('ignores non-string presenter identity instead of crashing the alert path', async () => {
+    CONNECTOR_CHECK_POLICY.latencyMs = [2, 4];
+    LATENCY_SLO.budgetMs = 1;
+
+    const { status } = await postLatencyBreach({ toString: 1 });
+
+    expect(status).toBe(200);
+    expect(createSessionAndAlert).toHaveBeenCalledWith(expect.objectContaining({ devinOrgId: undefined }));
+  });
+
   test.each([
     [{ ...PREFILL, email: '' }, 'INVALID_EMAIL'],
     [{ ...PREFILL, email: 'not-an-email' }, 'INVALID_EMAIL'],
