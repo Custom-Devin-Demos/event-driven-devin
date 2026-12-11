@@ -1394,7 +1394,7 @@ const ALERT_SCENARIOS = {
     service: 'reservations-api',
     endpoint: 'POST /api/oncall/vehiclereserve/reservations',
     monitor: '5xx rate \u2014 POST /api/oncall/vehiclereserve/reservations',
-    metricQuery: 'sum:trace.express.request.errors{service:reservations-api,resource:POST /api/oncall/vehiclereserve/reservations,http.status_code:500}',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/vehiclereserve/reservations,http.status_code:500}',
     metricValue: '500 on Reserve this vehicle for 2027 Silverado EV in California',
     threshold: '> 1% error rate',
     baseline: '<0.1% (7-day)',
