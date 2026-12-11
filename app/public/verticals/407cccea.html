@@ -261,6 +261,7 @@
     var wall = document.getElementById('slatwall');
     var shelfSelect = document.getElementById('shelf');
     var cart = 0;
+    var inCart = {};
     var loaded = [];
 
     function showToast(msg) {
@@ -311,8 +312,10 @@
         el.appendChild(img);
         el.appendChild(card);
         el.appendChild(added);
+        if (inCart[p.id]) el.classList.add('in-cart');
         el.addEventListener('click', function () {
-          if (el.classList.contains('in-cart')) return;
+          if (inCart[p.id]) return;
+          inCart[p.id] = true;
           el.classList.add('in-cart');
           cart += 1;
           var c = document.getElementById('cart-count');
@@ -361,7 +364,10 @@
       renderProducts(hits, q ? hits.length + ' result' + (hits.length === 1 ? '' : 's') + ' for \u201C' + q + '\u201D' : '');
     });
 
-    shelfSelect.addEventListener('change', function () { loadCatalog(shelfSelect.value); });
+    shelfSelect.addEventListener('change', function () {
+      document.getElementById('search').value = '';
+      loadCatalog(shelfSelect.value);
+    });
 
     if (isEstore) {
       showLoading();
@@ -377,7 +383,10 @@
           shelfSelect.value = cfg.defaultShelf || 'all';
           return loadCatalog(shelfSelect.value);
         })
-        .catch(function () { showToast('Network error. Please try again.'); });
+        .catch(function () {
+          wall.innerHTML = '';
+          showToast('Network error. Please try again.');
+        });
     }
   </script>
 </body>
