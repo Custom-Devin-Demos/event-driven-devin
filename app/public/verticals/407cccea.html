@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>First National Bank: Serving PA, OH, MD, DC, VA, NC, SC, WV</title>
+  <link rel="icon" href="https://www.fnb-online.com/Assets/Images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #00387a;
+      --blue: #005ea6;
+      --sky: #0f8bd0;
+      --red: #d7182a;
+      --teal: #3a9fb5;
+      --ink: #333;
+      --slat: #4a4a4a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: 'Montserrat', Arial, sans-serif; color: var(--ink); background: #fff; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    header.site { position: sticky; top: 0; z-index: 30; background: linear-gradient(#fff 70%, #ececec); box-shadow: 0 2px 4px rgba(0,0,0,.12); }
+    header.site .wrap { display: flex; align-items: center; height: 62px; }
+    .logo img { height: 32px; display: block; }
+    .logo .fallback { display: none; font-family: 'Titillium Web', sans-serif; font-size: 28px; color: var(--navy); }
+    .nav { display: flex; gap: 26px; margin-left: 76px; font-family: 'Titillium Web', sans-serif; font-size: 16px; color: #555; }
+    .nav a:hover, .nav a.on { color: var(--navy); }
+    .tools { margin-left: auto; display: flex; align-items: center; gap: 26px; font-family: 'Titillium Web', sans-serif; color: #555; }
+    .tools .search { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+    .tools img { height: 27px; display: block; }
+    .cart { position: relative; }
+    .cart b { position: absolute; top: -6px; right: -10px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--red); color: #fff; font: 600 11px/18px Montserrat, sans-serif; text-align: center; display: none; }
+    .cart b.on { display: block; }
+    .login { background: linear-gradient(90deg, var(--navy), var(--sky)); color: #fff; font-family: 'Titillium Web', sans-serif; font-size: 16px; padding: 12px 18px; }
+
+    .view { display: none; }
+    .view.on { display: block; }
+
+    /* CTA strip */
+    .cta-strip { background: #f4f4f4; }
+    .cta-strip .wrap { display: flex; align-items: center; gap: 46px; padding: 26px 16px; }
+    .cta-strip img { width: 46px; }
+    .cta-strip p { margin: 0; flex: 1; color: var(--navy); font-size: 17px; line-height: 1.6; }
+    .btn-blue { display: inline-flex; align-items: center; gap: 26px; background: var(--navy); color: #fff; font-family: 'Titillium Web', sans-serif; font-size: 16px; padding: 7px 14px; border: 1px solid var(--navy); cursor: pointer; }
+    .btn-blue::after, .btn-outline::after { content: ''; width: 9px; height: 9px; border-right: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg); }
+
+    /* Split header */
+    .split { position: relative; display: flex; height: 525px; overflow: hidden; background: #0c2c55; }
+    .panel { position: relative; background-size: cover; background-position: center top; color: #fff; }
+    .panel::before { content: ''; position: absolute; inset: 0; }
+    .p-estore { flex: 0 0 63%; }
+    .p-estore::before { background: rgba(8, 46, 107, .72); }
+    .p-personal, .p-business { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; }
+    .p-personal { margin-left: -12%; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); padding-left: 10%; flex-basis: 25%; }
+    .p-personal::before { background: rgba(215, 24, 42, .86); }
+    .p-business { margin-left: -6%; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); padding-left: 5%; }
+    .p-business::before { background: rgba(43, 152, 180, .78); }
+    .p-up { position: relative; font-family: 'Titillium Web', sans-serif; font-weight: 300; font-size: 30px; line-height: 1.25; }
+    .p-up .chev { display: block; width: 18px; height: 18px; margin: 18px auto 0; border-right: 1.5px solid #fff; border-bottom: 1.5px solid #fff; transform: rotate(-45deg); }
+    .estore-inner { position: relative; display: flex; gap: 40px; align-items: center; height: 100%; padding-left: 7%; }
+    .estore-display { width: 215px; height: 385px; border: 4px solid #111; background: #222; box-shadow: 0 6px 18px rgba(0,0,0,.4); overflow: hidden; }
+    .estore-display img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .estore-copy { max-width: 330px; }
+    .estore-copy h2 { margin: 0 0 18px; font-family: 'Titillium Web', sans-serif; font-weight: 400; font-size: 30px; }
+    .estore-copy p { margin: 0 0 30px; font-size: 15px; line-height: 1.6; }
+    .btn-outline { display: inline-flex; align-items: center; gap: 22px; border: 1.5px solid #fff; color: #fff; font-family: 'Titillium Web', sans-serif; font-size: 22px; padding: 4px 30px; margin-left: -30px; background: var(--navy); }
+    .btn-outline::after { display: none; }
+    .btn-outline:hover { background: #fff; color: var(--navy); }
+    .default-dest { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-family: 'Titillium Web', sans-serif; font-size: 15px; }
+    .default-dest span.box { width: 20px; height: 20px; background: #fff; }
+
+    /* Footer */
+    footer.site { background: var(--navy); color: #fff; }
+    .back-top { text-align: center; padding: 18px 0 8px; }
+    .back-top i { display: inline-block; width: 18px; height: 18px; border-left: 1.5px solid #fff; border-top: 1.5px solid #fff; transform: rotate(45deg); }
+    .addr { text-align: center; font-size: 13px; padding-bottom: 22px; border-bottom: 1px solid rgba(255,255,255,.15); }
+    .addr span + span::before { content: '|'; margin: 0 10px; opacity: .6; }
+    .fcols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 30px 16px 26px; }
+    .fcols h4 { margin: 0 0 18px; font-size: 16px; font-weight: 600; }
+    .fcols a { display: block; font-size: 15px; margin-bottom: 12px; line-height: 1.35; }
+    .legal { padding: 0 16px 30px; font-size: 11.5px; line-height: 1.6; }
+    .legal img { width: 52px; margin: 10px 0 18px; }
+    .legal p { margin: 0 0 12px; }
+
+    /* eStore page */
+    .estore-bg { background: url('https://www.fnb-online.com/-/media/fnbonline/images/feature/pagecontent/page-header-images/solutions-center-header.jpg') center top / 100% auto no-repeat, #6c6c6c; padding-top: 200px; }
+    .frame { max-width: 1160px; margin: 0 auto; background: #b9b9b9; padding: 0 76px 60px; }
+    .frame-inner { background: var(--slat); }
+    .intro { background: #4a4a4a; color: #fff; text-align: center; padding: 26px 36px 22px; }
+    .intro h1 { margin: 0 0 14px; font-family: 'Titillium Web', sans-serif; font-weight: 400; font-size: 42px; }
+    .intro p { margin: 0; font-size: 15.5px; line-height: 1.55; }
+    .common-app { display: flex; align-items: center; gap: 88px; background: #cde1ee; padding: 22px 40px; }
+    .common-app img { width: 44px; }
+    .common-app p { margin: 0; flex: 1; color: var(--navy); font-size: 15.5px; line-height: 1.6; }
+    .common-app .btn-blue { background: transparent; color: var(--navy); }
+    .shelf-tools { display: flex; justify-content: center; gap: 12px; padding: 40px 0 34px; }
+    .searchbar { display: flex; width: 500px; }
+    .searchbar input { flex: 1; border: 1px solid #ccc; padding: 13px 14px; font: 14px Montserrat, sans-serif; }
+    .searchbar button { width: 60px; border: 0; background: linear-gradient(135deg, var(--navy), var(--sky)); cursor: pointer; }
+    .searchbar button img { width: 26px; filter: brightness(0) invert(1); }
+    .shelf-select { border: 1px solid #ccc; padding: 0 12px; font: 14px Montserrat, sans-serif; color: #333; background: #fff; }
+    .slatwall { display: grid; grid-template-columns: repeat(5, 127px); justify-content: center; gap: 46px 18px; padding: 0 20px 56px;
+      background: repeating-linear-gradient(#4a4a4a 0 34px, #424242 34px 36px); }
+    .hang { position: relative; width: 127px; cursor: pointer; transition: transform .15s; }
+    .hang:hover { transform: translateY(-3px); }
+    .hang img { display: block; width: 127px; height: 180px; object-fit: cover; box-shadow: 0 3px 8px rgba(0,0,0,.45); background: #fff; }
+    .hang .card { display: none; height: 180px; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.45); text-align: center; font-size: 10px; }
+    .hang .card h5 { margin: 0; padding: 26px 8px 14px; min-height: 76px; background: #6b8fa8; color: #fff; font: 700 11.5px/1.3 Montserrat, sans-serif; display: flex; align-items: center; justify-content: center; }
+    .hang .card p { margin: 0; padding: 10px 8px; line-height: 1.4; }
+    .hang.noimg img { display: none; }
+    .hang.noimg .card { display: block; }
+    .hang .added { position: absolute; left: 6px; right: 6px; bottom: 8px; background: var(--navy); color: #fff; text-align: center; font-size: 10.5px; padding: 4px; opacity: 0; transition: opacity .2s; }
+    .hang.in-cart .added { opacity: 1; }
+    .shelf-note { grid-column: 1 / -1; color: #ddd; font-size: 13px; text-align: center; margin: -10px 0 -20px; }
+    .skeleton { width: 127px; height: 180px; background: linear-gradient(90deg, #5a5a5a 25%, #676767 50%, #5a5a5a 75%); background-size: 300% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+    .loading { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; color: #fff; font-family: 'Titillium Web', sans-serif; font-size: 18px; }
+    .spin { width: 22px; height: 22px; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: rot .8s linear infinite; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; max-width: 380px; background: #fff; border-left: 5px solid var(--red); box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 14px 18px; font-size: 14px; display: none; }
+    .toast.show { display: block; }
+    .toast strong { display: block; color: var(--red); margin-bottom: 4px; }
+    .demo-note { background: #111; color: #aaa; text-align: center; font-size: 11px; padding: 6px; }
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .split { flex-direction: column; height: auto; }
+      .p-personal, .p-business { margin: 0; clip-path: none; padding: 40px 0; }
+      .estore-inner { padding: 40px 24px; }
+      .estore-display { display: none; }
+      .frame { padding: 0 0 40px; }
+      .slatwall { grid-template-columns: repeat(2, 127px); }
+      .searchbar { width: 90%; }
+      .fcols { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="logo" href="/fnb">
+        <img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/identity/fnb-logo-wide-svg.svg" alt="First National Bank" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <span class="fallback">First National Bank</span>
+      </a>
+      <nav class="nav">
+        <a href="/fnb">Personal</a>
+        <a href="/fnb">Business</a>
+        <a href="/fnb/estore" id="nav-estore">eStore&reg;</a>
+      </nav>
+      <div class="tools">
+        <a class="search" href="/fnb/estore">Search <img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/navigation/header-icons/search-icon.svg" alt="" onerror="this.remove()"></a>
+        <a href="/fnb"><img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/navigation/header-icons/find-atm-branch-icon.svg" alt="Find a branch" onerror="this.remove()"></a>
+        <a class="cart" href="/fnb/estore"><img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/navigation/header-icons/newcart2.svg" alt="Cart" onerror="this.remove()"><b id="cart-count">0</b></a>
+        <a class="login" href="/fnb">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="view-home" class="view">
+    <section class="cta-strip">
+      <div class="wrap">
+        <img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/teasers/cta/light-blue-icons/document-check-icon_lightblue.svg" alt="" onerror="this.remove()">
+        <p><strong>Discover eStore&reg;</strong> &mdash; A seamless way to shop for products and services, open accounts, apply for loans, and connect with banking experts in the FNB Direct mobile banking app, on a computer or in a branch.</p>
+        <a class="btn-blue" href="/fnb/estore">Get Started</a>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel p-estore" style="background-image:url('https://www.fnb-online.com/-/media/fnbonline/images/feature/teasers/splash-page/splash-page-sc.jpg')">
+        <div class="estore-inner">
+          <div class="estore-display">
+            <img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/teasers/splash-page/login_title_estore_display.png" alt="eStore" onerror="this.parentElement.style.display='none'">
+          </div>
+          <div class="estore-copy">
+            <h2>eStore&reg;</h2>
+            <p>Shop and buy products and financial services online. Explore our products and financial education to find the solutions you need. Check out to easily apply online or schedule an appointment for expert, in-person guidance.</p>
+            <a class="btn-outline" id="see-it-now" href="/fnb/estore">See it Now</a>
+            <label class="default-dest"><span class="box"></span>Make this my default destination</label>
+          </div>
+        </div>
+      </div>
+      <a class="panel p-personal" href="/fnb" style="background-image:url('https://www.fnb-online.com/-/media/fnbonline/images/feature/teasers/splash-page/splash-personal.jpg')">
+        <div class="p-up">Personal<br>Banking<span class="chev"></span></div>
+      </a>
+      <a class="panel p-business" href="/fnb" style="background-image:url('https://www.fnb-online.com/-/media/fnbonline/images/feature/teasers/splash-page/splash-business.jpg')">
+        <div class="p-up">Business<br>Banking<span class="chev"></span></div>
+      </a>
+    </section>
+  </main>
+
+  <main id="view-estore" class="view">
+    <div class="estore-bg">
+      <div class="frame">
+        <div class="frame-inner">
+          <section class="intro">
+            <h1>eStore&reg;</h1>
+            <p>Explore eStore&reg;, an innovative digital banking experience that allows you to shop for and buy financial products and services. Open a deposit account, apply for a consumer or small business loan or schedule an appointment to meet with one of our banking experts &mdash; just add the product to your shopping cart and check out. You can access eStore&reg; anywhere &mdash; via our website, through our mobile app, or in our branches.</p>
+          </section>
+          <section class="common-app">
+            <img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/teasers/cta/blue-icons/document-check-icon.svg" alt="" onerror="this.remove()">
+            <p><strong>Game-changing. Time-saving.</strong> Apply for multiple financial products simultaneously with our eStore&reg; Common app.</p>
+            <a class="btn-blue" href="/fnb/estore">Get Started</a>
+          </section>
+          <div class="shelf-tools">
+            <form class="searchbar" id="search-form">
+              <input id="search" type="search" placeholder="Search for Products" aria-label="Search for Products">
+              <button type="submit" aria-label="Search"><img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/navigation/header-icons/search-icon.svg" alt="" onerror="this.remove()"></button>
+            </form>
+            <select class="shelf-select" id="shelf" aria-label="Browse products"></select>
+          </div>
+          <section class="slatwall" id="slatwall" aria-live="polite"></section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="back-top"><a href="#top" onclick="window.scrollTo(0,0);return false;" aria-label="Back to top"><i></i></a></div>
+    <div class="addr"><span>First National Bank</span><span>626 Washington Place</span><span>Pittsburgh, PA 15219</span></div>
+    <div class="wrap fcols">
+      <div><h4>Get In Touch</h4><a href="/fnb">Find a Branch</a><a href="/fnb">Get our Mobile Apps</a><a href="/fnb">833-BANK-FNB</a><a href="/fnb">Contact Us</a><a href="/fnb">En Espa&ntilde;ol</a></div>
+      <div><h4>Important Links</h4><a href="/fnb">Corporate Information</a><a href="/fnb">Investors</a><a href="/fnb">Newsroom</a><a href="/fnb">Careers</a><a href="/fnb">Terms of Use</a><a href="/fnb">Privacy</a><a href="/fnb">Security Center</a><a href="/fnb">Site Map</a></div>
+      <div><h4>Digital Banking</h4><a href="/fnb">Mobile Banking</a><a href="/fnb">Online Banking</a><a href="/fnb">Digital Payments</a><a href="/fnb">Debit &amp; Credit Cards</a><a href="/fnb">ATM Banking</a><a href="/fnb">Telephone Banking</a></div>
+      <div><h4>Also of Interest</h4><a href="/fnb">Personal Loans with Flexible Terms</a><a href="/fnb">Personal Checking Account Options</a><a href="/fnb">Compare Personal Loan Options</a></div>
+    </div>
+    <div class="wrap legal">
+      <img src="https://www.fnb-online.com/-/media/fnbonline/images/feature/identity/footer-icons/equal-housing-lender.png" alt="Equal Housing Lender" onerror="this.remove()">
+      <p>Bank deposit products and services provided by First National Bank of Pennsylvania. <strong>Member FDIC.</strong></p>
+      <p>Not all products and services are available in all geographic locations. Your eligibility for particular products and services is subject to final determination by F.N.B. Corporation or its affiliates and acceptance.</p>
+      <p>Investment and insurance products are not insured by the FDIC or any other federal government agency, are not deposits or financial obligations of the financial institution, are not guaranteed by the financial institution and they do involve investment risk, including possible loss of principal.</p>
+      <p>&copy; Copyright 2026 F.N.B. Corporation. All Rights Reserved.</p>
+    </div>
+  </footer>
+  <div class="demo-note">NOT AN FNB SITE &mdash; internal demo only, not affiliated with or endorsed by F.N.B. Corporation.</div>
+
+  <div class="toast" id="toast" role="alert"><strong>We couldn't load eStore&reg; products</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/407cccea';
+    var isEstore = /\/estore\/?$/.test(location.pathname) || location.hash === '#estore';
+    document.getElementById(isEstore ? 'view-estore' : 'view-home').classList.add('on');
+    if (isEstore) {
+      document.title = 'eStore\u00AE | First National Bank';
+      document.getElementById('nav-estore').classList.add('on');
+    }
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    var wall = document.getElementById('slatwall');
+    var shelfSelect = document.getElementById('shelf');
+    var cart = 0;
+    var loaded = [];
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    function showLoading() {
+      wall.innerHTML = '<div class="loading"><span class="spin"></span>Loading eStore&reg; products&hellip;</div>';
+      for (var i = 0; i < 15; i += 1) {
+        var s = document.createElement('div');
+        s.className = 'skeleton';
+        wall.appendChild(s);
+      }
+    }
+
+    function renderProducts(products, note) {
+      wall.innerHTML = '';
+      if (note) {
+        var n = document.createElement('div');
+        n.className = 'shelf-note';
+        n.textContent = note;
+        wall.appendChild(n);
+      }
+      products.forEach(function (p) {
+        var el = document.createElement('div');
+        el.className = 'hang';
+        el.title = p.name;
+        var img = document.createElement('img');
+        img.src = p.image;
+        img.alt = p.name;
+        img.loading = 'lazy';
+        img.onerror = function () { el.classList.add('noimg'); };
+        var card = document.createElement('div');
+        card.className = 'card';
+        var h = document.createElement('h5');
+        h.textContent = p.name;
+        var t = document.createElement('p');
+        t.textContent = p.tagline;
+        card.appendChild(h);
+        card.appendChild(t);
+        var added = document.createElement('div');
+        added.className = 'added';
+        added.textContent = 'Added to cart';
+        el.appendChild(img);
+        el.appendChild(card);
+        el.appendChild(added);
+        el.addEventListener('click', function () {
+          if (el.classList.contains('in-cart')) return;
+          el.classList.add('in-cart');
+          cart += 1;
+          var c = document.getElementById('cart-count');
+          c.textContent = cart;
+          c.classList.add('on');
+        });
+        wall.appendChild(el);
+      });
+    }
+
+    function loadCatalog(shelf) {
+      showLoading();
+      shelfSelect.disabled = true;
+      return identityReady.then(function () {
+        return fetch(API + '/estore/catalog', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            shelf: shelf,
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
+          var catalog = res.data.catalog || {};
+          loaded = [];
+          (catalog.shelves || []).forEach(function (s) { loaded = loaded.concat(s.products || []); });
+          window.__estoreCatalog = res.data;
+          renderProducts(loaded, catalog.shelf === 'all' ? '' : catalog.shelfLabel + ' \u2014 ' + loaded.length + ' product' + (loaded.length === 1 ? '' : 's'));
+        })
+        .catch(function (err) {
+          wall.innerHTML = '';
+          showToast(err.message || 'Network error. Please try again.');
+        })
+        .then(function () { shelfSelect.disabled = false; });
+    }
+
+    document.getElementById('search-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = document.getElementById('search').value.trim().toLowerCase();
+      var hits = loaded.filter(function (p) { return !q || (p.name + ' ' + p.tagline).toLowerCase().indexOf(q) !== -1; });
+      renderProducts(hits, q ? hits.length + ' result' + (hits.length === 1 ? '' : 's') + ' for \u201C' + q + '\u201D' : '');
+    });
+
+    shelfSelect.addEventListener('change', function () { loadCatalog(shelfSelect.value); });
+
+    if (isEstore) {
+      showLoading();
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (cfg) {
+          (cfg.shelves || []).forEach(function (s) {
+            var opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.id === 'all' ? 'Browse: All products' : s.label;
+            shelfSelect.appendChild(opt);
+          });
+          shelfSelect.value = cfg.defaultShelf || 'all';
+          return loadCatalog(shelfSelect.value);
+        })
+        .catch(function () { showToast('Network error. Please try again.'); });
+    }
+  </script>
+</body>
+</html>
