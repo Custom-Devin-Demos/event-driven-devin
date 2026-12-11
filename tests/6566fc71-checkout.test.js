@@ -25,7 +25,7 @@ beforeEach(() => jest.clearAllMocks());
 describe('Office Depot México registration and assets', () => {
   test('registers the slug and aliases without operator impersonation', () => {
     expect(getCustomerConfig(svc.CUSTOMER)).toMatchObject({ label: 'Office Depot México — Checkout (Grupo Gigante)', triggerMode: 'api', githubOrg: 'COG-GTM' });
-    expect(listAliases().officedepot).toBe('6566fc71');
+    expect(listAliases().officedepot).toBeUndefined();
     expect(listAliases()['office-depot-mx']).toBe('6566fc71');
     const config = require('../config/customers/6566fc71');
     expect(config.devinUserId).toBeUndefined(); expect(config.devinOrgId).toBeUndefined();

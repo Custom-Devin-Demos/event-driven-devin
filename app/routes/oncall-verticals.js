@@ -35,6 +35,7 @@ const { createDraft } = require('../services/oncall-verticals/reportdraft');
 const { readWindows: readUpfWindows, receiveAlarmEvent: receiveUpfAlarmEvent } = require('../services/oncall-verticals/upfsla');
 const { createCase } = require('../services/oncall-verticals/supportcase');
 const { placeGiftOrder } = require('../services/oncall-verticals/giftcheckout');
+const { placeMsiOrder } = require('../services/oncall-verticals/msicheckout');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
@@ -1395,6 +1396,24 @@ router.post('/api/oncall/giftcheckout/checkout', async (req, res) => {
       field: invalid ? error.field : undefined,
       errorClass: error.name,
       code: error.code || 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/msicheckout/checkout — Office Depot México checkout: Pagar ahora
+ */
+router.post('/api/oncall/msicheckout/checkout', async (req, res) => {
+  try {
+    res.json(await placeMsiOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_CHECKOUT';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : 'No pudimos procesar tu pago. No se realizó ningún cargo a tu tarjeta. Intenta de nuevo.',
+      errorClass: invalid ? 'Revisa tu compra' : 'Pago no procesado',
+      code: invalid ? error.code : 'CHECKOUT_FAILED',
       requestId: req.requestId,
     });
   }
