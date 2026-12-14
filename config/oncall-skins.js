@@ -11160,6 +11160,19 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A YELP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Yelp product.',
   },
+  'd3209390': {
+    slug: 'd3209390',
+    company: 'BBVA',
+    vertical: 'banking',
+    page: {
+      file: 'd3209390.html',
+      title: 'Transferencias | BBVA España',
+    },
+    theme: { '--accent': '#0C6DFF', '--ink': '#070E46', '--surface': '#FFFFFF', '--chrome-bg': '#001391', '--chrome-text': '#FFFFFF' },
+    hideRibbon: true,
+    alertDestination: 'slack',
+    disclaimer: 'NOT ACTUALLY A BBVA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real BBVA product. Synthetic data only.',
+  },
   '0a42c36d': {
     slug: '0a42c36d',
     company: 'Banco Almenara',
