@@ -17,7 +17,7 @@ describe('6217a32d deployed asset and embedding contracts', () => {
     }
   });
 
-  test('only the TV skin, the app replica and their aliases permit same-origin framing at ingress', () => {
+  test('only the TV skin, the app replica, the BBVA prototype previews and their aliases permit same-origin framing at ingress', () => {
     const conf = fs.readFileSync(path.join(root, 'nginx/nginx.conf'), 'utf8');
     const block = conf.match(/map \$uri \$frame_options \{([^}]+)\}/);
     expect(block).not.toBeNull();
@@ -34,6 +34,12 @@ describe('6217a32d deployed asset and embedding contracts', () => {
       '/bradesco/celular/': 'SAMEORIGIN',
       '/245a3003': 'SAMEORIGIN',
       '/245a3003/': 'SAMEORIGIN',
+      '/bbva/ideas/agente-personal': 'SAMEORIGIN',
+      '/bbva/ideas/asistente-desarrollo': 'SAMEORIGIN',
+      '/bbva/ideas/riesgo-explicado': 'SAMEORIGIN',
+      '/bbva/ideas/fraude-claro': 'SAMEORIGIN',
+      '/bbva/ideas/tesoreria-pymes': 'SAMEORIGIN',
+      '/bbva/ideas/voz-cliente': 'SAMEORIGIN',
     });
     expect(conf).toContain('add_header X-Frame-Options $frame_options always;');
     expect(conf).toContain('add_header X-Content-Type-Options nosniff always;');

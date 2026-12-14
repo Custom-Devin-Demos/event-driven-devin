@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Previsión de tesorería a 13 semanas para pymes · BBVA Innovación</title>
+<style>
+:root{--ink:#070E46;--navy:#001391;--blue:#0C6DFF;--sky:#D5EDFB;--bg:#F7F8F8;--muted:#4A5070;--line:#E2E6EE;--ok:#0A7A55;--warn:#B25E00;--bad:#C0263A;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.disc{background:var(--ink);color:#fff;font-size:11.5px;text-align:center;padding:6px 10px}
+header{margin:12px;background:#fff;border-radius:16px;box-shadow:0 -1px 10px rgba(7,14,70,.15);display:flex;align-items:center;gap:14px;padding:12px 18px}
+.wm{font:800 24px/1 var(--sans);letter-spacing:1.4px;color:var(--navy)}.hsub{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+main{max-width:960px;margin:0 auto;padding:12px 16px 8px}
+.label{font-size:13px;font-weight:500;color:var(--muted);margin:12px 0 4px}
+h1{font:700 30px/1.15 var(--serif);color:var(--navy);margin:0 0 8px}h2{font:700 21px/1.2 var(--serif);color:var(--navy);margin:0 0 12px}
+.lead{margin:0 0 18px;color:var(--ink)}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.btn{border:0;border-radius:8px;padding:12px 22px;font:500 15px/1 var(--sans);cursor:pointer}
+.btn.p{background:var(--blue);color:#fff}.btn.s{background:var(--bg);color:var(--navy)}.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:500;background:var(--sky);color:var(--navy)}
+.pill.ok{background:#DDF3EA;color:var(--ok)}.pill.warn{background:#FFF1DE;color:var(--warn)}.pill.bad{background:#FBE3E6;color:var(--bad)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}.muted{color:var(--muted);font-size:13px}.big{font:700 28px/1.1 var(--serif);color:var(--navy)}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.sw{position:relative;display:inline-block;vertical-align:middle;width:44px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#C5CBD8;border-radius:26px;transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90vw}
+footer{margin:16px 12px 12px;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px;font-size:13px}footer b{font:800 18px/1 var(--sans);letter-spacing:1.2px;margin-right:12px}
+.fld{margin-bottom:10px}.fld label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}svg text{font:11px var(--sans);fill:var(--muted)}
+</style>
+</head>
+<body>
+<div class="disc">NO ES UN SITIO REAL DE BBVA — demo interna, sin afiliación ni respaldo de BBVA. Datos ficticios.</div>
+<header><span class="wm">BBVA</span><span class="hsub">Empresas · Talleres Ebro, S.L. (ficticia)</span></header>
+<main>
+<p class="label">Backlog: Banca de Empresas · Pymes</p>
+<h1>Previsión de tesorería a 13 semanas para pymes</h1>
+<p class="lead">Previsión semanal de caja con cobros, pagos, nóminas e impuestos. Mueve los supuestos y el asistente te avisa antes de quedarte en descubierto.</p>
+<div class="grid">
+<section class="card"><h2>Supuestos</h2>
+<div class="fld"><label>Saldo hoy (€)</label><input type="number" id="sal" value="38000"></div>
+<div class="fld"><label>Facturación semanal media (€)</label><input type="number" id="fac" value="21000"></div>
+<div class="fld"><label>Retraso medio de cobro: <b id="rv"></b> días</label><input type="range" id="ret" min="0" max="90" step="5" value="45"></div>
+<div class="fld"><label>Pagos semanales a proveedores (€)</label><input type="number" id="pro" value="14500"></div>
+<div class="fld"><label>Nómina mensual (€)</label><input type="number" id="nom" value="26000"></div>
+<label class="muted"><span class="sw" style="display:inline-block;vertical-align:middle"><input type="checkbox" id="iva" checked><span></span></span> IVA trimestral en la semana 7 (18.500 €)</label></section>
+<section class="card"><h2>Caja prevista</h2><p class="big" id="min"></p><p class="muted" id="minw"></p><svg id="ch" viewBox="0 0 520 240" width="100%" role="img" aria-label="Gráfico de caja semanal"></svg></section>
+</div>
+<section class="card"><h2>Recomendación</h2><p id="rec"></p><button class="btn p" id="act">Solicitar la línea propuesta</button></section>
+</main>
+<div class="toast" id="toast"></div>
+<footer><b>BBVA</b>Construido por Devin durante la reunión · datos ficticios</footer>
+<script>
+const eur = (n) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const $ = (s) => document.querySelector(s);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const d = [...document.querySelectorAll('[data-dismiss]')].find((b) => b.offsetParent); if (d) d.click(); else if (window.parent !== window) window.parent.postMessage('bbva-ideas:escape', '*'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-k],[data-a],[data-tp]')) { e.preventDefault(); const k = ['k', 'a', 'tp'].find((x) => x in e.target.dataset), v = e.target.dataset[k]; e.target.click(); const el = document.querySelector(`[data-${k}="${CSS.escape(v)}"]`); if (el) el.focus(); } });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+const v = (id) => +$('#' + id).value || 0;
+let need = 0;
+function render() {
+  $('#rv').textContent = v('ret');
+  const lag = Math.round(v('ret') / 7); let s = v('sal'); const pts = [];
+  for (let w = 1; w <= 13; w++) {
+    const cobro = w > lag ? v('fac') : v('fac') * 0.25;
+    s += cobro - v('pro') - (w % 4 === 0 ? v('nom') : 0) - ($('#iva').checked && w === 7 ? 18500 : 0);
+    pts.push(Math.round(s));
+  }
+  const min = Math.min(v('sal'), ...pts), wmin = pts.indexOf(min) + 1;
+  $('#min').textContent = eur(min); $('#min').style.color = min < 0 ? 'var(--bad)' : 'var(--navy)';
+  $('#minw').textContent = wmin ? `punto más bajo en la semana ${wmin}` : 'punto más bajo: hoy';
+  const hi = Math.max(...pts, 0), lo = Math.min(...pts, 0), H = 200, y = (x) => 10 + (hi - x) / ((hi - lo) || 1) * H, bw = 32;
+  $('#ch').innerHTML = `<line x1="30" x2="515" y1="${y(0)}" y2="${y(0)}" stroke="#9AA3BC" stroke-dasharray="4 3"/>` + pts.map((p, i) => {
+    const x = 36 + i * 37; const top = Math.min(y(p), y(0)); const h = Math.max(Math.abs(y(p) - y(0)), 1);
+    return `<rect x="${x}" y="${top}" width="${bw - 6}" height="${h}" rx="4" fill="${p < 0 ? '#C0263A' : '#0C6DFF'}"><title>Semana ${i + 1}: ${eur(p)}</title></rect><text x="${x + 6}" y="234">S${i + 1}</text>`;
+  }).join('');
+  need = min < 0 ? Math.ceil(-min * 1.15 / 1000) * 1000 : 0;
+  $('#rec').textContent = need ? `${v('sal') < 0 ? 'Ya estás en descubierto hoy.' : `Te quedarías en descubierto en la semana ${pts.findIndex((p) => p < 0) + 1}.`} Propuesta: anticipar facturas (factoring) o una línea de crédito de ${eur(need)} a 90 días, coste estimado ${eur(need * 0.055 / 4)}. Reducir el retraso de cobro a ${Math.max(0, v('ret') - 15)} días también ayuda.` : `Tu caja aguanta las 13 semanas con un mínimo de ${eur(min)}. Podrías rentabilizar el excedente con un depósito a corto plazo.`;
+  $('#act').disabled = !need;
+}
+document.querySelectorAll('input').forEach((i) => i.addEventListener('input', render));
+$('#act').addEventListener('click', () => toast(`Solicitud ficticia de ${eur(need)} enviada a tu gestor de empresas.`));
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asistente para desarrolladores: del ticket de Jira al PR revisado · BBVA Innovación</title>
+<style>
+:root{--ink:#070E46;--navy:#001391;--blue:#0C6DFF;--sky:#D5EDFB;--bg:#F7F8F8;--muted:#4A5070;--line:#E2E6EE;--ok:#0A7A55;--warn:#B25E00;--bad:#C0263A;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.disc{background:var(--ink);color:#fff;font-size:11.5px;text-align:center;padding:6px 10px}
+header{margin:12px;background:#fff;border-radius:16px;box-shadow:0 -1px 10px rgba(7,14,70,.15);display:flex;align-items:center;gap:14px;padding:12px 18px}
+.wm{font:800 24px/1 var(--sans);letter-spacing:1.4px;color:var(--navy)}.hsub{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+main{max-width:960px;margin:0 auto;padding:12px 16px 8px}
+.label{font-size:13px;font-weight:500;color:var(--muted);margin:12px 0 4px}
+h1{font:700 30px/1.15 var(--serif);color:var(--navy);margin:0 0 8px}h2{font:700 21px/1.2 var(--serif);color:var(--navy);margin:0 0 12px}
+.lead{margin:0 0 18px;color:var(--ink)}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.btn{border:0;border-radius:8px;padding:12px 22px;font:500 15px/1 var(--sans);cursor:pointer}
+.btn.p{background:var(--blue);color:#fff}.btn.s{background:var(--bg);color:var(--navy)}.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:500;background:var(--sky);color:var(--navy)}
+.pill.ok{background:#DDF3EA;color:var(--ok)}.pill.warn{background:#FFF1DE;color:var(--warn)}.pill.bad{background:#FBE3E6;color:var(--bad)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}.muted{color:var(--muted);font-size:13px}.big{font:700 28px/1.1 var(--serif);color:var(--navy)}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.sw{position:relative;display:inline-block;vertical-align:middle;width:44px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#C5CBD8;border-radius:26px;transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90vw}
+footer{margin:16px 12px 12px;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px;font-size:13px}footer b{font:800 18px/1 var(--sans);letter-spacing:1.2px;margin-right:12px}
+.tk{cursor:pointer;border-radius:12px;padding:12px;border:1px solid var(--line);margin-bottom:8px}.tk.on{border-color:var(--blue);background:#F1F7FF}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0}.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.step.done .dot{background:var(--ok);border-color:var(--ok)}.step.run .dot{border-color:var(--blue);animation:p 1s infinite}@keyframes p{50%{opacity:.3}}
+pre{background:var(--ink);color:#E6ECFF;border-radius:12px;padding:14px;font-size:12.5px;overflow:auto;margin:0}.add{color:#7EE2B8}.del{color:#FF9AA8}
+</style>
+</head>
+<body>
+<div class="disc">NO ES UN SITIO REAL DE BBVA — demo interna, sin afiliación ni respaldo de BBVA. Datos ficticios.</div>
+<header><span class="wm">BBVA</span><span class="hsub">Robot 5 · Asistente de desarrollo</span></header>
+<main>
+<p class="label">Backlog: Ingeniería · Robot 5 (SDLC)</p>
+<h1>Asistente para desarrolladores: del ticket de Jira al PR revisado</h1>
+<p class="lead">Elige un ticket del backlog. El asistente propone un plan, aplica las skills de The Frame que tocan, escribe el cambio con sus tests y deja un PR listo para revisión humana.</p>
+<div class="grid">
+<section class="card"><h2>Tickets en INNO</h2><div id="tks"></div></section>
+<section class="card"><h2 id="tt">Selecciona un ticket</h2><div id="skills"></div><div id="steps"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" id="run" disabled>Ejecutar plan</button><button class="btn s" id="appr" disabled>Aprobar PR</button></div></section>
+</div>
+<section class="card"><h2>Diff propuesto</h2><pre id="diff">—</pre><p class="muted" id="kpi"></p></section>
+</main>
+<div class="toast" id="toast"></div>
+<footer><b>BBVA</b>Construido por Devin durante la reunión · datos ficticios</footer>
+<script>
+const eur = (n) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const $ = (s) => document.querySelector(s);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const d = [...document.querySelectorAll('[data-dismiss]')].find((b) => b.offsetParent); if (d) d.click(); else if (window.parent !== window) window.parent.postMessage('bbva-ideas:escape', '*'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-k],[data-a],[data-tp]')) { e.preventDefault(); const k = ['k', 'a', 'tp'].find((x) => x in e.target.dataset), v = e.target.dataset[k]; e.target.click(); const el = document.querySelector(`[data-${k}="${CSS.escape(v)}"]`); if (el) el.focus(); } });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+const tks = [
+  { key: 'INNO-412', t: 'Validar IBAN en el alta de beneficiarios', pts: 3, skills: ['pagos-sepa-validacion', 'tests-unitarios'], file: 'beneficiarios/validar.ts',
+    diff: ['- if (iban.length < 10) return true;', '+ if (!esIbanValido(iban)) return error("IBAN no válido");', '+ test("rechaza ES00 con dígito de control erróneo")'], h: 6 },
+  { key: 'INNO-418', t: 'Migrar el endpoint de saldos a la API v2', pts: 5, skills: ['api-v2-contratos', 'observabilidad'], file: 'saldos/controller.java',
+    diff: ['- return legacyClient.getSaldo(id);', '+ return saldosV2.consultar(id).conTraza(ctx);', '+ // contrato OpenAPI saldos-v2.yaml actualizado'], h: 10 },
+  { key: 'INNO-421', t: 'Corregir redondeo de comisiones en divisa', pts: 2, skills: ['importes-decimales'], file: 'divisas/comision.py',
+    diff: ['- return round(importe * tasa, 2)', '+ return (Decimal(importe) * tasa).quantize(CENT, ROUND_HALF_EVEN)', '+ def test_redondeo_bancario(): ...'], h: 4 },
+  { key: 'INNO-430', t: 'Accesibilidad: etiquetas en el formulario de Bizum', pts: 1, skills: ['accesibilidad-wcag'], file: 'bizum/Form.tsx',
+    diff: ['- <input placeholder="Teléfono" />', '+ <label for="tel">Teléfono del destinatario</label>', '+ <input id="tel" aria-describedby="tel-ayuda" />'], h: 2 },
+];
+const STEPS = ['Leer el ticket y el código afectado', 'Escribir primero el test que falla', 'Implementar el cambio', 'Pasar lint, tests y escaneo de seguridad', 'Abrir PR con resumen y evidencias'];
+let cur = null, saved = 0, prs = 0, running = false;
+function renderTks() { $('#tks').innerHTML = tks.map((k) => `<div class="tk ${cur === k ? 'on' : ''}" data-k="${k.key}" tabindex="0" role="button"><b>${k.key}</b> · ${k.t}<div class="muted">${k.pts} puntos · ${k.done ? 'PR aprobado' : 'Por hacer'}</div></div>`).join(''); }
+function renderSteps(n, running) { $('#steps').innerHTML = STEPS.map((s, i) => `<div class="step ${i < n ? 'done' : i === n && running ? 'run' : ''}"><span class="dot">${i < n ? '✓' : ''}</span>${s}</div>`).join(''); }
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-k]');
+  if (!el) return;
+  if (running) { toast('Espera a que termine el plan en curso'); return; }
+  cur = tks.find((k) => k.key === el.dataset.k);
+  $('#tt').textContent = `${cur.key} · ${cur.t}`;
+  $('#skills').innerHTML = `<p class="muted">Skills de The Frame: ${cur.skills.map((s) => `<span class="pill">${s}</span>`).join(' ')}</p>`;
+  renderSteps(cur.done ? 5 : 0); $('#run').disabled = !!cur.done; $('#appr').disabled = true; $('#diff').textContent = cur.done ? cur.diff.join('\n') : '—'; renderTks();
+});
+$('#run').addEventListener('click', () => {
+  const k = cur; let i = 0; running = true; $('#run').disabled = true; renderSteps(0, true);
+  const tick = setInterval(() => {
+    i++; renderSteps(i, true);
+    if (i === 3) $('#diff').innerHTML = `<span class="muted">${k.file}</span>\n` + k.diff.map((l) => `<span class="${l[0] === '+' ? 'add' : 'del'}">${l.replace(/</g, '&lt;')}</span>`).join('\n');
+    if (i >= STEPS.length) { clearInterval(tick); running = false; $('#appr').disabled = false; toast(`PR abierto para ${k.key}: 3 checks en verde`); }
+  }, 700);
+});
+$('#appr').addEventListener('click', () => { cur.done = true; saved += cur.h; prs++; $('#appr').disabled = true; $('#kpi').textContent = `${prs} PR aprobados hoy · ${saved} h de desarrollo liberadas (estimación ficticia)`; toast(`${cur.key} aprobado por revisión humana y listo para desplegar`); renderTks(); });
+renderTks(); renderSteps(0);
+</script>
+</body>
+</html>
