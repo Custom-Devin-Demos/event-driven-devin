@@ -8,7 +8,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
 
@@ -73,11 +72,21 @@ class SollicitudControllerTest {
     }
 
     @Test
-    void unErrorInternNoDeixaRegistresALaMeitat() throws Exception {
+    void dniSenseNumeroSuportEsRebutja() throws Exception {
+        String dni = "\"tipusDocument\":\"DNI\",\"dni\":{\"numero\":\"00000000T\"}";
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(sollicitud(dni, LocalDate.now().minusYears(24))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.camp").value("numeroSuport"));
+        assertThat(repository.totes()).isEmpty();
+    }
+
+    /** Incident de la demo: un NIE valid acaba en 500 i no es registra. */
+    @Test
+    void nieValidFallaAmb500SenseRegistre() throws Exception {
         String nie = "\"tipusDocument\":\"NIE\",\"nie\":{\"numero\":\"X0000000T\",\"numeroSuport\":\"E00000000\"}";
-        MvcResult res = mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(sollicitud(nie, LocalDate.now().minusYears(24))))
-                .andReturn();
-        int esperats = res.getResponse().getStatus() == 201 ? 1 : 0;
-        assertThat(repository.totes()).hasSize(esperats);
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(sollicitud(nie, LocalDate.now().minusYears(24))))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.exception").value("java.lang.NullPointerException"));
+        assertThat(repository.totes()).isEmpty();
     }
 }
