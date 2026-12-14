@@ -35,12 +35,11 @@ public class SollicitudService {
     public JustificantRegistre presentar(Sollicitud sollicitud) {
         validar(sollicitud);
         Solicitant solicitant = sollicitud.getSolicitant();
-        String documentVerificat = verificacioIdentitat.verificar(solicitant);
+        verificacioIdentitat.verificar(solicitant);
         String nom = solicitant.getNom().trim() + " " + solicitant.getPrimerCognom().trim();
         JustificantRegistre justificant = repository.registrar(sollicitud, nom);
-        LOG.info("Sollicitud registrada numeroRegistre={} expedient={} tipusDocument={} document={}",
-                justificant.numeroRegistre(), justificant.codiExpedient(),
-                solicitant.getTipusDocument(), emmascarar(documentVerificat));
+        LOG.info("Sollicitud registrada numeroRegistre={} expedient={} tipusDocument={}",
+                justificant.numeroRegistre(), justificant.codiExpedient(), solicitant.getTipusDocument());
         return justificant;
     }
 
@@ -101,7 +100,4 @@ public class SollicitudService {
         return valor == null || valor.isBlank();
     }
 
-    private static String emmascarar(String document) {
-        return "*****" + document.substring(document.length() - 4);
-    }
 }
