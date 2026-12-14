@@ -371,7 +371,9 @@
         resultEl.lastChild.textContent = body;
       }
 
+      var pending = false;
       resetBtn.addEventListener('click', function () {
+        if (pending) return;
         resultEl.className = 'result-box';
         resultEl.innerHTML = '';
         statusEl.textContent = '';
@@ -382,8 +384,12 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         var amt = parseFloat(amountInput.value);
+        if (pending) return;
         if (!(amt > 0)) { show('error', 'Revisa el importe', 'Introduce un importe mayor que 0,00 €.'); return; }
         sync();
+        var payee = selected(toAccount).text;
+        pending = true;
+        resetBtn.disabled = true;
         var devin = {
           devinUserId: localStorage.getItem('devinUserId') || '',
           devinOrgId: localStorage.getItem('devinOrgId') || '',
@@ -415,11 +421,13 @@
           response = null;
         }
         var secs = ((Date.now() - started) / 1000).toFixed(1).replace('.', ',');
+        pending = false;
+        resetBtn.disabled = false;
         submitBtn.disabled = false;
         submitBtn.textContent = LABEL;
         if (response && response.ok && data.success !== false) {
           var ref = (data.receipt && data.receipt.receiptId) || data.transactionId || '';
-          show('success', 'Transferencia enviada', eur.format(amt) + ' a ' + selected(toAccount).text + '. ' + (ref ? 'Referencia ' + ref + '.' : ''));
+          show('success', 'Transferencia enviada', eur.format(amt) + ' a ' + payee + '. ' + (ref ? 'Referencia ' + ref + '.' : ''));
           statusEl.textContent = 'Operación completada en ' + secs + ' s';
         } else {
           show('error', 'No hemos podido realizar la transferencia', 'No se ha hecho ningún cargo en tu cuenta. Inténtalo de nuevo en unos minutos.');
