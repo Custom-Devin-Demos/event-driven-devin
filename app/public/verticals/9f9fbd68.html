@@ -313,9 +313,9 @@
       if (!/^[0-9]{5}$/.test($('codiPostal').value.trim())) errors.push('El código postal debe tener 5 cifras.');
       if (!/^\S+@\S+\.\S+$/.test($('correu').value.trim())) errors.push('El correo electrónico no es válido.');
       if (!(Number($('importLloguer').value) > 0)) errors.push('Debe indicar el importe mensual del alquiler.');
-      var naix = $('dataNaixement').value ? new Date($('dataNaixement').value + 'T00:00:00') : null, limit = new Date();
-      limit.setFullYear(limit.getFullYear() - 36);
-      if (!naix || isNaN(naix)) errors.push('Debe indicar la fecha de nacimiento.');
+      var naix = $('dataNaixement').value, hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      var limit = (Number(hoy.slice(0, 4)) - 36) + hoy.slice(4);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(naix)) errors.push('Debe indicar la fecha de nacimiento.');
       else if (naix <= limit) errors.push('Esta ayuda es para personas que tengan 35 años o menos.');
       var m = $('msgValidacio');
       m.hidden = !errors.length;
