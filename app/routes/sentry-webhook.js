@@ -209,6 +209,8 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/59688140/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/407cccea/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/074f3a26/');
 INSTANT_PATH_SLUGS.push('074f3a26');
+INSTANT_PATH_SLUGS.push('c03f9a72');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/c03f9a72/');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
