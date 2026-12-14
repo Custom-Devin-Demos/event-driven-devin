@@ -20,7 +20,9 @@ class TramitError extends Error {
 
 async function enviarSollicitud(sollicitud) {
   const started = Date.now();
-  const tipusDocument = (sollicitud && sollicitud.solicitant && sollicitud.solicitant.tipusDocument) || 'desconegut';
+  const tipusDocument = ['DNI', 'NIE'].includes(sollicitud && sollicitud.solicitant && sollicitud.solicitant.tipusDocument)
+    ? sollicitud.solicitant.tipusDocument
+    : 'desconegut';
   const tags = [`route:${ROUTE}`, `tipus_document:${tipusDocument}`];
   try {
     const resp = await axios.post(`${TRAMITS_URL()}/api/tramits/HAB020SOL2/enviament`, sollicitud, {
