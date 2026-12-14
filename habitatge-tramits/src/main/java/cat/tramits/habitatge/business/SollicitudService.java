@@ -57,6 +57,9 @@ public class SollicitudService {
                     || !FORMAT_DNI.matcher(s.getDni().getNumero().trim().toUpperCase()).matches())) {
             throw new SollicitudInvalidaException("numeroDocument", "El DNI indicado no tiene un formato válido.");
         }
+        if (s.getTipusDocument() == TipusDocument.DNI && isBlank(s.getDni().getIdesp())) {
+            throw new SollicitudInvalidaException("numeroSuport", "Debe indicar el número de soporte del documento.");
+        }
         if (s.getTipusDocument() == TipusDocument.NIE
                 && (s.getNie() == null || s.getNie().getNumero() == null
                     || !FORMAT_NIE.matcher(s.getNie().getNumero().trim().toUpperCase()).matches())) {
@@ -64,6 +67,9 @@ public class SollicitudService {
         }
         if (isBlank(s.getNom()) || isBlank(s.getPrimerCognom())) {
             throw new SollicitudInvalidaException("nom", "Debe indicar el nombre y el primer apellido.");
+        }
+        if (massaLlarg(s.getNom()) || massaLlarg(s.getPrimerCognom()) || massaLlarg(s.getSegonCognom())) {
+            throw new SollicitudInvalidaException("nom", "El nombre y los apellidos no pueden superar los 80 caracteres.");
         }
         if (s.getDataNaixement() == null
                 || Period.between(s.getDataNaixement(), LocalDate.now(ZoneId.of("Europe/Madrid"))).getYears() > EDAT_MAXIMA) {
@@ -73,6 +79,10 @@ public class SollicitudService {
         if (sollicitud.getHabitatge() == null || isBlank(sollicitud.getHabitatge().getMunicipi())) {
             throw new SollicitudInvalidaException("habitatge", "Debe indicar los datos de la vivienda alquilada.");
         }
+        if (sollicitud.getHabitatge().getImportLloguerMensual() == null
+                || sollicitud.getHabitatge().getImportLloguerMensual().signum() <= 0) {
+            throw new SollicitudInvalidaException("importLloguerMensual", "Debe indicar el importe mensual del alquiler.");
+        }
         if (sollicitud.getDocuments() == null || sollicitud.getDocuments().isEmpty()) {
             throw new SollicitudInvalidaException("documents", "Debe adjuntar el formulario de solicitud guardado.");
         }
@@ -81,6 +91,10 @@ public class SollicitudService {
                     "Debe aceptar la declaración responsable para enviar la solicitud.");
         }
         sollicitud.setIdServei(ID_SERVEI);
+    }
+
+    private static boolean massaLlarg(String valor) {
+        return valor != null && valor.length() > 80;
     }
 
     private static boolean isBlank(String valor) {
