@@ -12340,6 +12340,41 @@ const ONCALL_SKINS = {
     },
     supportCenter: 'Customer Service',
   },
+  'a7c41e92': {
+    slug: 'a7c41e92',
+    company: 'Little Caesars',
+    brandMark: 'L',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack-routed: the #oncall-alerts responder triages the card, so no
+    // devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // The page pins accountTier to standard, so every Place Order degrades.
+    triggerWhen: { accountTier: 'standard' },
+    hideRibbon: true,
+    showAlertOperationalContext: true,
+    page: { file: 'a7c41e92.html', title: 'Checkout | Little Caesars Pizza' },
+    alertCard: {
+      title: 'Datadog APM monitor \u2014 p95 order-submit latency: Place Order (online pickup checkout) \u2014 INC-51274',
+      service: 'pickup-order-api',
+      release: 'pickup-checkout@2026.12.2',
+      team: 'digital-ordering-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:pickup-order-api,resource_name:post_/api/oncall/banking/transfer}',
+      metricValue: '8.4s p95 order-submit latency',
+      threshold: '> 2000 ms budget',
+      baseline: '~380ms (7-day p95, before pickup-checkout@2026.12.2)',
+      symptom: 'Datadog APM monitor on pickup-order-api, incident INC-51274: Place Order on the online pickup checkout hangs ~7\u20139s before the order confirmation appears, against a 2000 ms p95 budget. Error rate is normal \u2014 orders are placed. Traces show the order path running its pre-submit checks one call at a time.',
+      impact: 'Customers placing pickup orders (Pizza Portal and in-store) wait ~8 seconds on Place Order; some tap it again or abandon checkout, creating duplicate orders and missed Pizza Portal pickup windows during the dinner rush. Incident INC-51274.',
+    },
+    theme: {
+      '--accent': '#FF6900',
+      '--ink': '#1A1A1A',
+      '--surface': '#F5F5F5',
+      '--chrome-bg': '#FF6900',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Customer Support',
+  },
   '60d908d3': {
     slug: '60d908d3',
     company: 'Bitdefender',
