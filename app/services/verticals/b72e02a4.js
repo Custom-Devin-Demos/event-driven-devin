@@ -136,7 +136,8 @@ async function fileReturns(data = {}) {
       logger.info('Sovos sales & use tax alert suppressed by cooldown', { service: SERVICE, filingId, cooldownMs: ALERT_COOLDOWN_MS });
     } else {
       for (const [key, at] of lastAlertAt) if (Date.now() - at >= ALERT_COOLDOWN_MS) lastAlertAt.delete(key);
-      lastAlertAt.set(presenter, Date.now());
+      const alertedAt = Date.now();
+      lastAlertAt.set(presenter, alertedAt);
       logger.info('Posting alert and triggering Devin', { service: SERVICE, filingId });
       createSessionAndAlert({
         issueTitle: `${error.name}: ${error.message}`,
@@ -147,8 +148,8 @@ async function fileReturns(data = {}) {
         devinUserId: data.devinUserId, devinOrgId: data.devinOrgId, devinEmail: data.devinEmail,
         promptAppendix: REMEDIATION_DIRECTIVE, skipVulnerablePr: true,
         tags: Object.entries(tags).map(([key, value]) => ({ key, value })), extra: context,
-      }).then(result => { if (!result) lastAlertAt.delete(presenter); })
-        .catch(err => { lastAlertAt.delete(presenter); logger.error('Failed to create Devin session for Sovos sales & use tax demo', { error: err.message, filingId }); });
+      }).then(result => { if (!result && lastAlertAt.get(presenter) === alertedAt) lastAlertAt.delete(presenter); })
+        .catch(err => { if (lastAlertAt.get(presenter) === alertedAt) lastAlertAt.delete(presenter); logger.error('Failed to create Devin session for Sovos sales & use tax demo', { error: err.message, filingId }); });
     }
     throw Object.assign(error, { status: 500, code: 'RETURN_FILING_FAILED' });
   }
