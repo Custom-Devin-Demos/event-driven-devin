@@ -135,6 +135,7 @@ async function fileReturns(data = {}) {
     if (Date.now() - (lastAlertAt.get(presenter) || 0) < ALERT_COOLDOWN_MS) {
       logger.info('Sovos sales & use tax alert suppressed by cooldown', { service: SERVICE, filingId, cooldownMs: ALERT_COOLDOWN_MS });
     } else {
+      for (const [key, at] of lastAlertAt) if (Date.now() - at >= ALERT_COOLDOWN_MS) lastAlertAt.delete(key);
       lastAlertAt.set(presenter, Date.now());
       logger.info('Posting alert and triggering Devin', { service: SERVICE, filingId });
       createSessionAndAlert({
