@@ -31,7 +31,7 @@ public class GestorErrors {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, Object>> illegible(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest().body(Map.of(
-                "success", false, "code", "SOLLICITUD_INVALIDA", "error", "Les dades enviades no són vàlides."));
+                "success", false, "code", "SOLLICITUD_INVALIDA", "error", "Los datos enviados no son válidos."));
     }
 
     @ExceptionHandler(Exception.class)
@@ -41,7 +41,7 @@ public class GestorErrors {
         Map<String, Object> cos = new LinkedHashMap<>();
         cos.put("success", false);
         cos.put("code", "ERROR_INTERN");
-        cos.put("error", "No s'ha pogut enviar la sol·licitud. Torneu-ho a provar més tard.");
+        cos.put("error", "No se ha podido enviar la solicitud. Vuelva a intentarlo más tarde.");
         cos.put("exception", e.getClass().getName());
         cos.put("exceptionMessage", e.getMessage());
         cos.put("origen", origen == null ? null : origen.toString());

@@ -46,39 +46,39 @@ public class SollicitudService {
 
     private void validar(Sollicitud sollicitud) {
         if (sollicitud == null || sollicitud.getSolicitant() == null) {
-            throw new SollicitudInvalidaException("solicitant", "Cal indicar les dades de la persona sol·licitant.");
+            throw new SollicitudInvalidaException("solicitant", "Debe indicar los datos de la persona solicitante.");
         }
         Solicitant s = sollicitud.getSolicitant();
         if (s.getTipusDocument() == null) {
-            throw new SollicitudInvalidaException("tipusDocument", "Cal indicar el tipus de document identificatiu.");
+            throw new SollicitudInvalidaException("tipusDocument", "Debe indicar el tipo de documento identificativo.");
         }
         if (s.getTipusDocument() == TipusDocument.DNI
                 && (s.getDni() == null || s.getDni().getNumero() == null
                     || !FORMAT_DNI.matcher(s.getDni().getNumero().trim().toUpperCase()).matches())) {
-            throw new SollicitudInvalidaException("numeroDocument", "El DNI indicat no té un format vàlid.");
+            throw new SollicitudInvalidaException("numeroDocument", "El DNI indicado no tiene un formato válido.");
         }
         if (s.getTipusDocument() == TipusDocument.NIE
                 && (s.getNie() == null || s.getNie().getNumero() == null
                     || !FORMAT_NIE.matcher(s.getNie().getNumero().trim().toUpperCase()).matches())) {
-            throw new SollicitudInvalidaException("numeroDocument", "El NIE indicat no té un format vàlid.");
+            throw new SollicitudInvalidaException("numeroDocument", "El NIE indicado no tiene un formato válido.");
         }
         if (isBlank(s.getNom()) || isBlank(s.getPrimerCognom())) {
-            throw new SollicitudInvalidaException("nom", "Cal indicar el nom i el primer cognom.");
+            throw new SollicitudInvalidaException("nom", "Debe indicar el nombre y el primer apellido.");
         }
         if (s.getDataNaixement() == null
                 || Period.between(s.getDataNaixement(), LocalDate.now(ZoneId.of("Europe/Madrid"))).getYears() > EDAT_MAXIMA) {
             throw new SollicitudInvalidaException("dataNaixement",
-                    "Aquest ajut és per a persones que tinguin 35 anys o menys.");
+                    "Esta ayuda es para personas que tengan 35 años o menos.");
         }
         if (sollicitud.getHabitatge() == null || isBlank(sollicitud.getHabitatge().getMunicipi())) {
-            throw new SollicitudInvalidaException("habitatge", "Cal indicar les dades de l'habitatge llogat.");
+            throw new SollicitudInvalidaException("habitatge", "Debe indicar los datos de la vivienda alquilada.");
         }
         if (sollicitud.getDocuments() == null || sollicitud.getDocuments().isEmpty()) {
-            throw new SollicitudInvalidaException("documents", "Cal adjuntar el formulari de sol·licitud desat.");
+            throw new SollicitudInvalidaException("documents", "Debe adjuntar el formulario de solicitud guardado.");
         }
         if (!sollicitud.isDeclaracioResponsable()) {
             throw new SollicitudInvalidaException("declaracioResponsable",
-                    "Cal acceptar la declaració responsable per enviar la sol·licitud.");
+                    "Debe aceptar la declaración responsable para enviar la solicitud.");
         }
         sollicitud.setIdServei(ID_SERVEI);
     }

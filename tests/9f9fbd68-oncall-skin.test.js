@@ -16,7 +16,7 @@ tramits.use(express.json());
 const registered = [];
 tramits.post('/api/tramits/HAB020SOL2/enviament', (req, res) => {
   const s = (req.body && req.body.solicitant) || {};
-  if (!s.tipusDocument) return res.status(400).json({ success: false, code: 'SOLLICITUD_INVALIDA', camp: 'tipusDocument', error: 'Cal indicar el tipus de document identificatiu.' });
+  if (!s.tipusDocument) return res.status(400).json({ success: false, code: 'SOLLICITUD_INVALIDA', camp: 'tipusDocument', error: 'Debe indicar el tipo de documento identificativo.' });
   if (s.tipusDocument === 'NIE' && process.env.TRAMITS_STUB_NIE_FAILS === '1') {
     return res.status(500).json({ success: false, code: 'ERROR_INTERN', exception: 'java.lang.NullPointerException' });
   }
@@ -57,12 +57,12 @@ afterAll((done) => {
   server.close(() => stopGateway().then(() => done()));
 });
 
-const TITLE = 'Ajuts al lloguer per a persones joves que tinguin 35 anys o menys - Gencat demo';
+const TITLE = 'Ayudas al alquiler para personas jóvenes que tengan 35 años o menos - Gencat demo';
 const PAGE = fs.readFileSync(path.join(__dirname, '../app/public/verticals/9f9fbd68.html'), 'utf8');
 const sollicitud = (identificacio) => ({
   solicitant: { ...identificacio, nom: 'Laia', primerCognom: 'Prova', dataNaixement: '2000-01-01' },
   habitatge: { adreca: 'Carrer de Prova, 1', municipi: 'Barcelona', codiPostal: '08001', importLloguerMensual: 650 },
-  documents: [{ tipus: 'FORMULARI', nomFitxer: 'HAB020SOL2_formulari.pdf', midaBytes: 182311 }],
+  documents: [{ tipus: 'FORMULARI', nomFitxer: 'HAB020SOL2_formulario.pdf', midaBytes: 182311 }],
   declaracioResponsable: true,
 });
 const DNI = { tipusDocument: 'DNI', dni: { numero: '00000000T', idesp: 'AAA000000' } };
@@ -71,7 +71,7 @@ const enviar = (body) => fetch(`${baseUrl}/api/oncall/ajutslloguer/enviament`, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
 
-describe('9f9fbd68 Gencat demo OVT ajuts al lloguer on-call skin', () => {
+describe('9f9fbd68 Gencat demo OVT ayudas al alquiler on-call skin', () => {
   test('is a native, unlisted ajutslloguer skin alerting to Slack and triaged by the channel responder', () => {
     const skin = getOncallSkin('9f9fbd68');
     expect(skin).toMatchObject({
@@ -104,8 +104,8 @@ describe('9f9fbd68 Gencat demo OVT ajuts al lloguer on-call skin', () => {
     expect(pages[0]).toContain('var disclaimer = ""');
   });
 
-  test('page keeps the OVT three steps, Catalan copy and both document types', () => {
-    for (const text of ['lang="ca"', 'Descarregar el formulari', 'Emplenar, validar i desar', 'Enviar a tramitar i rebre justificant de registre', 'value="DNI"', 'value="NIE"', 'Avís legal', 'Política de cookies', 'Accessibilitat']) {
+  test('page keeps the OVT three steps, Spanish copy and both document types', () => {
+    for (const text of ['lang="es"', 'Descargar el formulario', 'Rellenar, validar y guardar', 'Enviar a tramitar y recibir recibo de registro', 'value="DNI"', 'value="NIE"', 'Aviso legal', 'Política de cookies', 'Accesibilidad']) {
       expect(PAGE).toContain(text);
     }
     expect(PAGE).not.toContain('href="/gencat-demo"');
@@ -117,13 +117,13 @@ describe('9f9fbd68 Gencat demo OVT ajuts al lloguer on-call skin', () => {
     expect(await res.json()).toMatchObject({ success: true, justificant: { idServei: 'HAB020SOL2', numeroRegistre: expect.stringMatching(/^2026\/\d{7}$/) } });
   });
 
-  test('a Java 500 surfaces as a generic Catalan 500 without backend internals', async () => {
+  test('a Java 500 surfaces as a generic Spanish 500 without backend internals', async () => {
     process.env.TRAMITS_STUB_NIE_FAILS = '1';
     try {
       const res = await enviar(sollicitud(NIE));
       expect(res.status).toBe(500);
       const body = await res.json();
-      expect(body).toMatchObject({ success: false, code: 'ERROR_ENVIAMENT', error: expect.stringMatching(/^No s'ha pogut enviar la sol·licitud/) });
+      expect(body).toMatchObject({ success: false, code: 'ERROR_ENVIAMENT', error: expect.stringMatching(/^No se ha podido enviar la solicitud/) });
       expect(JSON.stringify(body)).not.toMatch(/NullPointer|Exception|java/);
     } finally {
       delete process.env.TRAMITS_STUB_NIE_FAILS;

@@ -40,7 +40,7 @@ class SollicitudControllerTest {
               "dataNaixement":"%s","correu":"laia.prova@example.test","telefon":"600000000"},
              "habitatge":{"adreca":"Carrer de Prova, 1, 2n 1a","municipi":"Barcelona","codiPostal":"08001",
               "referenciaCadastral":"0000000AA0000A0001AA","importLloguerMensual":650},
-             "documents":[{"tipus":"FORMULARI","nomFitxer":"HAB020SOL2_formulari.pdf","midaBytes":182311}],
+             "documents":[{"tipus":"FORMULARI","nomFitxer":"HAB020SOL2_formulario.pdf","midaBytes":182311}],
              "declaracioResponsable":true}
             """.formatted(identificacio, naixement);
     }

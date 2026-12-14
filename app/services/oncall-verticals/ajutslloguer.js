@@ -11,7 +11,7 @@ const TIMEOUT_MS = () => Number(process.env.HABITATGE_TRAMITS_TIMEOUT_MS) || 800
 
 class TramitError extends Error {
   constructor(status, body) {
-    super((body && body.error) || 'No s\'ha pogut enviar la sol·licitud.');
+    super((body && body.error) || 'No se ha podido enviar la solicitud.');
     this.name = 'TramitError';
     this.status = status;
     this.body = body || {};

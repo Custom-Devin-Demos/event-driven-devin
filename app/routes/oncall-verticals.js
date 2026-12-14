@@ -1421,7 +1421,7 @@ router.post('/api/oncall/msicheckout/checkout', async (req, res) => {
 });
 
 /**
- * POST /api/oncall/ajutslloguer/enviament — OVT ajuts al lloguer joves: Enviar a tramitar
+ * POST /api/oncall/ajutslloguer/enviament — OVT ayudas al alquiler jóvenes: Enviar a tramitar
  */
 router.post('/api/oncall/ajutslloguer/enviament', async (req, res) => {
   try {
@@ -1430,7 +1430,7 @@ router.post('/api/oncall/ajutslloguer/enviament', async (req, res) => {
     const invalid = error.status === 400;
     res.status(invalid ? 400 : error.status === 503 ? 503 : 500).json({
       success: false,
-      error: invalid ? error.message : "No s'ha pogut enviar la sol·licitud. Torneu-ho a provar més tard.",
+      error: invalid ? error.message : "No se ha podido enviar la solicitud. Vuelva a intentarlo más tarde.",
       camp: invalid ? error.body.camp : undefined,
       code: invalid ? 'SOLLICITUD_INVALIDA' : 'ERROR_ENVIAMENT',
       requestId: req.requestId,

@@ -18,7 +18,7 @@ public class VerificacioIdentitatService {
         String numeroSuport = dni.getIdesp().trim().toUpperCase(Locale.ROOT);
         if (numeroSuport.length() < 9) {
             throw new SollicitudInvalidaException("numeroSuport",
-                    "El número de suport del document no és vàlid.");
+                    "El número de soporte del documento no es válido.");
         }
         return dni.getNumero().trim().toUpperCase(Locale.ROOT);
     }
