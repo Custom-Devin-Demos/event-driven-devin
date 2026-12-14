@@ -167,6 +167,7 @@ describe('Manifest OS contact form inquiry routing', () => {
     expect(alert.errorType).toBe('LatencyBudgetExceeded');
     expect(alert.issueTitle).toMatch(/^LatencyBudgetExceeded: POST \/api\/c03f9a72\/inquiries took \d+ms \(budget 1ms\)$/);
     expect(alert.customer).toBe('c03f9a72');
+    expect(alert.skipVulnerablePr).toBe(true);
     expect(alert.service).toBe('customer-c03f9a72-intake');
     expect(alert.verticalLabel).toBe('Manifest OS Contact Form');
     expect(alert.culprit).toBe('app/services/verticals/c03f9a72.js — routeInquiry');

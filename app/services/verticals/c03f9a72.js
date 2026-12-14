@@ -142,6 +142,7 @@ function reportLatencyBreach(context) {
     verticalLabel: 'Manifest OS Contact Form',
     promptAppendix: REMEDIATION_DIRECTIVE,
     customer: 'c03f9a72',
+    skipVulnerablePr: true,
     slackMemberId: data.devinEmail ? '' : SLACK_MEMBER_ID,
     slackMemberIdFallback: SLACK_MEMBER_ID,
     tags: [
