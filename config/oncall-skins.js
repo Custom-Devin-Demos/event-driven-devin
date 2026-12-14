@@ -12689,6 +12689,35 @@ const ONCALL_SKINS = {
     supportCenter: 'Ralph Lauren Customer Service',
     disclaimer: 'NOT ACTUALLY A RALPH LAUREN SITE — internal demo only, not affiliated with, endorsed by, or a real Ralph Lauren product.',
   },
+  '0c8bc460': {
+    slug: '0c8bc460',
+    company: 'MNTN',
+    brandMark: 'M',
+    vertical: 'banking',
+    oncallOnly: true,
+    page: { file: '0c8bc460.html', title: 'Launch Campaign | MNTN Performance TV' },
+    theme: {
+      '--accent': '#22E5BE',
+      '--ink': '#191E28',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#000000',
+      '--chrome-text': '#FFFFFF',
+    },
+    alertCard: {
+      title: 'p95 latency \u2014 Performance TV campaign launch',
+      service: 'campaign-launch-api',
+      release: 'campaign-builder@2026.12.1',
+      team: 'campaign-activation-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/banking/transfer}',
+      metricValue: '9.3s',
+      threshold: '> 2.0s',
+      baseline: '~380ms (7-day p95)',
+      symptom: 'Launch Campaign hangs for ~9 seconds before the campaign is confirmed live. Error rate is normal and campaigns still launch.',
+      impact: 'Advertisers wait ~9 seconds on Launch Campaign before seeing confirmation, driving repeat clicks and abandoned launches.',
+    },
+    supportCenter: 'MNTN Support',
+    disclaimer: 'NOT ACTUALLY A MNTN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real MNTN product.',
+  },
 };
 
 function getOncallSkin(slug) {

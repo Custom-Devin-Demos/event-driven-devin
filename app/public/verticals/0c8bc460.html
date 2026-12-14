@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Launch Campaign | MNTN Performance TV</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #22E5BE;
+      --ink: #191E28;
+      --surface: #FFFFFF;
+      --chrome-bg: #000000;
+      --chrome-text: #FFFFFF;
+      --page: #F6F6F6;
+      --text: color-mix(in srgb, var(--ink) 72%, var(--surface));
+      --muted: color-mix(in srgb, var(--ink) 52%, var(--surface));
+      --line: color-mix(in srgb, var(--ink) 12%, var(--surface));
+      --accent-ink: #06231D;
+      --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      --chrome-muted: color-mix(in srgb, var(--chrome-text) 62%, var(--chrome-bg));
+      --chrome-line: color-mix(in srgb, var(--chrome-text) 14%, var(--chrome-bg));
+      --danger: #B42318;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--ink);
+      background: var(--page);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+    .chrome {
+      background:
+        radial-gradient(900px 420px at 8% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+        var(--chrome-bg);
+      color: var(--chrome-text);
+    }
+    .site-header { display: flex; align-items: center; gap: 40px; min-height: 84px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; font-size: 24px; letter-spacing: -0.02em; }
+    .brand__mark {
+      width: 34px; height: 34px; border-radius: 8px; background: var(--chrome-text);
+      display: grid; place-items: center;
+    }
+    .site-nav { display: flex; gap: 32px; flex: 1; }
+    .site-nav a { font-weight: 600; letter-spacing: 0.08px; color: color-mix(in srgb, var(--chrome-text) 75%, transparent); min-height: 44px; display: inline-flex; align-items: center; }
+    .site-nav a[aria-current="page"], .site-nav a:hover { color: var(--chrome-text); }
+    .header-actions { display: flex; align-items: center; gap: 16px; margin-left: auto; }
+    .header-actions .signin { font-weight: 500; color: color-mix(in srgb, var(--chrome-text) 60%, transparent); min-height: 44px; display: inline-flex; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 46px;
+      padding: 9px 20px; border-radius: 800px; font-weight: 500; line-height: 28px;
+      background: var(--chrome-text); color: var(--chrome-bg); white-space: nowrap;
+    }
+
+    .hero { padding: 44px 0 64px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 800px;
+      border: 1px solid var(--chrome-line); background: color-mix(in srgb, var(--chrome-text) 8%, transparent);
+      font-size: 13px; font-weight: 500; color: var(--chrome-muted);
+    }
+    .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .hero h1 { margin: 20px 0 12px; font-size: 56px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+    .hero p { margin: 0; max-width: 620px; font-size: 18px; line-height: 28px; color: var(--chrome-muted); }
+    .steps { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 32px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 500; color: var(--chrome-muted); }
+    .steps li { display: flex; align-items: center; gap: 10px; }
+    .steps b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; border: 1px solid var(--chrome-line); }
+    .steps .done b { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: transparent; color: var(--accent); }
+    .steps .current { color: var(--chrome-text); }
+    .steps .current b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+    main { padding: 0 0 80px; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; margin-top: -32px; align-items: start; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+    .card + .card { margin-top: 24px; }
+    .card h2 { margin: 0 0 4px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+    .card .sub { margin: 0 0 20px; font-size: 14px; line-height: 22px; color: var(--muted); }
+    .label-cap { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+    .creative { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: center; }
+    .creative__frame {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+      background: linear-gradient(135deg, #0B1F2A, #0E3B3A 55%, #14695C);
+    }
+    .creative__frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .creative__frame.img-error img { display: none; }
+    .creative__frame span {
+      position: absolute; left: 10px; bottom: 10px; padding: 2px 8px; border-radius: 6px;
+      background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 12px; font-weight: 600;
+    }
+    .creative dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14px; }
+    .creative dt { color: var(--muted); }
+    .creative dd { margin: 0; font-weight: 500; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .chips li { padding: 6px 12px; border-radius: 800px; border: 1px solid var(--line); font-size: 14px; font-weight: 500; color: var(--text); background: var(--page); }
+    .audience { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat { padding: 16px; border-radius: 12px; background: var(--page); }
+    .stat strong { display: block; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+    .stat span { font-size: 13px; color: var(--muted); }
+
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+    .field .hint { margin-top: 6px; font-size: 13px; line-height: 20px; color: var(--muted); }
+    select, input[type="number"] {
+      width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink); font: inherit;
+    }
+    select:focus, input:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .money { position: relative; }
+    .money::before { content: '$'; position: absolute; left: 14px; top: 12px; color: var(--muted); }
+    .money input { padding-left: 28px; }
+
+    .summary { margin: 20px 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+    .summary div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; font-size: 14px; color: var(--text); }
+    .summary div span:last-child { text-align: right; font-weight: 500; color: var(--ink); }
+    .summary .total { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 16px; font-weight: 600; color: var(--ink); }
+
+    .btn-primary {
+      width: 100%; min-height: 54px; padding: 13px 24px; border: 0; border-radius: 800px; cursor: pointer;
+      background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; line-height: 28px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn-primary:disabled { cursor: default; opacity: 0.75; }
+    .spinner { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--accent-ink) 30%, transparent); border-top-color: var(--accent-ink); animation: spin 0.8s linear infinite; }
+    .btn-primary.busy .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-outline {
+      min-height: 46px; padding: 9px 20px; border-radius: 800px; border: 1px solid var(--ink); background: transparent;
+      color: var(--ink); font: inherit; font-weight: 500; cursor: pointer;
+    }
+    .status-line { display: flex; justify-content: space-between; gap: 12px; min-height: 22px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+    .result-box { display: none; margin-top: 12px; padding: 16px; border-radius: 12px; font-size: 14px; line-height: 22px; }
+    .result-box.success { display: block; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--surface)); }
+    .result-box.error { display: block; background: color-mix(in srgb, var(--danger) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--surface)); }
+    .result-title { margin-bottom: 4px; font-size: 16px; font-weight: 600; }
+    .result-meta { margin-top: 8px; font-size: 13px; color: var(--text); }
+    .result-actions { margin-top: 12px; }
+    .assurance { margin: 16px 0 0; font-size: 13px; line-height: 20px; color: var(--muted); }
+
+    .site-footer { background: var(--chrome-bg); color: var(--chrome-text); padding: 64px 0 40px; }
+    .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+    .footer-cols h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+    .footer-cols ul { margin: 0; padding: 0; list-style: none; }
+    .footer-cols a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: 14px; color: var(--chrome-muted); }
+    .footer-cols a:hover { color: var(--chrome-text); }
+    .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--chrome-line); font-size: 13px; color: var(--chrome-muted); }
+
+    @media (max-width: 960px) {
+      .site-nav { display: none; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .hero h1 { font-size: 40px; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 16px; }
+      .site-header { gap: 12px; min-height: 68px; }
+      .header-actions .signin { display: none; }
+      .hero { padding: 28px 0 56px; }
+      .hero h1 { font-size: 34px; }
+      .hero p { font-size: 16px; line-height: 24px; }
+      .card { padding: 20px; }
+      .creative { grid-template-columns: minmax(0, 1fr); }
+      .audience { grid-template-columns: minmax(0, 1fr); }
+      .footer-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="chrome">
+    <div class="wrap">
+      <header class="site-header">
+        <a class="brand" href="#launch" aria-label="MNTN">
+          <span class="brand__mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 17V6l5 6 3-4 3 4 5-6v11" stroke="#12B89A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          mntn
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#launch" aria-current="page">Campaigns</a>
+          <a href="#launch">Creative</a>
+          <a href="#launch">Audiences</a>
+          <a href="#launch">Reporting Suite</a>
+          <a href="#launch">Integrations</a>
+        </nav>
+        <div class="header-actions">
+          <a class="signin" href="#launch">Help Center</a>
+          <a class="pill" href="#launch">Northwind Outfitters</a>
+        </div>
+      </header>
+
+      <section class="hero" id="launch">
+        <span class="eyebrow"><i aria-hidden="true"></i>Performance TV &middot; Prospecting campaign</span>
+        <h1>Review and launch your campaign.</h1>
+        <p>Your creative, audience, and premium network plan are ready. Set a daily budget and go live across streaming TV.</p>
+        <ol class="steps" aria-label="Campaign setup progress">
+          <li class="done"><b>1</b>Goal</li>
+          <li class="done"><b>2</b>Audience</li>
+          <li class="done"><b>3</b>Creative</li>
+          <li class="done"><b>4</b>Networks</li>
+          <li class="current" aria-current="step"><b>5</b>Budget &amp; Launch</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <main>
+    <div class="wrap grid">
+      <div>
+        <section class="card" aria-labelledby="creativeHeading">
+          <h2 id="creativeHeading">Creative</h2>
+          <p class="sub">One 30-second spot approved for streaming TV delivery.</p>
+          <div class="creative">
+            <div class="creative__frame" id="creativeFrame">
+              <img src="https://mountain.com/wp-content/uploads/2026/09/still-track-sizzle-720.jpg" alt="Preview frame of the campaign creative" onerror="this.parentNode.classList.add('img-error')">
+              <span>0:30</span>
+            </div>
+            <dl>
+              <dt>Name</dt><dd>Fall Trail Collection &mdash; :30</dd>
+              <dt>Format</dt><dd>1920 &times; 1080, 16:9</dd>
+              <dt>Landing page</dt><dd>northwind-outfitters.example/fall</dd>
+              <dt>Status</dt><dd>Approved</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="audienceHeading">
+          <h2 id="audienceHeading">Audience and networks</h2>
+          <p class="sub">MNTN Matched audience built from your site, with a premium network plan you can edit after launch.</p>
+          <div class="audience">
+            <div class="stat"><strong>2.4M</strong><span>Matched households</span></div>
+            <div class="stat"><strong>150+</strong><span>Premium networks</span></div>
+            <div class="stat"><strong>United States</strong><span>Geography</span></div>
+          </div>
+          <div class="label-cap" style="margin-bottom:10px;">Network plan</div>
+          <ul class="chips">
+            <li>Live sports</li>
+            <li>Premium shows</li>
+            <li>News</li>
+            <li>Lifestyle</li>
+            <li>Entertainment</li>
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="measureHeading">
+          <h2 id="measureHeading">Measurement</h2>
+          <p class="sub">Full-funnel reporting is included with every campaign.</p>
+          <ul class="chips">
+            <li>Verified Visits&trade;</li>
+            <li>Automated Optimization</li>
+            <li>Reporting Suite</li>
+            <li>Google Analytics integration</li>
+          </ul>
+        </section>
+      </div>
+
+      <aside class="card" aria-labelledby="budgetHeading">
+        <h2 id="budgetHeading">Budget &amp; Launch</h2>
+        <p class="sub">No upfront commitments. Change or pause your budget at any time.</p>
+
+        <form id="transferForm" novalidate>
+          <div class="field">
+            <label for="toAccount">Campaign goal</label>
+            <select id="toAccount">
+              <option value="ACCT-1001">Prospecting &mdash; find new customers</option>
+              <option value="ACCT-1004">Retargeting &mdash; re-engage site visitors</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="amount">Daily budget (USD)</label>
+            <div class="money">
+              <input type="number" id="amount" value="500" min="100" max="5000" step="50" inputmode="decimal">
+            </div>
+            <div class="hint">$100 to $5,000 per day, in $50 steps. Spend is paced evenly across the day.</div>
+          </div>
+
+          <div class="field">
+            <label for="fromAccount">Billing method</label>
+            <select id="fromAccount">
+              <option value="ACCT-1002">Visa ending in 4242</option>
+              <option value="ACCT-1003">Monthly invoice &mdash; Net 30</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="accountTier">Account type</label>
+            <select id="accountTier">
+              <option value="standard" selected>Self-serve advertiser</option>
+              <option value="premium">Managed enterprise</option>
+              <option value="basic">Agency seat</option>
+            </select>
+          </div>
+
+          <div class="summary" aria-live="polite">
+            <div><span>Campaign</span><span id="summaryGoal"></span></div>
+            <div><span>Flight</span><span>Starts today &middot; ongoing</span></div>
+            <div><span>Billing</span><span id="summaryBilling"></span></div>
+            <div><span>Estimated 30-day spend</span><span id="summaryMonthly"></span></div>
+            <div class="total"><span>Daily budget</span><span id="summaryDaily"></span></div>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitLabel">Launch Campaign</span>
+          </button>
+
+          <div class="status-line">
+            <span id="launchStatus" role="status" aria-live="polite"></span>
+            <span id="launchElapsed"></span>
+          </div>
+
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </form>
+
+        <p class="assurance">Campaigns typically begin serving within an hour of launch. Reporting appears in the Reporting Suite as impressions deliver.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-cols">
+        <div>
+          <h3>Performance TV</h3>
+          <ul>
+            <li><a href="#launch">MNTN for B2C</a></li>
+            <li><a href="#launch">MNTN for B2B</a></li>
+            <li><a href="#launch">MNTN for Growth Brands</a></li>
+            <li><a href="#launch">MNTN for Agencies</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="#launch">Automated Optimization</a></li>
+            <li><a href="#launch">Premium Inventory</a></li>
+            <li><a href="#launch">Reporting Suite</a></li>
+            <li><a href="#launch">Simple Activation</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="#launch">Help Center</a></li>
+            <li><a href="#launch">Case Studies</a></li>
+            <li><a href="#launch">Blog</a></li>
+            <li><a href="#launch">Webinars &amp; Events</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Company</h3>
+          <ul>
+            <li><a href="#launch">About</a></li>
+            <li><a href="#launch">Careers</a></li>
+            <li><a href="#launch">Contact</a></li>
+            <li><a href="#launch">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 MNTN, Inc.</span>
+        <span>Terms &amp; Conditions &middot; Cookie Policy</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('transferForm');
+      var goalSelect = document.getElementById('toAccount');
+      var billingSelect = document.getElementById('fromAccount');
+      var amountInput = document.getElementById('amount');
+      var submitBtn = document.getElementById('submitBtn');
+      var submitLabel = document.getElementById('submitLabel');
+      var launchStatus = document.getElementById('launchStatus');
+      var launchElapsed = document.getElementById('launchElapsed');
+      var resultBox = document.getElementById('result');
+      var isSubmitting = false;
+      var launched = false;
+      var ticker = null;
+
+      function usd(n) {
+        return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function renderSummary() {
+        var daily = parseFloat(amountInput.value);
+        var valid = amountInput.checkValidity() && isFinite(daily);
+        document.getElementById('summaryGoal').textContent = goalSelect.selectedOptions[0].textContent.split(' \u2014 ')[0];
+        document.getElementById('summaryBilling').textContent = billingSelect.selectedOptions[0].textContent;
+        document.getElementById('summaryDaily').textContent = valid ? usd(daily) : '\u2014';
+        document.getElementById('summaryMonthly').textContent = valid ? usd(daily * 30) : '\u2014';
+        submitBtn.disabled = isSubmitting || launched || !valid;
+      }
+
+      function resetLaunch() {
+        launched = false;
+        form.reset();
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        launchStatus.textContent = '';
+        launchElapsed.textContent = '';
+        submitLabel.textContent = 'Launch Campaign';
+        renderSummary();
+      }
+
+      [goalSelect, billingSelect, amountInput].forEach(function (el) {
+        el.addEventListener('input', renderSummary);
+        el.addEventListener('change', renderSummary);
+      });
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isSubmitting || launched) return;
+        var daily = parseFloat(amountInput.value);
+        if (!amountInput.checkValidity() || !isFinite(daily)) return;
+
+        isSubmitting = true;
+        var goalLabel = goalSelect.selectedOptions[0].textContent.split(' \u2014 ')[0];
+        submitBtn.disabled = true;
+        submitBtn.classList.add('busy');
+        submitLabel.textContent = 'Launching\u2026';
+        launchStatus.textContent = 'Confirming budget and scheduling delivery\u2026';
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        var started = Date.now();
+        launchElapsed.textContent = '0.0s';
+        ticker = setInterval(function () {
+          launchElapsed.textContent = ((Date.now() - started) / 1000).toFixed(1) + 's';
+        }, 100);
+
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: billingSelect.value,
+              toAccount: goalSelect.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: document.getElementById('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json();
+          if (!res.ok || !data.receipt) {
+            resultBox.className = 'result-box error';
+            resultBox.innerHTML =
+              '<div class="result-title">Campaign not launched</div>' +
+              '<div>We could not launch your campaign right now. Your setup is saved. Please try again in a few minutes or contact MNTN Support.</div>';
+            launchStatus.textContent = 'Launch unsuccessful.';
+          } else {
+            var ref = 'CMP-' + String(data.transferId || data.receipt.receiptId).replace(/[^a-z0-9]/gi, '').slice(-8).toUpperCase();
+            var confirmedDaily = usd(data.receipt.amount != null ? data.receipt.amount : daily);
+            resultBox.className = 'result-box success';
+            resultBox.innerHTML =
+              '<div class="result-title">Your campaign is live</div>' +
+              '<div>Delivery is scheduled across your network plan. Results appear in the Reporting Suite as impressions deliver.</div>' +
+              '<div class="result-meta"></div>';
+            resultBox.querySelector('.result-meta').textContent = 'Campaign ' + ref + ' \u00b7 ' + goalLabel + ' \u00b7 ' + confirmedDaily + ' per day';
+            var actions = document.createElement('div');
+            actions.className = 'result-actions';
+            var again = document.createElement('button');
+            again.type = 'button';
+            again.className = 'btn-outline';
+            again.textContent = 'Create another campaign';
+            again.addEventListener('click', resetLaunch);
+            actions.appendChild(again);
+            resultBox.appendChild(actions);
+            launched = true;
+            launchStatus.textContent = 'Campaign launched in ' + launchElapsed.textContent + '.';
+          }
+        } catch (_err) {
+          resultBox.className = 'result-box error';
+          resultBox.innerHTML =
+            '<div class="result-title">Connection interrupted</div>' +
+            '<div>Please check your connection and try launching again, or contact MNTN Support.</div>';
+          launchStatus.textContent = 'Request did not complete.';
+        } finally {
+          isSubmitting = false;
+          clearInterval(ticker);
+          submitBtn.classList.remove('busy');
+          submitLabel.textContent = launched ? 'Campaign Launched' : 'Launch Campaign';
+          renderSummary();
+        }
+      });
+
+      renderSummary();
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
