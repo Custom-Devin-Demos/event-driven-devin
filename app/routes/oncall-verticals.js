@@ -36,6 +36,7 @@ const { readWindows: readUpfWindows, receiveAlarmEvent: receiveUpfAlarmEvent } =
 const { createCase } = require('../services/oncall-verticals/supportcase');
 const { placeGiftOrder } = require('../services/oncall-verticals/giftcheckout');
 const { placeMsiOrder } = require('../services/oncall-verticals/msicheckout');
+const { enviarSollicitud } = require('../services/oncall-verticals/ajutslloguer');
 const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
 const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
@@ -1414,6 +1415,24 @@ router.post('/api/oncall/msicheckout/checkout', async (req, res) => {
       error: invalid ? error.message : 'No pudimos procesar tu pago. No se realizó ningún cargo a tu tarjeta. Intenta de nuevo.',
       errorClass: invalid ? 'Revisa tu compra' : 'Pago no procesado',
       code: invalid ? error.code : 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/ajutslloguer/enviament — OVT ajuts al lloguer joves: Enviar a tramitar
+ */
+router.post('/api/oncall/ajutslloguer/enviament', async (req, res) => {
+  try {
+    res.status(201).json(await enviarSollicitud(req.body || {}));
+  } catch (error) {
+    const invalid = error.status === 400;
+    res.status(invalid ? 400 : error.status === 503 ? 503 : 500).json({
+      success: false,
+      error: invalid ? error.message : "No s'ha pogut enviar la sol·licitud. Torneu-ho a provar més tard.",
+      camp: invalid ? error.body.camp : undefined,
+      code: invalid ? 'SOLLICITUD_INVALIDA' : 'ERROR_ENVIAMENT',
       requestId: req.requestId,
     });
   }

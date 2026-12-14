@@ -531,6 +531,18 @@ else
   tail -5 "$AV_ERR" | log_lines '   '
 fi
 
+# ── 5c2. habitatge-tramits (Java service for the ajuts al lloguer skin, best effort) ──
+# Built from ./habitatge-tramits in this repo. A failed build only affects the
+# OVT submission step, which answers 503 ERROR_ENVIAMENT.
+: >"$AV_ERR"
+if extra_mem_ok habitatge-tramits && extra_build build habitatge-tramits >/dev/null 2>>"$AV_ERR" \
+   && compose up -d --no-deps habitatge-tramits >/dev/null 2>>"$AV_ERR"; then
+  log "habitatge-tramits: built and started"
+else
+  log "warning: habitatge-tramits build/start failed or skipped — keeps its running container, if any"
+  tail -5 "$AV_ERR" | log_lines '   '
+fi
+
 # ── 5d. b8d844e5 store-pickup inventory stack (separate repo, best effort) ──
 # Kafka + POS simulator + inventory-availability + storefront from private COG-GTM/inventory-availability-service
 # (fetched with GITHUB_PAT via avature_git).
