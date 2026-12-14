@@ -80,6 +80,15 @@ class SollicitudControllerTest {
         assertThat(repository.totes()).isEmpty();
     }
 
+    @Test
+    void senseFormulariEsRebutja() throws Exception {
+        String cos = sollicitud(DNI, LocalDate.now().minusYears(24)).replace("\"tipus\":\"FORMULARI\"", "\"tipus\":\"JUSTIFICANT_PAGAMENT\"");
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(cos))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.camp").value("documents"));
+        assertThat(repository.totes()).isEmpty();
+    }
+
     /** Incident de la demo: un NIE valid acaba en 500 i no es registra. */
     @Test
     void nieValidFallaAmb500SenseRegistre() throws Exception {

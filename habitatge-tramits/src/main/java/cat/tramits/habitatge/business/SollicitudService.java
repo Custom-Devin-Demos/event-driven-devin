@@ -82,7 +82,8 @@ public class SollicitudService {
                 || sollicitud.getHabitatge().getImportLloguerMensual().signum() <= 0) {
             throw new SollicitudInvalidaException("importLloguerMensual", "Debe indicar el importe mensual del alquiler.");
         }
-        if (sollicitud.getDocuments() == null || sollicitud.getDocuments().isEmpty()) {
+        if (sollicitud.getDocuments() == null
+                || sollicitud.getDocuments().stream().noneMatch(d -> d != null && "FORMULARI".equals(d.getTipus()))) {
             throw new SollicitudInvalidaException("documents", "Debe adjuntar el formulario de solicitud guardado.");
         }
         if (!sollicitud.isDeclaracioResponsable()) {
