@@ -66,14 +66,15 @@
   }
 
   async function load(period) {
-    $('banner').hidden = true;
+    $('banner').hidden = true; busy = true; if (state) render();
     try {
       const res = await fetch(`/api/b72e02a4/returns?period=${encodeURIComponent(period || '')}`);
       const body = await res.json();
       state = { ...body, returns: body.returns.map(r => ({ ...r, status: 'ready', selected: true })) };
       $('period').replaceChildren(...body.periods.slice().reverse().map(p => { const o = el('option', p.label); o.value = p.id; o.selected = p.id === body.period; return o; }));
-      render();
+      busy = false; render();
     } catch {
+      state = null; busy = false; $('period').disabled = false;
       $('rows').replaceChildren(Object.assign(el('tr'), { innerHTML: '<td colspan="9">Returns could not be loaded.</td>' }));
     }
   }
