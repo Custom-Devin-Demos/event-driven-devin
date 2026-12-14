@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping Bag &amp; Checkout | Ralph Lauren</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #041E3A;
+      --ink: #041E3A;
+      --surface: #FFFFFF;
+      --chrome-bg: #041E3A;
+      --chrome-text: #FFFFFF;
+      --navy-700: #162846;
+      --text: #4A4A4A;
+      --text-muted: #757575;
+      --border: #CBCBCB;
+      --border-light: #D1D1D1;
+      --off-white: #F4F2F3;
+      --sale: #996E40;
+      --error: #A6192E;
+      --error-bg: #FDF3F4;
+      --success: #1F5C3A;
+      --success-bg: #F1F8F4;
+      --f-serif: "Libre Caslon Text", "LeJeuneDeck-Regular", Georgia, serif;
+      --f-sans: "Hanken Grotesk", "Founders Grotesk Text", Helvetica, Arial, sans-serif;
+      --f-mono: "IBM Plex Mono", "Founders Grotesk Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink); }
+    body { font-family: var(--f-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    h1, h2, h3, p, dl, dd, ul { margin: 0; }
+    ul { list-style: none; padding: 0; }
+
+    /* Promo Bar */
+    .promo-bar {
+      background: var(--chrome-bg);
+      color: var(--chrome-text);
+      text-align: center;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 11px 16px;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+    }
+    .site-header__inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px 40px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 36px;
+    }
+    .wordmark {
+      font-family: var(--f-serif);
+      font-size: 24px;
+      letter-spacing: 0.26em;
+      color: var(--ink);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .site-nav::-webkit-scrollbar { display: none; }
+    .site-nav a {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .site-nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .site-nav a.sale { color: var(--sale); }
+    .header-bag {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+    .header-bag svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.4; }
+
+    /* Breadcrumb / Page Head */
+    .page-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 40px 64px;
+    }
+    .eyebrow {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 32px;
+    }
+    .page-head h1 {
+      font-family: var(--f-serif);
+      font-size: 32px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .page-head__meta {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Two-column bag + checkout */
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: 48px;
+      align-items: start;
+    }
+
+    /* Bag Lines */
+    .bag-lines { border-top: 1px solid var(--border-light); }
+    .bag-line {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .bag-thumb {
+      width: 120px;
+      aspect-ratio: 4 / 5;
+      background: var(--off-white);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .bag-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .bag-thumb__fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--ink);
+      font-family: var(--f-serif);
+      font-size: 18px;
+      letter-spacing: 0.12em;
+      background: var(--off-white);
+    }
+    .bag-thumb.img-error img { display: none; }
+    .bag-thumb.img-error .bag-thumb__fallback { display: flex; }
+
+    .bag-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .bag-meta__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .bag-brand {
+      font-family: var(--f-mono);
+      font-size: 10px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .bag-name {
+      font-family: var(--f-serif);
+      font-size: 17px;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+    .bag-price {
+      font-family: var(--f-sans);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .bag-price .was {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      font-weight: 400;
+      margin-right: 6px;
+      font-size: 13px;
+    }
+    .bag-price .sale { color: var(--sale); }
+    .bag-attrs { font-size: 13px; color: var(--text); }
+    .bag-sku { font-family: var(--f-mono); font-size: 11px; color: var(--text-muted); }
+
+    .bag-controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .qty-stepper button {
+      width: 44px;
+      height: 44px;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-stepper button:hover { background: var(--off-white); }
+    .qty-stepper span {
+      min-width: 32px;
+      text-align: center;
+      font-family: var(--f-mono);
+      font-size: 12px;
+    }
+    .btn-link {
+      background: transparent;
+      border: 0;
+      padding: 0 4px;
+      min-height: 44px;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+    }
+    .btn-link:hover { color: var(--ink); }
+
+    /* Recommended add-on */
+    .addon-section {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-light);
+    }
+    .addon-section h2 {
+      font-family: var(--f-serif);
+      font-size: 20px;
+      font-weight: 400;
+      margin-bottom: 16px;
+    }
+    .addon-card {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      background: var(--off-white);
+      border: 1px solid var(--border-light);
+    }
+    .addon-card .bag-thumb { width: 76px; }
+    .btn-outline {
+      min-height: 44px;
+      padding: 10px 18px;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--surface); }
+
+    /* Order Summary & Checkout Card */
+    .summary-card {
+      background: var(--off-white);
+      border: 1px solid var(--border-light);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .summary-card h2 {
+      font-family: var(--f-serif);
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--ink);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-rows { display: flex; flex-direction: column; gap: 10px; }
+    .summary-rows > div {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .summary-rows dd { color: var(--ink); font-weight: 500; }
+    .summary-rows .total-row {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Checkout Form */
+    .checkout-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-family: var(--f-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .field select,
+    .field input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+    .field select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23041E3A' stroke-width='1.3'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      cursor: pointer;
+    }
+    .field select:focus,
+    .field input:focus { border-color: var(--accent); }
+    .field input[readonly] {
+      background: #ECEAE9;
+      font-family: var(--f-mono);
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 24px;
+      background: var(--accent);
+      color: var(--chrome-text);
+      border: 1px solid var(--accent);
+      border-radius: 0;
+      font-family: var(--f-mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 160ms ease, opacity 160ms ease;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-700); border-color: var(--navy-700); }
+    .btn-primary:disabled { opacity: 0.78; cursor: progress; }
+
+    .spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    .btn-primary.busy .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .status-line {
+      min-height: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .result-box {
+      display: none;
+      padding: 16px;
+      border: 1px solid;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .result-box.success {
+      display: block;
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .result-box.error {
+      display: block;
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .result-title {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .result-meta {
+      margin-top: 8px;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+    .result-actions { margin-top: 12px; }
+
+    .assurance {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--chrome-bg);
+      color: var(--chrome-text);
+      margin-top: 48px;
+    }
+    .site-footer__inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 48px 40px 32px;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 32px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .footer-cols h3 {
+      font-family: var(--f-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .footer-cols li {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 8px;
+    }
+    .footer-cols li a:hover { color: #FFFFFF; text-decoration: underline; }
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--f-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    @media (max-width: 960px) {
+      .site-header__inner {
+        grid-template-columns: 1fr auto;
+        padding: 12px 16px;
+        gap: 8px 16px;
+      }
+      .site-nav {
+        grid-column: 1 / -1;
+        order: 3;
+        gap: 16px;
+        border-top: 1px solid var(--border-light);
+        padding-top: 4px;
+      }
+      .wordmark { font-size: 19px; letter-spacing: 0.2em; }
+      .page-wrap { padding: 24px 16px 48px; }
+      .page-head h1 { font-size: 26px; }
+      .checkout-grid { grid-template-columns: 1fr; gap: 32px; }
+      .bag-line { grid-template-columns: 92px minmax(0, 1fr); gap: 16px; }
+      .bag-thumb { width: 92px; }
+      .addon-card { grid-template-columns: 64px minmax(0, 1fr); }
+      .addon-card .bag-thumb { width: 64px; }
+      .addon-card .btn-outline { grid-column: 1 / -1; width: 100%; }
+      .summary-card { padding: 20px 16px; }
+      .site-footer__inner { padding: 36px 16px 28px; }
+      .footer-cols { grid-template-columns: 1fr 1fr; gap: 24px; }
+    }
+
+    @media (max-width: 480px) {
+      .footer-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-bar">Complimentary Shipping &amp; Returns &middot; Free Monogramming on Select Styles</div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="#bag" class="wordmark" aria-label="Ralph Lauren Home">RALPH LAUREN</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#bag">Men</a>
+        <a href="#bag">Women</a>
+        <a href="#bag">Kids</a>
+        <a href="#bag">Home</a>
+        <a href="#bag">Gifts</a>
+        <a href="#bag" class="sale">Sale</a>
+      </nav>
+      <a href="#bag" class="header-bag" aria-label="Shopping Bag">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 6h12l-1 11H5L4 6z"/>
+          <path d="M7 6V4.5a3 3 0 0 1 6 0V6"/>
+        </svg>
+        <span id="headerBagCount">Bag (3)</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="page-wrap" id="bag">
+    <div class="eyebrow">Digital Flagship &middot; Express Checkout</div>
+    <div class="page-head">
+      <h1>Shopping Bag</h1>
+      <div class="page-head__meta" id="bagItemMeta">3 items ready for checkout</div>
+    </div>
+
+    <div class="checkout-grid">
+      <section aria-label="Bag items">
+        <ul class="bag-lines" id="bagLines"></ul>
+
+        <div class="addon-section" id="addonSection">
+          <h2>Complete Your Look</h2>
+          <div class="addon-card">
+            <div class="bag-thumb">
+              <img
+                src="https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-AI710946137001_lifestyle?$rl_4x5_pdp$"
+                alt="Polo Bear Sweater in Navy"
+                loading="lazy"
+                onerror="this.parentElement.classList.add('img-error')"
+              >
+              <div class="bag-thumb__fallback" aria-hidden="true">RL</div>
+            </div>
+            <div class="bag-meta">
+              <div class="bag-brand">Polo Ralph Lauren</div>
+              <div class="bag-name">Polo Bear Sweater</div>
+              <div class="bag-attrs">Navy &middot; Size M &middot; $398.00</div>
+            </div>
+            <button type="button" class="btn-outline" id="addBearBtn">Add to Bag</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="summary-card" aria-label="Order summary and checkout">
+        <h2>Order Summary</h2>
+        <dl class="summary-rows">
+          <div><dt>Subtotal</dt><dd id="summarySubtotal">$307.99</dd></div>
+          <div><dt>Shipping</dt><dd id="summaryShipping">Complimentary</dd></div>
+          <div><dt>Estimated Tax</dt><dd id="summaryTax">$27.33</dd></div>
+          <div class="total-row"><dt>Order Total</dt><dd id="summaryTotal">$335.32</dd></div>
+        </dl>
+
+        <form id="transferForm" class="checkout-form" novalidate>
+          <div class="field">
+            <label for="fromAccount">Payment Method</label>
+            <select id="fromAccount">
+              <option value="ACCT-1001">Visa ending in 4242</option>
+              <option value="ACCT-1002">American Express ending in 1004</option>
+              <option value="ACCT-1003">Ralph Lauren Gift Card</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="toAccount">Delivery Method</label>
+            <select id="toAccount">
+              <option value="ACCT-1002">Complimentary Standard Shipping (3&ndash;5 Days)</option>
+              <option value="ACCT-1001">Express Two-Day Delivery</option>
+              <option value="ACCT-1003">Flagship Pickup &mdash; 888 Madison Ave</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="accountTier">Checkout Tier</label>
+            <select id="accountTier">
+              <option value="standard" selected>Standard Checkout</option>
+              <option value="premium">Private Client Express</option>
+              <option value="basic">Gift Order Checkout</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="amount">Amount to Authorize (USD)</label>
+            <input type="number" id="amount" value="335.32" min="1" step="0.01" readonly>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitLabel">Place Order</span>
+          </button>
+
+          <div class="status-line">
+            <span id="checkoutStatus" role="status" aria-live="polite"></span>
+            <span id="checkoutElapsed"></span>
+          </div>
+
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </form>
+
+        <p class="assurance">
+          Complimentary returns within 30 days. Orders are authorized in USD and include signature Ralph Lauren gift packaging upon request.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="footer-cols">
+        <div>
+          <h3>Customer Service</h3>
+          <ul>
+            <li><a href="#bag">Contact Us</a></li>
+            <li><a href="#bag">Shipping &amp; Delivery</a></li>
+            <li><a href="#bag">Returns &amp; Exchanges</a></li>
+            <li><a href="#bag">Check Order Status</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Company</h3>
+          <ul>
+            <li><a href="#bag">About Ralph Lauren</a></li>
+            <li><a href="#bag">World of RL</a></li>
+            <li><a href="#bag">Careers</a></li>
+            <li><a href="#bag">Global Citizenship</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Services</h3>
+          <ul>
+            <li><a href="#bag">Find a Store</a></li>
+            <li><a href="#bag">Book an Appointment</a></li>
+            <li><a href="#bag">Gift Cards</a></li>
+            <li><a href="#bag">Monogramming</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="#bag">Privacy Notice</a></li>
+            <li><a href="#bag">Terms of Use</a></li>
+            <li><a href="#bag">Accessibility Statement</a></li>
+            <li><a href="#bag">Your Privacy Choices</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; Copyright 2026 Ralph Lauren Media LLC</span>
+        <span>United States &middot; USD ($)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var TAX_RATE_NUM = 8875;
+      var TAX_RATE_DEN = 100000;
+
+      var DEFAULT_ITEMS = [
+        {
+          sku: '710536856-NVY-M',
+          brand: 'Polo Ralph Lauren',
+          name: 'The Iconic Mesh Polo Shirt',
+          color: 'Newport Navy',
+          size: 'M',
+          price: 110.00,
+          listPrice: 110.00,
+          qty: 1,
+          image: 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-AI710534735525_lifestyle?$rl_4x5_pdp$'
+        },
+        {
+          sku: '710702708-CRM-L',
+          brand: 'Polo Ralph Lauren',
+          name: 'Cable-Knit Cotton Sweater',
+          color: 'Cream',
+          size: 'L',
+          price: 99.99,
+          listPrice: 168.00,
+          qty: 1,
+          image: 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1396676_lifestyle?$rl_4x5_pdp$'
+        },
+        {
+          sku: '710644997-KHK-32',
+          brand: 'Polo Ralph Lauren',
+          name: 'Stretch Slim Fit Chino Pant',
+          color: 'Classic Khaki',
+          size: '32',
+          price: 98.00,
+          listPrice: 98.00,
+          qty: 1,
+          image: 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1277790_lifestyle?$rl_4x5_pdp$'
+        }
+      ];
+
+      var BEAR_ITEM = {
+        sku: '715508372-NVY-M',
+        brand: 'Polo Ralph Lauren',
+        name: 'Polo Bear Sweater',
+        color: 'Navy',
+        size: 'M',
+        price: 398.00,
+        listPrice: 398.00,
+        qty: 1,
+        image: 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-AI710946137001_lifestyle?$rl_4x5_pdp$'
+      };
+
+      var items = DEFAULT_ITEMS.map(function (it) { return Object.assign({}, it); });
+
+      var bagLinesEl = document.getElementById('bagLines');
+      var headerBagCount = document.getElementById('headerBagCount');
+      var bagItemMeta = document.getElementById('bagItemMeta');
+      var summarySubtotal = document.getElementById('summarySubtotal');
+      var summaryTax = document.getElementById('summaryTax');
+      var summaryTotal = document.getElementById('summaryTotal');
+      var amountInput = document.getElementById('amount');
+      var addBearBtn = document.getElementById('addBearBtn');
+      var addonSection = document.getElementById('addonSection');
+      var form = document.getElementById('transferForm');
+      var submitBtn = document.getElementById('submitBtn');
+      var submitLabel = document.getElementById('submitLabel');
+      var checkoutStatus = document.getElementById('checkoutStatus');
+      var checkoutElapsed = document.getElementById('checkoutElapsed');
+      var resultBox = document.getElementById('result');
+
+      var isSubmitting = false;
+      var orderCompleted = false;
+
+      function fmt(n) {
+        return '$' + Number(n).toFixed(2);
+      }
+
+      function computeTotals() {
+        var subtotalCents = items.reduce(function (sum, it) {
+          return sum + Math.round(it.price * 100) * it.qty;
+        }, 0);
+        var taxCents = Math.round((subtotalCents * TAX_RATE_NUM) / TAX_RATE_DEN);
+        var totalCents = subtotalCents + taxCents;
+        var count = items.reduce(function (sum, it) { return sum + it.qty; }, 0);
+        return {
+          subtotal: subtotalCents / 100,
+          tax: taxCents / 100,
+          total: totalCents / 100,
+          count: count
+        };
+      }
+
+      function renderBag() {
+        bagLinesEl.innerHTML = '';
+        if (items.length === 0) {
+          var emptyLi = document.createElement('li');
+          emptyLi.className = 'bag-line';
+          emptyLi.style.gridTemplateColumns = '1fr';
+          emptyLi.innerHTML = '<p style="color:var(--text);">Your shopping bag is empty. Restore the sample items to test checkout.</p>';
+          var restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.className = 'btn-outline';
+          restoreBtn.style.marginTop = '12px';
+          restoreBtn.style.width = 'fit-content';
+          restoreBtn.textContent = 'Restore Sample Bag';
+          restoreBtn.addEventListener('click', resetBag);
+          emptyLi.appendChild(restoreBtn);
+          bagLinesEl.appendChild(emptyLi);
+        } else {
+          items.forEach(function (it) {
+            var li = document.createElement('li');
+            li.className = 'bag-line';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'bag-thumb';
+            var img = document.createElement('img');
+            img.src = it.image;
+            img.alt = it.name + ' in ' + it.color;
+            img.addEventListener('error', function () { thumb.classList.add('img-error'); });
+            var fb = document.createElement('div');
+            fb.className = 'bag-thumb__fallback';
+            fb.setAttribute('aria-hidden', 'true');
+            fb.textContent = 'RL';
+            thumb.appendChild(img);
+            thumb.appendChild(fb);
+
+            var meta = document.createElement('div');
+            meta.className = 'bag-meta';
+
+            var top = document.createElement('div');
+            top.className = 'bag-meta__top';
+            var left = document.createElement('div');
+            var brand = document.createElement('div');
+            brand.className = 'bag-brand';
+            brand.textContent = it.brand;
+            var name = document.createElement('div');
+            name.className = 'bag-name';
+            name.textContent = it.name;
+            left.appendChild(brand);
+            left.appendChild(name);
+
+            var price = document.createElement('div');
+            price.className = 'bag-price';
+            if (it.price < it.listPrice) {
+              price.innerHTML = '<span class="was">' + fmt(it.listPrice * it.qty) + '</span><span class="sale">' + fmt(it.price * it.qty) + '</span>';
+            } else {
+              price.textContent = fmt(it.price * it.qty);
+            }
+            top.appendChild(left);
+            top.appendChild(price);
+
+            var attrs = document.createElement('div');
+            attrs.className = 'bag-attrs';
+            attrs.textContent = it.color + ' \u00b7 Size ' + it.size;
+
+            var sku = document.createElement('div');
+            sku.className = 'bag-sku';
+            sku.textContent = 'Style ' + it.sku;
+
+            var controls = document.createElement('div');
+            controls.className = 'bag-controls';
+
+            var stepper = document.createElement('div');
+            stepper.className = 'qty-stepper';
+            var dec = document.createElement('button');
+            dec.type = 'button';
+            dec.setAttribute('aria-label', 'Decrease quantity of ' + it.name);
+            dec.textContent = '\u2212';
+            dec.addEventListener('click', function () {
+              if (it.qty > 1) {
+                it.qty -= 1;
+              } else {
+                items = items.filter(function (x) { return x.sku !== it.sku; });
+              }
+              renderBag();
+            });
+            var qtyEl = document.createElement('span');
+            qtyEl.textContent = String(it.qty);
+            var inc = document.createElement('button');
+            inc.type = 'button';
+            inc.setAttribute('aria-label', 'Increase quantity of ' + it.name);
+            inc.textContent = '+';
+            inc.addEventListener('click', function () {
+              if (it.qty < 10) {
+                it.qty += 1;
+                renderBag();
+              }
+            });
+            stepper.appendChild(dec);
+            stepper.appendChild(qtyEl);
+            stepper.appendChild(inc);
+
+            var rem = document.createElement('button');
+            rem.type = 'button';
+            rem.className = 'btn-link';
+            rem.textContent = 'Remove';
+            rem.addEventListener('click', function () {
+              items = items.filter(function (x) { return x.sku !== it.sku; });
+              renderBag();
+            });
+
+            controls.appendChild(stepper);
+            controls.appendChild(rem);
+
+            meta.appendChild(top);
+            meta.appendChild(attrs);
+            meta.appendChild(sku);
+            meta.appendChild(controls);
+
+            li.appendChild(thumb);
+            li.appendChild(meta);
+            bagLinesEl.appendChild(li);
+          });
+        }
+
+        var totals = computeTotals();
+        headerBagCount.textContent = 'Bag (' + totals.count + ')';
+        bagItemMeta.textContent = totals.count + (totals.count === 1 ? ' item' : ' items') + ' ready for checkout';
+        summarySubtotal.textContent = fmt(totals.subtotal);
+        summaryTax.textContent = fmt(totals.tax);
+        summaryTotal.textContent = fmt(totals.total);
+        amountInput.value = totals.total > 0 ? totals.total.toFixed(2) : '0.00';
+        submitBtn.disabled = isSubmitting || orderCompleted || totals.count === 0;
+
+        var hasBear = items.some(function (x) { return x.sku === BEAR_ITEM.sku; });
+        addonSection.style.display = hasBear ? 'none' : '';
+      }
+
+      function resetBag() {
+        orderCompleted = false;
+        items = DEFAULT_ITEMS.map(function (it) { return Object.assign({}, it); });
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        checkoutStatus.textContent = '';
+        checkoutElapsed.textContent = '';
+        submitLabel.textContent = 'Place Order';
+        renderBag();
+      }
+
+      addBearBtn.addEventListener('click', function () {
+        if (!items.some(function (x) { return x.sku === BEAR_ITEM.sku; })) {
+          items.push(Object.assign({}, BEAR_ITEM));
+          renderBag();
+        }
+      });
+
+      var ticker = null;
+      function startTicker() {
+        var started = Date.now();
+        checkoutElapsed.textContent = '0.0s';
+        ticker = setInterval(function () {
+          checkoutElapsed.textContent = ((Date.now() - started) / 1000).toFixed(1) + 's';
+        }, 100);
+      }
+      function stopTicker() {
+        if (ticker) { clearInterval(ticker); ticker = null; }
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isSubmitting || orderCompleted) return;
+        var totals = computeTotals();
+        if (totals.count === 0) return;
+
+        isSubmitting = true;
+        var submittedDeliveryLabel = document.getElementById('toAccount').selectedOptions[0].textContent;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('busy');
+        submitLabel.textContent = 'Authorizing Order\u2026';
+        checkoutStatus.textContent = 'Processing payment and reserving items\u2026';
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        startTicker();
+
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: document.getElementById('fromAccount').value,
+              toAccount: document.getElementById('toAccount').value,
+              amount: parseFloat(amountInput.value),
+              accountTier: document.getElementById('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json();
+          if (!res.ok || !data.receipt) {
+            resultBox.className = 'result-box error';
+            resultBox.innerHTML =
+              '<div class="result-title">Order Could Not Be Completed</div>' +
+              '<div>We were unable to authorize your order right now. Please try again in a few moments or contact Customer Service.</div>';
+            checkoutStatus.textContent = 'Authorization unsuccessful.';
+          } else {
+            var orderRef = 'RL-' + String(data.transferId || data.receipt.receiptId).slice(0, 8).toUpperCase();
+            var deliveryLabel = submittedDeliveryLabel;
+            var charged = fmt(data.receipt.amount != null ? data.receipt.amount : totals.total);
+            resultBox.className = 'result-box success';
+            resultBox.innerHTML =
+              '<div class="result-title">Thank You For Your Order</div>' +
+              '<div>Your order has been confirmed and is being prepared for shipment.</div>' +
+              '<div class="result-meta">Order ' + orderRef + ' &middot; ' + charged + ' &middot; ' + deliveryLabel + '</div>';
+            var actions = document.createElement('div');
+            actions.className = 'result-actions';
+            var again = document.createElement('button');
+            again.type = 'button';
+            again.className = 'btn-outline';
+            again.textContent = 'Start New Order';
+            again.addEventListener('click', resetBag);
+            actions.appendChild(again);
+            resultBox.appendChild(actions);
+            orderCompleted = true;
+            checkoutStatus.textContent = 'Order confirmed in ' + checkoutElapsed.textContent + '.';
+          }
+        } catch (_err) {
+          resultBox.className = 'result-box error';
+          resultBox.innerHTML =
+            '<div class="result-title">Connection Interrupted</div>' +
+            '<div>Please check your connection and try placing your order again, or contact Customer Service.</div>';
+          checkoutStatus.textContent = 'Request did not complete.';
+        } finally {
+          isSubmitting = false;
+          stopTicker();
+          submitBtn.classList.remove('busy');
+          submitBtn.disabled = orderCompleted || items.length === 0;
+          submitLabel.textContent = orderCompleted ? 'Order Confirmed' : 'Place Order';
+        }
+      });
+
+      renderBag();
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

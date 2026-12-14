@@ -12609,6 +12609,34 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A VERTIV SITE — internal demo only, not affiliated with, endorsed by, or a real Vertiv product.',
   },
+  '167576d3': {
+    slug: '167576d3',
+    company: 'Ralph Lauren',
+    brandMark: 'RL',
+    vertical: 'banking',
+    page: { file: '167576d3.html', title: 'Shopping Bag & Checkout | Ralph Lauren' },
+    theme: {
+      '--accent': '#041E3A',
+      '--ink': '#041E3A',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#041E3A',
+      '--chrome-text': '#FFFFFF',
+    },
+    alertCard: {
+      title: 'p95 latency — online checkout order placement',
+      service: 'storefront-checkout-api',
+      release: 'checkout-web@2026.12.0',
+      team: 'digital-commerce-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/banking/transfer}',
+      metricValue: '9.4s',
+      threshold: '> 2.0s',
+      baseline: '~350ms (7-day p95)',
+      symptom: 'Order placement from Shopping Bag hangs for ~9 seconds before confirmation appears. Error rate is normal and orders still complete.',
+      impact: 'Shoppers wait ~9 seconds on Place Order before seeing confirmation, driving repeat clicks and checkout abandonment.',
+    },
+    supportCenter: 'Ralph Lauren Customer Service',
+    disclaimer: 'NOT ACTUALLY A RALPH LAUREN SITE — internal demo only, not affiliated with, endorsed by, or a real Ralph Lauren product.',
+  },
 };
 
 function getOncallSkin(slug) {
