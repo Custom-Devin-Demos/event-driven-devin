@@ -12240,6 +12240,41 @@ const ONCALL_SKINS = {
     supportCenter: 'Gap Customer Service',
     disclaimer: 'NOT ACTUALLY A GAP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Gap Inc. product.',
   },
+  'bb35928c': {
+    slug: 'bb35928c',
+    company: 'Starbucks',
+    brandMark: 'S',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack-routed: the #oncall-alerts responder triages the card, so no
+    // devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // The page pins accountTier to standard, so every Place order degrades.
+    triggerWhen: { accountTier: 'standard' },
+    hideRibbon: true,
+    showAlertOperationalContext: true,
+    page: { file: 'bb35928c.html', title: 'Order & Pay | Starbucks Coffee Company' },
+    alertCard: {
+      title: 'Datadog APM monitor \u2014 p95 order-submit latency: Place order (Mobile Order & Pay) \u2014 INC-48631',
+      service: 'mop-order-api',
+      release: 'mop-checkout@2026.12.3',
+      team: 'mobile-order-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:mop-order-api,resource_name:post_/api/oncall/banking/transfer}',
+      metricValue: '8.6s p95 order-submit latency',
+      threshold: '> 2000 ms budget',
+      baseline: '~420ms (7-day p95, before mop-checkout@2026.12.3)',
+      symptom: 'Datadog APM monitor on mop-order-api, incident INC-48631: Place order on the Mobile Order & Pay web order flow hangs ~8\u20139s before the order confirmation appears, against a 2000 ms p95 budget. Error rate is normal \u2014 orders are placed. Traces show the order path checking ingredient and store availability for each line item one call at a time.',
+      impact: 'Mobile Order & Pay customers placing pickup orders (in store and drive-thru) wait ~9 seconds on Place order; some tap it again or walk up to the counter to reorder, creating duplicate orders and longer handoff queues. Incident INC-48631.',
+    },
+    theme: {
+      '--accent': '#00704A',
+      '--ink': '#1E3932',
+      '--surface': '#F2F0EB',
+      '--chrome-bg': '#1E3932',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Customer Service',
+  },
   '60d908d3': {
     slug: '60d908d3',
     company: 'Bitdefender',

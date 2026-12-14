@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Order &amp; Pay | Starbucks Coffee Company</title>
+  <style>
+    :root { --green: #00704A; --green-dark: #1E3932; --green-light: #D4E9E2; --cream: #F2F0EB; --ink: #1E3932; --text: rgba(0,0,0,.87); --muted: rgba(0,0,0,.58); --line: rgba(0,0,0,.1); --gold: #CBA258; --warn: #B3261E; --warntint: #FBEAE8; --font: "SoDoSans", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--font); font-size: 16px; line-height: 1.5; color: var(--text); background: #fff; -webkit-font-smoothing: antialiased; letter-spacing: -.01em; }
+    a { color: inherit; }
+    button, input, select { font: inherit; color: inherit; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+    .pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 7px 20px; border-radius: 50px; border: 1px solid currentColor; background: transparent; font-weight: 600; font-size: 15px; line-height: 1.2; letter-spacing: -.01em; cursor: pointer; text-decoration: none; transition: background .2s ease, transform .2s ease; }
+    .pill:active { transform: scale(.95); }
+    .pill.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .pill.primary:hover:not(:disabled) { background: #00573a; }
+    .pill.dark { background: #000; border-color: #000; color: #fff; }
+    .pill.ghost-green { color: var(--green); }
+    .pill:disabled { opacity: .6; cursor: default; transform: none; }
+
+    /* Header */
+    header.global { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 2px 2px rgba(0,0,0,.06), 0 0 2px rgba(0,0,0,.07); position: relative; z-index: 5; }
+    header.global .wrap { display: flex; align-items: center; gap: 40px; height: 99px; }
+    .wordmark { font-weight: 800; font-size: 22px; letter-spacing: .14em; color: var(--green); text-decoration: none; text-transform: uppercase; }
+    .gnav { display: flex; gap: 32px; }
+    .gnav a { text-decoration: none; font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
+    .gnav a:hover { color: var(--green); }
+    .hright { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .find { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: 15px; margin-right: 16px; }
+    .find svg { width: 24px; height: 24px; }
+    .subnav { background: var(--green-dark); color: #fff; }
+    .subnav .wrap { display: flex; gap: 28px; height: 52px; align-items: stretch; }
+    .subnav a { display: inline-flex; align-items: center; text-decoration: none; font-size: 14px; color: rgba(255,255,255,.75); border-bottom: 3px solid transparent; }
+    .subnav a.on { color: #fff; border-bottom-color: #fff; font-weight: 600; }
+
+    /* Layout */
+    main { background: var(--cream); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; padding-top: 40px; padding-bottom: 64px; align-items: start; }
+    h1 { font-size: 28px; line-height: 1.3; margin: 0 0 4px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+    .lede { margin: 0 0 32px; color: var(--muted); }
+    h2.sec { font-size: 22px; margin: 32px 0 4px; font-weight: 700; color: var(--text); }
+    .sec-rule { border: 0; border-top: 1px solid var(--line); margin: 12px 0 24px; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px 20px; }
+    .item { display: flex; flex-direction: column; align-items: center; text-align: center; background: transparent; border: 0; padding: 8px; border-radius: 16px; cursor: pointer; }
+    .item:hover .thumb { transform: scale(1.04); }
+    .item:focus-visible { outline: 2px solid var(--green); }
+    .thumb { width: 128px; height: 128px; border-radius: 50%; display: grid; place-items: center; transition: transform .2s ease; margin-bottom: 12px; }
+    .thumb svg { width: 72px; height: 72px; }
+    .item .nm { font-weight: 600; font-size: 16px; line-height: 1.3; color: var(--text); }
+    .item .meta { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .item .add { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--green); }
+
+    /* Order panel */
+    .panel { background: #fff; border-radius: 12px; box-shadow: 0 0 .5px rgba(0,0,0,.14), 0 1px 1px rgba(0,0,0,.24); overflow: hidden; position: sticky; top: 16px; }
+    .panel-head { background: var(--green-dark); color: #fff; padding: 20px 24px; }
+    .panel-head h2 { margin: 0; font-size: 20px; }
+    .panel-head p { margin: 2px 0 0; font-size: 14px; color: rgba(255,255,255,.8); }
+    .stars-bal { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--gold); }
+    .block { padding: 20px 24px; border-bottom: 1px solid var(--line); }
+    .block h3 { margin: 0 0 12px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    label.fl { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    select.fs { width: 100%; min-height: 48px; padding: 10px 40px 10px 14px; border: 1px solid rgba(0,0,0,.38); border-radius: 8px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center; appearance: none; font-size: 15px; }
+    select.fs:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+    .addr { font-size: 14px; color: var(--muted); margin: 8px 0 14px; }
+    .seg { display: flex; gap: 8px; }
+    .seg button { flex: 1; min-height: 44px; border-radius: 50px; border: 1px solid rgba(0,0,0,.38); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--green-light); border-color: var(--green); color: var(--green-dark); box-shadow: inset 0 0 0 1px var(--green); }
+    .seg button:disabled { opacity: .45; cursor: default; }
+    .eta { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
+    .eta svg { width: 20px; height: 20px; color: var(--green); flex: none; }
+    .eta b { color: var(--text); }
+    .lines { list-style: none; margin: 0; padding: 0; }
+    .line { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+    .line:first-child { border-top: 0; padding-top: 0; }
+    .line .mini { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; }
+    .line .mini svg { width: 28px; height: 28px; }
+    .line .ln { font-weight: 600; font-size: 15px; line-height: 1.3; }
+    .line .mods { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .line .price { font-weight: 600; font-size: 15px; text-align: right; }
+    .qtyrow { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+    .qbtn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(0,0,0,.38); background: #fff; display: grid; place-items: center; cursor: pointer; font-size: 18px; line-height: 1; padding: 0; }
+    .qbtn:disabled { opacity: .4; cursor: default; }
+    .qn { min-width: 24px; text-align: center; font-weight: 600; font-size: 14px; }
+    .empty { color: var(--muted); font-size: 14px; margin: 0; }
+    .sumrow { display: flex; justify-content: space-between; font-size: 15px; margin-top: 6px; }
+    .sumrow.total { font-weight: 700; font-size: 18px; margin-top: 10px; color: var(--text); }
+    .earn { display: flex; align-items: center; gap: 12px; background: var(--green-light); border-radius: 8px; padding: 12px 14px; margin-top: 16px; font-size: 14px; color: var(--green-dark); }
+    .earn .big { font-size: 22px; font-weight: 700; color: var(--green-dark); line-height: 1; display: inline-flex; align-items: center; gap: 4px; }
+    .earn svg { width: 18px; height: 18px; color: var(--gold); }
+    .place { padding: 20px 24px 24px; }
+    .place .pill { width: 100%; min-height: 52px; font-size: 17px; }
+    .status { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; min-height: 20px; }
+    .result-box { display: none; margin-top: 12px; border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+    .result-box.notice { display: block; background: var(--warntint); color: var(--warn); }
+
+    /* Customize dialog */
+    dialog { border: 0; padding: 0; border-radius: 16px; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+    dialog::backdrop { background: rgba(0,0,0,.45); }
+    .dhead { background: var(--green-dark); color: #fff; padding: 24px; display: flex; gap: 20px; align-items: center; position: relative; }
+    .dhead .thumb { width: 88px; height: 88px; margin: 0; flex: none; }
+    .dhead .thumb svg { width: 52px; height: 52px; }
+    .dhead h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .dhead p { margin: 4px 0 0; font-size: 14px; color: rgba(255,255,255,.8); }
+    .dclose { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; }
+    .dbody { padding: 8px 24px 0; }
+    .opt { padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .opt:last-child { border-bottom: 0; }
+    .opt h3 { margin: 0 0 12px; font-size: 16px; }
+    .sizes { display: flex; gap: 12px; }
+    .size { flex: 1; border: 1px solid rgba(0,0,0,.2); border-radius: 12px; background: #fff; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .size svg { color: var(--muted); }
+    .size .sn { font-weight: 600; font-size: 14px; }
+    .size .so { font-size: 12px; color: var(--muted); }
+    .size[aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); background: var(--green-light); }
+    .size[aria-pressed="true"] svg { color: var(--green); }
+    .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+    .stepper .sl { font-size: 15px; }
+    .stepper .sl small { display: block; color: var(--muted); font-size: 13px; }
+    .stepper .ctl { display: flex; align-items: center; gap: 6px; }
+    .stepper .qbtn { width: 36px; height: 36px; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+    .toggle input { width: 22px; height: 22px; accent-color: var(--green); }
+    .dfoot { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--line); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .dfoot .dprice { font-weight: 700; font-size: 18px; }
+
+    /* Confirmation */
+    .confirm { display: none; padding: 56px 0 72px; }
+    .confirm.on { display: block; }
+    .ccard { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 16px; box-shadow: 0 0 .5px rgba(0,0,0,.14), 0 1px 1px rgba(0,0,0,.24); overflow: hidden; }
+    .chero { background: var(--green-dark); color: #fff; padding: 40px 40px 32px; text-align: center; }
+    .chero .check { width: 64px; height: 64px; border-radius: 50%; background: var(--green); display: grid; place-items: center; margin: 0 auto 16px; }
+    .chero h1 { color: #fff; font-size: 30px; margin: 0; }
+    .chero p { margin: 8px 0 0; color: rgba(255,255,255,.85); font-size: 17px; }
+    .chero .onum { display: inline-block; margin-top: 18px; background: rgba(255,255,255,.12); border-radius: 50px; padding: 8px 20px; font-weight: 700; letter-spacing: .04em; }
+    .cgrid { display: grid; grid-template-columns: 1fr 1fr; }
+    .cgrid > div { padding: 24px 32px; border-bottom: 1px solid var(--line); }
+    .cgrid > div:nth-child(odd) { border-right: 1px solid var(--line); }
+    .cgrid h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .cgrid .v { font-weight: 600; font-size: 17px; color: var(--text); }
+    .cgrid .s { font-size: 14px; color: var(--muted); }
+    .cgrid .starsv { color: var(--green-dark); font-size: 26px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .cgrid .starsv svg { width: 22px; height: 22px; color: var(--gold); }
+    .citems { padding: 24px 32px; border-bottom: 1px solid var(--line); }
+    .citems h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .citems ul { list-style: none; margin: 0; padding: 0; }
+    .citems li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-size: 15px; }
+    .citems li small { display: block; color: var(--muted); font-size: 13px; }
+    .citems .tot { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-weight: 700; }
+    .cnote { padding: 24px 32px 32px; text-align: center; }
+    .cnote p { margin: 0 0 20px; font-size: 17px; color: var(--text); font-weight: 600; }
+
+    /* Footer */
+    footer.global { background: #fff; border-top: 1px solid var(--line); padding: 48px 0 32px; }
+    .fcols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+    .fcols h4 { margin: 0 0 16px; font-size: 19px; font-weight: 400; color: var(--text); }
+    .fcols ul { list-style: none; margin: 0; padding: 0; }
+    .fcols li { margin-bottom: 14px; font-size: 15px; color: var(--muted); }
+    .fcols a { text-decoration: none; }
+    .fcols a:hover { color: var(--text); }
+    .frule { border: 0; border-top: 1px solid var(--line); margin: 32px 0 24px; }
+    .social { display: flex; gap: 12px; margin-bottom: 20px; }
+    .social span { width: 36px; height: 36px; border-radius: 50%; background: #000; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; }
+    .legal { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; }
+    .legal a { text-decoration: underline; color: var(--text); }
+    .copy { font-size: 13px; color: var(--muted); margin: 18px 0 0; }
+    .demo-note { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { position: static; }
+      .gnav { display: none; }
+      .fcols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      header.global .wrap { height: 72px; gap: 16px; }
+      .find span, .hright .pill.dark { display: none; }
+      .find { margin-right: 0; }
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; }
+      .thumb { width: 104px; height: 104px; }
+      .cgrid { grid-template-columns: 1fr; }
+      .cgrid > div:nth-child(odd) { border-right: 0; }
+      .chero, .cgrid > div, .citems, .cnote { padding-left: 20px; padding-right: 20px; }
+      .fcols { grid-template-columns: 1fr; }
+      .sizes { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="global">
+    <div class="wrap">
+      <a class="wordmark" href="#" aria-label="Home">Starbucks</a>
+      <nav class="gnav" aria-label="Main"><a href="#">Menu</a><a href="#">Rewards</a><a href="#">Gift Cards</a></nav>
+      <div class="hright">
+        <a class="find" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Find a store</span></a>
+        <a class="pill" href="#">Sign in</a>
+        <a class="pill dark" href="#">Join now</a>
+      </div>
+    </div>
+  </header>
+  <nav class="subnav" aria-label="Order">
+    <div class="wrap"><a class="on" href="#" aria-current="page">Menu</a><a href="#">Featured</a><a href="#">Previous</a><a href="#">Favorites</a></div>
+  </nav>
+
+  <main>
+    <div class="wrap layout" id="orderView">
+      <section aria-labelledby="menuTitle">
+        <h1 id="menuTitle">Menu</h1>
+        <p class="lede">Order ahead and pick up at your store. Choose a drink to make it yours.</p>
+        <h2 class="sec">Handcrafted drinks</h2>
+        <hr class="sec-rule">
+        <div class="menu-grid" id="drinkGrid"></div>
+        <h2 class="sec">Food</h2>
+        <hr class="sec-rule">
+        <div class="menu-grid" id="foodGrid"></div>
+      </section>
+
+      <form id="transferForm" class="panel" novalidate aria-labelledby="orderTitle">
+        <div class="panel-head">
+          <h2 id="orderTitle">Your order</h2>
+          <p>Hi, Alex &middot; <span class="stars-bal"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg><span id="starBalance">142</span> Stars</span></p>
+        </div>
+
+        <div class="block">
+          <h3>Pickup store</h3>
+          <label class="fl" for="fromAccount">Store</label>
+          <select class="fs" id="fromAccount" name="fromAccount">
+            <option value="ST-10482" data-name="Harbor Ave &amp; 4th" data-addr="1420 Harbor Ave, Seattle, WA 98101" data-drive="1" data-wait="6" selected>Harbor Ave &amp; 4th &middot; 0.4 mi</option>
+            <option value="ST-10517" data-name="Lakeview Commons" data-addr="88 Lakeview Blvd, Seattle, WA 98109" data-drive="0" data-wait="9">Lakeview Commons &middot; 1.1 mi</option>
+            <option value="ST-10533" data-name="Cedar Park Drive-Thru" data-addr="5210 Cedar Park Way, Seattle, WA 98103" data-drive="1" data-wait="7">Cedar Park Drive-Thru &middot; 2.6 mi</option>
+          </select>
+          <p class="addr" id="storeAddr">1420 Harbor Ave, Seattle, WA 98101</p>
+          <div class="seg" role="group" aria-label="Pickup method">
+            <button type="button" data-mode="in-store" aria-pressed="true">In store</button>
+            <button type="button" data-mode="drive-thru" aria-pressed="false">Drive-thru</button>
+          </div>
+          <input type="hidden" id="toAccount" name="toAccount" value="in-store">
+          <div class="eta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Estimated pickup <b id="etaText">&mdash;</b></span></div>
+        </div>
+
+        <div class="block">
+          <h3>Items</h3>
+          <ul class="lines" id="cartLines"></ul>
+          <p class="empty" id="cartEmpty" hidden>Your order is empty. Choose something from the menu.</p>
+        </div>
+
+        <div class="block">
+          <div class="sumrow"><span>Subtotal</span><span id="sumSubtotal">$0.00</span></div>
+          <div class="sumrow"><span>Estimated tax</span><span id="sumTax">$0.00</span></div>
+          <div class="sumrow total"><span>Total</span><span id="sumTotal">$0.00</span></div>
+          <div class="earn"><span class="big"><span id="starsEarn">0</span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></span><span>Stars you'll earn with this order, paid with your Starbucks Card.</span></div>
+          <input type="hidden" id="amount" name="amount" value="0">
+          <input type="hidden" id="accountTier" name="accountTier" value="standard">
+        </div>
+
+        <div class="place">
+          <button type="submit" class="pill primary" id="submitBtn">Place order</button>
+          <p class="status" id="orderStatus" aria-live="polite">Paying with Starbucks Card &middot;&middot;&middot;&middot; 4021</p>
+          <div class="result-box" id="result" role="alert"></div>
+        </div>
+      </form>
+    </div>
+
+    <section class="wrap confirm" id="confirmation" aria-labelledby="confirmTitle" tabindex="-1">
+      <div class="ccard">
+        <div class="chero">
+          <div class="check"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+          <h1 id="confirmTitle">Thanks, Alex! We got your order.</h1>
+          <p id="confirmSub">It's being prepared at your store.</p>
+          <span class="onum">Order <span id="orderNumber">#&mdash;</span></span>
+        </div>
+        <div class="cgrid">
+          <div><h3>Pickup store</h3><div class="v" id="cStore">&mdash;</div><div class="s" id="cAddr"></div></div>
+          <div><h3>Pickup</h3><div class="v" id="cMode">&mdash;</div><div class="s" id="cEta"></div></div>
+          <div><h3>Stars earned</h3><div class="starsv"><span id="cStars">0</span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg></div><div class="s" id="cBalance"></div></div>
+          <div><h3>Paid</h3><div class="v" id="cTotal">&mdash;</div><div class="s">Starbucks Card &middot;&middot;&middot;&middot; 4021</div></div>
+        </div>
+        <div class="citems"><h3>Your items</h3><ul id="cItems"></ul></div>
+        <div class="cnote">
+          <p>We'll let you know when it's ready.</p>
+          <button type="button" class="pill ghost-green" id="newOrderBtn">Start a new order</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="customize" aria-labelledby="dTitle">
+    <div class="dhead">
+      <div class="thumb" id="dThumb"></div>
+      <div><h2 id="dTitle">Drink</h2><p id="dDesc"></p></div>
+      <button type="button" class="dclose" id="dClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="dbody">
+      <div class="opt"><h3>Size options</h3><div class="sizes" id="dSizes"></div></div>
+      <div class="opt"><h3><label for="dMilk">Milk</label></h3><select class="fs" id="dMilk"></select></div>
+      <div class="opt"><h3>Espresso &amp; shots</h3>
+        <div class="stepper"><span class="sl">Espresso shots<small id="dShotsNote">Standard for size</small></span><span class="ctl"><button type="button" class="qbtn" data-adj="shots" data-d="-1" aria-label="Fewer shots">&minus;</button><span class="qn" id="dShots">2</span><button type="button" class="qbtn" data-adj="shots" data-d="1" aria-label="More shots">+</button></span></div>
+      </div>
+      <div class="opt"><h3>Flavors</h3><div id="dSyrups"></div></div>
+      <div class="opt" id="dFoamOpt"><label class="toggle"><span>Vanilla sweet cream cold foam <small style="display:block;color:var(--muted);font-size:13px">+$1.25</small></span><input type="checkbox" id="dFoam"></label></div>
+    </div>
+    <div class="dfoot"><span class="dprice" id="dPrice">$0.00</span><button type="button" class="pill primary" id="dAdd">Add to order</button></div>
+  </dialog>
+
+  <footer class="global">
+    <div class="wrap">
+      <div class="fcols">
+        <div><h4>About Us</h4><ul><li><a href="#">Our Company</a></li><li><a href="#">Our Coffee</a></li><li><a href="#">Stories and News</a></li><li><a href="#">Customer Service</a></li></ul></div>
+        <div><h4>Careers</h4><ul><li><a href="#">Culture and Values</a></li><li><a href="#">Belonging</a></li><li><a href="#">College Achievement Plan</a></li></ul></div>
+        <div><h4>Social Impact</h4><ul><li><a href="#">People</a></li><li><a href="#">Planet</a></li><li><a href="#">Impact Reporting</a></li></ul></div>
+        <div><h4>For Business Partners</h4><ul><li><a href="#">Landlord Support Center</a></li><li><a href="#">Suppliers</a></li><li><a href="#">Corporate Gift Card Sales</a></li></ul></div>
+        <div><h4>Order and Pick Up</h4><ul><li><a href="#">Order on the App</a></li><li><a href="#">Order on the Web</a></li><li><a href="#">Delivery</a></li><li><a href="#">Order and Pick Up Options</a></li></ul></div>
+      </div>
+      <hr class="frule">
+      <div class="social" aria-hidden="true"><span>Sp</span><span>In</span><span>Fb</span><span>Pi</span><span>Yt</span></div>
+      <div class="legal"><a href="#">Privacy Notice</a><a href="#">Health Privacy Notice</a><a href="#">Terms of Use</a><a href="#">Do Not Share My Personal Information</a><a href="#">Cookie Preferences</a></div>
+      <p class="copy">&copy; <span id="year">2026</span> Mobile Order &amp; Pay. Menu items, prices, stores and account are synthetic.</p>
+      <p class="demo-note">Demo, not affiliated with Starbucks Corporation.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+      const TAX = 0.1035;
+      const STARS_PER_DOLLAR = 2;
+      const IDLE = 'Place order';
+      const IDLE_STATUS = 'Paying with Starbucks Card \u00b7\u00b7\u00b7\u00b7 4021';
+      const SIZES = [
+        { id: 'tall', name: 'Tall', oz: '12 fl oz', add: -0.50, shots: 1, scale: 0.8 },
+        { id: 'grande', name: 'Grande', oz: '16 fl oz', add: 0, shots: 2, scale: 0.92 },
+        { id: 'venti', name: 'Venti', oz: '20 fl oz', add: 0.60, shots: 2, scale: 1.04 },
+      ];
+      const MILKS = [['2% Milk', 0], ['Whole Milk', 0], ['Nonfat Milk', 0], ['Oatmilk', 0.70], ['Almondmilk', 0.70], ['Soymilk', 0.70], ['Coconutmilk', 0.70], ['No milk', 0]];
+      const SYRUPS = ['Vanilla', 'Caramel', 'Brown Sugar', 'Hazelnut'];
+      const cup = (fill, lid) => '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 20h30l-3.6 36a4 4 0 0 1-4 3.6H24.6a4 4 0 0 1-4-3.6z" fill="' + fill + '"/><rect x="21" y="32" width="22" height="11" rx="2" fill="#fff" opacity=".9"/><rect x="14" y="13" width="36" height="7" rx="3.5" fill="' + lid + '"/><path d="M22 13l2-5h16l2 5" fill="' + lid + '"/></svg>';
+      const iced = (fill) => '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M16 18h32l-4 38a4 4 0 0 1-4 3.6H24a4 4 0 0 1-4-3.6z" fill="#fff" opacity=".55"/><path d="M18 26h28l-3.2 30a3 3 0 0 1-3 2.6H24.2a3 3 0 0 1-3-2.6z" fill="' + fill + '"/><rect x="25" y="30" width="7" height="7" rx="1.5" fill="#fff" opacity=".7"/><rect x="34" y="36" width="6" height="6" rx="1.5" fill="#fff" opacity=".6"/><path d="M14 14h36v4H14z" fill="#e6e1d6"/><path d="M38 4l-3 14" stroke="#1E3932" stroke-width="2.5" stroke-linecap="round"/></svg>';
+      const food = (fill, top) => '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="50" rx="24" ry="5" fill="#fff" opacity=".8"/><path d="M12 44c0-12 9-22 20-22s20 10 20 22z" fill="' + fill + '"/><path d="M16 40c3-8 9-13 16-13s13 5 16 13" fill="none" stroke="' + top + '" stroke-width="3" stroke-linecap="round"/></svg>';
+      const MENU = [
+        { id: 'latte', kind: 'drink', name: 'Caff\u00e8 Latte', desc: 'Rich espresso balanced with steamed milk and a light layer of foam.', price: 4.95, cal: 190, milk: '2% Milk', syrups: {}, foam: false, hot: true, bg: '#E8DCC8', art: cup('#C69C6D', '#F4F1EA') },
+        { id: 'macchiato', kind: 'drink', name: 'Caramel Macchiato', desc: 'Vanilla syrup, steamed milk and espresso, finished with caramel drizzle.', price: 5.75, cal: 250, milk: '2% Milk', syrups: { Vanilla: 3 }, foam: false, hot: true, bg: '#F0DFC4', art: cup('#B9773A', '#F4F1EA') },
+        { id: 'shaken', kind: 'drink', name: 'Iced Brown Sugar Oatmilk Shaken Espresso', desc: 'Espresso shaken with brown sugar syrup, topped with oatmilk over ice.', price: 6.25, cal: 120, milk: 'Oatmilk', syrups: { 'Brown Sugar': 4 }, foam: false, hot: false, milkIncluded: true, bg: '#E3D3BC', art: iced('#A8743F') },
+        { id: 'coldbrew', kind: 'drink', name: 'Vanilla Sweet Cream Cold Brew', desc: 'Slow-steeped cold brew topped with a float of vanilla sweet cream.', price: 5.45, cal: 110, milk: 'No milk', syrups: { Vanilla: 2 }, foam: false, hot: false, bg: '#DCCDB8', art: iced('#5B3A24') },
+        { id: 'matcha', kind: 'drink', name: 'Iced Matcha Latte', desc: 'Smooth matcha green tea shaken with milk and served over ice.', price: 5.65, cal: 200, milk: '2% Milk', syrups: {}, foam: false, hot: false, bg: '#D4E9E2', art: iced('#7FA650') },
+        { id: 'mocha', kind: 'drink', name: 'Caff\u00e8 Mocha', desc: 'Espresso with bittersweet mocha sauce and steamed milk.', price: 5.45, cal: 370, milk: '2% Milk', syrups: {}, foam: false, hot: true, bg: '#E2D2C2', art: cup('#6E4128', '#F4F1EA') },
+        { id: 'croissant', kind: 'food', name: 'Butter Croissant', desc: 'Flaky, buttery and baked fresh each morning.', price: 3.75, cal: 260, bg: '#F3E6CC', art: food('#D9A35B', '#B97B33') },
+        { id: 'gouda', kind: 'food', name: 'Bacon, Gouda &amp; Egg Sandwich', desc: 'Applewood bacon, aged gouda and egg on an artisan roll.', price: 5.95, cal: 360, bg: '#EFE2CB', art: food('#C98F4E', '#F2C14E') },
+        { id: 'muffin', kind: 'food', name: 'Blueberry Muffin', desc: 'Moist muffin packed with blueberries and a crumb top.', price: 3.45, cal: 360, bg: '#E7DDEA', art: food('#B98A5A', '#5B4A8A') },
+        { id: 'eggbites', kind: 'food', name: 'Egg White &amp; Roasted Red Pepper Egg Bites', desc: 'Sous vide egg whites with spinach and roasted red peppers.', price: 4.95, cal: 170, bg: '#F2E8D8', art: food('#EFE3C4', '#C8452F') },
+      ];
+      const byId = Object.fromEntries(MENU.map((m) => [m.id, m]));
+      const decode = (s) => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+
+      let cart = [
+        { item: 'macchiato', size: 'grande', milk: 'Oatmilk', shots: 2, syrups: { Vanilla: 3 }, foam: false, qty: 1 },
+        { item: 'coldbrew', size: 'venti', milk: 'No milk', shots: 0, syrups: { Vanilla: 2 }, foam: true, qty: 1 },
+        { item: 'gouda', qty: 1 },
+      ];
+      let pending = false; let slowNote = null;
+      const form = $('transferForm'); const button = $('submitBtn'); const result = $('result'); const status = $('orderStatus');
+      const store = $('fromAccount'); const mode = $('toAccount'); const amountInput = $('amount'); const accountTier = $('accountTier');
+      const segBtns = Array.from(document.querySelectorAll('.seg button'));
+
+      function unitPrice(line) {
+        const m = byId[line.item];
+        if (m.kind === 'food') return m.price;
+        const size = SIZES.find((s) => s.id === line.size);
+        const milk = MILKS.find((x) => x[0] === line.milk);
+        const base = SIZES.find((s) => s.id === line.size).shots;
+        const extraShots = Math.max(0, line.shots - (m.id === 'coldbrew' ? 0 : base));
+        const pumps = Object.values(line.syrups || {}).reduce((a, b) => a + b, 0);
+        const defaultPumps = Object.values(m.syrups || {}).reduce((a, b) => a + b, 0);
+        let p = m.price + size.add + extraShots * 1.00 + Math.max(0, pumps - defaultPumps) * 0.80 + (line.foam ? 1.25 : 0);
+        if (milk && !m.milkIncluded && milk[0] !== m.milk) p += milk[1];
+        return Math.round(p * 100) / 100;
+      }
+      function modsText(line) {
+        const m = byId[line.item];
+        if (m.kind === 'food') return 'Warmed';
+        const size = SIZES.find((s) => s.id === line.size);
+        const parts = [size.name];
+        if (line.milk && line.milk !== 'No milk') parts.push(line.milk);
+        if (line.shots) parts.push(line.shots + (line.shots === 1 ? ' shot' : ' shots'));
+        Object.entries(line.syrups || {}).forEach(([k, v]) => { if (v) parts.push(v + ' pump' + (v === 1 ? '' : 's') + ' ' + k); });
+        if (line.foam) parts.push('Cold foam');
+        return parts.join(' \u00b7 ');
+      }
+      function eta() {
+        const opt = store.options[store.selectedIndex];
+        const wait = Number(opt.dataset.wait) + (mode.value === 'drive-thru' ? 2 : 0);
+        const now = Date.now();
+        return timeFmt.format(new Date(now + wait * 60000)) + '\u2013' + timeFmt.format(new Date(now + (wait + 4) * 60000));
+      }
+      function totals() {
+        const subtotal = cart.reduce((a, l) => a + unitPrice(l) * l.qty, 0);
+        const tax = Math.round(subtotal * TAX * 100 + 1e-6) / 100;
+        const total = Math.round((subtotal + tax) * 100) / 100;
+        return { subtotal, tax, total, stars: Math.floor(total * STARS_PER_DOLLAR), count: cart.reduce((a, l) => a + l.qty, 0) };
+      }
+      function renderCart() {
+        const ul = $('cartLines');
+        ul.innerHTML = '';
+        cart.forEach((line, i) => {
+          const m = byId[line.item];
+          const li = document.createElement('li');
+          li.className = 'line';
+          li.innerHTML = '<div class="mini" style="background:' + m.bg + '">' + m.art + '</div>'
+            + '<div><div class="ln"></div><div class="mods"></div><div class="qtyrow"><button type="button" class="qbtn" data-line="' + i + '" data-d="-1" aria-label="Decrease quantity">&minus;</button><span class="qn">' + line.qty + '</span><button type="button" class="qbtn" data-line="' + i + '" data-d="1" aria-label="Increase quantity">+</button></div></div>'
+            + '<div class="price">' + money.format(unitPrice(line) * line.qty) + '</div>';
+          li.querySelector('.ln').textContent = decode(m.name);
+          li.querySelector('.mods').textContent = modsText(line);
+          ul.appendChild(li);
+        });
+        $('cartEmpty').hidden = cart.length > 0;
+      }
+      function render() {
+        const opt = store.options[store.selectedIndex];
+        const drive = opt.dataset.drive === '1';
+        if (!drive && mode.value === 'drive-thru') mode.value = 'in-store';
+        segBtns.forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.mode === mode.value));
+          b.disabled = pending || (b.dataset.mode === 'drive-thru' && !drive);
+        });
+        $('storeAddr').textContent = opt.dataset.addr + (drive ? '' : ' \u00b7 In store only');
+        $('etaText').textContent = eta();
+        renderCart();
+        const t = totals();
+        amountInput.value = t.total.toFixed(2);
+        $('sumSubtotal').textContent = money.format(t.subtotal);
+        $('sumTax').textContent = money.format(t.tax);
+        $('sumTotal').textContent = money.format(t.total);
+        $('starsEarn').textContent = String(t.stars);
+        return t;
+      }
+      function clearResult() { result.className = 'result-box'; result.textContent = ''; }
+
+      // Menu
+      function menuButton(m) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'item';
+        b.innerHTML = '<span class="thumb" style="background:' + m.bg + '">' + m.art + '</span><span class="nm">' + m.name + '</span><span class="meta">' + money.format(m.price) + ' \u00b7 ' + m.cal + ' cal</span><span class="add">' + (m.kind === 'drink' ? 'Customize' : 'Add to order') + '</span>';
+        b.addEventListener('click', () => {
+          if (pending) return;
+          if (m.kind === 'drink') openCustomize(m);
+          else { const ex = cart.find((l) => l.item === m.id); if (ex) ex.qty = Math.min(ex.qty + 1, 20); else cart.push({ item: m.id, qty: 1 }); clearResult(); render(); }
+        });
+        return b;
+      }
+      MENU.filter((m) => m.kind === 'drink').forEach((m) => $('drinkGrid').appendChild(menuButton(m)));
+      MENU.filter((m) => m.kind === 'food').forEach((m) => $('foodGrid').appendChild(menuButton(m)));
+
+      // Customize dialog
+      const dlg = $('customize');
+      let draft = null;
+      function renderDraft() {
+        const m = byId[draft.item];
+        document.querySelectorAll('#dSizes .size').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === draft.size)));
+        $('dMilk').value = draft.milk;
+        $('dShots').textContent = String(draft.shots);
+        const std = m.id === 'coldbrew' ? 0 : SIZES.find((s) => s.id === draft.size).shots;
+        $('dShotsNote').textContent = draft.shots > std ? '+' + money.format((draft.shots - std) * 1.0) : 'Standard for size';
+        SYRUPS.forEach((s) => { $('syr-' + s.replace(/\s/g, '')).textContent = String(draft.syrups[s] || 0); });
+        $('dFoamOpt').hidden = m.hot;
+        $('dFoam').checked = Boolean(draft.foam);
+        $('dPrice').textContent = money.format(unitPrice(draft));
+      }
+      $('dSizes').innerHTML = SIZES.map((s) => '<button type="button" class="size" data-size="' + s.id + '"><svg width="' + Math.round(28 * s.scale) + '" height="' + Math.round(38 * s.scale) + '" viewBox="0 0 28 38" aria-hidden="true"><path d="M3 6h22l-2.6 29a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8z" fill="currentColor"/><rect x="1" y="2" width="26" height="4" rx="2" fill="currentColor"/></svg><span class="sn">' + s.name + '</span><span class="so">' + s.oz + '</span></button>').join('');
+      $('dMilk').innerHTML = MILKS.map((x) => '<option value="' + x[0] + '">' + x[0] + (x[1] ? ' (+' + money.format(x[1]) + ')' : '') + '</option>').join('');
+      $('dSyrups').innerHTML = SYRUPS.map((s) => '<div class="stepper"><span class="sl">' + s + ' syrup<small>Pumps</small></span><span class="ctl"><button type="button" class="qbtn" data-adj="syrup" data-syrup="' + s + '" data-d="-1" aria-label="Fewer ' + s + ' pumps">&minus;</button><span class="qn" id="syr-' + s.replace(/\s/g, '') + '">0</span><button type="button" class="qbtn" data-adj="syrup" data-syrup="' + s + '" data-d="1" aria-label="More ' + s + ' pumps">+</button></span></div>').join('');
+      function openCustomize(m) {
+        draft = { item: m.id, size: 'grande', milk: m.milk, shots: m.id === 'coldbrew' ? 0 : 2, syrups: Object.assign({}, m.syrups), foam: m.foam, qty: 1 };
+        $('dThumb').style.background = m.bg; $('dThumb').innerHTML = m.art;
+        $('dTitle').innerHTML = m.name; $('dDesc').textContent = m.desc;
+        renderDraft();
+        dlg.showModal();
+      }
+      $('dSizes').addEventListener('click', (e) => { const b = e.target.closest('.size'); if (!b) return; const prev = SIZES.find((s) => s.id === draft.size).shots; draft.size = b.dataset.size; if (draft.item !== 'coldbrew' && draft.shots === prev) draft.shots = SIZES.find((s) => s.id === draft.size).shots; renderDraft(); });
+      $('dMilk').addEventListener('change', (e) => { draft.milk = e.target.value; renderDraft(); });
+      $('dFoam').addEventListener('change', (e) => { draft.foam = e.target.checked; renderDraft(); });
+      dlg.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-adj]');
+        if (!b) { if (e.target === dlg) dlg.close(); return; }
+        const d = Number(b.dataset.d);
+        if (b.dataset.adj === 'shots') draft.shots = Math.max(0, Math.min(6, draft.shots + d));
+        else draft.syrups[b.dataset.syrup] = Math.max(0, Math.min(8, (draft.syrups[b.dataset.syrup] || 0) + d));
+        renderDraft();
+      });
+      $('dClose').addEventListener('click', () => dlg.close());
+      $('dAdd').addEventListener('click', () => { cart.push(draft); draft = null; dlg.close(); clearResult(); render(); });
+
+      // Order panel
+      $('cartLines').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-line]');
+        if (!b || pending) return;
+        const i = Number(b.dataset.line);
+        cart[i].qty += Number(b.dataset.d);
+        if (cart[i].qty <= 0) cart.splice(i, 1);
+        else cart[i].qty = Math.min(cart[i].qty, 20);
+        clearResult(); render();
+      });
+      segBtns.forEach((b) => b.addEventListener('click', () => { if (pending) return; mode.value = b.dataset.mode; clearResult(); render(); }));
+      store.addEventListener('change', () => { clearResult(); render(); });
+      document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+      $('year').textContent = String(new Date().getFullYear());
+      render();
+
+      function showConfirmation(data, t, snapshot) {
+        const opt = store.options[store.selectedIndex];
+        const num = String(data.receipt.receiptId).replace(/\D/g, '').slice(-5);
+        $('orderNumber').textContent = '#' + num.slice(0, 1) + '-' + num.slice(1);
+        $('cStore').textContent = opt.dataset.name;
+        $('cAddr').textContent = opt.dataset.addr;
+        $('cMode').textContent = mode.value === 'drive-thru' ? 'Drive-thru' : 'In store';
+        $('cEta').textContent = 'Estimated ' + eta();
+        $('cStars').textContent = String(t.stars);
+        const bal = Number($('starBalance').textContent) + (data.duplicate ? 0 : t.stars);
+        $('cBalance').textContent = 'New balance: ' + bal + ' Stars';
+        $('starBalance').textContent = String(bal);
+        $('cTotal').textContent = money.format(t.total);
+        $('confirmSub').textContent = data.duplicate ? 'This order was already placed. We didn\u2019t charge you twice.' : 'It\u2019s being prepared at ' + opt.dataset.name + '.';
+        const ul = $('cItems');
+        ul.innerHTML = '';
+        snapshot.forEach((line) => {
+          const li = document.createElement('li');
+          const left = document.createElement('span');
+          left.textContent = (line.qty > 1 ? line.qty + ' \u00d7 ' : '') + decode(byId[line.item].name);
+          const sm = document.createElement('small'); sm.textContent = modsText(line); left.appendChild(sm);
+          const right = document.createElement('span'); right.textContent = money.format(unitPrice(line) * line.qty);
+          li.append(left, right); ul.appendChild(li);
+        });
+        const tot = document.createElement('li'); tot.className = 'tot';
+        tot.innerHTML = '<span>Total (incl. tax)</span><span>' + money.format(t.total) + '</span>';
+        ul.appendChild(tot);
+        $('orderView').style.display = 'none';
+        $('confirmation').classList.add('on');
+        window.scrollTo(0, 0);
+        $('confirmation').focus({ preventScroll: true });
+      }
+      $('newOrderBtn').addEventListener('click', () => {
+        cart = [];
+        $('confirmation').classList.remove('on');
+        $('orderView').style.display = '';
+        status.textContent = IDLE_STATUS;
+        render();
+        window.scrollTo(0, 0);
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        const t = render();
+        if (!t.count) { result.className = 'result-box notice'; result.textContent = 'Add an item from the menu to place an order.'; return; }
+        const devin = { devinUserId: '', devinOrgId: '', devinEmail: '' };
+        try { devin.devinUserId = localStorage.getItem('devinUserId') || ''; devin.devinOrgId = localStorage.getItem('devinOrgId') || ''; devin.devinEmail = localStorage.getItem('devinEmail') || ''; } catch (_e) {}
+        const snapshot = cart.map((l) => Object.assign({}, l, { syrups: Object.assign({}, l.syrups) }));
+        const controls = [button, store].concat(Array.from(document.querySelectorAll('.item, #cartLines .qbtn')));
+        pending = true;
+        controls.forEach((el) => { el.disabled = true; });
+        segBtns.forEach((b) => { b.disabled = true; });
+        button.textContent = 'Placing order\u2026';
+        status.textContent = 'Sending your order to the store\u2026';
+        clearResult();
+        slowNote = setTimeout(() => { status.textContent = 'This is taking a little longer than usual. Please don\u2019t place your order again.'; }, 4000);
+        let response;
+        try {
+          response = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: store.value,
+              toAccount: mode.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: accountTier.value,
+              devinUserId: devin.devinUserId,
+              devinOrgId: devin.devinOrgId,
+              devinEmail: devin.devinEmail,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error('not placed');
+          if (!data || !data.receipt) throw new Error('unknown');
+          status.textContent = IDLE_STATUS;
+          showConfirmation(data, t, snapshot);
+        } catch (_error) {
+          result.className = 'result-box notice';
+          result.textContent = response && !response.ok
+            ? 'We couldn\u2019t place your order. You weren\u2019t charged. Please try again.'
+            : 'We couldn\u2019t confirm your order. Check your recent orders before trying again so it isn\u2019t placed twice.';
+          status.textContent = IDLE_STATUS;
+        } finally {
+          clearTimeout(slowNote); slowNote = null;
+          pending = false;
+          controls.forEach((el) => { el.disabled = false; });
+          button.textContent = IDLE;
+          render();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
