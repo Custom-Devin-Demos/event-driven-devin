@@ -8,6 +8,7 @@ jest.mock('../app/services/devin-session', () => ({
 const service = require('../app/services/verticals/d31cb88e');
 const { Sentry } = require('../app/telemetry/sentry');
 const { createSessionAndAlert } = require('../app/services/devin-session');
+const { runWithLegacyAlertsSuppressed } = require('../app/services/oncall-suppression');
 const { assessAdjustment } = require('../app/services/verticals/d31cb88e-adjustment');
 const input = { hours: 5.5, reason: 'corrected-time' };
 
@@ -49,6 +50,18 @@ test('one imported failure is atomic, sends one Teams alert, and reset re-arms i
   await expect(service.postAdjustment('H-202', input)).rejects.toBeInstanceOf(TypeError);
   expect(service.getWorklist().incident.requestId).not.toBe(incident.requestId);
   expect(createSessionAndAlert).toHaveBeenCalledTimes(2);
+});
+
+test('a suppressed failure keeps its request reference without blocking the next alert', async () => {
+  await expect(runWithLegacyAlertsSuppressed(() => service.postAdjustment('H-202', input)))
+    .rejects.toMatchObject({ name: 'TypeError', requestId: expect.any(String) });
+  expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+  expect(service.getWorklist().incident).toBeNull();
+  expect(createSessionAndAlert).not.toHaveBeenCalled();
+
+  await expect(service.postAdjustment('H-202', input)).rejects.toBeInstanceOf(TypeError);
+  expect(service.getWorklist().incident).toMatchObject({ claimId: 'H-202', requestId: expect.any(String) });
+  expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
 });
 
 test('current Harbor claim posts once with the expected audit reason and reset clears it', async () => {

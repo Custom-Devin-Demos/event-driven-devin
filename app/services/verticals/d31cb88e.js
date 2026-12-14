@@ -4,6 +4,7 @@ const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
 const { Sentry } = require('../../telemetry/sentry');
 const { createSessionAndAlert } = require('../devin-session');
 const { runWithAlertDestination } = require('../alert-destination');
+const { legacyAlertsSuppressed } = require('../oncall-suppression');
 const { assessAdjustment, prepareAdjustment } = require('./d31cb88e-adjustment');
 const { serializeAdjustment, verifyJournalEntry } = require('./d31cb88e-journal');
 
@@ -130,11 +131,13 @@ async function postAdjustment(claimId, data) {
     incrementMetric('d31cb88e.adjustment.failure', tags);
     logger.error('Claim adjustment failed', { service: SERVICE, ...context, error: error.message });
     if (!incident) {
-      incident = { claimId, requestId };
       Sentry.captureException(error, { tags: { service: SERVICE, route: ROUTE, alert_path: 'instant' }, extra: context });
-      dispatchAlert(error, data, context);
+      if (!legacyAlertsSuppressed()) {
+        incident = { claimId, requestId };
+        dispatchAlert(error, data, context);
+      }
     }
-    throw Object.assign(error, { requestId: incident.requestId });
+    throw Object.assign(error, { requestId: incident?.requestId ?? requestId });
   } finally {
     pending = false;
     recordTiming('d31cb88e.adjustment.latency', Date.now() - started, tags);
