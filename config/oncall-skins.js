@@ -12486,6 +12486,7 @@ const ONCALL_SKINS = {
     slug: '9ea487f5',
     company: 'CaixaBank demo',
     brandMark: 'C',
+    locale: 'es',
     vertical: 'banking',
     oncallOnly: true,
     alertDestination: 'slack',
