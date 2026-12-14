@@ -11396,6 +11396,9 @@ const ONCALL_SKINS = {
     teamsAlerts: true,
     alertDestination: 'teams',
     paths: ['/spgi-commodities', '/sp-commodity-latency'],
+    devinSession: {
+      promptAppendix: 'Use "Commodity Insights", "Crude Oil" and "price assessments" in your thread replies, PR title and PR description. Post your findings and the PR link back in the alert thread and cc the on-call engineer as plain text: "cc @Doris Tian (ci-pricing-oncall)". Do not deploy or merge.',
+    },
     page: { file: '6747b2b6.html', title: 'Price Assessments | Commodity Insights | S&P Global' },
     theme: {
       '--accent': '#D6002A',
