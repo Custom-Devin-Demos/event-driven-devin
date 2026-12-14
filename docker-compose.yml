@@ -26,6 +26,7 @@ services:
       - NODE_ENV=production
       - APP_VERSION=${APP_VERSION:-1.0.0}
       - APP_SCENARIO=${APP_SCENARIO:-healthy}
+      - HABITATGE_TRAMITS_URL=${HABITATGE_TRAMITS_URL:-http://habitatge-tramits:8081}
       # Internal slow-query patrol guardrails
       - INTERNAL_JOB_RATE_WINDOW_MS=${INTERNAL_JOB_RATE_WINDOW_MS:-60000}
       - INTERNAL_JOB_PER_IP_RATE_LIMIT=${INTERNAL_JOB_PER_IP_RATE_LIMIT:-4}
@@ -509,6 +510,24 @@ services:
       - PORT=8080
       - JAVA_OPTS=-Xms64m -Xmx160m -XX:+UseSerialGC
       - INVENTORY_DEMO_ABANDONED_CARTS=${INVENTORY_DEMO_ABANDONED_CARTS:-true}
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  # ─── habitatge-tramits (Java 17 / Spring Boot, ajuts al lloguer joves) ───
+  # Presentation/business/data layers of the HAB020SOL2 submission.
+  # checkout-api forwards POST /api/oncall/ajutslloguer/enviament to it;
+  # scripts/deploy-ec2.sh step 5d rebuilds it best-effort.
+  habitatge-tramits:
+    build:
+      context: ./habitatge-tramits
+    expose:
+      - "8081"
+    environment:
+      - PORT=8081
+      - JAVA_OPTS=-Xms64m -Xmx160m -XX:+UseSerialGC
     restart: unless-stopped
     deploy:
       resources:
