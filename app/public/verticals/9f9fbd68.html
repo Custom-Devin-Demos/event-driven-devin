@@ -213,7 +213,7 @@
             <h5>Documentación</h5>
             <ul class="docs" id="llistaDocs"></ul>
             <div class="actions" style="margin-top:0.6em">
-              <label class="btn outline" for="fitxer" style="font-size:14px">
+              <label class="btn outline" for="fitxer" id="lblFitxer" tabindex="0" role="button" style="font-size:14px">
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4z"/></svg>
                 Adjuntar otro documento
               </label>
@@ -313,6 +313,10 @@
       if (!/^[0-9]{5}$/.test($('codiPostal').value.trim())) errors.push('El código postal debe tener 5 cifras.');
       if (!/^\S+@\S+\.\S+$/.test($('correu').value.trim())) errors.push('El correo electrónico no es válido.');
       if (!(Number($('importLloguer').value) > 0)) errors.push('Debe indicar el importe mensual del alquiler.');
+      var naix = $('dataNaixement').value ? new Date($('dataNaixement').value + 'T00:00:00') : null, limit = new Date();
+      limit.setFullYear(limit.getFullYear() - 36);
+      if (!naix || isNaN(naix)) errors.push('Debe indicar la fecha de nacimiento.');
+      else if (naix <= limit) errors.push('Esta ayuda es para personas que tengan 35 años o menos.');
       var m = $('msgValidacio');
       m.hidden = !errors.length;
       m.innerHTML = errors.length ? '<strong>Revise los datos del formulario</strong>' + errors.join('<br>') : '';
@@ -333,9 +337,16 @@
       setTimeout(function () { go(3); }, 700);
     });
 
+    function escapar(text) {
+      var d = document.createElement('div'); d.textContent = text; return d.innerHTML;
+    }
+    $('lblFitxer').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fitxer').click(); }
+    });
+    if (new URLSearchParams(location.search).get('reports') === 'off') document.querySelector('a.brand').href += '?reports=off';
     function renderDocs() {
       $('llistaDocs').innerHTML = state.docs.length ? state.docs.map(function (x) {
-        return '<li><span><strong>' + x.etiqueta + '</strong><br><span class="tag">' + x.nomFitxer + ' (' + Math.round(x.midaBytes / 1024) + ' KB)</span></span><span class="ok">Adjuntado</span></li>';
+        return '<li><span><strong>' + x.etiqueta + '</strong><br><span class="tag">' + escapar(x.nomFitxer) + ' (' + Math.round(x.midaBytes / 1024) + ' KB)</span></span><span class="ok">Adjuntado</span></li>';
       }).join('') : '<li><span class="tag">Todavía no ha adjuntado ningún documento. Vuelva al paso 2 para guardar el formulario.</span></li>';
     }
     $('fitxer').addEventListener('change', function (e) {
