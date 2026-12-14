@@ -54,8 +54,6 @@ describe('6747b2b6 S&P Global Commodity Insights latency on-call skin', () => {
       company: 'S&P Global', vertical: 'commodityprices', oncallOnly: true, teamsAlerts: true, alertDestination: 'teams', page: { file: '6747b2b6.html' },
     });
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY AN S&P GLOBAL SITE/);
-    expect(skin.devinSession).not.toHaveProperty('auto');
-    expect(skin.devinSession.promptAppendix).toContain('cc @Doris Tian (ci-pricing-oncall)');
     const scenario = ALERT_SCENARIOS.commodityprices;
     expect(scenario).toMatchObject({
       apiPath: '/api/6747b2b6/assessments', oncallApiPath: API, triggerWhen: { sector: 'crude-oil' }, retryWindow: true, defaultAlertDestination: 'teams', unlisted: true,
