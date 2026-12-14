@@ -7,10 +7,11 @@ import org.springframework.stereotype.Repository;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Registre electronic en memoria (en produccio, taula REG_SOLLICITUD). */
@@ -19,7 +20,15 @@ public class SollicitudRepositoryMemoria implements SollicitudRepository {
 
     private static final ZoneId ZONA = ZoneId.of("Europe/Madrid");
 
-    private final Map<String, JustificantRegistre> registre = new ConcurrentHashMap<>();
+    private static final int CAPACITAT = 1000;
+
+    private final Map<String, JustificantRegistre> registre = Collections.synchronizedMap(
+            new LinkedHashMap<>() {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, JustificantRegistre> eldest) {
+                    return size() > CAPACITAT;
+                }
+            });
     private final AtomicInteger sequencia = new AtomicInteger(4120);
 
     @Override
@@ -41,7 +50,9 @@ public class SollicitudRepositoryMemoria implements SollicitudRepository {
 
     @Override
     public List<JustificantRegistre> totes() {
-        return new ArrayList<>(registre.values());
+        synchronized (registre) {
+            return new ArrayList<>(registre.values());
+        }
     }
 
     @Override
