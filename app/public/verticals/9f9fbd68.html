@@ -299,9 +299,15 @@
         $('numeroDocument').value = nie ? 'X0000000T' : '00000000T';
         $('numeroSuport').value = nie ? 'E00000000' : 'AAA000000';
         $('hintSuport').textContent = nie ? 'Número de suport del certificat o de la TIE' : 'IDESP, en el anverso del DNI';
-        $('msgDesat').hidden = true; state.done[2] = false; state.docs = state.docs.filter(function (x) { return x.tipus !== 'FORMULARI'; });
+        invalidarDesat();
       });
     });
+    function invalidarDesat() {
+      $('msgDesat').hidden = true; state.done[2] = false;
+      state.docs = state.docs.filter(function (x) { return x.tipus !== 'FORMULARI'; });
+      renderDocs();
+    }
+    $('pas2').addEventListener('input', function (e) { if (e.target.name !== 'tipusDocument') invalidarDesat(); });
 
     function validar() {
       var errors = [];
@@ -329,7 +335,7 @@
     $('btnDesar').addEventListener('click', function () {
       $('msgValidacio').className = 'msg ko';
       if (!validar()) return;
-      $('msgDesat').hidden = false; state.done[2] = true; state.desat = sollicitud();
+      $('msgDesat').hidden = false; state.done[2] = true;
       state.docs = state.docs.filter(function (x) { return x.tipus !== 'FORMULARI'; });
       state.docs.unshift({ tipus: 'FORMULARI', etiqueta: 'Formulario de solicitud', nomFitxer: 'HAB020SOL2_formulario.pdf', midaBytes: 182311 });
       if (!state.docs.some(function (x) { return x.tipus === 'CONTRACTE'; })) state.docs.push({ tipus: 'CONTRACTE', etiqueta: 'Contrato de alquiler', nomFitxer: 'contrato_alquiler.pdf', midaBytes: 421880 });
@@ -377,7 +383,7 @@
       if (!$('declaracio').checked) { m.hidden = false; m.innerHTML = '<strong>Declaración responsable</strong>Debe aceptar la declaración responsable para enviar la solicitud.'; return; }
       var btn = this; btn.disabled = true; btn.querySelector('span').textContent = 'Enviando...';
       var sp = document.createElement('i'); sp.className = 'spinner'; btn.insertBefore(sp, btn.firstChild);
-      fetch('/gsitgf/AppJava/traint/enviar.do', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(sollicitud(), { solicitant: state.desat.solicitant, habitatge: state.desat.habitatge })) })
+      fetch('/gsitgf/AppJava/traint/enviar.do', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sollicitud()) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (body) { return { status: r.status, body: body }; }); })
         .then(function (res) {
           if (res.status === 201 && res.body.justificant) {
