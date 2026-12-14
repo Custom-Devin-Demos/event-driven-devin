@@ -137,6 +137,7 @@ describe('Manifest OS contact form inquiry routing', () => {
     [{ fullName: '  ' }, 'MISSING_FIELDS'],
     [{ phone: undefined }, 'MISSING_FIELDS'],
     [{ email: 'not-an-email' }, 'INVALID_EMAIL'],
+    [{ email: `a@${'a'.repeat(300)}` }, 'INVALID_EMAIL'],
     [{ termsAccepted: false }, 'TERMS_NOT_ACCEPTED'],
   ])('rejects %p with a structured 400 (%s)', async (override, code) => {
     const { status, body } = await request('POST', ROUTE, { ...VALID, ...override });

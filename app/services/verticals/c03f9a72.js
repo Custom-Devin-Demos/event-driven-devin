@@ -188,7 +188,7 @@ function validateInquiry(data, requestId) {
   if (missing.length) {
     throw createValidationError(`Please complete the required fields: ${missing.map((key) => required[key]).join(', ')}.`, 'MISSING_FIELDS', requestId);
   }
-  if (!EMAIL_PATTERN.test(data.email.trim())) {
+  if (data.email.length > 254 || !EMAIL_PATTERN.test(data.email.trim())) {
     throw createValidationError('Please enter a valid email address.', 'INVALID_EMAIL', requestId);
   }
   if (data.termsAccepted !== true) {
