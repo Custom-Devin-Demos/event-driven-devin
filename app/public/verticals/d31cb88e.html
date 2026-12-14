@@ -80,7 +80,7 @@ function showNotice(text, reference = '', success = false) {
 function refreshStatus() {
   el('health').textContent = worklist.status;
   el('health').classList.toggle('failed', Boolean(worklist.incident));
-  el('reset').hidden = !worklist.incident;
+  el('reset').hidden = !worklist.incident && !worklist.postedCount;
 }
 
 function show(view, title, description, trail = [], preserveNotice = false) {
@@ -315,6 +315,8 @@ async function submitAdjustment(submit, back) {
     }
     selected = data.claim;
     worklist.claims = worklist.claims.map(claim => claim.id === selected.id ? selected : claim);
+    worklist.postedCount += 1;
+    refreshStatus();
     draft = undefined;
     showClaim(true);
     showNotice('Adjustment posted. The revised credit is saved to the claim.', 'Receipt: ' + selected.receipt, true);
