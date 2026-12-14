@@ -152,7 +152,7 @@
     .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
     .footer-cols h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
     .footer-cols ul { margin: 0; padding: 0; list-style: none; }
-    .footer-cols a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--chrome-muted); }
+    .footer-cols a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; font-size: 14px; color: var(--chrome-muted); }
     .footer-cols a:hover { color: var(--chrome-text); }
     .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--chrome-line); font-size: 13px; color: var(--chrome-muted); }
 
@@ -281,7 +281,7 @@
             <div class="money">
               <input type="number" id="amount" value="500" min="100" max="5000" step="50" inputmode="decimal">
             </div>
-            <div class="hint">Minimum $100 per day. Spend is paced evenly across the day.</div>
+            <div class="hint">$100 to $5,000 per day, in $50 steps. Spend is paced evenly across the day.</div>
           </div>
 
           <div class="field">
@@ -405,7 +405,7 @@
 
       function renderSummary() {
         var daily = parseFloat(amountInput.value);
-        var valid = isFinite(daily) && daily >= 100;
+        var valid = amountInput.checkValidity() && isFinite(daily);
         document.getElementById('summaryGoal').textContent = goalSelect.selectedOptions[0].textContent.split(' \u2014 ')[0];
         document.getElementById('summaryBilling').textContent = billingSelect.selectedOptions[0].textContent;
         document.getElementById('summaryDaily').textContent = valid ? usd(daily) : '\u2014';
@@ -433,7 +433,7 @@
         e.preventDefault();
         if (isSubmitting || launched) return;
         var daily = parseFloat(amountInput.value);
-        if (!isFinite(daily) || daily < 100) return;
+        if (!amountInput.checkValidity() || !isFinite(daily)) return;
 
         isSubmitting = true;
         var goalLabel = goalSelect.selectedOptions[0].textContent.split(' \u2014 ')[0];
