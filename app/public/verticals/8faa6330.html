@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | Tesco Groceries</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #00539F;
+      --blue-dark: #003D76;
+      --blue-soft: #E8F1FA;
+      --red: #EE1C2E;
+      --cc-yellow: #FCD700;
+      --ink: #333333;
+      --muted: #666666;
+      --line: #CCCCCC;
+      --line-light: #E5E5E5;
+      --surface: #FFFFFF;
+      --bg: #F6F6F6;
+      --success-bg: #ECF7F0;
+      --success-border: #1C7C47;
+      --success-ink: #13532F;
+      --error-bg: #FEF2F2;
+      --error-border: #CC1C2B;
+      --error-ink: #8E111C;
+      --font: 'Figtree', Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select { font-family: inherit; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    /* Utility bar */
+    .util-bar {
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .util-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 20px;
+    }
+    .util-inner a {
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    /* Masthead */
+    .masthead {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line-light);
+    }
+    .mast-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-link:hover { text-decoration: none; }
+    .brand-sub {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      border-left: 1px solid var(--line);
+      padding-left: 10px;
+      letter-spacing: 0.01em;
+    }
+
+    /* Checkout progress steps */
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .step .num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--line-light);
+      color: var(--muted);
+    }
+    .step.done .num {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .step.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .step.active .num {
+      background: var(--blue);
+      color: #FFFFFF;
+    }
+    .step-sep {
+      color: var(--line);
+      user-select: none;
+    }
+
+    .clubcard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cc-yellow);
+      color: var(--blue);
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Main layout */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+    .crumbs {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .page-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.2;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .order-meta {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line-light);
+      border-radius: 6px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .card-body {
+      padding: 18px 20px;
+    }
+
+    /* Delivery slot banner */
+    .slot-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .slot-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .slot-details h3 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .slot-details p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .slot-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Clubcard banner */
+    .cc-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      background: #FFFBE0;
+      border-top: 3px solid var(--cc-yellow);
+      flex-wrap: wrap;
+    }
+    .cc-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .cc-tag {
+      background: var(--cc-yellow);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .cc-banner p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .cc-points {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      white-space: nowrap;
+    }
+
+    /* Basket items */
+    .basket-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .basket-item {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--line-light);
+    }
+    .basket-item:last-child { border-bottom: 0; }
+    .item-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--line-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--blue);
+      flex: 0 0 auto;
+    }
+    .item-info { min-width: 0; }
+    .item-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .item-unit {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .item-cc {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      background: var(--cc-yellow);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .qty-ctrl button {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: #FFFFFF;
+      color: var(--blue);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-ctrl button:hover { background: var(--blue-soft); }
+    .qty-ctrl output {
+      min-width: 28px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .item-price {
+      text-align: right;
+      min-width: 70px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .item-price s {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .text-btn {
+      background: none;
+      border: 0;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 8px 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .text-btn:hover { text-decoration: underline; }
+
+    /* Payment & Summary sidebar */
+    .summary-card {
+      position: sticky;
+      top: 16px;
+    }
+    .summary-rows {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      border-bottom: 1px solid var(--line-light);
+      padding-bottom: 14px;
+    }
+    .summary-rows li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+    .summary-rows li.saving {
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .summary-rows li.total {
+      margin-top: 12px;
+      margin-bottom: 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--line-light);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .field select,
+    .field input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--ink);
+      font-size: 15px;
+    }
+    .field input[readonly] {
+      background: var(--bg);
+      font-weight: 700;
+    }
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-pay {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 24px;
+      background: #00539F;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-pay:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-pay:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .secure-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .result-box.success {
+      display: block;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-ink);
+    }
+    .result-box.error {
+      display: block;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-ink);
+    }
+    .result-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--line-light);
+      padding: 28px 20px 36px;
+      margin-top: 24px;
+    }
+    .foot-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .foot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .foot-col h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .foot-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .foot-col li { margin-bottom: 6px; font-size: 14px; }
+    .foot-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-light);
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .pay-badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pay-badge {
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    @media (max-width: 900px) {
+      .checkout-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .summary-card {
+        position: static;
+      }
+      .foot-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .util-inner {
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      .util-inner .hide-sm { display: none; }
+      .mast-inner {
+        padding: 12px;
+        gap: 10px;
+      }
+      .steps {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 12px;
+        gap: 4px;
+      }
+      .step { padding: 4px 6px; }
+      .step-sep { display: none; }
+      main { padding: 16px 12px 36px; }
+      h1 { font-size: 24px; }
+      .card-head, .card-body { padding: 14px; }
+      .basket-item {
+        grid-template-columns: 44px minmax(0, 1fr);
+        padding: 14px;
+        gap: 10px;
+      }
+      .item-thumb { width: 44px; height: 44px; }
+      .qty-ctrl { grid-column: 1 / 2; justify-self: start; }
+      .item-price { grid-column: 2 / 3; }
+      .foot-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="util-bar">
+    <div class="util-inner">
+      <a href="#">Tesco.com</a>
+      <a href="#">Clubcard</a>
+      <a href="#" class="hide-sm">Delivery Saver</a>
+      <a href="#" class="hide-sm">Store locator</a>
+      <a href="#">Help</a>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand-link" href="#" aria-label="Tesco Groceries home">
+        <svg width="118" height="34" viewBox="0 0 118 34" aria-hidden="true">
+          <text x="0" y="23" font-family="Figtree, Arial, sans-serif" font-size="25" font-weight="800" letter-spacing="0.06em" fill="#EE1C2E">TESCO</text>
+          <path d="M2 29h18l-2 3H0l2-3zm23 0h18l-2 3H23l2-3zm23 0h18l-2 3H46l2-3zm23 0h18l-2 3H69l2-3zm23 0h18l-2 3H92l2-3z" fill="#00539F"/>
+        </svg>
+        <span class="brand-sub">Groceries Checkout</span>
+      </a>
+
+      <nav class="steps" aria-label="Checkout progress">
+        <span class="step done"><span class="num">1</span>Slot</span>
+        <span class="step-sep" aria-hidden="true">&rsaquo;</span>
+        <span class="step active" aria-current="step"><span class="num">2</span>Review &amp; Pay</span>
+        <span class="step-sep" aria-hidden="true">&rsaquo;</span>
+        <span class="step"><span class="num">3</span>Confirmed</span>
+      </nav>
+
+      <div class="clubcard-pill">Clubcard &bull;&bull;&bull;&bull; 6194</div>
+    </div>
+  </header>
+
+  <main>
+    <div class="crumbs"><a href="#">Groceries</a> &rsaquo; <a href="#">Trolley</a> &rsaquo; Checkout</div>
+    <div class="page-head">
+      <h1>Review and pay for your order</h1>
+      <span class="order-meta" id="itemCount">0 items</span>
+    </div>
+
+    <div class="checkout-grid">
+      <div>
+        <section class="card" aria-labelledby="slot-heading">
+          <div class="card-head">
+            <h2 id="slot-heading">Your booked slot</h2>
+            <span class="order-meta" id="slotTypeLabel">Home Delivery</span>
+          </div>
+          <div class="card-body">
+            <div class="slot-row">
+              <div class="slot-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="1" y="3" width="15" height="13" rx="1"/>
+                  <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                  <circle cx="5.5" cy="18.5" r="2.5"/>
+                  <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+              </div>
+              <div class="slot-details">
+                <h3 id="slotSummaryTitle">Home Delivery &middot; Today, 6pm&ndash;7pm</h3>
+                <p id="slotSummaryAddress">42 Bermondsey Street, London SE1 3UD &middot; Substitutions allowed</p>
+                <span class="slot-badge">Slot reserved for 24 mins</span>
+              </div>
+            </div>
+          </div>
+          <div class="cc-banner">
+            <div class="cc-banner-left">
+              <span class="cc-tag">Clubcard Prices</span>
+              <p>You&rsquo;re saving <strong id="ccBannerSave">&pound;0.00</strong> on this shop.</p>
+            </div>
+            <span class="cc-points" id="ccPoints">0 Clubcard points</span>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="basket-heading">
+          <div class="card-head">
+            <h2 id="basket-heading">Basket items</h2>
+            <button type="button" class="text-btn" id="resetBasketBtn">Reset basket</button>
+          </div>
+          <ul class="basket-list" id="basketList"></ul>
+        </section>
+      </div>
+
+      <aside class="card summary-card" aria-labelledby="pay-heading">
+        <div class="card-head">
+          <h2 id="pay-heading">Order summary &amp; payment</h2>
+        </div>
+        <div class="card-body">
+          <ul class="summary-rows">
+            <li><span>Guide price</span><strong id="sumGuide">&pound;0.00</strong></li>
+            <li class="saving"><span>Clubcard Prices savings</span><span id="sumSavings">-&pound;0.00</span></li>
+            <li><span>Delivery option</span><span id="sumDelivery">Pay per delivery</span></li>
+            <li class="total"><span>Estimated total</span><span id="sumTotal">&pound;0.00</span></li>
+          </ul>
+
+          <form id="transferForm">
+            <div class="field">
+              <label for="toAccount">Delivery or Click+Collect slot</label>
+              <select id="toAccount" name="toAccount">
+                <option value="ACCT-1002">Home Delivery &middot; Today, 6pm&ndash;7pm</option>
+                <option value="ACCT-1001">Home Delivery &middot; Tomorrow, 8am&ndash;9am</option>
+                <option value="ACCT-EXT-001">Click+Collect &middot; Surrey Quays Extra, 5pm&ndash;6pm</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="accountTier">Delivery plan</label>
+              <select id="accountTier" name="accountTier">
+                <option value="standard" selected>Pay per delivery</option>
+                <option value="premium">Delivery Saver Anytime</option>
+                <option value="basic">Pay per delivery &middot; Flexi Saver</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="fromAccount">Payment method</label>
+              <select id="fromAccount" name="fromAccount">
+                <option value="ACCT-1001">Visa Debit ending 4821</option>
+                <option value="ACCT-1002">Tesco Bank Credit Card ending 9014</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="amount">Order total (&pound;)</label>
+              <input type="number" id="amount" name="amount" value="0.00" min="0.01" step="0.01" readonly>
+              <div class="field-hint">Guide price after Clubcard Prices. Final charge confirmed on delivery day.</div>
+            </div>
+
+            <button type="submit" class="btn-pay" id="submitBtn">Place order and pay</button>
+
+            <div class="secure-note">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="5" y="11" width="14" height="10" rx="1"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>Encrypted checkout. Clubcard points added once delivered.</span>
+            </div>
+
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="foot-inner">
+      <div class="foot-grid">
+        <div class="foot-col">
+          <h3>Here to help</h3>
+          <ul>
+            <li><a href="#">My Account</a></li>
+            <li><a href="#">My Grocery Orders</a></li>
+            <li><a href="#">Help &amp; FAQs</a></li>
+            <li><a href="#">Product Recall</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h3>Ways to save</h3>
+          <ul>
+            <li><a href="#">Clubcard Prices</a></li>
+            <li><a href="#">Delivery Saver</a></li>
+            <li><a href="#">Aldi Price Match</a></li>
+            <li><a href="#">Click+Collect</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h3>About Tesco</h3>
+          <ul>
+            <li><a href="#">Accessibility</a></li>
+            <li><a href="#">Privacy &amp; cookies</a></li>
+            <li><a href="#">Terms &amp; conditions</a></li>
+            <li><a href="#">Store locator</a></li>
+          </ul>
+        </div>
+        <div class="foot-col">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="#">Contact us</a></li>
+            <li><a href="#">Tesco Bank</a></li>
+            <li><a href="#">Tesco Mobile</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>&copy; 2026 Tesco.com. All rights reserved.</span>
+        <div class="pay-badges" aria-label="Accepted payment methods">
+          <span class="pay-badge">VISA SECURE</span>
+          <span class="pay-badge">MASTERCARD ID CHECK</span>
+          <span class="pay-badge">AMEX SAFEKEY</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+
+    (function () {
+      var INITIAL_ITEMS = [
+        { id: 'milk', name: 'Tesco British Semi Skimmed Milk 2.272L, 4 Pints', unit: '£0.68/litre', price: 1.55, cc: null, qty: 2, icon: 'dairy' },
+        { id: 'eggs', name: 'Tesco Medium Free Range Eggs 12 Pack', unit: '£0.25/each', price: 2.95, cc: null, qty: 1, icon: 'dairy' },
+        { id: 'salmon', name: 'Tesco Finest 2 Scottish Salmon Fillets 240g', unit: '£16.67/kg', price: 5.00, cc: 4.00, qty: 1, icon: 'fresh' },
+        { id: 'chicken', name: 'Tesco British Chicken Breast Fillets 650g', unit: '£7.62/kg', price: 4.95, cc: null, qty: 2, icon: 'fresh' },
+        { id: 'apples', name: 'Tesco Pink Lady Apples 5 Pack', unit: '£0.46/each', price: 2.95, cc: 2.30, qty: 1, icon: 'produce' },
+        { id: 'bread', name: 'Tesco Finest Sourdough Farmhouse Loaf 800g', unit: '£2.25/kg', price: 2.10, cc: 1.80, qty: 1, icon: 'bakery' },
+        { id: 'beans', name: 'Heinz Baked Beans in Tomato Sauce 4 x 415g', unit: '£1.78/kg', price: 3.50, cc: 2.95, qty: 1, icon: 'pantry' },
+        { id: 'pasta', name: 'Tesco Fusilli Pasta Twists 1kg', unit: '£1.19/kg', price: 1.19, cc: null, qty: 2, icon: 'pantry' }
+      ];
+
+      var ICONS = {
+        dairy: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 2h8l1 4v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6l1-4z"/><path d="M7 10h10"/></svg>',
+        fresh: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14c0-5 4-9 10-9 3 0 6 2 6 5 0 6-5 9-11 9-3 0-5-2-5-5z"/><path d="M9 12h.01"/></svg>',
+        produce: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6c-3.5 0-6 2.8-6 6.5S8.2 20 12 20s6-3.8 6-7.5S15.5 6 12 6z"/><path d="M12 6c0-2 1.5-3.5 3.5-3.5"/></svg>',
+        bakery: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13a8 6 0 0 1 16 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4z"/><path d="M9 10v3m6-3v3"/></svg>',
+        pantry: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M6 9h12M6 15h12"/></svg>'
+      };
+
+      var SLOT_INFO = {
+        'ACCT-1002': { type: 'Home Delivery', title: 'Home Delivery · Today, 6pm–7pm', addr: '42 Bermondsey Street, London SE1 3UD · Substitutions allowed' },
+        'ACCT-1001': { type: 'Home Delivery', title: 'Home Delivery · Tomorrow, 8am–9am', addr: '42 Bermondsey Street, London SE1 3UD · Substitutions allowed' },
+        'ACCT-EXT-001': { type: 'Click+Collect', title: 'Click+Collect · Surrey Quays Extra, 5pm–6pm', addr: 'Redriff Road, London SE16 7LL · Collection bay signposted' }
+      };
+
+      var TIER_LABELS = {
+        standard: 'Pay per delivery',
+        premium: 'Delivery Saver Anytime',
+        basic: 'Pay per delivery · Flexi Saver'
+      };
+
+      var items = INITIAL_ITEMS.map(function (item) { return Object.assign({}, item); });
+      var listEl = document.getElementById('basketList');
+      var toAccountEl = document.getElementById('toAccount');
+      var accountTierEl = document.getElementById('accountTier');
+      var amountEl = document.getElementById('amount');
+      var submitBtn = document.getElementById('submitBtn');
+      var resultEl = document.getElementById('result');
+
+      function gbp(n) { return '£' + n.toFixed(2); }
+
+      function renderBasket() {
+        listEl.innerHTML = '';
+        items.forEach(function (item, idx) {
+          var li = document.createElement('li');
+          li.className = 'basket-item';
+          var effective = item.cc !== null ? item.cc : item.price;
+          var lineTotal = effective * item.qty;
+          var origTotal = item.price * item.qty;
+          var ccBadge = item.cc !== null ? '<span class="item-cc">Clubcard Price ' + gbp(item.cc) + '</span>' : '';
+          li.innerHTML =
+            '<div class="item-thumb" aria-hidden="true">' + ICONS[item.icon] + '</div>' +
+            '<div class="item-info">' +
+              '<div class="item-name">' + item.name + '</div>' +
+              '<div class="item-unit">' + gbp(effective) + ' each &middot; ' + item.unit + '</div>' +
+              ccBadge +
+            '</div>' +
+            '<div class="qty-ctrl">' +
+              '<button type="button" aria-label="Remove one ' + item.name + '" data-idx="' + idx + '" data-delta="-1">&minus;</button>' +
+              '<output aria-live="polite">' + item.qty + '</output>' +
+              '<button type="button" aria-label="Add one ' + item.name + '" data-idx="' + idx + '" data-delta="1">+</button>' +
+            '</div>' +
+            '<div class="item-price">' + gbp(lineTotal) + (item.cc !== null && item.qty > 0 ? '<s>' + gbp(origTotal) + '</s>' : '') + '</div>';
+          listEl.appendChild(li);
+        });
+        recalc();
+      }
+
+      function recalc() {
+        var guide = 0;
+        var savings = 0;
+        var count = 0;
+        items.forEach(function (item) {
+          var effective = item.cc !== null ? item.cc : item.price;
+          guide += item.price * item.qty;
+          savings += (item.price - effective) * item.qty;
+          count += item.qty;
+        });
+        var total = Math.round((guide - savings) * 100) / 100;
+        var points = Math.floor(total);
+
+        document.getElementById('itemCount').textContent = count + (count === 1 ? ' item' : ' items');
+        document.getElementById('sumGuide').textContent = gbp(guide);
+        document.getElementById('sumSavings').textContent = '-' + gbp(savings);
+        document.getElementById('ccBannerSave').textContent = gbp(savings);
+        document.getElementById('ccPoints').textContent = points + ' Clubcard points';
+        document.getElementById('sumTotal').textContent = gbp(total);
+        document.getElementById('sumDelivery').textContent = TIER_LABELS[accountTierEl.value] || 'Pay per delivery';
+        amountEl.value = total.toFixed(2);
+
+        if (!submitBtn.dataset.submitting) {
+          submitBtn.disabled = total <= 0;
+          submitBtn.textContent = total > 0 ? 'Place order and pay ' + gbp(total) : 'Your basket is empty';
+        }
+      }
+
+      function updateSlotDisplay() {
+        var info = SLOT_INFO[toAccountEl.value] || SLOT_INFO['ACCT-1002'];
+        document.getElementById('slotTypeLabel').textContent = info.type;
+        document.getElementById('slotSummaryTitle').textContent = info.title;
+        document.getElementById('slotSummaryAddress').textContent = info.addr;
+      }
+
+      listEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-idx]');
+        if (!btn) return;
+        var idx = Number(btn.getAttribute('data-idx'));
+        var delta = Number(btn.getAttribute('data-delta'));
+        items[idx].qty = Math.max(0, Math.min(20, items[idx].qty + delta));
+        renderBasket();
+      });
+
+      document.getElementById('resetBasketBtn').addEventListener('click', function () {
+        items = INITIAL_ITEMS.map(function (item) { return Object.assign({}, item); });
+        toAccountEl.value = 'ACCT-1002';
+        accountTierEl.value = 'standard';
+        document.getElementById('fromAccount').value = 'ACCT-1001';
+        resultEl.className = 'result-box';
+        resultEl.textContent = '';
+        updateSlotDisplay();
+        renderBasket();
+      });
+
+      toAccountEl.addEventListener('change', updateSlotDisplay);
+      accountTierEl.addEventListener('change', recalc);
+
+      document.getElementById('transferForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var amt = parseFloat(amountEl.value);
+        if (!(amt > 0) || submitBtn.disabled) return;
+
+        submitBtn.dataset.submitting = '1';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Placing your order...';
+        resultEl.className = 'result-box';
+        resultEl.textContent = '';
+
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: document.getElementById('fromAccount').value,
+              toAccount: toAccountEl.value,
+              amount: amt,
+              accountTier: accountTierEl.value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json();
+          if (res.ok) {
+            resultEl.className = 'result-box success';
+            resultEl.innerHTML =
+              '<div class="result-title">Order confirmed</div>' +
+              '<div>We&rsquo;ve authorised &pound;' + data.debitAmount + ' (including a &pound;' + data.fee + ' delivery fee) for your booked slot.</div>';
+          } else {
+            resultEl.className = 'result-box error';
+            resultEl.innerHTML =
+              '<div class="result-title">We couldn&rsquo;t complete your payment</div>' +
+              '<div>Your basket and delivery slot are still saved. Please try again in a few moments.</div>';
+          }
+        } catch {
+          resultEl.className = 'result-box error';
+          resultEl.innerHTML =
+            '<div class="result-title">Payment service unavailable</div>' +
+            '<div>Please check your connection and try placing your order again.</div>';
+        } finally {
+          delete submitBtn.dataset.submitting;
+          recalc();
+        }
+      });
+
+      updateSlotDisplay();
+      renderBasket();
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

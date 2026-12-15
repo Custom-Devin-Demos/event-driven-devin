@@ -12773,6 +12773,24 @@ const ONCALL_SKINS = {
     page: { file: 'db6e2337.html', title: 'Missing Info Agent | Infinitus Studio' },
     disclaimer: 'NOT ACTUALLY AN INFINITUS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Infinitus product.',
   },
+  '8faa6330': {
+    slug: '8faa6330',
+    company: 'Tesco',
+    brandMark: 'T',
+    vertical: 'banking',
+    paths: ['/tescos-website'],
+    alertDestination: 'slack',
+    page: { file: '8faa6330.html', title: 'Checkout | Tesco Groceries' },
+    theme: {
+      '--accent': '#00539F',
+      '--ink': '#333333',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#00539F',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Tesco Customer Service',
+    disclaimer: 'NOT ACTUALLY A TESCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Tesco product.',
+  },
 };
 
 function getOncallSkin(slug) {
