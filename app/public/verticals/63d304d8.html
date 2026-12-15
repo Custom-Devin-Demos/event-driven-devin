@@ -714,11 +714,11 @@
                 <label for="providerSelect">Telehealth provider</label>
                 <div class="select-wrap">
                   <select id="providerSelect">
-                    <option value="General Medicine" data-amount="25" selected>General Medicine ($25/visit avg)</option>
-                    <option value="knownwell" data-amount="31">knownwell ($31/visit avg)</option>
-                    <option value="Counsel Health" data-amount="29">Counsel Health ($29/visit self-pay)</option>
-                    <option value="Sesame" data-amount="99">Sesame ($99/month self-pay)</option>
-                    <option value="WeightWatchers" data-amount="149">WeightWatchers ($149/month self-pay)</option>
+                    <option value="General Medicine" data-amount="25" data-visits="video,chat" selected>General Medicine ($25/visit avg)</option>
+                    <option value="knownwell" data-amount="31" data-visits="video,in_person">knownwell ($31/visit avg)</option>
+                    <option value="Counsel Health" data-amount="29" data-visits="video,chat">Counsel Health ($29/visit self-pay)</option>
+                    <option value="Sesame" data-amount="99" data-visits="video">Sesame ($99/month self-pay)</option>
+                    <option value="WeightWatchers" data-amount="149" data-visits="video">WeightWatchers ($149/month self-pay)</option>
                   </select>
                   <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
                 </div>
@@ -753,7 +753,7 @@
         </div>
 
         <div class="provider-grid">
-          <article class="provider-card" data-provider="Counsel Health">
+          <article class="provider-card" data-provider="Counsel Health" data-visits="video,chat">
             <div class="provider-brand">
               <span class="provider-icon" style="background:#1F3157;" aria-hidden="true">CH</span>
               <h3 class="provider-name">Counsel Health&reg;</h3>
@@ -775,7 +775,7 @@
             <p class="card-note">By clicking &ldquo;Get Started,&rdquo; you will check availability for an independent third-party provider. Fees may vary.</p>
           </article>
 
-          <article class="provider-card selected" data-provider="General Medicine">
+          <article class="provider-card selected" data-provider="General Medicine" data-visits="video,chat">
             <div class="provider-brand">
               <span class="provider-icon" style="background:#2A26FF;" aria-hidden="true">GM</span>
               <h3 class="provider-name">General Medicine&reg;</h3>
@@ -798,7 +798,7 @@
             <p class="card-note">By clicking &ldquo;Get Started,&rdquo; you will check availability for an independent third-party provider. Fees may vary.</p>
           </article>
 
-          <article class="provider-card" data-provider="Sesame">
+          <article class="provider-card" data-provider="Sesame" data-visits="video">
             <div class="provider-brand">
               <span class="provider-icon" style="background:#4E2A84;" aria-hidden="true">S</span>
               <h3 class="provider-name">Sesame</h3>
@@ -820,7 +820,7 @@
             <p class="card-note">By clicking &ldquo;Get Started,&rdquo; you will check availability for an independent third-party provider. Fees may vary.</p>
           </article>
 
-          <article class="provider-card" data-provider="WeightWatchers">
+          <article class="provider-card" data-provider="WeightWatchers" data-visits="video">
             <div class="provider-brand">
               <span class="provider-icon" style="background:#001489;" aria-hidden="true">WW</span>
               <h3 class="provider-name">WeightWatchers</h3>
@@ -842,7 +842,7 @@
             <p class="card-note">By clicking &ldquo;Get Started,&rdquo; you will check availability for an independent third-party provider. Fees may vary.</p>
           </article>
 
-          <article class="provider-card" data-provider="knownwell">
+          <article class="provider-card" data-provider="knownwell" data-visits="video,in_person">
             <div class="provider-brand">
               <span class="provider-icon" style="background:#17594A;" aria-hidden="true">kw</span>
               <h3 class="provider-name">knownwell</h3>
@@ -994,6 +994,17 @@
       const cards = Array.from(document.querySelectorAll('.provider-card'));
 
       function syncSummary() {
+        const visitVal = visitTypeEl.value;
+        const opts = Array.from(providerEl.options);
+        opts.forEach(function (o) {
+          const supported = (o.dataset.visits || '').split(',').includes(visitVal);
+          o.hidden = !supported;
+          o.disabled = !supported;
+        });
+        if (!providerEl.options[providerEl.selectedIndex] || providerEl.options[providerEl.selectedIndex].disabled) {
+          const firstEnabled = opts.find(function (o) { return !o.disabled; });
+          if (firstEnabled) providerEl.value = firstEnabled.value;
+        }
         const opt = providerEl.options[providerEl.selectedIndex];
         const estAmount = opt && opt.dataset.amount ? opt.dataset.amount : '25';
         amountEl.value = estAmount;
@@ -1012,10 +1023,14 @@
         summaryEl.appendChild(document.createTextNode(' ('));
         const b4 = document.createElement('strong'); b4.textContent = planText; summaryEl.appendChild(b4);
         summaryEl.appendChild(document.createTextNode(').'));
-        resultsCountEl.textContent = '5 options for ' + conditionText + ' \u00b7 ' + visitText;
+        let visibleCount = 0;
         cards.forEach(function (card) {
-          card.classList.toggle('selected', card.dataset.provider === providerName);
+          const supported = (card.dataset.visits || '').split(',').includes(visitVal);
+          card.hidden = !supported;
+          if (supported) visibleCount += 1;
+          card.classList.toggle('selected', supported && card.dataset.provider === providerName);
         });
+        resultsCountEl.textContent = visibleCount + (visibleCount === 1 ? ' option' : ' options') + ' for ' + conditionText + ' \u00b7 ' + visitText;
       }
 
       [conditionEl, visitTypeEl, policyEl, providerEl].forEach(function (el) {
