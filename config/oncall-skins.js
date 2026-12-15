@@ -12778,6 +12778,7 @@ const ONCALL_SKINS = {
     company: 'Tesco',
     brandMark: 'T',
     vertical: 'banking',
+    paths: ['/tescos-website'],
     alertDestination: 'slack',
     page: { file: '8faa6330.html', title: 'Checkout | Tesco Groceries' },
     theme: {
