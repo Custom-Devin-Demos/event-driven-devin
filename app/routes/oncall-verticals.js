@@ -4,6 +4,7 @@ const { processTransfer } = require('../services/oncall-verticals/banking');
 const { processCashTransfer } = require('../services/oncall-verticals/statestreet-transfers');
 const mchNav = require('../services/oncall-verticals/statestreet-mch');
 const { submitOrder: submitWealthOrder } = require('../services/oncall-verticals/wealthorders');
+const { submitPayment: submitWealthPayment } = require('../services/oncall-verticals/wealthpayments');
 const { changePlan: changeInternetPlan } = require('../services/oncall-verticals/internetupgrades');
 const { listCases: listDecisionCases, runDecision: runCaseDecision } = require('../services/oncall-verticals/casedecisions');
 const { ACCOUNTS: REGIONS_ACCOUNTS, processCashTransfer: processRegionsTransfer } = require('../services/oncall-verticals/regions-transfers');
@@ -151,6 +152,20 @@ router.post('/api/oncall/casedecisions/decisions', async (req, res) => {
       code: error.code || 'DECISION_FAILED',
       error: invalid ? error.message : 'The Decision Engine could not draft a coverage position for this claim.',
       errorClass: error.name,
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.post('/api/oncall/wealthpayments/payments', async (req, res) => {
+  try {
+    res.json(await submitWealthPayment(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_PAYMENT';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: invalid ? error.code : 'PAYMENT_ROUTING_FAILED',
+      error: invalid ? error.message : 'The payment could not be routed. No money was sent.',
       requestId: req.requestId,
     });
   }

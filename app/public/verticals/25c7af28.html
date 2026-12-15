@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Money Movement | Morgan Stanley Advisor Desk</title>
+  <style>
+    :root {
+      --navy: #002952; --navy2: #003061; --blue: #2075cc; --blue2: #115aa4; --sky: #aed4fc; --sky2: #81bcfd;
+      --bg: #0f1d2c; --panel: #132436; --panel2: #13304f; --rule: #1d2c3d; --rule2: #2a4a70; --field: #06203f;
+      --text: #e7e7ea; --muted: #9aa3ad; --up: #4cc38a; --dn: #ff6b7f; --amber: #f2c94c;
+      --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-font-smoothing: antialiased; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; }
+    h1, h2, h3, p { margin: 0; }
+    button { font: inherit; cursor: pointer; }
+    input, select { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--rule2); border-radius: 3px; background: var(--field); color: #fff; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 9px 10px; color: var(--sky2); border-bottom: 1px solid var(--rule2); }
+    td { padding: 10px; border-bottom: 1px solid var(--rule); }
+    td.r, th.r { text-align: right; }
+    tr:hover td { background: var(--panel); }
+    .up { color: var(--up); } .dn { color: var(--dn); }
+
+    .hdr { display: flex; align-items: center; gap: 18px; background: var(--navy); padding: 12px 24px; border-bottom: 1px solid #1d3a5c; }
+    .wordmark { font-size: 19px; letter-spacing: .5px; color: #fff; font-weight: 400; white-space: nowrap; }
+    .prod { font-size: 13px; color: var(--sky); border-left: 1px solid #3a5a80; padding-left: 14px; white-space: nowrap; }
+    .hdr nav { display: flex; gap: 18px; font-size: 13px; color: #cdd1d7; }
+    .hdr nav span.on { color: #fff; border-bottom: 2px solid var(--blue); padding-bottom: 4px; }
+    .hdr .sp { flex: 1; }
+    .hdr input { width: 260px; background: #06203f; }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; flex: none; }
+
+    .grid { display: grid; grid-template-columns: 290px 1fr 330px; gap: 1px; background: var(--rule); min-height: calc(100vh - 56px); }
+    .pane { background: var(--bg); padding: 16px; min-width: 0; }
+    .pane h3 { margin: 0 0 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--sky2); font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+    .pane h3 .aside { color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .ctx { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .kpis div { background: var(--panel); padding: 12px; border-radius: 3px; }
+    .kpis .l { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .kpis .v { font-size: 20px; color: #fff; margin-top: 4px; font-weight: 300; }
+
+    .section { margin-top: 22px; }
+    .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #0f2a4a; color: var(--sky2); }
+    .pill.warn { background: #3a0f16; color: #ff8a9a; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 3px; padding: 9px 16px; font-size: 13px; border: 1px solid var(--blue); background: var(--blue); color: #fff; min-height: 38px; }
+    .btn:hover { background: var(--blue2); border-color: var(--blue2); }
+    .btn.ghost { background: transparent; color: var(--sky); border-color: var(--rule2); }
+    .btn[disabled] { opacity: .65; cursor: progress; }
+    .btn.block { width: 100%; }
+
+    .ot label { display: block; font-size: 11px; color: var(--muted); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .05em; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .review { margin-top: 14px; border: 1px solid var(--rule2); border-radius: 3px; padding: 12px; background: #0b1828; }
+    .review dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0 0 12px; font-size: 13px; }
+    .review dt { color: var(--muted); } .review dd { margin: 0; text-align: right; color: #fff; }
+    .review .actions { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+
+    .alert { background: var(--panel); border-left: 3px solid var(--amber); padding: 10px; margin-bottom: 8px; font-size: 12px; border-radius: 2px; }
+    .alert.r { border-left-color: var(--dn); } .alert.b { border-left-color: #5ca4f0; }
+
+    .result { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 3px; font-size: 13px; line-height: 18px; }
+    .result.is-visible { display: block; }
+    .result--ok { background: #0f2e22; border: 1px solid #1f6b4b; }
+    .result--warn { background: #33280a; border: 1px solid #6b5313; }
+    .result--error { background: #3a0f16; border: 1px solid #7a2433; }
+    .result strong { display: block; color: #fff; margin-bottom: 4px; }
+    .result code { display: block; font-size: 12px; color: #ffc2cb; word-break: break-word; }
+    .result .ref { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+
+
+    .toast { position: fixed; right: 20px; bottom: 20px; max-width: 360px; background: #3a0f16; border: 1px solid #7a2433; color: #ffd6dc; padding: 12px 14px; border-radius: 4px; font-size: 13px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+    .toast[hidden] { display: none; }
+    .toast strong { display: block; color: #fff; margin-bottom: 2px; }
+
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: 1fr; }
+      .hdr nav, .hdr input { display: none; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .pane table { display: block; overflow-x: auto; }
+      .btn { min-height: 44px; }
+    }
+      .acct { padding: 10px; border-radius: 3px; border: 1px solid transparent; margin-bottom: 6px; background: var(--panel); }
+    .acct.on { border-color: var(--blue); background: var(--panel2); }
+    .acct .row { display: flex; justify-content: space-between; gap: 8px; }
+    .acct .n { font-weight: 600; font-size: 13px; color: #fff; }
+    .acct .m { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pill.ok { background: #0f2e22; color: var(--up); }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="hdr">
+    <span class="wordmark">Morgan Stanley</span>
+    <span class="prod">Advisor Desk</span>
+    <nav><span>Clients</span><span>Trading</span><span class="on">Money movement</span><span>Models</span><span>Research</span></nav>
+    <span class="sp"></span>
+    <input placeholder="Search clients, accounts, payees" aria-label="Search">
+    <div class="avatar" title="Financial Advisor">JR</div>
+  </header>
+
+  <div class="grid">
+    <aside class="pane">
+      <h3><span>Harper household</span><span class="aside">2 accounts</span></h3>
+      <div class="acct on">
+        <div class="row"><span class="n">Harper Joint Cash Management</span></div>
+        <div class="m">WM-CASH-4826 &middot; Available $84,612.50</div>
+      </div>
+      <div class="acct">
+        <div class="row"><span class="n">Harper Family Trust</span></div>
+        <div class="m">HRP-TR-0158 &middot; Disbursements require trustee approval</div>
+      </div>
+
+      <h3 style="margin-top:22px"><span>Verified payees</span><span class="aside">Standing instructions</span></h3>
+      <div class="acct on">
+        <div class="row"><span class="n">Lakeshore Title &amp; Escrow</span><span class="pill ok">Verified</span></div>
+        <div class="m">WM-BEN-3117 &middot; Northgate Community Bank ...7702</div>
+        <div class="m">Instant payment, ACH &middot; Added Aug 14</div>
+      </div>
+      <div class="acct">
+        <div class="row"><span class="n">Harper Joint Checking</span><span class="pill ok">Verified</span></div>
+        <div class="m">First-party &middot; Pinecrest Savings Bank ...2290</div>
+        <div class="m">ACH &middot; Added Mar 2</div>
+      </div>
+    </aside>
+
+    <main class="pane">
+      <h3><span>Money movement</span><span class="aside">Harper Joint Cash Management &middot; WM-CASH-4826</span></h3>
+      <div class="ctx">Disbursements to verified payees from the selected funding account.</div>
+      <div class="kpis">
+        <div><div class="l">Available cash</div><div class="v">$84,612.50</div></div>
+        <div><div class="l">Pending out</div><div class="v">$6,200.00</div></div>
+        <div><div class="l">Sent this month</div><div class="v">$41,950.00</div></div>
+        <div><div class="l">Instant limit / day</div><div class="v">$100,000</div></div>
+      </div>
+
+      <h3><span>Recent activity</span><span class="aside">Last 30 days</span></h3>
+      <table>
+        <thead><tr><th>Date</th><th>Payee</th><th>Method</th><th class="r">Amount</th><th class="r">Status</th></tr></thead>
+        <tbody id="activity"></tbody>
+      </table>
+
+      <div class="section">
+        <h3><span>Payment methods</span><span class="aside">US dollar</span></h3>
+        <table>
+          <thead><tr><th>Method</th><th>Settlement</th><th>Cut-off</th><th class="r">Per-payment limit</th></tr></thead>
+          <tbody>
+            <tr><td>Instant payment (FedNow)</td><td>Within seconds, final</td><td>24 &times; 7</td><td class="r">$100,000.00</td></tr>
+            <tr><td>Standard ACH</td><td>Next business day</td><td>5:00 PM ET</td><td class="r">$25,000.00</td></tr>
+            <tr><td>Fedwire</td><td>Same day</td><td>4:30 PM ET</td><td class="r">Branch approval</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <aside class="pane">
+      <h3><span>Send money</span><span class="aside">Harper household</span></h3>
+      <form class="ot" id="payment-form" novalidate>
+        <label for="pm-account">From</label>
+        <select id="pm-account"><option value="WM-CASH-4826">Harper Joint Cash Management ...4826</option></select>
+        <label for="pm-beneficiary">To</label>
+        <select id="pm-beneficiary"><option value="WM-BEN-3117">Lakeshore Title &amp; Escrow ...7702</option></select>
+        <label for="pm-rail">Method</label>
+        <select id="pm-rail"><option value="fednow">Instant payment (FedNow)</option><option value="ach">Standard ACH</option></select>
+        <div class="two">
+          <div><label for="pm-amount">Amount</label><input id="pm-amount" value="18,500.00" inputmode="decimal" autocomplete="off"></div>
+          <div><label for="pm-currency">Currency</label><select id="pm-currency"><option value="USD">USD</option></select></div>
+        </div>
+        <label for="pm-memo">Memo</label>
+        <input id="pm-memo" value="Earnest money deposit" maxlength="80" autocomplete="off">
+        <div class="hint">Client instruction confirmed by callback on file.</div>
+        <div style="margin-top:16px"><button type="submit" class="btn block" id="review-payment">Review payment</button></div>
+
+        <div class="review" id="payment-review" hidden>
+          <dl>
+            <dt>From</dt><dd id="rv-from"></dd>
+            <dt>To</dt><dd id="rv-to"></dd>
+            <dt>Method</dt><dd id="rv-rail"></dd>
+            <dt>Amount</dt><dd id="rv-amount"></dd>
+            <dt>Arrives</dt><dd id="rv-arrives"></dd>
+          </dl>
+          <div class="actions">
+            <button type="button" class="btn ghost" id="edit-payment">Edit</button>
+            <button type="button" class="btn" id="submit-payment">Submit payment</button>
+          </div>
+        </div>
+        <div class="result" id="payment-result" role="status"></div>
+      </form>
+
+      <h3 style="margin-top:22px"><span>Alerts</span></h3>
+      <div class="alert b">Harper household: closing scheduled Nov 14, earnest money due to escrow</div>
+      <div class="alert">Harper Family Trust: trustee approval pending for $6,200.00 distribution</div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" hidden role="alert"></div>
+
+  <script>
+    (function () {
+      var PAYMENT_ENDPOINT = '/api/25c7af28/payments';
+      var DEVIN_EMAIL = localStorage.getItem('devinEmail') || '';
+      var ACTIVITY = [
+        ['Nov 6', 'Harper Joint Checking', 'Standard ACH', 12500, 'Settled'],
+        ['Nov 3', 'Lakeshore Title & Escrow', 'Instant payment', 9450, 'Settled'],
+        ['Oct 28', 'Harper Joint Checking', 'Standard ACH', 15000, 'Settled'],
+        ['Oct 21', 'Lakeshore Title & Escrow', 'Instant payment', 5000, 'Settled']
+      ];
+      var RAILS = { fednow: ['Instant payment (FedNow)', 'Within seconds'], ach: ['Standard ACH', 'Next business day'] };
+
+      var inFlight = false;
+      var toastTimer = null;
+      var $ = function (id) { return document.getElementById(id); };
+
+      function esc(v) {
+        return String(v).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      function money(v) {
+        return '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function showResult(el, kind, title, detail, ref) {
+        el.className = 'result is-visible result--' + kind;
+        el.innerHTML = '<strong>' + esc(title) + '</strong>' + (detail ? '<code>' + esc(detail) + '</code>' : '') + (ref ? '<div class="ref">' + esc(ref) + '</div>' : '');
+      }
+      function toast(title, body) {
+        var t = $('toast');
+        t.innerHTML = '<strong>' + esc(title) + '</strong>' + esc(body);
+        t.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.hidden = true; }, 6000);
+      }
+
+      function readPayment() {
+        return {
+          accountId: $('pm-account').value,
+          beneficiaryId: $('pm-beneficiary').value,
+          rail: $('pm-rail').value,
+          currency: $('pm-currency').value,
+          amountCents: Math.round(Number($('pm-amount').value.replace(/[$,\s]/g, '')) * 100),
+          memo: $('pm-memo').value.trim()
+        };
+      }
+      function reviewPayment(event) {
+        event.preventDefault();
+        var p = readPayment();
+        $('payment-result').className = 'result';
+        if (!Number.isFinite(p.amountCents) || p.amountCents <= 0) {
+          $('payment-review').hidden = true;
+          showResult($('payment-result'), 'warn', 'Check the payment', 'Enter an amount greater than zero.');
+          return;
+        }
+        $('rv-from').textContent = $('pm-account').selectedOptions[0].textContent;
+        $('rv-to').textContent = $('pm-beneficiary').selectedOptions[0].textContent;
+        $('rv-rail').textContent = RAILS[p.rail][0];
+        $('rv-amount').textContent = money(p.amountCents / 100) + ' ' + p.currency;
+        $('rv-arrives').textContent = RAILS[p.rail][1];
+        $('payment-review').hidden = false;
+      }
+      function submitPayment() {
+        if (inFlight) return;
+        inFlight = true;
+        var btn = $('submit-payment');
+        btn.disabled = true;
+        btn.textContent = 'Submitting\u2026';
+        var body = readPayment();
+        body.devinEmail = DEVIN_EMAIL;
+        fetch(PAYMENT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          .then(function (r) { return r.json().then(function (p) { return { ok: r.ok, status: r.status, payload: p }; }); })
+          .then(function (res) {
+            var p = res.payload || {};
+            if (res.ok && p.success) {
+              $('payment-review').hidden = true;
+              showResult($('payment-result'), 'ok', 'Payment submitted \u2014 ' + p.confirmation, money(p.amountCents / 100) + ' ' + p.currency + ' by ' + RAILS[p.rail][0] + '.');
+              return;
+            }
+            var kind = res.status === 400 ? 'warn' : 'error';
+            showResult($('payment-result'), kind, res.status === 400 ? 'Payment not submitted' : 'Payment could not be submitted',
+              p.error || 'Unknown error',
+              (p.code || 'PAYMENT_ROUTING_FAILED') + (p.requestId ? ' \u00b7 Request ' + p.requestId : ''));
+            if (kind === 'error') toast('Payment error', 'No money was sent. Money movement support has been notified.');
+          })
+          .catch(function (error) {
+            showResult($('payment-result'), 'error', 'Payment could not be submitted', (error.name || 'Error') + ': ' + error.message, 'NETWORK_ERROR');
+          })
+          .then(function () {
+            inFlight = false;
+            btn.disabled = false;
+            btn.textContent = 'Submit payment';
+          });
+      }
+
+      $('activity').innerHTML = ACTIVITY.map(function (a) {
+        return '<tr><td>' + a[0] + '</td><td>' + esc(a[1]) + '</td><td>' + a[2] + '</td><td class="r">' + money(a[3]) + '</td><td class="r"><span class="pill ok">' + a[4] + '</span></td></tr>';
+      }).join('');
+      $('payment-form').addEventListener('submit', reviewPayment);
+      $('edit-payment').addEventListener('click', function () { $('payment-review').hidden = true; });
+      $('submit-payment').addEventListener('click', submitPayment);
+      ['pm-rail', 'pm-amount'].forEach(function (id) {
+        $(id).addEventListener('input', function () { $('payment-review').hidden = true; });
+      });
+    })();
+  </script>
+</body>
+</html>
