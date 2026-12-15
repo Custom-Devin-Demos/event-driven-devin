@@ -901,7 +901,8 @@
           <svg id="secondaryChartSvg" class="chart-svg" viewBox="0 0 1040 190" role="img" aria-label="Called and DPI versus RVPI chart"></svg>
         </div>
         <div class="chart-legend">
-          <span class="legend-item"><span class="legend-swatch" style="background:#6e3b82;"></span> Called &amp; DPI %</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#6e3b82;"></span> Called %</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#2ea3b8;"></span> DPI %</span>
           <span class="legend-item"><span class="legend-swatch" style="background:#d46ba8;"></span> RVPI %</span>
         </div>
       </section>
@@ -1068,14 +1069,15 @@
         var plotW = W - pad.left - pad.right;
         var plotH = H - pad.top - pad.bottom;
 
+        var yMax = 180;
         function xPos(i) { return pad.left + (i + 0.5) * (plotW / data.length); }
         function yVal(v) {
-          var clamped = Math.max(0, Math.min(120, v));
-          return pad.top + ((120 - clamped) / 120) * plotH;
+          var clamped = Math.max(0, Math.min(yMax, v));
+          return pad.top + ((yMax - clamped) / yMax) * plotH;
         }
 
         var parts = [];
-        [120, 60, 0].forEach(function (v) {
+        [180, 120, 60, 0].forEach(function (v) {
           var y = yVal(v);
           parts.push('<line x1="' + pad.left + '" y1="' + y + '" x2="' + (W - pad.right) + '" y2="' + y + '" stroke="#2c3036" stroke-width="1"/>');
           parts.push('<text x="' + (pad.left - 10) + '" y="' + (y + 4) + '" fill="#8a929c" font-size="11" text-anchor="end">' + v + '</text>');
@@ -1089,8 +1091,12 @@
         var linePts = [];
         data.forEach(function (d, i) {
           var cx = xPos(i);
-          var yBar = yVal(d.calledPct);
-          parts.push('<rect x="' + (cx - barW / 2) + '" y="' + yBar + '" width="' + barW + '" height="' + Math.max(0, (pad.top + plotH) - yBar) + '" fill="#6e3b82" rx="1"/>');
+          var yCalled = yVal(d.calledPct);
+          parts.push('<rect x="' + (cx - barW / 2) + '" y="' + yCalled + '" width="' + barW + '" height="' + Math.max(0, (pad.top + plotH) - yCalled) + '" fill="#6e3b82" rx="1"/>');
+          if (d.dpiPct > 0) {
+            var yDpi = yVal(d.dpiPct);
+            parts.push('<rect x="' + (cx - barW / 2 + 2) + '" y="' + yDpi + '" width="' + Math.max(4, barW - 4) + '" height="' + Math.max(0, (pad.top + plotH) - yDpi) + '" fill="#2ea3b8" rx="1"/>');
+          }
           if (d.rvpiPct > 0) {
             linePts.push(cx.toFixed(1) + ',' + yVal(d.rvpiPct).toFixed(1));
           }
@@ -1239,12 +1245,18 @@
             } else {
               var errClass = (r.data && r.data.errorClass) ? r.data.errorClass : 'Error';
               var errMsg = (r.data && r.data.error) ? r.data.error : 'Unable to download chart data';
+              var isServerErr = r.status >= 500;
               statusBanner.className = 'status-banner error';
               statusBanner.innerHTML =
                 '<strong>Chart data download failed (HTTP ' + esc(r.status) + ')</strong> — ' +
-                '<code>' + esc(errClass) + ': ' + esc(errMsg) + '</code>. ' +
-                'An incident alert has been posted to <strong>#automated-alerts</strong> for autonomous Devin triage.';
-              showToast('error', 'Chart Export Failed — ' + errClass, errMsg, 'Incident routed to #automated-alerts');
+                '<code>' + esc(errClass) + ': ' + esc(errMsg) + '</code>.' +
+                (isServerErr ? ' Incident triage has been triggered for <strong>#automated-alerts</strong>.' : '');
+              showToast(
+                'error',
+                'Chart Export Failed — ' + errClass,
+                errMsg,
+                isServerErr ? 'Incident triage triggered for #automated-alerts' : 'Validation error (no alert triggered)'
+              );
             }
           })
           .catch(function (err) {
