@@ -869,6 +869,17 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A TEXAS CAPITAL BANK SITE — internal demo only, not affiliated with, endorsed by, or a real Texas Capital Bank product.',
   },
+  '9dbdc14f': {
+    slug: '9dbdc14f',
+    company: 'Grain Finance',
+    vertical: 'banking',
+    oncallOnly: true,
+    page: {
+      file: '9dbdc14f.html',
+      title: 'Embedded FX Hedging Solution | Grain',
+    },
+    disclaimer: 'NOT ACTUALLY A GRAIN FINANCE SITE — internal demo only, not affiliated with, endorsed by, or a real Grain Finance product.',
+  },
   '8bdcfab6': {
     slug: '8bdcfab6',
     company: 'Robinhood',
