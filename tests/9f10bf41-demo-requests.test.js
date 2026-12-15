@@ -121,6 +121,18 @@ describe('Chargeflow Book a demo request', () => {
   });
 
   test.each([
+    'https://example.com?ref=partner',
+    'example.com#pricing',
+    'https://shop.example.com:8443/store',
+  ])('accepts website URL %p', async (websiteUrl) => {
+    COVERAGE_LOOKUP_POLICY.latencyMs = [0, 0];
+
+    const { status } = await request('POST', ROUTE, { ...VALID, companyCategory: 'other', websiteUrl });
+
+    expect(status).toBe(200);
+  });
+
+  test.each([
     ['platform', 'Platform / PSP', 'connect'],
     ['agency', 'Agency', 'agency-partners'],
     ['other', 'Other', 'partnerships'],

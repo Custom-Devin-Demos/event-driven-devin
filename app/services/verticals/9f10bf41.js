@@ -21,7 +21,7 @@ const LATENCY_SLO = { budgetMs: 3000 };
 const COVERAGE_LOOKUP_POLICY = { latencyMs: [450, 550] };
 const AVG_DISPUTE_USD = 95;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const URL_PATTERN = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+const URL_PATTERN = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#]\S*)?$/i;
 
 const COMPANY_CATEGORIES = [
   { id: 'merchant', label: 'Merchant' },
