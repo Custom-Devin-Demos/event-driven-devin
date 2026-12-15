@@ -12764,6 +12764,15 @@ const ONCALL_SKINS = {
     supportCenter: 'MNTN Support',
     disclaimer: 'NOT ACTUALLY A MNTN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real MNTN product.',
   },
+  'db6e2337': {
+    slug: 'db6e2337',
+    company: 'Infinitus',
+    vertical: 'hightech',
+    oncallOnly: true,
+    failAfterHang: true,
+    page: { file: 'db6e2337.html', title: 'Missing Info Agent | Infinitus Studio' },
+    disclaimer: 'NOT ACTUALLY AN INFINITUS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Infinitus product.',
+  },
 };
 
 function getOncallSkin(slug) {
