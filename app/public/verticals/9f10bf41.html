@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Chargeback Management &amp; Prevention | Chargeflow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000;
+      --panel: #121212;
+      --panel-2: #1b1b1b;
+      --line: #2a2a2a;
+      --blue: #2f3cf5;
+      --lime: #c8f560;
+      --muted: #8f8f8f;
+      --slate: #8e9bb3;
+      --display: 'Archivo', 'Arial Black', sans-serif;
+      --sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .view { display: none; }
+    .view.on { display: block; }
+    .wrap { max-width: 1230px; margin: 0 auto; padding: 0 40px; }
+
+    /* Ticker */
+    .ticker { height: 36px; overflow: hidden; background: #000; border-bottom: 1px solid #111; display: flex; align-items: center; white-space: nowrap; }
+    .ticker-track { display: inline-flex; gap: 44px; animation: tick 40s linear infinite; font-family: var(--display); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .01em; }
+    .ticker-track span { display: inline-flex; align-items: center; gap: 44px; }
+    .ticker-track b { color: var(--lime); font-weight: 700; }
+    .ticker-track i { color: var(--lime); font-style: normal; }
+    @keyframes tick { to { transform: translateX(-50%); } }
+
+    /* Header */
+    header.site { position: sticky; top: 0; z-index: 40; height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 22px; background: rgba(0,0,0,.92); backdrop-filter: blur(8px); }
+    .logo { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 22px; letter-spacing: -.02em; }
+    .logo svg { width: 25px; height: 20px; color: #fff; }
+    .pillnav { display: flex; gap: 4px; border: 1px solid #2c2c2c; background: #0c0c0c; border-radius: 12px; padding: 5px 8px; }
+    .pillnav a { font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; padding: 7px 10px; border-radius: 8px; letter-spacing: .01em; }
+    .pillnav a:hover { background: #1c1c1c; }
+    .hright { display: flex; justify-content: flex-end; align-items: center; gap: 20px; font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; }
+    .arrow::after { content: '\2197'; margin-left: 7px; font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .01em; border-radius: 10px; padding: 10px 14px; cursor: pointer; border: 0; color: #fff; }
+    .btn.blue { background: var(--blue); }
+    .btn.blue:hover { background: #4652ff; }
+    .btn.ghost { background: #2a2a2a; }
+    .btn.ghost:hover { background: #363636; }
+    .btn.lg { padding: 13px 18px; font-size: 14px; }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; height: 760px; text-align: center; }
+    .hero svg.rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero .inner { position: relative; z-index: 1; padding-top: 170px; }
+    h1.display, h2.display { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.035em; line-height: .92; margin: 0; }
+    .hero h1 { font-size: 86px; }
+    .hero p { font-size: 22px; line-height: 1.3; color: #eaeaea; max-width: 560px; margin: 32px auto 34px; letter-spacing: -.01em; }
+    .hero .ctas { display: flex; gap: 8px; justify-content: center; }
+
+    /* Trust */
+    .trust { text-align: center; padding: 30px 0 70px; }
+    .reviews { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #2a2a2a; border-radius: 999px; padding: 5px 12px 5px 6px; font-size: 11px; color: #ddd; background: #0e0e0e; }
+    .reviews .icons { display: flex; }
+    .reviews .icons img { width: 22px; height: 22px; margin-right: -6px; border-radius: 50%; background: #fff; }
+    .reviews .stars { width: 60px; margin-left: 8px; }
+    .trust p { color: #bcbcbc; font-size: 17px; margin: 22px 0 36px; }
+    .trust p u { color: #fff; text-decoration-color: #fff; text-underline-offset: 3px; }
+    .logowall { display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #1d1d1d; max-width: 1080px; margin: 0 auto; }
+    .logowall div { height: 66px; border-right: 1px solid #1d1d1d; border-bottom: 1px solid #1d1d1d; display: flex; align-items: center; justify-content: center; }
+    .logowall div:nth-child(7n) { border-right: 0; }
+    .logowall img { max-width: 110px; max-height: 34px; filter: brightness(0) invert(1); opacity: .92; }
+
+    /* Section heading */
+    .tag { display: inline-flex; align-items: center; gap: 7px; background: #1d1d1d; border-radius: 999px; padding: 7px 12px; font-family: var(--display); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+    .tag::before { content: '\2726'; color: #bbb; font-size: 10px; }
+    .split { display: grid; grid-template-columns: 1.4fr 1fr; gap: 60px; align-items: end; padding: 90px 0 50px; }
+    .split h2 { font-size: 46px; margin-top: 24px; }
+    .split p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .split p b { color: #fff; font-weight: 500; }
+    .flow { position: relative; height: 150px; border-top: 1px solid #141414; border-bottom: 1px solid #141414; display: flex; align-items: center; justify-content: space-between; padding: 0 9%; background:
+      radial-gradient(circle at 20% 25%, var(--blue) 0 3px, transparent 4px), radial-gradient(circle at 35% 75%, var(--blue) 0 3px, transparent 4px), radial-gradient(circle at 63% 25%, var(--blue) 0 3px, transparent 4px), radial-gradient(circle at 78% 75%, var(--blue) 0 3px, transparent 4px); }
+    .flow::before { content: ''; position: absolute; left: 9%; right: 9%; top: 50%; border-top: 1px dashed #444; }
+    .flow span { position: relative; background: #1a1a1a; border: 1px solid #333; border-radius: 999px; padding: 6px 12px; font-family: var(--display); font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .flow .core { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--blue); border: 0; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 30px rgba(47,60,245,.6); }
+    .flow .core svg { width: 22px; color: #fff; }
+
+    /* Automation */
+    .auto { text-align: center; padding: 110px 0 0; }
+    .auto h2 { font-size: 46px; margin-top: 22px; }
+    .auto > .wrap > p { color: var(--muted); font-size: 14px; max-width: 470px; margin: 16px auto 50px; line-height: 1.5; }
+    .auto > .wrap > p b { color: #fff; font-weight: 500; }
+    .dash { max-width: 1006px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1px solid #222; box-shadow: 0 0 0 10px #0b0b0b, 0 30px 80px rgba(47,60,245,.18); background: #f6f7fb; aspect-ratio: 2012 / 1200; }
+    .dash img { width: 100%; height: 100%; object-fit: cover; }
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 1006px; margin: 0 auto; text-align: left; }
+    .feature { padding: 70px 18px 60px; border-left: 1px solid #1a1a1a; background: linear-gradient(#000, #0b0b0b); }
+    .feature:last-child { border-right: 1px solid #1a1a1a; }
+    .feature .ico { width: 44px; height: 44px; margin-bottom: 40px; color: var(--lime); }
+    .feature h4 { font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 16px; line-height: 1.05; margin: 0 0 12px; letter-spacing: -.01em; }
+    .feature p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 22px; min-height: 78px; }
+    .feature .punch { font-family: var(--display); font-weight: 800; text-transform: uppercase; color: var(--lime); font-size: 34px; line-height: .9; letter-spacing: -.035em; }
+    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 1006px; margin: 70px auto 0; text-align: left; }
+    .bento .row { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px; background: var(--panel); border: 1px solid #1f1f1f; border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; }
+    .bento .row b { font-weight: 500; font-size: 14px; }
+    .bento .row span { color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .bento .big { background: var(--panel); border: 1px solid #1f1f1f; border-radius: 12px; height: 296px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; overflow: hidden; }
+    .bento .big .x { font-family: var(--display); font-weight: 900; font-size: 170px; line-height: .85; letter-spacing: -.05em; background: linear-gradient(180deg, #e6ff9b, #4d6b10); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .bento .big .ring { width: 150px; height: 150px; border-radius: 50%; border: 2px dashed var(--lime); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .bento .big .ring div { width: 84px; height: 84px; border-radius: 50%; background: #2c2c2c; display: flex; align-items: center; justify-content: center; }
+    .bento .big .ring svg { width: 36px; color: #999; }
+    .bento .big h5 { margin: 12px 0 4px; color: var(--lime); font-weight: 500; font-size: 14px; }
+    .bento .big small { color: #bbb; font-size: 12px; }
+
+    /* Join */
+    .join { text-align: center; padding: 150px 0 140px; background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(255,255,255,.06), transparent 70%); }
+    .join h2 { font-size: 46px; }
+    .join .nums { display: flex; justify-content: center; gap: 70px; margin: 26px 0 30px; }
+    .join .nums div { width: 170px; }
+    .join .nums b { display: block; font-family: var(--display); font-weight: 800; color: var(--blue); font-size: 40px; letter-spacing: -.03em; }
+    .join .nums span { color: var(--muted); font-size: 12px; }
+
+    /* Footer */
+    footer.site { border-top: 1px solid #161616; padding: 60px 0 30px; }
+    .fgrid { display: grid; grid-template-columns: 1.6fr repeat(5, 1fr); gap: 24px; }
+    .fgrid h6 { margin: 0 0 16px; font-family: var(--display); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+    .fgrid a { display: block; color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+    .fgrid a:hover { color: #fff; }
+    .fgrid .signup a { display: inline-flex; color: #fff; background: #1d1d1d; border-radius: 8px; padding: 9px 12px; margin: 0 0 8px; font-size: 12px; }
+    .fbottom { display: flex; justify-content: space-between; margin-top: 50px; padding-top: 22px; border-top: 1px solid #161616; color: #6c6c6c; font-size: 12px; }
+
+    /* Request demo */
+    .rd { display: grid; grid-template-columns: 1fr 590px; gap: 50px; padding-left: 130px; min-height: 900px; }
+    .rd-copy { padding-top: 112px; }
+    .rd-copy .tag::before { content: '\2738'; }
+    .rd-copy h1 { font-size: 58px; margin-top: 36px; line-height: .93; }
+    .rd-copy h1 span { color: var(--slate); display: block; }
+    .rd-copy p { max-width: 490px; font-size: 17px; line-height: 1.4; margin: 30px 0 46px; letter-spacing: .01em; }
+    .rd-copy p span { color: var(--slate); }
+    .badges { display: flex; gap: 22px; overflow: hidden; max-width: 700px; padding-left: 28px; }
+    .badges img { width: 120px; height: 138px; flex: 0 0 120px; }
+    .rd-panel { background: #1c1c1c; border-radius: 40px 0 0 40px; padding: 84px 70px 90px 60px; position: relative; overflow: hidden; }
+    .rd-panel::before { content: ''; position: absolute; left: -60px; top: 120px; width: 240px; height: 520px; background: repeating-linear-gradient(135deg, transparent 0 22px, rgba(255,255,255,.07) 22px 23px); }
+    .card { position: relative; background: #000; border-radius: 10px; padding: 22px 21px 22px; max-width: 455px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .fld { margin-bottom: 16px; }
+    .fld label { display: block; color: #9a9a9a; font-size: 12.5px; margin-bottom: 7px; }
+    .fld label i { color: #ff5a5a; font-style: normal; }
+    .fld input, .fld select { width: 100%; height: 42px; background: #262626; border: 1px solid #333; border-radius: 6px; color: #fff; font: 14px var(--sans); padding: 0 11px; appearance: none; }
+    .fld select { background: #262626 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='%23999'/%3E%3C/svg%3E") right 14px center no-repeat; }
+    .fld input:focus, .fld select:focus { outline: none; border-color: var(--blue); }
+    .privacy { color: #9a9a9a; font-size: 12px; line-height: 1.5; margin: 6px 0 22px; }
+    .privacy b { display: block; color: #ccc; font-size: 13px; margin-bottom: 2px; }
+    .privacy a { text-decoration: underline; }
+    .submit-row { display: flex; justify-content: flex-end; }
+    .submit { background: var(--lime); color: #000; border: 0; border-radius: 999px; padding: 9px 18px; font: 600 14px var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 9px; }
+    .submit[disabled] { opacity: .85; cursor: wait; }
+    .spin { width: 14px; height: 14px; border: 2px solid rgba(0,0,0,.25); border-top-color: #000; border-radius: 50%; animation: rot .8s linear infinite; display: none; }
+    .submit[disabled] .spin { display: inline-block; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .estimating { display: none; color: #9a9a9a; font-size: 12px; margin-top: 12px; text-align: right; }
+    .estimating.on { display: block; }
+    .success { display: none; }
+    .success.on { display: block; }
+    .success .check { width: 42px; height: 42px; border-radius: 50%; background: var(--lime); color: #000; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; margin-bottom: 18px; }
+    .success h3 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: .95; letter-spacing: -.03em; margin: 0 0 10px; }
+    .success p { color: #bdbdbd; font-size: 14px; line-height: 1.5; margin: 0 0 18px; }
+    .success .est { background: #141414; border: 1px solid #262626; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .success .est b { display: block; font-family: var(--display); font-weight: 800; font-size: 36px; color: var(--lime); letter-spacing: -.03em; }
+    .success .est span { color: #9a9a9a; font-size: 12px; }
+    .success dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; font-size: 13px; margin: 0 0 20px; }
+    .success dt { color: #8a8a8a; }
+    .success dd { margin: 0; }
+    .benefits { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; text-align: center; padding: 30px 0 30px; }
+    .benefits .art { height: 190px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .benefits .art img { max-height: 190px; }
+    .benefits .art .ph { width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(200,245,96,.55), rgba(200,245,96,.08) 55%, transparent 70%); }
+    .benefits p { font-size: 13px; line-height: 1.35; margin: 0; }
+    .platform-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 10px 0 120px; }
+    .platform-stats div { background: var(--panel); border: 1px solid #1f1f1f; border-radius: 14px; padding: 36px 30px; }
+    .platform-stats b { display: block; font-family: var(--display); font-weight: 800; font-size: 52px; text-transform: uppercase; line-height: .9; letter-spacing: -.035em; }
+    .platform-stats b em { font-style: normal; color: var(--lime); }
+    .platform-stats span { display: block; color: var(--muted); font-size: 13px; margin-top: 12px; }
+
+    .demo-note { background: #000; color: #6f6f6f; text-align: center; font-size: 11px; padding: 8px; }
+    .toast { display: none; position: fixed; right: 24px; bottom: 24px; z-index: 60; max-width: 380px; background: #161616; border: 1px solid #333; border-left: 4px solid #ff5a5a; box-shadow: 0 10px 40px rgba(0,0,0,.6); padding: 14px 18px; font-size: 14px; line-height: 1.45; border-radius: 8px; }
+    .toast.show { display: block; }
+    .toast strong { display: block; color: #ff7a7a; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
+
+  <header class="site">
+    <a class="logo" href="/chargeflow" aria-label="Chargeflow home">
+      <svg viewBox="0 0 31 24" fill="none"><path fill="currentColor" fill-rule="evenodd" d="m20.46 24-4.05-5.63s7.760-6.34 10.38-12.2c-.02-.02-9.08 4.6-9.08 4.6L14 5.61C20.77.98 24.72 1.7 25.78 3.17l4.36 6.06c1.62 2.24-4.11 10.45-9.68 14.77M9.96 0 14 5.620s-7.76 6.34-10.38 12.2c.02.03 9.08-4.59 9.08-4.59l3.7 5.14C9.65 23.01 5.7 22.3 4.64 20.83L.28 14.77C-1.34 12.52 4.38 4.32 9.96 0" clip-rule="evenodd"/></svg>
+      chargeflow
+    </a>
+    <nav class="pillnav" id="pillnav">
+      <a href="#">Product</a><a href="#">Customers</a><a href="#">Pricing</a><a href="#">Integrations</a><a href="#">Resources</a><a href="#">Company</a>
+    </nav>
+    <div class="hright" id="hright">
+      <a class="arrow" href="#">Sign in</a>
+      <a class="btn blue arrow" href="/chargeflow/request-demo" data-demo>Schedule a demo</a>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main class="view" id="view-home">
+    <section class="hero">
+      <svg class="rings" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#3a3a3a" stroke-dasharray="2 4">
+          <circle cx="235" cy="250" r="170"/><circle cx="235" cy="250" r="240"/><circle cx="235" cy="250" r="310"/><circle cx="235" cy="250" r="380"/>
+          <circle cx="1205" cy="250" r="170"/><circle cx="1205" cy="250" r="240"/><circle cx="1205" cy="250" r="310"/><circle cx="1205" cy="250" r="380"/>
+          <circle cx="720" cy="690" r="230"/><circle cx="720" cy="690" r="330"/><circle cx="720" cy="690" r="430"/>
+        </g>
+        <g fill="#2f3cf5">
+          <rect x="207" y="88" width="13" height="13" transform="rotate(45 213 94)"/><rect x="235" y="85" width="13" height="13" transform="rotate(45 241 91)"/>
+          <rect x="105" y="155" width="13" height="13" transform="rotate(45 111 161)"/><rect x="408" y="185" width="13" height="13" transform="rotate(45 414 191)"/>
+          <rect x="30" y="428" width="13" height="13" transform="rotate(45 36 434)"/><rect x="390" y="525" width="13" height="13" transform="rotate(45 396 531)"/>
+          <rect x="1145" y="88" width="13" height="13" transform="rotate(45 1151 94)"/><rect x="1172" y="85" width="13" height="13" transform="rotate(45 1178 91)"/>
+          <rect x="1042" y="155" width="13" height="13" transform="rotate(45 1048 161)"/><rect x="1345" y="185" width="13" height="13" transform="rotate(45 1351 191)"/>
+          <rect x="968" y="428" width="13" height="13" transform="rotate(45 974 434)"/><rect x="947" y="612" width="13" height="13" transform="rotate(45 953 618)"/>
+          <rect x="676" y="328" width="13" height="13" transform="rotate(45 682 334)"/><rect x="527" y="795" width="13" height="13" transform="rotate(45 533 801)"/>
+          <rect x="845" y="822" width="13" height="13" transform="rotate(45 851 828)"/>
+        </g>
+      </svg>
+      <div class="inner">
+        <h1 class="display">The AI<br>Chargeback<br>Platform.</h1>
+        <p>Reduce your dispute rate by up to 98% and maximize chargeback recovery, on autopilot.</p>
+        <div class="ctas">
+          <a class="btn blue lg arrow" href="#">Get started now</a>
+          <a class="btn ghost lg arrow" href="/chargeflow/request-demo" data-demo>Schedule a demo</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust">
+      <div class="reviews">
+        <span class="icons">
+          <img src="https://www.chargeflow.io/_astro/icon-shopify.DHNV3TlJ_1rlHFr.svg" alt="" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/icon-star._0wFhqG9_1rlHFr.svg" alt="" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/icon-g2.BgVd8Xnz_1rlHFr.svg" alt="" onerror="this.style.display='none'">
+        </span>
+        <img class="stars" src="https://www.chargeflow.io/_astro/icon-stars.BHo7yF9P_18gGjv.svg" alt="Rated 5 stars" onerror="this.outerHTML='&#9733;&#9733;&#9733;&#9733;&#9733;'">
+        600+ reviews
+      </div>
+      <p>Trusted by 20,000+ fast-growing <u>eCommerce brands</u>, SaaS, and Enterprise companies.</p>
+      <div class="logowall logos"></div>
+    </section>
+
+    <section class="wrap">
+      <div class="split">
+        <div><span class="tag">ChargebackOS</span><h2 class="display">Win back your revenue.</h2></div>
+        <p><b>Chargeflow</b> wins back your revenue with a <b>360° platform</b> that leverages data from a <b>global network of merchants</b> to protect your business against chargebacks, <b>boosting your revenue</b> with less risk.</p>
+      </div>
+    </section>
+    <div class="flow">
+      <span>Prevent</span><span>Alerts</span>
+      <span class="core"><svg viewBox="0 0 31 24"><path fill="currentColor" d="m20.46 24-4.05-5.63s7.76-6.34 10.38-12.2c-.02-.02-9.08 4.6-9.08 4.6L14 5.61C20.77.98 24.72 1.7 25.78 3.17l4.36 6.060c1.62 2.24-4.11 10.45-9.68 14.77M9.96 0 14 5.62s-7.76 6.34-10.38 12.2c.02.03 9.08-4.59 9.08-4.59l3.7 5.14C9.65 23.01 5.7 22.3 4.64 20.83L.28 14.77C-1.34 12.52 4.38 4.32 9.96 0"/></svg></span>
+      <span>Automation</span><span>Insights</span>
+    </div>
+
+    <section class="auto">
+      <div class="wrap">
+        <span class="tag">Automation</span>
+        <h2 class="display">Chargebacks.<br>No longer your problem.</h2>
+        <p>Fueled by <b>decades of expertise</b> crafted into an <b>AI-driven</b> technology, Chargeflow <b>combats fraudulent chargebacks</b> and safeguards your profits.</p>
+        <div class="dash"><img src="https://www.chargeflow.io/_astro/dashboard.Brl8cv0O_ZHGbMy.avif" alt="Chargeflow dashboard showing recovered revenue, recovery rate and disputes" loading="lazy" onerror="this.style.display='none'"></div>
+        <div class="features">
+          <div class="feature">
+            <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="8"/><path d="M22 4v8M22 32v8M4 22h8M32 22h8M9 9l6 6M29 29l6 6M35 9l-6 6M15 29l-6 6"/></svg>
+            <h4>Fully Automated Solution</h4><p>Chargeflow automates chargebacks and inquiries end-to-end, freeing you to focus on what matters.</p><div class="punch">No fine print.</div>
+          </div>
+          <div class="feature">
+            <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2"><circle cx="22" cy="22" r="18"/><circle cx="22" cy="22" r="11"/><circle cx="25" cy="19" r="4"/></svg>
+            <h4>100+ Supported Integrations</h4><p>Seamless, native, and secure one-click integration with the world’s leading payments, eCommerce, and CRM platforms.</p><div class="punch">No hidden costs.</div>
+          </div>
+          <div class="feature">
+            <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 6l16 8-16 8-16-8zM6 22l16 8 16-8M6 30l16 8 16-8"/></svg>
+            <h4>Success-Driven Pricing</h4><p>We only charge for chargebacks we recover, no long-term contracts, no hidden fees, and complete transparency.</p><div class="punch">It’s a win-win situation.</div>
+          </div>
+          <div class="feature">
+            <svg class="ico" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 10h28L14 34h22M8 22h10M26 22h10"/></svg>
+            <h4>Multi-Capable</h4><p>Supporting multi-store and multi-processor.</p><div class="punch">Pay only if we win.</div>
+          </div>
+        </div>
+        <div class="bento">
+          <div>
+            <div class="row"><b>&#9889; Quick Start</b><span>Sign up in minutes, automate for life.</span></div>
+            <div class="row"><b>&#9993; Customer Communications</b><span>Integrated into the evidence flow.</span></div>
+            <div class="big"><div class="x">4X</div><h5>4X ROI Guarantee</h5><small>You literally can’t lose with us.</small></div>
+          </div>
+          <div>
+            <div class="big" style="margin-bottom:12px"><h5 style="margin-top:0">100% Submission Rate</h5><small style="margin-bottom:18px">Never miss a chargeback deadline again.</small><div class="ring"><div><svg viewBox="0 0 31 24"><path fill="currentColor" d="m20.46 24-4.05-5.63s7.76-6.34 10.38-12.2c-.02-.02-9.08 4.6-9.08 4.6L14 5.61C20.77.98 24.72 1.7 25.78 3.17l4.36 6.06c1.62 2.24-4.11 10.45-9.68 14.77M9.96 0 14 5.62s-7.76 6.34-10.38 12.2c.02.03 9.08-4.59 9.08-4.59l3.7 5.14C9.65 23.01 5.7 22.3 4.64 20.83L.28 14.77C-1.34 12.52 4.38 4.32 9.96 0"/></svg></div></div></div>
+            <div class="row"><b>&#9881; Personalization</b><span>Delay submissions for internal review.</span></div>
+            <div class="row"><b>&#8635; Inquiry Automation</b><span>Supporting inquiry disputes in BNPL platforms.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="join">
+      <h2 class="display">Join the chargeback<br>revolution.</h2>
+      <div class="nums">
+        <div><b>300%</b><span>Increase in win-rate, on average</span></div>
+        <div><b>4X</b><span>ROI Guarantee</span></div>
+        <div><b><small style="font-size:12px;letter-spacing:0">Up to</small> 98%</b><span>Reduction in chargebacks</span></div>
+      </div>
+      <a class="btn blue arrow" href="/chargeflow/request-demo" data-demo>Schedule a demo</a>
+    </section>
+  </main>
+
+  <!-- REQUEST DEMO -->
+  <main class="view" id="view-demo">
+    <section class="rd">
+      <div class="rd-copy">
+        <span class="tag">Book a demo</span>
+        <h1 class="display">Chargeback<br>recovery<span>at enterprise<br>scale.</span></h1>
+        <p>See exactly how much revenue chargebacks are costing you - and how much Chargeflow can recover. <span>Book a 30-minute demo for a custom recovery estimate based on your own volume.</span></p>
+        <div class="badges">
+          <img src="https://www.chargeflow.io/_astro/e-commercefraudprotection-bestestimatedroi-mid-market-roi.ZT7dQXf4_Z2oTArt.svg" alt="G2 Best Estimated ROI, Mid-Market" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/e-commercefraudprotection-easiesttouse-mid-market-easeofuse.B7IgCJLQ_Z2oTArt.svg" alt="G2 Easiest To Use, Mid-Market" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/e-commerce-leader-leader.CSdoEdP5_Z2oTArt.svg" alt="G2 Leader, E-Commerce" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/e-commercetools-highestuseradoption-mid-market-adoption.DwFJzuld_Z2oTArt.svg" alt="G2 Highest User Adoption, Mid-Market" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/e-commercefraudprotection-highperformer-mid-market-highperformer.DSJu86lI_Z2oTArt.svg" alt="G2 High Performer, Mid-Market" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <div class="rd-panel">
+        <div class="card">
+          <form id="demo-form" novalidate>
+            <div class="grid2">
+              <div class="fld"><label for="firstName">First Name<i>*</i></label><input id="firstName" value="Jordan" autocomplete="given-name"></div>
+              <div class="fld"><label for="lastName">Last Name<i>*</i></label><input id="lastName" value="Rivera" autocomplete="family-name"></div>
+            </div>
+            <div class="fld"><label for="email">Email<i>*</i></label><input id="email" type="email" placeholder="Work Email" value="jordan.rivera@northpeak-outfitters.example" autocomplete="email"></div>
+            <div class="fld"><label for="websiteUrl">Website URL<i>*</i></label><input id="websiteUrl" value="https://northpeak-outfitters.example" autocomplete="url"></div>
+            <div class="fld"><label for="monthlyChargebacks">Estimated Monthly Chargebacks<i>*</i></label><select id="monthlyChargebacks"></select></div>
+            <div class="fld"><label for="companyName">Company Name</label><input id="companyName" value="Northpeak Outfitters" autocomplete="organization"></div>
+            <div class="fld"><label for="companyCategory">Company Category</label><select id="companyCategory"></select></div>
+            <div class="privacy"><b>Data Privacy</b>Chargeflow may use your contact information to share updates about our products and services. You can unsubscribe at any time. For more details, please review our <a href="#">Privacy Policy</a>.</div>
+            <div class="submit-row"><button class="submit" id="submit" type="submit"><span class="spin"></span><span id="submit-label">Submit</span></button></div>
+            <div class="estimating" id="estimating">Building your custom recovery estimate…</div>
+          </form>
+          <div class="success" id="success" role="status">
+            <div class="check">&#10003;</div>
+            <h3>You’re booked in.</h3>
+            <p id="success-copy"></p>
+            <div class="est"><span>Estimated monthly recovery</span><b id="s-est"></b><span id="s-est-note"></span></div>
+            <dl>
+              <dt>Reference</dt><dd id="s-ref"></dd>
+              <dt>Company category</dt><dd id="s-cat"></dd>
+              <dt>Monthly chargebacks</dt><dd id="s-vol"></dd>
+              <dt>Coverage checked</dt><dd id="s-cov"></dd>
+              <dt>Your demo team</dt><dd id="s-team"></dd>
+            </dl>
+            <button class="submit" type="button" id="again">Submit another request</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust" style="padding-top:60px">
+      <div class="reviews">
+        <span class="icons">
+          <img src="https://www.chargeflow.io/_astro/icon-shopify.DHNV3TlJ_1rlHFr.svg" alt="" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/icon-star._0wFhqG9_1rlHFr.svg" alt="" onerror="this.style.display='none'">
+          <img src="https://www.chargeflow.io/_astro/icon-g2.BgVd8Xnz_1rlHFr.svg" alt="" onerror="this.style.display='none'">
+        </span>
+        <img class="stars" src="https://www.chargeflow.io/_astro/icon-stars.BHo7yF9P_18gGjv.svg" alt="Rated 5 stars" onerror="this.outerHTML='&#9733;&#9733;&#9733;&#9733;&#9733;'">
+        600+ reviews
+      </div>
+      <p>Trusted by 20,000+ fast-growing <u>eCommerce brands</u>, SaaS, and Enterprise companies.</p>
+      <div class="logowall logos"></div>
+    </section>
+
+    <section class="wrap">
+      <div class="benefits">
+        <div><div class="art"><img src="https://www.chargeflow.io/_astro/card-roi.Bns9nxoX_29y0ah.svg" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph></div>'"></div><p>Pay only for recovered<br>chargebacks with<br>4x ROI Guarantee</p></div>
+        <div><div class="art"><img src="https://www.chargeflow.io/_astro/card-recovered.Ctmq4zm2_Y4EtU.avif" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph></div>'"></div><p>Fully-automated<br>chargeback<br>recovery</p></div>
+        <div><div class="art"><img src="https://www.chargeflow.io/_astro/card-hours.art.GUfCsZm9_wt9Ss.png" alt="" loading="lazy" onerror="this.outerHTML='<div class=ph></div>'"></div><p>Supports every<br>payment processor<br>and online platform</p></div>
+        <div><div class="art"><div class="ph"></div></div><p>Reduce chargebacks<br>by up to 98% with Chargeflow<br>Alerts</p></div>
+      </div>
+      <div class="split" style="padding-top:60px">
+        <h2 class="display" style="margin:0">The chargeback<br>platform.</h2>
+        <p>Chargeflow is the world’s leading chargeback platform, <b>trusted by more than 20,000 merchants.</b> Powered by AI, Chargeflow <b>prevents up to 98%</b> of incoming chargebacks and <b>recovers up to 4x more revenue</b> than in-house teams.</p>
+      </div>
+      <div class="platform-stats">
+        <div><b><em>4x</em> ROI<br>Guarantee</b><span>Pay only for recovered chargebacks.</span></div>
+        <div><b><em>0</em> Hours<br>Managing</b><span>Chargebacks handled end-to-end.</span></div>
+        <div><b><em>$200m+</em><br>Recovered</b><span>In recovered revenue for merchants.</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="fgrid">
+        <div class="signup"><h6>Signup with a platform</h6><a href="#">Signup with Shopify</a><br><a href="#">Signup with Stripe</a></div>
+        <div><h6>Products</h6><a href="#">Chargeflow Prevent</a><a href="#">Chargeflow Automation</a><a href="#">Chargeflow Alerts</a><a href="#">Chargeflow Insights</a><a href="#">Chargeflow Connect</a></div>
+        <div><h6>Pricing</h6><a href="#">Pricing Overview</a><a href="#">SaaS Accelerator</a><a href="#">eCommerce Accelerator</a></div>
+        <div><h6>Integrations</h6><a href="#">Shopify</a><a href="#">Zapier</a><a href="#">Paypal</a><a href="#">Stripe</a><a href="#">Explore All Integrations</a></div>
+        <div><h6>Resources</h6><a href="#">Blog</a><a href="#">Data Lab</a><a href="#">Podcast</a><a href="#">Developer Hub</a><a href="#">Chargebacks 101</a></div>
+        <div><h6>Company</h6><a href="#">Who we are</a><a href="#">Brand</a><a href="#">Careers</a><a href="#">Contact Us</a></div>
+      </div>
+      <div class="fbottom"><span>Chargeflow &copy; All Rights Reserved</span><span>Security &middot; Compliance Center &middot; Privacy &amp; Terms</span></div>
+    </div>
+  </footer>
+  <div class="demo-note">Demo recreation for illustration only — not affiliated with or operated by Chargeflow.</div>
+
+  <div class="toast" id="toast" role="alert"><strong>We couldn't submit your request</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/9f10bf41';
+    var isDemo = /\/request-demo\/?$/i.test(location.pathname) || location.hash === '#request-demo';
+    document.getElementById(isDemo ? 'view-demo' : 'view-home').classList.add('on');
+    if (isDemo) {
+      document.title = 'Request a Demo | Chargeflow';
+      document.getElementById('pillnav').style.visibility = 'hidden';
+      document.getElementById('hright').style.visibility = 'hidden';
+    }
+    if (!/^\/chargeflow(\/|$)/i.test(location.pathname)) {
+      document.querySelectorAll('[data-demo]').forEach(function (a) { a.setAttribute('href', '#request-demo'); });
+      window.addEventListener('hashchange', function () { location.reload(); });
+    }
+
+    var tickerHtml = '';
+    for (var i = 0; i < 12; i++) tickerHtml += '<span><i>&#9889;</i>$10,000 in chargebacks, fought free<b>&#9889;&nbsp;&nbsp;Holiday Season</b></span>';
+    document.getElementById('ticker').innerHTML = tickerHtml;
+
+    var LOGO = 'https://www.chargeflow.io/_astro/';
+    var LOGOS = [
+      ['huel.By0bY7QW_VPsUL.svg', 'Huel'], ['hexclad.CwvHjneB_VPsUL.svg', 'HexClad'], ['coteries.C9zBuuB3_VPsUL.svg', 'Coterie'],
+      ['fanatics.g0wLNlcn_VPsUL.svg', 'Fanatics'], [null, ''], [null, ''], ['yves_rocher.BQ5JizzX_VPsUL.svg', 'Yves Rocher'],
+      ['brez.CyDbttxP_VPsUL.svg', 'BRĒZ'], ['immi.BIbeMu-Q_VPsUL.svg', 'immi'], ['pop_mart.Ch3chOfd_VPsUL.svg', 'Pop Mart'],
+      [null, ''], ['spanx.PE3fAhbL_VPsUL.svg', 'Spanx'], ['ncipio.CdBX75Oq_VPsUL.svg', 'Incipio'], ['hitch.DuXyqYon_VPsUL.svg', 'Hitch'],
+      [null, ''], ['obvi.CeV24PnE_VPsUL.svg', 'Obvi'], [null, ''], ['caraway.CH7BfMdv_Z2qKjFm.webp', 'Caraway'],
+      [null, ''], ['jones_road.BBYgTINS_VPsUL.svg', 'Jones Road'], ['sweetgreen.BDs2aLIC_VPsUL.svg', 'sweetgreen'],
+    ];
+    document.querySelectorAll('.logos').forEach(function (wall) {
+      LOGOS.forEach(function (l) {
+        var cell = document.createElement('div');
+        if (l[0]) {
+          var img = document.createElement('img');
+          img.src = LOGO + l[0];
+          img.alt = l[1];
+          img.loading = 'lazy';
+          img.onerror = function () { cell.textContent = l[1]; };
+          cell.appendChild(img);
+        }
+        wall.appendChild(cell);
+      });
+    });
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    function fillSelect(id, options, selected) {
+      var select = document.getElementById(id);
+      select.innerHTML = '';
+      options.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = o.label;
+        opt.selected = o.id === selected;
+        select.appendChild(opt);
+      });
+    }
+
+    var form = document.getElementById('demo-form');
+    var submit = document.getElementById('submit');
+    var success = document.getElementById('success');
+    var estimating = document.getElementById('estimating');
+    var cfg = null;
+
+    function prefill() {
+      fillSelect('monthlyChargebacks', cfg.monthlyChargebackRanges, '100-500');
+      fillSelect('companyCategory', cfg.companyCategories, cfg.defaultCompanyCategory || 'merchant');
+    }
+
+    function value(id) { return document.getElementById(id).value; }
+    function usd(n) { return '$' + Number(n).toLocaleString('en-US'); }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submit.disabled = true;
+      estimating.classList.add('on');
+      document.getElementById('submit-label').textContent = 'Submitting…';
+      identityReady.then(function () {
+        return fetch(API + '/demo-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: value('firstName'),
+            lastName: value('lastName'),
+            email: value('email'),
+            websiteUrl: value('websiteUrl'),
+            monthlyChargebacks: value('monthlyChargebacks'),
+            companyName: value('companyName'),
+            companyCategory: value('companyCategory'),
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
+          var d = res.data.demoRequest;
+          var est = res.data.estimate;
+          window.__chargeflowDemoRequest = res.data;
+          document.getElementById('success-copy').textContent = 'Thanks, ' + d.firstName + '. A Chargeflow specialist will reach out within one business day to confirm your 30-minute demo.';
+          document.getElementById('s-est').textContent = usd(est.estimatedMonthlyRecoveryUsd);
+          document.getElementById('s-est-note').textContent = 'Based on ' + usd(est.monthlyDisputedUsd) + ' disputed monthly at a ' + Math.round(est.blendedWinRate * 100) + '% blended win rate';
+          document.getElementById('s-ref').textContent = res.data.requestId;
+          document.getElementById('s-cat').textContent = d.companyCategoryLabel;
+          document.getElementById('s-vol').textContent = d.monthlyChargebacksLabel;
+          document.getElementById('s-cov').textContent = est.coverage.map(function (c) { return c.label; }).join(', ');
+          document.getElementById('s-team').textContent = d.demoTeam;
+          form.style.display = 'none';
+          success.classList.add('on');
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          submit.disabled = false;
+          estimating.classList.remove('on');
+          document.getElementById('submit-label').textContent = 'Submit';
+        });
+    });
+
+    document.getElementById('again').addEventListener('click', function () {
+      form.reset();
+      if (cfg) prefill();
+      success.classList.remove('on');
+      form.style.display = '';
+    });
+
+    if (isDemo) {
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (c) { cfg = c; prefill(); })
+        .catch(function () { showToast('Network error. Please try again.'); });
+    }
+  </script>
+</body>
+</html>
