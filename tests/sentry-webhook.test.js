@@ -29,6 +29,15 @@ describe('Sentry customer identity mapping', () => {
     })).toBe(true);
   });
 
+  test('recognizes a tagless Coppertrail issue webhook by its journal culprit', () => {
+    const alert = extractAlertData({
+      action: 'created',
+      data: { issue: { culprit: 'verifyJournalEntry(app/services/verticals/d31cb88e-journal)' } },
+    });
+    expect(alert.tags).toEqual([]);
+    expect(isInstantPathEvent(alert)).toBe(true);
+  });
+
   test('recognizes tagless Applied Epic attachment search issue webhooks by culprit module path', () => {
     expect(isInstantPathEvent({
       issueTitle: "TypeError: Cannot read properties of undefined (reading 'description')",
