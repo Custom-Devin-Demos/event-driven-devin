@@ -131,7 +131,7 @@ function priceBasket(lines, { hasClubcard }) {
     const lineTotal = unitPrice * line.quantity;
     guidePrice += shelfTotal;
     savings += shelfTotal - lineTotal;
-    points += Math.floor(lineTotal) * multiplier;
+    points += lineTotal * multiplier;
 
     return {
       productId: line.product.id,
@@ -142,7 +142,7 @@ function priceBasket(lines, { hasClubcard }) {
     };
   });
 
-  return { lines: priced, guidePrice: round2(guidePrice), savings: round2(savings), clubcardPoints: points };
+  return { lines: priced, guidePrice: round2(guidePrice), savings: round2(savings), clubcardPoints: Math.floor(round2(points)) };
 }
 
 /**

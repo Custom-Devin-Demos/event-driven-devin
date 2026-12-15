@@ -20,6 +20,7 @@ describe('Tesco basket checkout (a3c4e037)', () => {
     expect(result.orderNumber).toMatch(/^TES-[0-9A-F]{8}$/);
     expect(result.deliveryCharge).toBe(4.5);
     expect(result.savings).toBeCloseTo(1.5, 2);
+    expect(result.clubcardPoints).toBe(Math.floor(result.total - result.deliveryCharge));
     expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
 
