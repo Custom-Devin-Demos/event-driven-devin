@@ -1225,3 +1225,7 @@ demo host. Component contracts (RFC-over-HTTP API, call sequences, wire
 protocol, seed barcodes) are in `stacks/51d7cf9e/docs/INTERFACES.md`; setup,
 baseline timings and the live click-path are in `stacks/51d7cf9e/docs/`.
 The single latency/profile file is `stacks/51d7cf9e/config/demo-profile.json`.
+
+### Ulta salon static page (`/ulta-salon`)
+
+`/ulta-salon` serves the static Vite build of `COG-GTM/cogbeauty-app` `web/` ("Book a salon visit", fictional data, keeps its "NOT ACTUALLY AN ULTA BEAUTY SITE" banner) from `app/public/verticals/ulta-salon-app/` via `app/routes/verticals/ulta-salon.js`. No backend, no API, no planted failure. Rebuild steps are in that folder's `README.md`; do not edit the bundle by hand. Test: `tests/ulta-salon-routes.test.js`.

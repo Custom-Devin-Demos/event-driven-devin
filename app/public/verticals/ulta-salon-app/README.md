@@ -1,0 +1,1 @@
+Built from COG-GTM/cogbeauty-app `web/` (static Vite bundle, no backend). Rebuild: in that repo `cd web && npm ci && npx vite build --base=/ulta-salon/`, then replace this folder's contents with `web/dist/` (keep this README).
