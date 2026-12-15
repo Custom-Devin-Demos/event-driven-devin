@@ -40,7 +40,7 @@ const CURRENCY_FX = {
   GBP: { symbol: '£', rate: 0.79, label: 'British Pound (GBP)' },
 };
 
-const SUPPORTED_FORMATS = ['csv', 'xlsx', 'json'];
+const SUPPORTED_FORMATS = ['csv', 'json'];
 
 /**
  * Quarterly historical fund performance points (Q1 2020 – Q4 2025).
@@ -317,6 +317,7 @@ async function exportChartData(params) {
       release: process.env.SENTRY_RELEASE || 'spciq-fund-performance@2026.12.1',
       environment: process.env.DD_ENV || 'prod',
       triggeredRule: '',
+      skipVulnerablePr: true,
     }).catch((err) => {
       logger.error('Failed to trigger Devin session from S&P Capital IQ chart export error', { error: err.message });
     });
