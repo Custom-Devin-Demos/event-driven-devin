@@ -280,7 +280,6 @@
           .then(function (res) {
             var p = res.payload || {};
             if (res.ok && p.success) {
-              $('payment-review').hidden = true;
               showResult($('payment-result'), 'ok', 'Payment submitted \u2014 ' + p.confirmation, money(p.amountCents / 100) + ' ' + p.currency + ' by ' + RAILS[p.rail][0] + '.');
               return;
             }
@@ -294,6 +293,7 @@
             showResult($('payment-result'), 'error', 'Payment could not be submitted', (error.name || 'Error') + ': ' + error.message, 'NETWORK_ERROR');
           })
           .then(function () {
+            $('payment-review').hidden = true;
             inFlight = false;
             btn.disabled = false;
             btn.textContent = 'Submit payment';
