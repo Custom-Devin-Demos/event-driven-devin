@@ -1693,19 +1693,11 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A HAREL SITE — internal demo only, not affiliated with, endorsed by, or a real Harel Insurance product.',
   },
-  'd61e15a2': {
-    slug: 'd61e15a2',
+  '76b4c390': {
+    slug: '76b4c390',
     company: 'BMW',
-    brandMark: 'B',
-    vertical: 'banking',
-    page: { file: 'd61e15a2.html', title: 'Reserve your BMW | BMW Shop Online' },
-    theme: {
-      '--accent': '#1C69D4',
-      '--ink': '#262626',
-      '--surface': '#FFFFFF',
-      '--chrome-bg': '#262626',
-      '--chrome-text': '#FFFFFF',
-    },
+    vertical: 'telco',
+    page: { file: '76b4c390.html', title: 'BMW ConnectedDrive | BMW.de' },
     disclaimer: 'NOT ACTUALLY A BMW SITE — internal demo only, not affiliated with, endorsed by, or a real BMW product.',
   },
   'b258a21e': {
