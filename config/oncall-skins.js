@@ -12791,6 +12791,22 @@ const ONCALL_SKINS = {
     supportCenter: 'Tesco Customer Service',
     disclaimer: 'NOT ACTUALLY A TESCO SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Tesco product.',
   },
+  '63d304d8': {
+    slug: '63d304d8',
+    company: 'LillyDirect',
+    brandMark: 'L',
+    vertical: 'insurance',
+    page: { file: '63d304d8.html', title: 'Obesity Doctors: Telehealth & In-Person Care | LillyDirect' },
+    theme: {
+      '--accent': '#D31710',
+      '--ink': '#191919',
+      '--surface': '#ffffff',
+      '--chrome-bg': '#191919',
+      '--chrome-text': '#ffffff',
+    },
+    supportCenter: 'LillyDirect Support',
+    disclaimer: 'NOT ACTUALLY A LILLYDIRECT SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Eli Lilly and Company or LillyDirect product.',
+  },
 };
 
 function getOncallSkin(slug) {
