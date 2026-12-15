@@ -203,7 +203,7 @@ async function processCheckout(orderData) {
     });
 
     Sentry.captureException(error, {
-      tags: { route: ROUTE, service: SERVICE, source: 'tesco-groceries-web' },
+      tags: { route: ROUTE, service: SERVICE, source: 'tesco-groceries-web', alert_path: 'instant' },
       extra: { orderId, lineCount: orderData.items.length, slotId },
     });
 
