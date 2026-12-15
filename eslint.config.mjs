@@ -38,6 +38,8 @@ export default [
       "app/public/verticals/8d3527ab/",
       // Static BoA Online Banking mirror of COG-GTM/boa-web-app (browser JS, jQuery globals)
       "app/public/verticals/e7fd3fee-olb/",
+      // Vite/React overlay built into the /ulta-salon bundle (scripts/ulta-salon-demo/build.sh)
+      "scripts/ulta-salon-demo/",
     ],
   },
 ];

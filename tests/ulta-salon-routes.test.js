@@ -34,6 +34,12 @@ describe('Ulta salon static page routes', () => {
     expect(html).toMatch(/src="\/ulta-salon\/assets\/index-[\w-]+\.js"/);
   });
 
+  test('bundle runs in static demo mode (no slot-alerts API calls)', () => {
+    const js = fs.readdirSync(ASSETS).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(ASSETS, f), 'utf8')).join('');
+    expect(js).toContain('A salon slot just opened');
+    expect(js).not.toContain('/api/slot-alerts');
+  });
+
   test('JS, CSS and font assets are served under /ulta-salon/assets', async () => {
     const files = fs.readdirSync(ASSETS).filter((f) => /\.(js|css|ttf)$/.test(f));
     expect(files.length).toBeGreaterThanOrEqual(5);
