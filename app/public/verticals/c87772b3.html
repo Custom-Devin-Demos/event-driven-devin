@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PepsiCo Partners | PepsiCo Partners</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #0065c3; --blue-dark: #044fa4; --navy: #002f6c; --ink: #464646; --muted: #777777;
+      --line: #dddddd; --soft: #f7f9fa; --grey: #f2f2f2; --red: #c8102e; --green: #1e7d32; --berry: #8b0a39;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; color: var(--ink); background: #fff; font-family: Montserrat, Helvetica, Arial, sans-serif; font-size: 14px; }
+    body { overflow-x: hidden; }
+    a { color: var(--blue); text-decoration: none; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    input, select { font: inherit; color: var(--ink); }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+    .utility { background: var(--navy); color: #fff; font-size: 12px; }
+    .utility .wrap { display: flex; align-items: center; gap: 18px; min-height: 34px; flex-wrap: wrap; }
+    .utility .sp { flex: 1; }
+    .utility b { font-weight: 600; }
+    .utility .sel { opacity: .85; }
+
+    header.main { background: var(--blue); color: #fff; }
+    header.main .wrap { display: flex; align-items: center; gap: 28px; min-height: 76px; }
+    .logo { display: block; width: 168px; flex: none; }
+    .logo img { display: block; width: 100%; height: auto; }
+    nav.primary { display: flex; gap: 26px; }
+    nav.primary button { background: none; border: 0; color: #fff; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 13px; padding: 26px 0; border-bottom: 3px solid transparent; }
+    nav.primary button.active, nav.primary button:hover { border-bottom-color: #fff; }
+    .search { flex: 1; display: flex; max-width: 380px; margin-left: auto; }
+    .search input { flex: 1; min-width: 0; border: 0; border-radius: 3px 0 0 3px; padding: 10px 12px; }
+    .search button { border: 0; background: var(--blue-dark); color: #fff; padding: 0 14px; border-radius: 0 3px 3px 0; }
+    .hdr-actions { display: flex; align-items: center; gap: 18px; }
+    .hdr-actions button { background: none; border: 0; color: #fff; display: flex; align-items: center; gap: 6px; font-weight: 500; }
+    .cart-btn { position: relative; }
+    .cart-btn .count { position: absolute; top: -8px; left: 14px; background: #fff; color: var(--blue); border-radius: 999px; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 4px; }
+    .ico { width: 22px; height: 22px; display: inline-block; }
+
+    .subnav { border-bottom: 1px solid var(--line); background: #fff; }
+    .subnav .wrap { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+    .subnav button { background: none; border: 0; padding: 14px 0; color: var(--ink); font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .subnav button.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .hero { background: linear-gradient(105deg, #001e46 0%, #002f6c 45%, #0065c3 100%); color: #fff; position: relative; overflow: hidden; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: center; min-height: 300px; padding-top: 28px; padding-bottom: 28px; }
+    .hero h1 { font-size: 40px; font-weight: 700; margin: 0 0 12px; letter-spacing: -.01em; }
+    .hero p { font-weight: 300; font-size: 16px; line-height: 1.6; max-width: 520px; margin: 0 0 22px; }
+    .hero .cans { display: flex; justify-content: center; gap: 14px; }
+    .hero .cans img { width: 128px; height: 128px; object-fit: contain; background: #fff; border-radius: 50%; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .hero .cans img:nth-child(2) { transform: translateY(-18px); }
+    .btn { display: inline-block; border: 0; border-radius: 3px; padding: 12px 26px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; font-size: 13px; }
+    .btn-white { background: #fff; color: var(--blue); }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover:not(:disabled) { background: var(--blue-dark); }
+    .btn-outline { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+
+    .promo-strip { background: var(--soft); border-bottom: 1px solid var(--line); }
+    .promo-strip .wrap { display: flex; align-items: center; gap: 14px; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
+    .promo-tag { background: var(--berry); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 2px; }
+    .promo-strip code { background: #fff; border: 1px dashed var(--blue); color: var(--blue); padding: 2px 8px; font-weight: 700; font-family: inherit; }
+
+    .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 0 4px; }
+    .section-title h2 { font-size: 24px; font-weight: 600; margin: 0; color: #222; }
+    .crumbs { color: var(--muted); font-size: 12px; margin-top: 18px; }
+    .results-meta { color: var(--muted); font-size: 13px; margin: 6px 0 16px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 18px; margin-bottom: 40px; }
+    .card { border: 1px solid var(--line); border-radius: 3px; background: #fff; display: flex; flex-direction: column; }
+    .card .thumb { display: grid; place-items: center; padding: 14px; height: 190px; }
+    .card .thumb img { max-width: 100%; max-height: 160px; object-fit: contain; }
+    .card .details { padding: 0 14px 14px; display: flex; flex-direction: column; flex: 1; }
+    .card .name { color: var(--blue); font-weight: 600; font-size: 14px; min-height: 38px; line-height: 1.35; }
+    .pv { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
+    .pv span:first-child { color: var(--muted); }
+    .pv span:last-child { font-weight: 600; text-transform: capitalize; }
+    .price { font-size: 18px; font-weight: 700; color: #222; margin: 10px 0 8px; }
+    .price small { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .add-row { display: flex; gap: 8px; margin-top: auto; }
+    .qty { display: flex; border: 1px solid var(--line); border-radius: 3px; }
+    .qty button { background: var(--grey); border: 0; width: 30px; color: var(--ink); font-size: 16px; }
+    .qty input { width: 44px; border: 0; text-align: center; -moz-appearance: textfield; }
+    .qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .add-row .btn { flex: 1; padding: 9px 8px; }
+    .added { color: var(--green); font-size: 12px; font-weight: 600; min-height: 16px; margin-top: 6px; }
+
+    .cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; margin: 10px 0 48px; align-items: start; }
+    table.lines { width: 100%; border-collapse: collapse; }
+    table.lines th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; border-bottom: 2px solid var(--line); padding: 10px 8px; }
+    table.lines td { border-bottom: 1px solid var(--line); padding: 12px 8px; vertical-align: middle; }
+    table.lines td.num, table.lines th.num { text-align: right; white-space: nowrap; }
+    .li-prod { display: flex; gap: 12px; align-items: center; }
+    .li-prod img { width: 56px; height: 56px; object-fit: contain; flex: none; }
+    .li-prod .n { color: var(--blue); font-weight: 600; }
+    .li-prod .m { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .link-btn { background: none; border: 0; color: var(--blue); padding: 0; font-size: 12px; text-decoration: underline; }
+    .empty { padding: 40px 0; text-align: center; color: var(--muted); }
+    .panel { border: 1px solid var(--line); border-radius: 3px; background: var(--soft); padding: 18px; }
+    .panel h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; color: #222; }
+    .panel + .panel { margin-top: 16px; }
+    .row { display: flex; justify-content: space-between; padding: 6px 0; }
+    .row.total { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; font-size: 18px; font-weight: 700; color: #222; }
+    .row.save { color: var(--green); font-weight: 600; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .field input, .field select { width: 100%; border: 1px solid #ccc; border-radius: 3px; padding: 9px 10px; background: #fff; }
+    .promo-input { display: flex; gap: 8px; }
+    .promo-input input { flex: 1; min-width: 0; border: 1px solid #ccc; border-radius: 3px; padding: 9px 10px; text-transform: uppercase; }
+    .promo-input .btn { padding: 9px 14px; }
+    .offers { margin-top: 12px; display: grid; gap: 8px; }
+    .offer { border: 1px solid var(--line); background: #fff; border-radius: 3px; padding: 10px; display: flex; gap: 10px; align-items: flex-start; }
+    .offer .t { font-weight: 600; font-size: 13px; color: #222; }
+    .offer .d { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .offer .btn { padding: 6px 10px; font-size: 11px; margin-left: auto; flex: none; }
+    .applied { display: flex; align-items: center; justify-content: space-between; background: #e8f4ea; border: 1px solid #b7dbbd; color: var(--green); border-radius: 3px; padding: 8px 10px; font-weight: 600; font-size: 13px; margin-top: 10px; }
+    .msg { border-radius: 3px; padding: 12px 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; }
+    .msg.err { background: #fdecee; border: 1px solid #f3b8c1; color: #8a1023; }
+    .msg.warn { background: #fff7e0; border: 1px solid #f0d58c; color: #7a5600; }
+    .msg .ref { font-size: 12px; opacity: .8; margin-top: 4px; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .confirm { text-align: center; padding: 48px 0 24px; }
+    .confirm .check { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #fff; display: inline-grid; place-items: center; font-size: 34px; }
+    .confirm h2 { margin: 14px 0 6px; color: #222; }
+
+    .invoice-head { display: flex; flex-wrap: wrap; gap: 12px 36px; padding: 16px 18px; background: var(--soft); border: 1px solid var(--line); border-bottom: 0; }
+    .invoice-head div span { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .invoice-head div b { font-weight: 600; color: #222; }
+    .status-pill { background: #e8f4ea; color: var(--green); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+    .invoice-wrap { border: 1px solid var(--line); margin-bottom: 48px; overflow-x: auto; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: flex-start; justify-content: center; z-index: 50; padding: 40px 16px; overflow-y: auto; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 640px; border-radius: 4px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+    .modal .mh { background: var(--blue); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-radius: 4px 4px 0 0; }
+    .modal .mh h3 { margin: 0; font-size: 18px; font-weight: 600; }
+    .modal .mh button { background: none; border: 0; color: #fff; font-size: 22px; line-height: 1; }
+    .modal .mb { padding: 18px; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .calc-out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+    .calc-out div { background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 12px; text-align: center; }
+    .calc-out span { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); }
+    .calc-out b { display: block; font-size: 22px; color: var(--blue); margin-top: 4px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+
+    footer { background: var(--navy); color: #fff; font-size: 12px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 26px; padding-top: 22px; padding-bottom: 22px; text-transform: uppercase; letter-spacing: .05em; font-weight: 500; }
+
+    @media (max-width: 900px) {
+      header.main .wrap { flex-wrap: wrap; gap: 12px 18px; padding-top: 12px; padding-bottom: 12px; min-height: 0; }
+      nav.primary { order: 3; width: 100%; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+      nav.primary button { padding: 8px 0; white-space: nowrap; }
+      .search { order: 4; max-width: none; width: 100%; flex-basis: 100%; }
+      .hdr-actions { margin-left: auto; }
+      .hero .wrap { grid-template-columns: 1fr; min-height: 0; }
+      .hero h1 { font-size: 28px; }
+      .hero .cans img { width: 84px; height: 84px; }
+      .cart-layout { grid-template-columns: 1fr; }
+      .utility .sel { display: none; }
+    }
+    @media (max-width: 560px) {
+      .logo { width: 130px; }
+      table.lines thead { display: none; }
+      table.lines tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; border-bottom: 1px solid var(--line); padding: 10px 0; }
+      table.lines td { border: 0; padding: 0; }
+      table.lines td.prod { grid-column: 1 / -1; }
+      .calc-grid, .calc-out { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility">
+    <div class="wrap">
+      <span>ACCT# <b id="acctNo">—</b></span>
+      <span id="acctOutlet">—</span>
+      <span class="sp"></span>
+      <span class="sel">United States &#9662;</span>
+      <span class="sel">English &#9662;</span>
+      <span>Hello, <b id="buyerName">—</b></span>
+    </div>
+  </div>
+
+  <header class="main">
+    <div class="wrap">
+      <a class="logo" href="#" data-go="home" aria-label="PepsiCo Partners home"><img src="/verticals/c87772b3/pepsico-partners-logo.svg" alt="PepsiCo Partners"></a>
+      <nav class="primary" aria-label="Primary">
+        <button type="button" data-go="products" class="active">Products</button>
+        <button type="button" data-go="orders">Orders &amp; Invoices</button>
+        <button type="button" data-go="home">Tips &amp; Trends</button>
+        <button type="button" id="openCalc">Profit Calculator</button>
+      </nav>
+      <form class="search" id="searchForm" role="search">
+        <input id="searchInput" type="search" placeholder="Search by product name or SKU" aria-label="Search">
+        <button type="submit" aria-label="Search">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </form>
+      <div class="hdr-actions">
+        <button type="button" class="cart-btn" data-go="cart" aria-label="Cart">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
+          <span class="count" id="cartCount">0</span>
+          <span>Cart</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Products -->
+  <section class="view active" id="view-products">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Big Names. Zero Sugar.</h1>
+          <p>Zero sugar doesn&rsquo;t have to mean zero choices. Give customers the bold Pepsi&reg; flavor and the hydration of Gatorade&reg; Zero they know and love, all without the sugar.</p>
+          <button class="btn btn-white" type="button" id="heroOrder">Order Now</button>
+        </div>
+        <div class="cans" aria-hidden="true">
+          <img src="/verticals/c87772b3/102979.jpg" alt="">
+          <img src="/verticals/c87772b3/166746.jpg" alt="">
+          <img src="/verticals/c87772b3/206683.jpg" alt="">
+        </div>
+      </div>
+    </div>
+    <div class="promo-strip">
+      <div class="wrap">
+        <span class="promo-tag">Promotion</span>
+        <span><b>Winter Mix &amp; Match Bundle:</b> mix Pepsi, Gatorade &amp; Lipton and save $1.50 per case on 10+ cases.</span>
+        <span>Use code <code>WINTERMIX</code> in your cart.</span>
+      </div>
+    </div>
+    <div class="subnav">
+      <div class="wrap" id="catTabs"></div>
+    </div>
+    <div class="wrap" id="catalog">
+      <div class="crumbs">Home / Products / <span id="crumbCat">Beverages</span></div>
+      <div class="section-title"><h2 id="catTitle">All Beverages &amp; Supplies</h2></div>
+      <div class="results-meta" id="resultsMeta"></div>
+      <div class="grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <!-- Cart -->
+  <section class="view" id="view-cart">
+    <div class="wrap">
+      <div class="crumbs">Home / Cart</div>
+      <div class="section-title"><h2>Your Cart</h2><button type="button" class="link-btn" data-go="products">Continue shopping</button></div>
+      <div class="cart-layout">
+        <div>
+          <div id="orderMsg"></div>
+          <table class="lines" id="cartTable">
+            <thead><tr><th>Product</th><th class="num">Case Price</th><th>Cases</th><th class="num">Total</th></tr></thead>
+            <tbody id="cartBody"></tbody>
+          </table>
+          <div class="empty" id="cartEmpty" hidden>Your cart is empty. <a href="#" data-go="products">Browse products</a></div>
+        </div>
+        <aside>
+          <div class="panel">
+            <h3>Promotions</h3>
+            <div class="promo-input">
+              <input id="promoInput" type="text" placeholder="Enter promo code" aria-label="Promo code" autocomplete="off">
+              <button class="btn btn-outline" type="button" id="applyPromo">Apply</button>
+            </div>
+            <div id="promoApplied"></div>
+            <div class="offers" id="offers"></div>
+          </div>
+          <div class="panel">
+            <h3>Order Summary</h3>
+            <div class="row"><span>Cases</span><span id="sumCases">0</span></div>
+            <div class="row"><span>Subtotal</span><span id="sumSubtotal">$0.00</span></div>
+            <div class="row save" id="sumSaveRow" hidden><span id="sumSaveLabel">Promotion</span><span id="sumSave">&minus;$0.00</span></div>
+            <div class="row total"><span>Estimated Total</span><span id="sumTotal">$0.00</span></div>
+            <div class="field" style="margin-top:14px">
+              <label for="deliveryDate">Delivery date</label>
+              <select id="deliveryDate"></select>
+            </div>
+            <div class="field">
+              <label for="poNumber">PO number (optional)</label>
+              <input id="poNumber" type="text" maxlength="40" placeholder="e.g. PO-LKV-1215">
+            </div>
+            <div class="row"><span>Payment</span><span id="payTerms">Invoice</span></div>
+            <button class="btn btn-blue" type="button" id="placeOrder" style="width:100%;margin-top:12px">Place Order</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confirmation -->
+  <section class="view" id="view-confirm">
+    <div class="wrap">
+      <div class="confirm">
+        <div class="check">&#10003;</div>
+        <h2>Thank you! Your order has been submitted.</h2>
+        <div>Order <b id="confOrder">—</b> &middot; Delivery <b id="confDate">—</b></div>
+        <div style="margin-top:6px">Total <b id="confTotal">—</b> <span id="confSave"></span></div>
+        <p><button class="btn btn-blue" type="button" data-go="products">Continue shopping</button></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Orders & Invoices -->
+  <section class="view" id="view-orders">
+    <div class="wrap">
+      <div class="crumbs">Home / My Account / Orders &amp; Invoices</div>
+      <div class="section-title"><h2>Orders &amp; Invoices</h2></div>
+      <div class="results-meta">Recent deliveries for your account.</div>
+      <div class="invoice-head" id="invoiceHead"></div>
+      <div class="invoice-wrap">
+        <table class="lines">
+          <thead><tr><th>Product</th><th>SKU</th><th class="num">Case Price</th><th class="num">Cases</th><th class="num">Total</th></tr></thead>
+          <tbody id="invoiceBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap"><span>FAQs</span><span>Contact Us</span><span>Using This Site</span><span>Accessibility</span><span>Terms of Service</span><span>Privacy Policy</span><span>Site Map</span><span>About Us</span></div>
+  </footer>
+
+  <div class="modal-bg" id="calcModal" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
+    <div class="modal">
+      <div class="mh"><h3 id="calcTitle">Profit Calculator</h3><button type="button" id="closeCalc" aria-label="Close">&times;</button></div>
+      <div class="mb">
+        <p style="margin-top:0">Enter the unit selling price for this product to explore your profit options!</p>
+        <div class="calc-grid">
+          <div class="field"><label for="calcType">Beverage Type*</label><select id="calcType"><option>Bottle &amp; Can</option></select></div>
+          <div class="field"><label for="calcProduct">Product Name*</label><select id="calcProduct"></select></div>
+          <div class="field"><label for="calcCaseQty">Case Quantity</label><input id="calcCaseQty" type="text" readonly></div>
+          <div class="field"><label for="calcCaseCost">Case Cost ($)</label><input id="calcCaseCost" type="number" min="0" step="0.01"></div>
+          <div class="field"><label for="calcUnitPrice">Unit Selling Price* ($)</label><input id="calcUnitPrice" type="number" min="0" step="0.01" value="2.49"></div>
+        </div>
+        <div class="calc-out">
+          <div><span>Profit %</span><b id="outPct">0%</b></div>
+          <div><span>Profit Per Case</span><b id="outCase">$0.00</b></div>
+          <div><span>Profit Per Unit</span><b id="outUnit">$0.00</b></div>
+        </div>
+        <div class="note">Please note &ndash; fountain products are not currently included in the Profit Calculator.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var DEMO_CART = [['5866', 6], ['85520', 5], ['198143', 2], ['83776', 3]];
+      var state = { catalog: null, category: 'all', query: '', cart: [], promo: null, inFlight: false };
+      var $ = function (id) { return document.getElementById(id); };
+      var money = function (n) { return '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+      var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      function product(sku) { return state.catalog.products.find(function (p) { return p.sku === sku; }); }
+
+      function go(view) {
+        if (view === 'home') view = 'products';
+        document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('active', v.id === 'view-' + view); });
+        document.querySelectorAll('nav.primary button[data-go]').forEach(function (b) { b.classList.toggle('active', b.dataset.go === view); });
+        if (view === 'cart') renderCart();
+        window.scrollTo(0, 0);
+      }
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-go]');
+        if (!t) return;
+        e.preventDefault();
+        go(t.dataset.go);
+      });
+
+      function renderTabs() {
+        var tabs = [{ id: 'all', name: 'View All' }].concat(state.catalog.categories);
+        $('catTabs').innerHTML = tabs.map(function (c) {
+          return '<button type="button" data-cat="' + c.id + '" class="' + (c.id === state.category ? 'active' : '') + '">' + esc(c.name) + '</button>';
+        }).join('');
+      }
+      $('catTabs').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cat]');
+        if (!b) return;
+        state.category = b.dataset.cat;
+        state.query = '';
+        $('searchInput').value = '';
+        renderTabs();
+        renderGrid();
+      });
+
+      function renderGrid() {
+        var q = state.query.toLowerCase();
+        var items = state.catalog.products.filter(function (p) {
+          if (state.category !== 'all' && p.category !== state.category) return false;
+          return !q || p.name.toLowerCase().indexOf(q) !== -1 || p.sku.indexOf(q) !== -1;
+        });
+        var cat = state.catalog.categories.find(function (c) { return c.id === state.category; });
+        $('catTitle').textContent = q ? 'Search results for "' + state.query + '"' : (cat ? cat.name : 'All Beverages & Supplies');
+        $('crumbCat').textContent = cat ? cat.name : 'Beverages';
+        $('resultsMeta').textContent = items.length + ' products';
+        $('productGrid').innerHTML = items.map(function (p) {
+          return '<div class="card" data-sku="' + p.sku + '">' +
+            '<div class="thumb"><img src="' + p.image + '" alt="Image of ' + esc(p.name) + ' SKU: ' + p.sku + '" loading="lazy"></div>' +
+            '<div class="details">' +
+              '<div class="name">' + esc(p.name) + '</div>' +
+              '<div class="pv"><span>Pkg Size</span><span>' + esc(p.packSize) + '</span></div>' +
+              '<div class="pv"><span>Case Qty</span><span>' + p.caseQty + '</span></div>' +
+              '<div class="pv"><span>SKU</span><span>' + p.sku + '</span></div>' +
+              '<div class="price">' + money(p.casePrice) + ' <small>/ case</small></div>' +
+              '<div class="add-row">' +
+                '<div class="qty"><button type="button" data-step="-1" aria-label="Decrease">&minus;</button><input type="number" min="1" max="500" value="1" aria-label="Cases"><button type="button" data-step="1" aria-label="Increase">+</button></div>' +
+                '<button class="btn btn-blue" type="button" data-add>Add to Cart</button>' +
+              '</div>' +
+              '<div class="added"></div>' +
+            '</div></div>';
+        }).join('');
+      }
+      $('productGrid').addEventListener('click', function (e) {
+        var card = e.target.closest('.card');
+        if (!card) return;
+        var input = card.querySelector('.qty input');
+        var step = e.target.closest('[data-step]');
+        if (step) {
+          input.value = Math.max(1, Math.min(500, (parseInt(input.value, 10) || 1) + Number(step.dataset.step)));
+          return;
+        }
+        if (e.target.closest('[data-add]')) {
+          var cases = Math.max(1, Math.min(500, parseInt(input.value, 10) || 1));
+          addToCart(card.dataset.sku, cases);
+          card.querySelector('.added').textContent = '\u2713 ' + cases + (cases === 1 ? ' case' : ' cases') + ' added to cart';
+          input.value = 1;
+        }
+      });
+      $('searchForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.query = $('searchInput').value.trim();
+        state.category = 'all';
+        renderTabs();
+        renderGrid();
+        go('products');
+        $('catalog').scrollIntoView({ behavior: 'smooth' });
+      });
+      $('heroOrder').addEventListener('click', function () { $('catalog').scrollIntoView({ behavior: 'smooth' }); });
+
+      function addToCart(sku, cases) {
+        var line = state.cart.find(function (l) { return l.sku === sku; });
+        if (line) line.cases = Math.min(500, line.cases + cases);
+        else state.cart.push({ sku: sku, cases: cases });
+        updateCount();
+      }
+      function updateCount() {
+        $('cartCount').textContent = state.cart.reduce(function (s, l) { return s + l.cases; }, 0);
+      }
+      function totals() {
+        var subtotal = state.cart.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0);
+        var cases = state.cart.reduce(function (s, l) { return s + l.cases; }, 0);
+        var savings = 0;
+        if (state.promo) {
+          var eligible = state.cart.filter(function (l) { return state.promo.brands.indexOf(product(l.sku).brand) !== -1; });
+          if (state.promo.code === 'WINTERMIX') savings = eligible.reduce(function (s, l) { return s + l.cases; }, 0) * 1.5;
+          else savings = eligible.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0) * 0.05;
+        }
+        return { subtotal: subtotal, cases: cases, savings: Math.round(savings * 100) / 100 };
+      }
+      function setMsg(kind, html) { $('orderMsg').innerHTML = html ? '<div class="msg ' + kind + '">' + html + '</div>' : ''; }
+
+      function renderCart() {
+        var empty = !state.cart.length;
+        $('cartTable').hidden = empty;
+        $('cartEmpty').hidden = !empty;
+        $('cartBody').innerHTML = state.cart.map(function (l) {
+          var p = product(l.sku);
+          return '<tr data-sku="' + p.sku + '">' +
+            '<td class="prod"><div class="li-prod"><img src="' + p.image + '" alt=""><div><div class="n">' + esc(p.name) + '</div><div class="m">' + esc(p.packSize) + ' &middot; Case Qty ' + p.caseQty + ' &middot; SKU ' + p.sku + '</div><button type="button" class="link-btn" data-remove>Remove</button></div></div></td>' +
+            '<td class="num">' + money(p.casePrice) + '</td>' +
+            '<td><div class="qty"><button type="button" data-step="-1" aria-label="Decrease">&minus;</button><input type="number" min="1" max="500" value="' + l.cases + '" aria-label="Cases"><button type="button" data-step="1" aria-label="Increase">+</button></div></td>' +
+            '<td class="num"><b>' + money(p.casePrice * l.cases) + '</b></td></tr>';
+        }).join('');
+        var t = totals();
+        $('sumCases').textContent = t.cases;
+        $('sumSubtotal').textContent = money(t.subtotal);
+        $('sumSaveRow').hidden = !state.promo;
+        $('sumSaveLabel').textContent = state.promo ? state.promo.name : 'Promotion';
+        $('sumSave').textContent = '\u2212' + money(t.savings);
+        $('sumTotal').textContent = money(t.subtotal - t.savings);
+        $('promoApplied').innerHTML = state.promo
+          ? '<div class="applied"><span>\u2713 ' + esc(state.promo.code) + ' applied</span><button type="button" class="link-btn" id="removePromo">Remove</button></div>'
+          : '';
+        $('offers').innerHTML = state.catalog.promotions.filter(function (o) { return !state.promo || state.promo.code !== o.code; }).map(function (o) {
+          return '<div class="offer"><div><div class="t">' + esc(o.name) + '</div><div class="d">' + esc(o.description) + '</div></div><button class="btn btn-outline" type="button" data-offer="' + o.code + '">Apply</button></div>';
+        }).join('');
+        $('placeOrder').disabled = empty || state.inFlight;
+      }
+      $('cartBody').addEventListener('click', function (e) {
+        var tr = e.target.closest('tr');
+        if (!tr || state.inFlight) return;
+        var line = state.cart.find(function (l) { return l.sku === tr.dataset.sku; });
+        var step = e.target.closest('[data-step]');
+        if (step) line.cases = Math.max(1, Math.min(500, line.cases + Number(step.dataset.step)));
+        else if (e.target.closest('[data-remove]')) state.cart = state.cart.filter(function (l) { return l !== line; });
+        else return;
+        setMsg();
+        updateCount();
+        renderCart();
+      });
+      $('cartBody').addEventListener('change', function (e) {
+        var tr = e.target.closest('tr');
+        if (!tr) return;
+        var line = state.cart.find(function (l) { return l.sku === tr.dataset.sku; });
+        line.cases = Math.max(1, Math.min(500, parseInt(e.target.value, 10) || 1));
+        updateCount();
+        renderCart();
+      });
+
+      var PROMO_BRANDS = { WINTERMIX: ['pepsi', 'gatorade', 'lipton'], GATORADE5: ['gatorade'] };
+      function applyPromo(code) {
+        code = String(code || '').trim().toUpperCase();
+        var offer = state.catalog.promotions.find(function (o) { return o.code === code; });
+        if (!offer) { setMsg('warn', 'Promo code <b>' + esc(code || '(blank)') + '</b> is not valid for your account.'); return; }
+        state.promo = { code: offer.code, name: offer.name, brands: PROMO_BRANDS[offer.code] || [] };
+        $('promoInput').value = '';
+        setMsg();
+        renderCart();
+      }
+      $('applyPromo').addEventListener('click', function () { applyPromo($('promoInput').value); });
+      $('promoInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') applyPromo($('promoInput').value); });
+      $('offers').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-offer]');
+        if (b) applyPromo(b.dataset.offer);
+      });
+      $('promoApplied').addEventListener('click', function (e) {
+        if (e.target.id !== 'removePromo') return;
+        state.promo = null;
+        setMsg();
+        renderCart();
+      });
+
+      function nextDeliveryDates() {
+        var out = [];
+        var d = new Date();
+        while (out.length < 4) {
+          d.setDate(d.getDate() + 1);
+          if (d.getDay() === 2 || d.getDay() === 5) out.push(new Date(d));
+        }
+        return out;
+      }
+
+      $('placeOrder').addEventListener('click', function () {
+        if (state.inFlight || !state.cart.length) return;
+        state.inFlight = true;
+        var btn = $('placeOrder');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span>Placing order\u2026';
+        setMsg();
+        fetch('/api/c87772b3/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: state.cart.map(function (l) { return { sku: l.sku, cases: l.cases }; }),
+            promoCode: state.promo ? state.promo.code : '',
+            deliveryDate: $('deliveryDate').value,
+            poNumber: $('poNumber').value.trim(),
+          }),
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (body) { return { status: r.status, body: body }; });
+        }).then(function (res) {
+          if (res.status === 200 && res.body.success) {
+            var o = res.body;
+            $('confOrder').textContent = o.orderId;
+            $('confDate').textContent = new Date(o.deliveryDate + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+            $('confTotal').textContent = money(o.total);
+            $('confSave').textContent = o.savings ? '(you saved ' + money(o.savings) + ')' : '';
+            state.cart = [];
+            state.promo = null;
+            updateCount();
+            go('confirm');
+          } else if (res.status === 400) {
+            setMsg('warn', esc(res.body.error || 'Please review your cart.'));
+          } else {
+            setMsg('err', '<b>Order not placed.</b> ' + esc(res.body.error || 'Something went wrong. Please try again.') +
+              (res.body.orderId ? '<div class="ref">Reference: ' + esc(res.body.orderId) + '</div>' : ''));
+          }
+        }).catch(function () {
+          setMsg('err', '<b>Order not placed.</b> We couldn\u2019t reach PepsiCo Partners. Check your connection and try again.');
+        }).then(function () {
+          state.inFlight = false;
+          btn.textContent = 'Place Order';
+          renderCart();
+        });
+      });
+
+      function renderInvoice() {
+        var inv = state.catalog.lastInvoice;
+        var total = inv.lines.reduce(function (s, l) { return s + l.lineTotal; }, 0);
+        var delivered = new Date(inv.deliveredOn + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        $('invoiceHead').innerHTML =
+          '<div><span>Invoice #</span><b>' + esc(inv.invoiceNumber) + '</b></div>' +
+          '<div><span>PO #</span><b>' + esc(inv.orderNumber) + '</b></div>' +
+          '<div><span>Delivered</span><b>' + delivered + '</b></div>' +
+          '<div><span>Total</span><b>' + money(total) + '</b></div>' +
+          '<div><span>Status</span><b class="status-pill">Delivered</b></div>';
+        $('invoiceBody').innerHTML = inv.lines.map(function (l) {
+          return '<tr><td>' + esc(l.name) + ' <span style="color:var(--muted);font-size:12px">' + esc(l.packSize) + '</span></td><td>' + l.sku + '</td><td class="num">' + money(l.casePrice) + '</td><td class="num">' + l.cases + '</td><td class="num">' + money(l.lineTotal) + '</td></tr>';
+        }).join('');
+      }
+
+      var calcProducts = [];
+      function renderCalc() {
+        var p = calcProducts.find(function (x) { return x.sku === $('calcProduct').value; });
+        if (!p) return;
+        $('calcCaseQty').value = p.caseQty;
+        if (!$('calcCaseCost').dataset.touched) $('calcCaseCost').value = p.casePrice.toFixed(2);
+        var caseCost = parseFloat($('calcCaseCost').value) || 0;
+        var unitPrice = parseFloat($('calcUnitPrice').value) || 0;
+        var caseSell = unitPrice * p.caseQty;
+        var profitCase = caseSell - caseCost;
+        $('outPct').textContent = caseSell ? Math.round((profitCase / caseSell) * 100) + '%' : '0%';
+        $('outCase').textContent = money(profitCase);
+        $('outUnit').textContent = money(profitCase / p.caseQty);
+      }
+      $('openCalc').addEventListener('click', function () {
+        calcProducts = state.catalog.products.filter(function (p) { return p.brand && !/bag in box/i.test(p.packSize); });
+        $('calcProduct').innerHTML = calcProducts.map(function (p) { return '<option value="' + p.sku + '">' + esc(p.name) + ' (' + esc(p.packSize) + ')</option>'; }).join('');
+        delete $('calcCaseCost').dataset.touched;
+        renderCalc();
+        $('calcModal').classList.add('open');
+      });
+      $('closeCalc').addEventListener('click', function () { $('calcModal').classList.remove('open'); });
+      $('calcModal').addEventListener('click', function (e) { if (e.target.id === 'calcModal') $('calcModal').classList.remove('open'); });
+      $('calcProduct').addEventListener('change', function () { delete $('calcCaseCost').dataset.touched; renderCalc(); });
+      $('calcCaseCost').addEventListener('input', function () { $('calcCaseCost').dataset.touched = '1'; renderCalc(); });
+      $('calcUnitPrice').addEventListener('input', renderCalc);
+
+      fetch('/api/oncall/b2bordering/catalog').then(function (r) { return r.json(); }).then(function (catalog) {
+        state.catalog = catalog;
+        $('acctNo').textContent = catalog.account.number;
+        $('acctOutlet').textContent = catalog.account.outlet;
+        $('buyerName').textContent = catalog.account.buyer.split(' ')[0];
+        $('payTerms').textContent = catalog.account.paymentTerms;
+        $('deliveryDate').innerHTML = nextDeliveryDates().map(function (d) {
+          var iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          return '<option value="' + iso + '">' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + '</option>';
+        }).join('');
+        if (new URLSearchParams(location.search).get('demo') === '1') {
+          DEMO_CART.forEach(function (l) { addToCart(l[0], l[1]); });
+        }
+        renderTabs();
+        renderGrid();
+        renderInvoice();
+        updateCount();
+      });
+    })();
+  </script>
+</body>
+</html>

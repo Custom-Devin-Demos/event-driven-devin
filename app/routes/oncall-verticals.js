@@ -37,6 +37,7 @@ const { generateReport } = require('../services/oncall-verticals/devicereports')
 const { dispatchResponsePlan } = require('../services/oncall-verticals/emergencydispatch');
 const { createSession: createMemberSession } = require('../services/oncall-verticals/memberlogin');
 const { prepareFulfillment, listCollection } = require('../services/oncall-verticals/nftcheckout');
+const { getCatalog: getB2bCatalog, submitOrder: submitB2bOrder } = require('../services/oncall-verticals/b2bordering');
 const { checkoutOrder, defaultPickupSlot: defaultGroceryPickupSlot, CART_ITEMS: GROCERY_CART_ITEMS } = require('../services/oncall-verticals/grocery');
 
 const router = express.Router();
@@ -1072,6 +1073,35 @@ router.post('/api/oncall/nftcheckout/fulfillment', async (req, res) => {
       success: false,
       code: error.code || 'CHECKOUT_FAILED',
       error: invalid ? error.message : 'We could not prepare your transaction. Please try again.',
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.get('/api/oncall/b2bordering/catalog', (req, res) => {
+  res.json(getB2bCatalog());
+});
+
+/**
+ * POST /api/oncall/b2bordering/orders — submit a B2B beverage order with an
+ * optional promotion code
+ */
+router.post('/api/oncall/b2bordering/orders', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await submitB2bOrder({
+      items: body.items,
+      promoCode: body.promoCode,
+      deliveryDate: body.deliveryDate,
+      poNumber: body.poNumber,
+    }));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_ORDER';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: invalid ? error.code : 'ORDER_SUBMIT_FAILED',
+      error: invalid ? error.message : 'We couldn\'t place your order right now. Please try again or contact your PepsiCo representative.',
+      orderId: error.orderId,
       requestId: req.requestId,
     });
   }
