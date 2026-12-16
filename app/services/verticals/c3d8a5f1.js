@@ -173,8 +173,7 @@ const mapJiraIssue = (i) => ({
   parent: i.fields.parent ? { key: i.fields.parent.key, summary: i.fields.parent.fields && i.fields.parent.fields.summary } : null,
   updated: i.fields.updated,
 });
-const inScope = (i) => /bbva/i.test(i.fields.summary || '') || (i.fields.labels || []).some((l) => /bbva/i.test(l))
-  || (i.fields.parent && i.fields.parent.key === JIRA_EPIC) || i.key === JIRA_EPIC;
+const inScope = (i) => i.key === JIRA_EPIC || JIRA_EXTRA_KEYS.includes(i.key) || (i.fields.parent && i.fields.parent.key === JIRA_EPIC);
 
 function listJira() {
   return cached('jira:list', async () => {
