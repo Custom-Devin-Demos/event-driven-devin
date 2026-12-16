@@ -22,6 +22,22 @@ describe('Sentry customer identity mapping', () => {
     })).toBe(true);
   });
 
+  test('recognizes fleet health events tagged as instant-path alerts', () => {
+    expect(isInstantPathEvent({
+      tags: [['alert_path', 'instant'], ['service', '9663ef9a-api']],
+      culprit: 'app/services/verticals/9663ef9a.js — runRollout',
+    })).toBe(true);
+  });
+
+  test('recognizes a tagless Coppertrail issue webhook by its journal culprit', () => {
+    const alert = extractAlertData({
+      action: 'created',
+      data: { issue: { culprit: 'verifyJournalEntry(app/services/verticals/d31cb88e-journal)' } },
+    });
+    expect(alert.tags).toEqual([]);
+    expect(isInstantPathEvent(alert)).toBe(true);
+  });
+
   test('recognizes tagless Applied Epic attachment search issue webhooks by culprit module path', () => {
     expect(isInstantPathEvent({
       issueTitle: "TypeError: Cannot read properties of undefined (reading 'description')",
@@ -39,6 +55,29 @@ describe('Sentry customer identity mapping', () => {
   });
 
   test.each([
+    { tags: [['alert_path', 'instant'], ['service', 'bce3b3d2-lab-pipeline']], culprit: 'normalize(app/services/verticals/bce3b3d2)' },
+    { issueTitle: "TypeError: Cannot read properties of undefined (reading 'factor')", culprit: 'app/services/verticals/bce3b3d2.js — ingestBatch', tags: [] },
+    { tags: [['alert_path', 'instant'], ['service', 'afd8d03a-lab-pipeline']], culprit: 'normalize(app/services/verticals/afd8d03a)' },
+    { issueTitle: "TypeError: Cannot read properties of undefined (reading 'factor')", culprit: 'app/services/verticals/afd8d03a.js — ingestBatch', tags: [] },
+  ])('recognizes Thermo Fisher (PPD) and Medtronic central lab failures as instant-path alerts %#', (alertData) => {
+    expect(isInstantPathEvent(alertData)).toBe(true);
+  });
+
+  test.each([
+    { tags: [['alert_path', 'instant'], ['service', '1d54e3b4-copay-api']], culprit: 'applyCard(app/services/verticals/1d54e3b4)' },
+    { issueTitle: "TypeError: Cannot read properties of undefined (reading 'cardMax')", culprit: 'app/services/verticals/1d54e3b4.js — calculateCopayBenefit', tags: [] },
+  ])('recognizes CVS Pharmacy copay savings card failures as instant-path alerts %#', (alertData) => {
+    expect(isInstantPathEvent(alertData)).toBe(true);
+  });
+
+  test.each([
+    { tags: [['alert_path', 'instant'], ['service', 'fe64010d-prior-auth-api']], culprit: 'criteriaFor(app/services/verticals/fe64010d)' },
+    { issueTitle: "TypeError: Cannot read properties of undefined (reading 'requiredDocs')", culprit: 'app/services/verticals/fe64010d.js — submitPriorAuth', tags: [] },
+  ])('recognizes Highmark prior authorization failures as instant-path alerts %#', (alertData) => {
+    expect(isInstantPathEvent(alertData)).toBe(true);
+  });
+
+  test.each([
     { tags: [['alert_path', 'latency']] },
     { tags: [{ key: 'alert_path', value: 'latency' }] },
     { tags: [{ alert_path: 'latency' }] },
@@ -51,12 +90,7 @@ describe('Sentry customer identity mapping', () => {
   });
 
   test.each([
-    'reportLatencyBreach(app/services/verticals/ef51d258)',
-    'reportLatencyBreach(app/services/verticals/f887d0be)',
-    'reportLatencyBreach(app/services/verticals/d708940c)',
-    'reportLatencyBreach(app/services/verticals/04525b56)',
     'reportLatencyBreach(app/services/verticals/fd043af6)',
-    'reportLatencyBreach(app/services/verticals/fe97a788)',
     'reportLatencyBreach(app/services/verticals/37b90289)',
     'reportLatencyBreach(app/services/verticals/8f970d35)',
     'reportLatencyBreach(app/services/verticals/924f5ec9)',
@@ -67,8 +101,53 @@ describe('Sentry customer identity mapping', () => {
     'reportLatencyBreach(app/services/verticals/f6f7a1d9)',
     'reportLatencyBreach(app/services/verticals/532a696f)',
     'reportLatencyBreach(app/services/verticals/e9838029)',
+    'reportLatencyBreach(app/services/verticals/947c7934)',
+    'reportLatencyBreach(app/services/verticals/98cd161c)',
+    'reportLatencyBreach(app/services/verticals/85bedc75)',
+    'reportLatencyBreach(app/services/verticals/5d0fd49b)',
+    'reportLatencyBreach(app/services/verticals/53cfb2d5)',
+    'reportLatencyBreach(app/services/verticals/f3e617ec)',
+    'reportLatencyBreach(app/services/verticals/4ea2d7f6)',
+    'reportLatencyBreach(app/services/verticals/2fbca1a9)',
+    'reportLatencyBreach(app/services/verticals/65ee9e8f)',
+    'reportLatencyBreach(app/services/verticals/2717ffdc)',
+    'reportLatencyBreach(app/services/verticals/d0c97c25)',
+    'reportLatencyBreach(app/services/verticals/d44fc556)',
+    'reportLatencyBreach(app/services/verticals/7c3e9a52)',
+    'reportLatencyBreach(app/services/verticals/59688140)',
+    'reportLatencyBreach(app/services/verticals/7137d615)',
+    'reportLatencyBreach(app/services/verticals/ea983805)',
+    'reportLatencyBreach(app/services/verticals/6f1c41ee)',
+    'reportLatencyBreach(app/services/verticals/b4da80fe)',
+    'reportLatencyBreach(app/services/verticals/407cccea)',
+    'reportLatencyBreach(app/services/verticals/074f3a26)',
+    'reportLatencyBreach(app/services/verticals/c03f9a72)',
+    'reportLatencyBreach(app/services/verticals/9f10bf41)',
+    'reportLatencyBreach(app/services/verticals/f308f1c7)',
+    'loadPortfolioSummary(app/services/verticals/0166f378)',
   ])('recognizes a tagless latency-breach issue webhook by culprit %p', (culprit) => {
     expect(isInstantPathEvent({ culprit, tags: [] })).toBe(true);
+  });
+
+  test('does not treat a non-latency Definity culprit as direct-alerted', () => {
+    expect(isInstantPathEvent({
+      culprit: 'quoteCoverage(app/services/verticals/2fbca1a9)',
+      tags: [],
+    })).toBe(false);
+  });
+
+  test('does not suppress non-latency Red Rover errors by culprit', () => {
+    expect(isInstantPathEvent({
+      culprit: 'submitDemoRequest(app/services/verticals/4a59074c)',
+      tags: [],
+    })).toBe(false);
+  });
+
+  test('does not suppress non-latency Asset Beacon errors by culprit', () => {
+    expect(isInstantPathEvent({
+      culprit: 'generateReport(app/services/verticals/6568bdd6)',
+      tags: [],
+    })).toBe(false);
   });
 
   test('does not treat an unrelated culprit with another alert path as direct-alerted', () => {
@@ -79,12 +158,9 @@ describe('Sentry customer identity mapping', () => {
   });
 
   test.each([
-    'LatencyBudgetExceeded: POST /api/ef51d258/availability took 9039ms (budget 3000ms)',
-    'LatencyBudgetExceeded: POST /api/f887d0be/enquiry took 9540ms (budget 3000ms)',
-    'LatencyBudgetExceeded: POST /api/d708940c/order-preview took 9120ms (budget 3000ms)',
-    'LatencyBudgetExceeded: POST /api/04525b56/inspection-scan took 7000ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/2fbca1a9/coverage-quote took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/6f1c41ee/passport-share took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/fd043af6/program-match took 7120ms (budget 3000ms)',
-    'LatencyBudgetExceeded: POST /api/fe97a788/query took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/37b90289/case-search took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/8f970d35/compliance-check took 7010ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/924f5ec9/member-lookup took 7040ms (budget 3000ms)',
@@ -95,6 +171,30 @@ describe('Sentry customer identity mapping', () => {
     'LatencyBudgetExceeded: POST /api/f6f7a1d9/audience-reach took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/532a696f/expert-availability took 7210ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/e9838029/accounting-sync took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/947c7934/payments took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/98cd161c/source-order took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/85bedc75/ar-assessment took 7030ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/53cfb2d5/coverage-check took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/4ea2d7f6/surveillance-sweep took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/5d0fd49b/sweep-quote took 7020ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/f3e617ec/availability-check took 7030ms (budget 3000ms)',
+    'LatencyBudgetExceeded: GET /api/0166f378/portfolio-summary took 3421ms (budget 1500ms)',
+    'LatencyBudgetExceeded: POST /api/65ee9e8f/demo-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/2717ffdc/demo-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/d0c97c25/consultation-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/d44fc556/enquiries took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/7c3e9a52/contact-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/59688140/sales-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/7137d615/contact-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/ea983805/search took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/b4da80fe/demo-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/407cccea/estore/catalog took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/074f3a26/pricing-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/c03f9a72/inquiries took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/9f10bf41/demo-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/f308f1c7/contact-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/4a59074c/demo-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/6568bdd6/reports took 7040ms (budget 3000ms)',
   ])('recognizes a latency-breach issue webhook by error type regardless of culprit %p', (title) => {
     const alertData = extractAlertData({
       action: 'created',
@@ -131,9 +231,9 @@ describe('Sentry customer identity mapping', () => {
       action: 'triggered',
       data: {
         event: {
-          title: 'LatencyBudgetExceeded: POST /api/f887d0be/enquiry took 9540ms (budget 3000ms)',
+          title: 'LatencyBudgetExceeded: POST /api/4ea2d7f6/surveillance-sweep took 7040ms (budget 3000ms)',
           culprit: 'x',
-          tags: [['alert_path', 'latency'], ['service', 'customer-f887d0be-enquiry']],
+          tags: [['alert_path', 'latency'], ['service', 'customer-4ea2d7f6-surveillance-sweep']],
         },
       },
     });

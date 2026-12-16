@@ -5,7 +5,7 @@ const {
   postDevinSessionLink,
   postIncidentLink,
 } = require('./slack');
-const { createDevinSession } = require('./devin-api');
+const { createDevinSession, sendDevinSessionMessage } = require('./devin-api');
 const servicenow = require('./servicenow');
 const { scheduleVulnerablePR } = require('./sonar-pr-trigger');
 const { getCustomerConfig } = require('../../config/customers');
@@ -13,9 +13,11 @@ const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { legacyAlertsSuppressed } = require('./oncall-suppression');
 const { currentAlertDestination } = require('./alert-destination');
 const {
-  buildTeamsAlertCard, buildTeamsFieldCard, buildTeamsCloudWatchAlarmCard, postTeamsCard,
+  buildTeamsAlertCard, buildTeamsFieldCard, buildTeamsCloudWatchAlarmCard, buildTeamsQuantumMetricCard, postTeamsCard, isTeamsWebhookUrl,
 } = require('./teams');
 const { alertStrings, alertLocale } = require('./alert-locale');
+
+const BOT_ID = /^bot-[0-9a-f]{32}$/;
 
 let servicenowConfigWarningLogged = false;
 
@@ -28,10 +30,15 @@ const DEFAULT_TEAMS_AUTOMATION_URL = 'https://app.devin.ai/automations/5604e34de
  * Where this request's alert goes, from the presenter's hub choice
  * (alert_destination cookie). Teams needs AUTOMATIONS_TEAMS_WEBHOOK_URL; without
  * it the alert stays on Slack so the demo never goes silent.
+ * Customer-scoped Teams targets are exclusive: missing/invalid targets send nowhere.
  */
-function resolveAlertRouting() {
+function resolveAlertRouting(customerConfig = {}) {
   const destination = currentAlertDestination();
   if (destination === 'slack') return { slack: true, teamsUrl: null };
+  if (customerConfig.teamsWebhookEnv) {
+    const teamsUrl = process.env[customerConfig.teamsWebhookEnv];
+    return { slack: false, teamsUrl: isTeamsWebhookUrl(teamsUrl) ? teamsUrl : null };
+  }
   const teamsUrl = process.env.AUTOMATIONS_TEAMS_WEBHOOK_URL;
   if (!teamsUrl) {
     logger.warn('Teams alert destination requested but AUTOMATIONS_TEAMS_WEBHOOK_URL is not set — posting to Slack');
@@ -79,8 +86,54 @@ function buildTeamsCloudWatchCardForAlert(alertData) {
   });
 }
 
+/**
+ * Verticals instrumented with Quantum Metric pass `alertData.quantumMetric`
+ * (the hardcoded experience signal the storefront service attaches to the
+ * alert); it is rendered as an extra fact block on the Teams card, a section
+ * on the Slack card and an "Experience signal" line in the Devin prompt.
+ */
+function quantumMetricFields(qm) {
+  return [
+    ['Experience signal', `Quantum Metric — ${qm.event}`],
+    ['Sessions affected', `${qm.affectedSessions} (${qm.window})`],
+    ['Rage clicks', `${qm.rageClicks} on "${qm.rageClickTarget}"`],
+    ['Conversion', qm.conversionDrop],
+    ['Revenue at risk', qm.revenueAtRisk],
+    [qm.linkLabel ? 'Source' : 'Session replay', qm.sessionId, { mono: true }],
+  ];
+}
+
+/** Teams responders only read top-level TextBlocks, so the signal is repeated in the footer. */
+function quantumMetricFooter(qm) {
+  return `Quantum Metric: ${qm.event}; ${qm.affectedSessions} sessions (${qm.window}), ${qm.rageClicks} rage clicks on "${qm.rageClickTarget}", conversion ${qm.conversionDrop}, ${qm.revenueAtRisk} at risk; ${qm.linkLabel || 'replay'} ${qm.sessionId} ${qm.replayUrl}`;
+}
+
+/**
+ * Verticals monitored by New Relic APM pass `alertData.newRelic` (the hardcoded
+ * incident signal the service attaches to the alert); it is rendered as an extra
+ * fact block on the Teams card, a section on the Slack card and an "APM signal"
+ * line in the Devin prompt. "New Relic" is named verbatim in the Teams message.
+ */
+function newRelicFields(nr) {
+  return [
+    ['APM signal', `New Relic — ${nr.condition}`],
+    ['New Relic policy', nr.policy],
+    ['New Relic app', nr.appName],
+    ['Error rate / throughput', `${nr.errorRate} · ${nr.throughput} · Apdex ${nr.apdex}`],
+    ['Transactions affected', nr.affectedTransactions],
+    ['New Relic trace', nr.traceId, { mono: true }],
+  ];
+}
+
+/** Teams responders only read top-level TextBlocks, so the New Relic signal is repeated in the footer. */
+function newRelicFooter(nr) {
+  return `New Relic: incident ${nr.incidentId} on ${nr.appName}; ${nr.condition}; error rate ${nr.errorRate}, ${nr.throughput}, Apdex ${nr.apdex}, ${nr.affectedTransactions} transactions affected; trace ${nr.traceId} ${nr.traceUrl}; incident ${nr.incidentUrl}`;
+}
+
 function buildTeamsAlertCardForAlert(alertData) {
   if (alertData.cloudwatch) return buildTeamsCloudWatchCardForAlert(alertData);
+  if (alertData.qmAlert) return buildTeamsQuantumMetricCard(alertData.qmAlert);
+  const config = alertData.customerConfig || getCustomerConfig(alertData.customer);
   const owner = typeof alertData.devinEmail === 'string' && EMAIL_RE.test(alertData.devinEmail)
     ? alertData.devinEmail
     : null;
@@ -98,6 +151,8 @@ function buildTeamsAlertCardForAlert(alertData) {
         ],
       },
       { code: { label: t.message, text: alertData.errorValue } },
+      alertData.quantumMetric ? { fields: quantumMetricFields(alertData.quantumMetric) } : null,
+      alertData.newRelic ? { fields: newRelicFields(alertData.newRelic) } : null,
       // Teams-only alerts start no app-created session, so the responder reads the
       // service-owned remediation directive from the card instead of a prompt.
       // Directives written for Slack mention an alert thread that does not exist here.
@@ -119,16 +174,23 @@ function buildTeamsAlertCardForAlert(alertData) {
       },
     ],
     actions: [
-      { title: t.watchDevin, url: process.env.AUTOMATIONS_TEAMS_AUTOMATION_URL || DEFAULT_TEAMS_AUTOMATION_URL },
+      { title: t.watchDevin, url: config.teamsAutomationUrl || process.env.AUTOMATIONS_TEAMS_AUTOMATION_URL || DEFAULT_TEAMS_AUTOMATION_URL },
       { title: t.viewSentry, url: alertData.issueUrl },
-      { title: t.viewDatadog, url: alertData.datadogUrl || process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com' },
-    ],
+      alertData.omitDatadogLink ? null : { title: t.viewDatadog, url: alertData.datadogUrl || process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com' },
+      alertData.quantumMetric ? { title: alertData.quantumMetric.linkLabel || 'View session replay in Quantum Metric', url: alertData.quantumMetric.replayUrl } : null,
+      alertData.newRelic ? { title: 'View incident in New Relic', url: alertData.newRelic.incidentUrl } : null,
+      alertData.runEvidence?.url ? { title: 'View pipeline run', url: alertData.runEvidence.url } : null,
+    ].filter(Boolean),
     // Teams hands responders only top-level TextBlocks, not ColumnSet contents,
     // so the facts the investigation needs are repeated in the footer.
     footer: [
       `${t.service}: ${service}`,
       alertData.culprit ? `${t.location}: ${alertData.culprit}` : null,
       alertData.errorType ? `${t.type}: ${alertData.errorType}` : null,
+      alertData.quantumMetric ? quantumMetricFooter(alertData.quantumMetric) : null,
+      alertData.newRelic ? newRelicFooter(alertData.newRelic) : null,
+      alertData.runEvidence?.url ? `Run: ${alertData.runEvidence.url}` : null,
+      alertData.runEvidence?.requestId ? `Request ID: ${alertData.runEvidence.requestId}` : null,
       new Date().toISOString(),
     ].filter(Boolean).join(' | '),
   });
@@ -163,6 +225,8 @@ function postTeamsFollowUp(teamsUrl, alertData, { title, facts, actionTitle, url
  * the standardized investigation & remediation workflow automatically.
  * Only the essential alert context is included — the playbook handles
  * the investigation steps, Sentry/Datadog queries, and fix process.
+ * Set `omitPlaybookMacro` for incidents with no Sentry/Datadog telemetry
+ * (and `omitDatadogLink` to drop the card's Datadog button).
  */
 function buildPrompt(alertData) {
   const {
@@ -175,8 +239,8 @@ function buildPrompt(alertData) {
   // Build a compact, scannable prompt.
   // Use null as skip sentinel so intentional blank-line separators ('') are preserved.
   const lines = [
-    '!sentry_investigation',
-    '',
+    alertData.omitPlaybookMacro ? null : '!sentry_investigation',
+    alertData.omitPlaybookMacro ? null : '',
     `*${t.error}:* ${issueTitle}`,
     culprit ? `*${t.location}:* \`${culprit}\`` : null,
     errorType ? `*${t.type}:* ${errorType}` : null,
@@ -188,6 +252,25 @@ function buildPrompt(alertData) {
     lines.push(
       `*Alarm source:* Amazon CloudWatch — alarm \`${cw.alarmName}\` (${cw.namespace} / ${cw.metricName}) in ${cw.region} entered ALARM`,
       cw.logGroup ? `*Log group:* \`${cw.logGroup}\`` : null,
+    );
+  }
+  if (alertData.qmAlert?.dashboardUrl) {
+    lines.push(`*Friction dashboard:* ${alertData.qmAlert.dashboardUrl}`);
+  }
+  if (alertData.quantumMetric) {
+    const qm = alertData.quantumMetric;
+    lines.push(
+      `*Experience signal:* Quantum Metric — ${qm.event}; ${qm.affectedSessions} sessions affected in the ${qm.window}, ${qm.rageClicks} rage clicks on "${qm.rageClickTarget}", conversion ${qm.conversionDrop}, ${qm.revenueAtRisk} revenue at risk`,
+      qm.segment ? `*Quantum Metric segment:* ${qm.segment}` : null,
+      qm.replayUrl ? `*${qm.linkLabel || 'Quantum Metric session replay'}:* ${qm.replayUrl} (${qm.linkLabel ? '' : 'session '}${qm.sessionId})` : null,
+    );
+  }
+  if (alertData.newRelic) {
+    const nr = alertData.newRelic;
+    lines.push(
+      `*APM signal:* New Relic — incident ${nr.incidentId} on ${nr.appName}; policy "${nr.policy}", condition "${nr.condition}"; error rate ${nr.errorRate}, throughput ${nr.throughput}, Apdex ${nr.apdex}, ${nr.affectedTransactions} transactions affected`,
+      nr.incidentUrl ? `*New Relic incident:* ${nr.incidentUrl}` : null,
+      nr.traceUrl ? `*New Relic distributed trace:* ${nr.traceUrl} (trace ${nr.traceId})` : null,
     );
   }
 
@@ -233,8 +316,12 @@ function buildPrompt(alertData) {
     }
   }
 
-  // Scenario-specific investigation directives. Callers must pass a service-owned
-  // constant here — never request-derived data, which would reach the prompt verbatim.
+  if (alertData.runEvidence?.url) {
+    lines.push('', `Pipeline run: ${alertData.runEvidence.url}`);
+  }
+
+  // Scenario-specific investigation directives. Callers must pass service-owned
+  // instructions here — never request-derived text, which would reach the prompt verbatim.
   if (alertData.promptAppendix) {
     lines.push('', alertData.promptAppendix);
   }
@@ -275,7 +362,8 @@ async function createSessionAndAlert(alertData) {
   }
   try {
     // Resolve per-customer Devin configuration
-    const config = getCustomerConfig(alertData.customer);
+    let config = getCustomerConfig(alertData.customer);
+    if (alertData.slackChannelId) config = { ...config, slackChannelId: alertData.slackChannelId };
 
     // Attach config to alertData so downstream functions (e.g. buildAlertBlocks)
     // can use it without additional parameters
@@ -298,7 +386,7 @@ async function createSessionAndAlert(alertData) {
       devinOrgId: resolvedOrgId || 'default',
     });
 
-    const routing = resolveAlertRouting();
+    const routing = resolveAlertRouting(config);
 
     // Mirror the bug report to the dedicated triage channel (#automated-devin-triage).
     // Report-only: this copy never triggers a Devin session. Fire-and-forget so it
@@ -436,17 +524,36 @@ async function createSessionAndAlert(alertData) {
       // the async createDevinSession() call.  Release on failure.
       const releaseSlot = reserveSession();
 
+      // A caller can name a Bot to page instead (alertData.responderBot = { id, url, intro }).
+      // The page is a message to the Bot's conversation; a failed page falls back to a session.
+      const bot = alertData.responderBot;
+      if (bot && BOT_ID.test(bot.id || '')) {
+        const paged = await sendDevinSessionMessage(
+          bot.id,
+          `${bot.intro ? `${bot.intro}\n\n` : ''}${prompt}`,
+          { apiKey: config.apiKey, orgId: resolvedOrgId },
+        );
+        if (paged) {
+          session = { sessionId: bot.id, url: paged.url || bot.url || null, bot: true };
+        } else {
+          logger.warn('Bot page failed — starting a Devin session instead', { customer: config.customer, botId: bot.id });
+        }
+      }
+
       // Create Devin session via v3 API
-      session = await createDevinSession(prompt, {
-        apiKey: config.apiKey,
-        orgId: resolvedOrgId,
-        userId: resolvedUserId,
-        title: alertData.title,
-        platform: alertData.sessionPlatform,
-      });
+      if (!session) {
+        session = await createDevinSession(prompt, {
+          apiKey: config.apiKey,
+          orgId: resolvedOrgId,
+          userId: resolvedUserId,
+          title: alertData.title,
+          platform: alertData.sessionPlatform,
+          repos: alertData.repos,
+        });
+      }
 
       if (session) {
-        if (threadTs) {
+        if (threadTs && session.url) {
           await postDevinSessionLink(
             threadTs,
             session.url,
@@ -506,5 +613,6 @@ async function createSessionAndAlert(alertData) {
 
 module.exports = {
   buildPrompt,
+  buildTeamsAlertCardForAlert,
   createSessionAndAlert,
 };

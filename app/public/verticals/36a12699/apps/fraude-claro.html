@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alertas de fraude explicadas en lenguaje claro para el cliente · BBVA Innovación</title>
+<style>
+:root{--ink:#070E46;--navy:#001391;--blue:#0C6DFF;--sky:#D5EDFB;--bg:#F7F8F8;--muted:#4A5070;--line:#E2E6EE;--ok:#0A7A55;--warn:#B25E00;--bad:#C0263A;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.disc{background:var(--ink);color:#fff;font-size:11.5px;text-align:center;padding:6px 10px}
+header{margin:12px;background:#fff;border-radius:16px;box-shadow:0 -1px 10px rgba(7,14,70,.15);display:flex;align-items:center;gap:14px;padding:12px 18px}
+.wm{font:800 24px/1 var(--sans);letter-spacing:1.4px;color:var(--navy)}.hsub{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+main{max-width:960px;margin:0 auto;padding:12px 16px 8px}
+.label{font-size:13px;font-weight:500;color:var(--muted);margin:12px 0 4px}
+h1{font:700 30px/1.15 var(--serif);color:var(--navy);margin:0 0 8px}h2{font:700 21px/1.2 var(--serif);color:var(--navy);margin:0 0 12px}
+.lead{margin:0 0 18px;color:var(--ink)}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.btn{border:0;border-radius:8px;padding:12px 22px;font:500 15px/1 var(--sans);cursor:pointer}
+.btn.p{background:var(--blue);color:#fff}.btn.s{background:var(--bg);color:var(--navy)}.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:500;background:var(--sky);color:var(--navy)}
+.pill.ok{background:#DDF3EA;color:var(--ok)}.pill.warn{background:#FFF1DE;color:var(--warn)}.pill.bad{background:#FBE3E6;color:var(--bad)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}.muted{color:var(--muted);font-size:13px}.big{font:700 28px/1.1 var(--serif);color:var(--navy)}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.sw{position:relative;display:inline-block;vertical-align:middle;width:44px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#C5CBD8;border-radius:26px;transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90vw}
+footer{margin:16px 12px 12px;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px;font-size:13px}footer b{font:800 18px/1 var(--sans);letter-spacing:1.2px;margin-right:12px}
+.al{cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:center}.al.on{border-color:var(--blue);background:#F1F7FF}
+.sig{display:flex;gap:10px;align-items:center;margin:6px 0}.sig .w{height:8px;background:var(--bad);border-radius:4px}
+.meter{height:12px;border-radius:6px;background:linear-gradient(90deg,#0A7A55,#E8B400,#C0263A);position:relative;margin:8px 0}.meter i{position:absolute;top:-4px;width:4px;height:20px;background:var(--ink);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="disc">NO ES UN SITIO REAL DE BBVA — demo interna, sin afiliación ni respaldo de BBVA. Datos ficticios.</div>
+<header><span class="wm">BBVA</span><span class="hsub">Seguridad · Alertas</span></header>
+<main>
+<p class="label">Backlog: Prevención del Fraude</p>
+<h1>Alertas de fraude explicadas en lenguaje claro para el cliente</h1>
+<p class="lead">Cuando algo parece raro, te lo contamos como lo haría una persona: qué ha pasado, por qué nos ha llamado la atención y qué puedes hacer.</p>
+<div class="grid">
+<section class="card"><h2>Alertas de hoy</h2><div id="als"></div><p class="muted" id="cnt"></p></section>
+<section class="card" id="det"><h2>Selecciona una alerta</h2></section>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<footer><b>BBVA</b>Construido por Devin durante la reunión · datos ficticios</footer>
+<script>
+const eur = (n) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const $ = (s) => document.querySelector(s);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const d = [...document.querySelectorAll('[data-dismiss]')].find((b) => b.offsetParent); if (d) d.click(); else if (window.parent !== window) window.parent.postMessage('bbva-ideas:escape', '*'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-k],[data-a],[data-tp]')) { e.preventDefault(); const k = ['k', 'a', 'tp'].find((x) => x in e.target.dataset), v = e.target.dataset[k]; e.target.click(); const el = document.querySelector(`[data-${k}="${CSS.escape(v)}"]`); if (el) el.focus(); } });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+const als = [
+  { id: 1, t: 'Pago con tarjeta de 389 € en Lisboa', h: '03:12', risk: 82, sig: [['Hora poco habitual para ti', 30], ['País distinto al de tus últimas compras', 28], ['Comercio nuevo de electrónica', 24]], plain: 'Alguien ha pagado de madrugada en una tienda de Lisboa con tu tarjeta acabada en 4417. Tú sueles comprar en Madrid y nunca a esa hora.', yes: 'Perfecto, lo marcamos como tuyo y aprendemos de ello.', no: 'Hemos bloqueado la tarjeta 4417 y abierto la reclamación. Te enviamos una nueva en 3 días.' },
+  { id: 2, t: 'Bizum de 950 € a un contacto nuevo', h: '11:47', risk: 74, sig: [['Destinatario sin historial contigo', 30], ['Importe 6 veces mayor que tu media', 26], ['Llamada entrante justo antes', 18]], plain: 'Estás enviando 950 € a alguien a quien nunca has enviado dinero, justo después de recibir una llamada. Así empiezan muchas estafas de falso empleado del banco.', yes: 'Enviado. Recuerda: el banco nunca te pedirá que muevas dinero por teléfono.', no: 'Hemos detenido el Bizum. Nadie del banco te pedirá nunca que hagas una transferencia.' },
+  { id: 3, t: 'Acceso desde un dispositivo nuevo', h: '18:05', risk: 46, sig: [['Móvil que no conocíamos', 22], ['Acceso tras un SMS con enlace', 24]], plain: 'Alguien ha entrado en tu banca desde un móvil nuevo, poco después de que recibieras un SMS con un enlace. Si no has cambiado de móvil, puede que te hayan robado la contraseña.', yes: 'Gracias, añadimos este móvil a tus dispositivos de confianza.', no: 'Hemos cerrado la sesión y te pedimos crear una nueva contraseña ahora.' },
+  { id: 4, t: 'Suscripción de 9,99 € en una plataforma', h: '20:30', risk: 18, sig: [['Primer cargo de este comercio', 18]], plain: 'Un cargo pequeño de un comercio nuevo. Riesgo bajo, pero te avisamos por si no reconoces la suscripción.', yes: 'De acuerdo, no volveremos a avisarte por este comercio.', no: 'Hemos bloqueado futuros cargos de este comercio y reclamamos los 9,99 €.' },
+];
+let cur = null;
+const lvl = (r) => r >= 70 ? ['Riesgo alto', 'bad'] : r >= 40 ? ['Riesgo medio', 'warn'] : ['Riesgo bajo', 'ok'];
+function renderList() {
+  $('#als').innerHTML = als.map((a) => { const [l, c] = a.res ? [a.res === 'yes' ? 'Fui yo' : 'Bloqueado', a.res === 'yes' ? 'ok' : 'bad'] : lvl(a.risk); return `<div class="al ${cur === a ? 'on' : ''}" data-a="${a.id}" tabindex="0" role="button"><div class="grow"><b>${a.t}</b><div class="muted">Hoy, ${a.h}</div></div><span class="pill ${c}">${l}</span></div>`; }).join('');
+  $('#cnt').textContent = `${als.filter((a) => !a.res).length} pendientes · ${als.filter((a) => a.res === 'no').length} fraudes evitados`;
+}
+function renderDet() {
+  const a = cur; const [l] = lvl(a.risk);
+  $('#det').innerHTML = `<h2>${a.t}</h2><p>${a.plain}</p><p class="muted">${l} · ${a.risk}/100</p><div class="meter"><i style="left:${a.risk}%"></i></div>
+    <p class="label">Por qué nos ha llamado la atención</p>${a.sig.map(([s, w]) => `<div class="sig"><span class="w" style="width:${w * 3}px"></span>${s}</div>`).join('')}
+    ${a.res ? `<p><span class="pill ${a.res === 'yes' ? 'ok' : 'bad'}">${a.res === 'yes' ? a.yes : a.no}</span></p>` : `<div style="display:flex;gap:8px;margin-top:14px"><button class="btn s" data-r="yes">Sí, fui yo</button><button class="btn p" data-r="no">No he sido yo</button></div>`}`;
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]');
+  if (el) { cur = als.find((a) => a.id === +el.dataset.a); renderList(); renderDet(); return; }
+  if (e.target.dataset.r && cur) { cur.res = e.target.dataset.r; toast(cur.res === 'yes' ? cur.yes : cur.no); renderList(); renderDet(); }
+});
+renderList();
+</script>
+</body>
+</html>

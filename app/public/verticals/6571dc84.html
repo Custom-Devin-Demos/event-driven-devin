@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a3d91">
+<title>cytric — Travel &amp; Expense</title>
+<link rel="icon" href="/favicon.png">
+<style>
+:root{--brand:#0a3d91;--brand-deep:#072b68;--brand-soft:#e9effb;--accent:#1f5eff;--accent-hover:#174ddb;--ink:#0f1a2e;--soft:#6b7280;--faint:#9aa4b5;--line:#e5e7eb;--page:#f2f2f7;--white:#fff;--success:#0f7a4f;--success-soft:#e4f5ec;--warn:#9a6700;--warn-soft:#fff5d6;--red:#c62828;--red-soft:#fdecec;--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue',Inter,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--radius:16px;--shadow:0 1px 2px rgba(15,26,46,.04),0 8px 24px rgba(15,26,46,.06)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html{background:#0b1220;min-height:100%}
+body{font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 600px at 50% 0%,#1b2a4a 0%,#0b1220 60%) #0b1220;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}input{font:inherit}svg{display:block}
+.muted{color:var(--soft);font-size:13px}.mono{font-family:var(--mono);font-size:13px}
+/* iPhone frame */
+.device{width:390px;height:844px;max-height:calc(100vh - 56px);background:#0a0a0c;border-radius:54px;padding:12px;box-shadow:0 0 0 2px #2a2f3a,0 40px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05);position:relative;flex:none}
+.device::before{content:'';position:absolute;left:-3px;top:150px;width:3px;height:34px;border-radius:2px 0 0 2px;background:#2a2f3a}.device::after{content:'';position:absolute;left:-3px;top:200px;width:3px;height:64px;border-radius:2px 0 0 2px;background:#2a2f3a;box-shadow:0 78px 0 #2a2f3a}
+.device__side{position:absolute;right:-3px;top:230px;width:3px;height:98px;border-radius:0 2px 2px 0;background:#2a2f3a}
+.app{width:100%;height:100%;background:var(--page);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:35px;background:#0a0a0c;border-radius:20px;z-index:20}
+.statusbar{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 10px;font-size:15px;font-weight:600;flex:none;position:relative;z-index:10}.statusbar .right{display:flex;align-items:center;gap:6px}.statusbar svg{height:12px;width:auto}
+.statusbar.light,.statusbar.light svg{color:var(--white)}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(0,0,0,.85);z-index:20}.homebar.light{background:rgba(255,255,255,.9)}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.screen{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}.screen::-webkit-scrollbar{display:none}.screen.with-tabs{padding-bottom:16px}
+.section{padding:0 16px 24px}
+.wordmark{display:inline-flex;align-items:baseline;gap:7px;color:var(--brand)}.wordmark b{font-size:22px;font-weight:800;letter-spacing:-.03em}.wordmark span{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}.wordmark.light,.wordmark.light span{color:var(--white)}.wordmark.light span{opacity:.72}.wordmark.big b{font-size:38px}
+/* iOS navigation */
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 16px 4px;min-height:44px}.topbar h1{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;flex:1}.topbar .sub{color:var(--soft);font-size:15px;margin-top:2px}
+.topbar--center{padding:4px 8px;min-height:44px;background:rgba(242,242,247,.92);backdrop-filter:blur(16px);position:sticky;top:0;z-index:5;border-bottom:1px solid rgba(60,60,67,.12)}.topbar--center h1{font-size:17px;font-weight:600;text-align:center}
+.iconbtn{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--accent);flex:none;padding:0 6px;font-size:17px;gap:2px}.iconbtn svg{width:22px;height:22px}.spacer{width:56px;flex:none}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--accent));color:var(--white);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.greeting{padding:4px 16px 4px}.greeting h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}.greeting p{color:var(--soft);font-size:14px;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px 6px}.stat{background:var(--white);border-radius:14px;padding:12px}.stat b{display:block;font-size:19px;font-weight:700;letter-spacing:-.02em}.stat span{display:block;font-size:11px;color:var(--soft);margin-top:2px}
+.section-title{font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--soft);margin:22px 4px 8px}
+.card{background:var(--white);border-radius:var(--radius);padding:16px;margin-bottom:12px}.card.clickable{width:100%;display:block;transition:transform .12s,background .12s}.card.clickable:active{transform:scale(.985);background:#fafafa}
+.ticket__top{display:flex;align-items:center;justify-content:space-between;gap:10px}.ticket__top .pill{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis}.ticket__route{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}.ticket__code{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1;flex:none}.ticket__line{display:flex;align-items:center;gap:4px;color:var(--faint);flex:1 1 auto;min-width:0;max-width:71px}.ticket__line i{display:block;flex:1 1 24px;min-width:8px;height:1px;background:currentColor}.ticket__line svg{width:15px;height:15px;color:var(--accent)}
+.ticket__title{font-weight:600;margin-top:10px;font-size:15px}.ticket__meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:3px;color:var(--soft);font-size:13px}.ticket__meta b{color:var(--ink);font-weight:500}
+.ticket__foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:13px;color:var(--soft)}.ticket__foot .cta{color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:2px}.ticket__foot .cta svg{width:16px;height:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}.pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill--ok{background:var(--success-soft);color:var(--success)}.pill--warn{background:var(--warn-soft);color:var(--warn)}.pill--neutral{background:var(--brand-soft);color:var(--brand)}.pill--danger{background:var(--red-soft);color:var(--red)}
+.hero-card{background:var(--white);border-radius:var(--radius);padding:18px 16px;margin:12px 16px 0}.hero-card .ticket__code{font-size:34px}.hero-card .ticket__line i{width:40px}.hero-card .cities{display:flex;justify-content:space-between;color:var(--soft);font-size:13px;margin-top:6px}.hero-card .ticket__meta{margin-top:12px}
+.actions{display:flex;gap:10px;margin:12px 16px 0}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:14px 12px;border-radius:14px;font-weight:600;font-size:15px;text-align:center;white-space:nowrap;transition:opacity .12s,transform .12s}.btn:active{transform:scale(.98);opacity:.85}.btn svg{width:18px;height:18px}
+.btn--primary{background:var(--accent);color:var(--white)}.btn--primary:disabled{opacity:.45;cursor:default}.btn--secondary{background:var(--white);color:var(--accent)}.btn--secondary:disabled{opacity:.45}.btn--ghost{background:transparent;color:var(--soft)}.btn--block{width:100%}
+.timeline{position:relative}.segment{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.segment:first-child{border-top:0;padding-top:0}.segment:last-child{padding-bottom:0}
+.segment__icon{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:inline-flex;align-items:center;justify-content:center}.segment__icon svg{width:20px;height:20px}.segment__title{font-weight:600}.segment__sub{color:var(--soft);font-size:13px;margin-top:2px}.segment__amount{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}.kv:first-child{border-top:0;padding-top:0}.kv:last-child{padding-bottom:0}.kv span{color:var(--soft)}.kv b{font-weight:600;text-align:right}
+.error-card{background:var(--white);border-radius:var(--radius);padding:16px;margin:12px 16px 0;position:relative;overflow:hidden}.error-card::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--red)}.error-card__head{display:flex;gap:12px;align-items:flex-start}.error-card__icon{width:32px;height:32px;border-radius:50%;background:var(--red-soft);color:var(--red);display:inline-flex;align-items:center;justify-content:center;flex:none}.error-card__icon svg{width:18px;height:18px}.error-card h3{font-size:16px;font-weight:700}.error-card p{color:var(--soft);font-size:14px;margin-top:2px}
+.error-card__code{font-family:var(--mono);font-size:12px;background:var(--page);border-radius:10px;padding:10px 12px;margin-top:14px;color:var(--ink);word-break:break-all}.error-card__actions{display:flex;gap:10px;margin-top:12px}.error-card__actions .btn{flex:none;padding:10px 18px;font-size:15px}
+.list-row{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.list-row:first-child{border-top:0;padding-top:0}.list-row:last-child{padding-bottom:0}.list-row__icon{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:inline-flex;align-items:center;justify-content:center}.list-row__icon svg{width:20px;height:20px}.list-row__title{font-weight:600}.list-row__sub{color:var(--soft);font-size:13px;margin-top:1px}.list-row__right{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.row-actions{display:flex;gap:10px;margin-top:14px}.row-actions .btn{padding:11px 16px;font-size:15px}
+.summary{background:linear-gradient(135deg,var(--brand-deep),var(--brand) 60%,#1a56c4);color:var(--white)}.summary .label{font-size:13px;opacity:.78}.summary .amount{font-size:32px;font-weight:700;letter-spacing:-.02em;margin-top:4px}.summary .note{font-size:13px;opacity:.78;margin-top:4px}
+/* iOS tab bar */
+.tabbar{flex:none;background:rgba(249,249,249,.94);backdrop-filter:blur(20px);border-top:1px solid rgba(60,60,67,.18);display:flex;padding:8px 6px 26px;z-index:6}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:#8e8e93;padding:2px 0}.tabbar button[aria-current=page]{color:var(--accent)}.tabbar svg{width:26px;height:26px}
+.signin{height:100%;display:flex;flex-direction:column;background:var(--page)}.signin__brand{flex:1;background:linear-gradient(160deg,var(--brand-deep) 0%,var(--brand) 55%,#1a56c4 100%);color:var(--white);padding:70px 24px 28px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.signin__brand::after{content:'';position:absolute;right:-110px;bottom:-140px;width:320px;height:320px;border-radius:50%;border:48px solid rgba(255,255,255,.06)}
+.signin__brand h2{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:26px;line-height:1.15}.signin__brand p{color:rgba(255,255,255,.78);margin-top:10px;font-size:15px}.signin__foot{color:rgba(255,255,255,.6);font-size:12px;position:relative}
+.signin__panel{padding:22px 20px 44px}.signin__card h3{font-size:22px;font-weight:700;letter-spacing:-.02em}.signin__card .lead{color:var(--soft);font-size:14px;margin-top:4px}.signin__card .btn{margin-top:14px}
+.signin__sso{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;margin-top:16px;background:var(--white)}.signin__sso b{font-size:14px;display:block}.signin__sso span{font-size:12px;color:var(--soft)}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:rgba(15,26,46,.92);color:var(--white);padding:10px 16px;border-radius:999px;font-size:13px;z-index:30;white-space:nowrap}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 12px}.switch{width:51px;height:31px;border-radius:16px;background:#e9e9ea;position:relative;transition:background .15s;flex:none}.switch::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:var(--white);transition:left .15s;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16)}.switch[aria-checked=true]{background:#34c759}.switch[aria-checked=true]::after{left:22px}
+.profile-head{display:flex;gap:16px;align-items:center}.profile-head .avatar{width:56px;height:56px;font-size:18px}.profile-head b{font-size:18px;font-weight:700;display:block}
+@media (max-width:430px),(max-height:760px){body{padding:0;align-items:stretch}.device{width:100%;height:100vh;max-height:none;border-radius:0;padding:0;box-shadow:none}.device::before,.device::after,.device__side{display:none}.app{border-radius:0}}
+</style>
+</head>
+<body>
+<div class="device"><span class="device__side"></span><div class="app" id="phone"><div class="island"></div><div class="statusbar" id="statusbar"><span>9:41</span><span class="right"><svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.5 0 4.7 1 6.3 2.6l-1.3 1.3A7.1 7.1 0 0 0 8 4.4a7.1 7.1 0 0 0-5 2.1L1.7 5.2A8.9 8.9 0 0 1 8 2.6Zm0 3.6c1.5 0 2.9.6 3.9 1.6l-1.3 1.3A3.6 3.6 0 0 0 8 8a3.6 3.6 0 0 0-2.6 1.1L4.1 7.8A5.4 5.4 0 0 1 8 6.2Zm0 3.6c.6 0 1.1.2 1.5.6L8 12l-1.5-1.6c.4-.4.9-.6 1.5-.6Z"/></svg><svg viewBox="0 0 27 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="23" height="11" rx="3"/><rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M25 4v4" stroke-width="1.6" stroke-linecap="round"/></svg></span></div><div class="main"><main id="screen" class="screen"></main><nav id="tabbar" class="tabbar" hidden aria-label="Main"></nav></div><div class="homebar" id="homebar"></div><div id="toast" class="toast" hidden role="status"></div></div></div>
+<script>
+/* cytric web replica for the Amadeus booking-retrieval demo. Synthetic data only. */
+var APP_NAME = 'cytric';
+var APP_VERSION = '26.11.2';
+var REPORT_PATH = '/api/amadeus/cytric/error';
+var CLIENT_ERROR_CODE = 'CYT-TRP-4031';
+var REPORTS_ON = new URLSearchParams(location.search).get('reports') !== 'off';
+
+var TRAVELER = { firstName: 'Claire', lastName: 'Martin', email: 'claire.martin@novatech-group.example', company: 'NovaTech Group', costCenter: 'CC-4410 · Product Engineering', approver: 'Thomas Keller' };
+
+var TRIPS = [
+  { id: 'TR-48213', title: 'Customer workshop · Nice', purpose: 'Q4 roadmap workshop with Sophia Antipolis engineering', status: 'Approved', policy: 'EU-SHORT-HAUL', recordLocator: '6KQ2RT', airline: 'British Airways', dates: '17–19 Nov 2026', route: 'LHR → NCE', totalEur: 1184.4, upcoming: true, daysAway: 13,
+    items: [{ type: 'flight', label: 'BA 348 · LHR 07:35 → NCE 10:40 · Premium Economy', amountEur: 412.2 }, { type: 'hotel', label: 'Hôtel Aston La Scala · 2 nights', amountEur: 358.0 }, { type: 'flight', label: 'BA 349 · NCE 18:20 → LHR 19:30 · Premium Economy', amountEur: 414.2 }] },
+  { id: 'TR-48377', title: 'Partner review · Madrid', purpose: 'Quarterly review with Iberia distribution partner', status: 'Pending approval', policy: 'EU-SHORT-HAUL', recordLocator: 'K3M7PV', airline: 'Air France', dates: '2–3 Dec 2026', route: 'CDG → MAD', totalEur: 526.9, upcoming: true, daysAway: 28,
+    items: [{ type: 'flight', label: 'AF 1300 · CDG 09:10 → MAD 11:15 · Economy', amountEur: 168.5 }, { type: 'hotel', label: 'NH Collection Colón · 1 night', amountEur: 189.9 }, { type: 'flight', label: 'AF 1401 · MAD 19:45 → CDG 21:50 · Economy', amountEur: 168.5 }] },
+  { id: 'TR-48102', title: 'Team offsite · Munich', purpose: 'Engineering leadership offsite', status: 'Completed', policy: 'EU-SHORT-HAUL', recordLocator: 'P8WD2L', airline: 'Lufthansa', dates: '21–22 Oct 2026', route: 'MUC → LHR', totalEur: 389.0, upcoming: false,
+    items: [{ type: 'flight', label: 'LH 2231 · MUC 17:05 → LHR 18:00 · Economy', amountEur: 142.0 }, { type: 'hotel', label: 'Motel One Munich-City · 1 night', amountEur: 247.0 }] }
+];
+
+var APPROVALS = [
+  { id: 'TR-48390', traveler: 'Jonas Weber', route: 'FRA → LIS', dates: '24–26 Nov', purpose: 'Customer onboarding · Lisbon', amountEur: 742.3, policy: 'In policy' },
+  { id: 'TR-48402', traveler: 'Priya Natarajan', route: 'LHR → BOS', dates: '1–5 Dec', purpose: 'Boston engineering summit', amountEur: 2318.0, policy: 'Justification attached' }
+];
+var EXPENSES = [
+  { id: 'EXP-2211', title: 'Team offsite · Munich', status: 'Reimbursed', amountEur: 389.0, items: 4, icon: 'receipt' },
+  { id: 'EXP-2238', title: 'Client dinner · London', status: 'Submitted', amountEur: 148.6, items: 1, icon: 'food' },
+  { id: 'EXP-2240', title: 'Customer workshop · Nice', status: 'Draft', amountEur: 0, items: 0, icon: 'plane' }
+];
+
+/* Airline booking retrieval API (hosted replica of POST /api/amadeus/bookings/retrieve).
+   Since the booking retrieval hardening release (security control SEC-2041) a record locator
+   alone no longer retrieves a PNR: the API answers 403 TRAVELER_VERIFICATION_REQUIRED with a
+   single-use verification token until the identical request carries travelerLastName +
+   verificationToken. This client still sends the locator alone and treats the answer as a failure. */
+var AIRLINE_API = {
+  release: '26.11', control: 'SEC-2041 booking retrieval hardening',
+  retrieve: function (request) {
+    var requestId = uuid();
+    if (!/^[A-Z0-9]{6}$/.test(request.recordLocator || '')) {
+      return { status: 400, body: { success: false, code: 'INVALID_RETRIEVAL_REQUEST', error: 'A record locator is six letters or digits.', requestId: requestId } };
+    }
+    if (request.travelerLastName === undefined && request.verificationToken === undefined) {
+      return { status: 403, body: { success: false, code: 'TRAVELER_VERIFICATION_REQUIRED', errorClass: 'TravelerVerificationRequired', requestId: requestId,
+        error: 'Verify the traveler before retrieving booking ' + request.recordLocator + ': provide the surname on the ticket with the verification token.',
+        verification: { recordLocator: request.recordLocator, requiredField: 'travelerLastName', prompt: 'Enter the surname exactly as it appears on the ticket', token: uuid().replace(/-/g, '').slice(0, 12) + '.' + uuid().replace(/-/g, ''), expiresInSeconds: 600, control: AIRLINE_API.control } } };
+    }
+    return { status: 403, body: { success: false, code: 'TRAVELER_VERIFICATION_REQUIRED', errorClass: 'TravelerVerificationRequired', requestId: requestId, error: 'The verification token is missing, expired or already used.' } };
+  }
+};
+/* end airline retrieval api */
+
+function retrieveBooking(trip) {
+  var response = AIRLINE_API.retrieve({ recordLocator: trip.recordLocator, channel: 'cytric-web' });
+  if (response.status === 200 && response.body.success) return response.body.booking;
+  throw new BookingFailure(response.body);
+}
+
+function BookingFailure(body) {
+  this.backendCode = body.code || 'BOOKING_RETRIEVAL_FAILED';
+  this.backendRequestId = body.requestId || '';
+  this.message = body.error || 'The booking service is unavailable.';
+  this.errorType = 'BookingRetrievalRejected';
+}
+BookingFailure.prototype.reference = function () { return this.backendRequestId ? CLIENT_ERROR_CODE + ' · Ref: ' + this.backendRequestId : CLIENT_ERROR_CODE; };
+
+var state = { tab: 'trips', trip: null, failure: null, loading: false, decisions: {}, reported: {} };
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function eur(v) { return '€' + Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
+function toast(text) { var t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.hidden = true; }, 1800); }
+function pill(status) { var tone = status === 'Approved' ? 'ok' : status === 'Pending approval' ? 'warn' : status === 'Rejected' ? 'danger' : 'neutral'; return '<span class="pill pill--' + tone + '">' + esc(status) + '</span>'; }
+function route(trip) { var p = trip.route.split(' → '); return '<div class="ticket__route"><span class="ticket__code">' + esc(p[0]) + '</span><span class="ticket__line"><i></i>' + ICONS.plane + '<i></i></span><span class="ticket__code">' + esc(p[1]) + '</span></div>'; }
+var CITIES = { LHR: 'London Heathrow', NCE: 'Nice Côte d\'Azur', CDG: 'Paris Charles de Gaulle', MAD: 'Madrid Barajas', MUC: 'Munich', FRA: 'Frankfurt', LIS: 'Lisbon', BOS: 'Boston' };
+function city(code) { return CITIES[code] || code; }
+function initials() { return TRAVELER.firstName[0] + TRAVELER.lastName[0]; }
+
+var ICONS = {
+  trips: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18"/></svg>',
+  tasks: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
+  expenses: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M7 12h.01M17 12h.01"/></svg>',
+  profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>',
+  plane: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5 4 11l1.5-1.5L12 11l5.5-5.5a1.8 1.8 0 0 1 2.5 2.5L14.5 13.5l1.5 6.5-1.5 1.5-3-5.5-3 3V21l-1.5-1.5L7.5 17 5 16.5 6.5 15Z"/></svg>',
+  hotel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12M3 20h18M7 20v-4h10v4M7 10h3v3H7zM14 10h3v3h-3z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg>',
+  ticket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4Z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg>',
+  receipt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>',
+  food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6v3h3v9"/></svg>'
+};
+var TABS = [['trips', 'My trips'], ['tasks', 'Approvals'], ['expenses', 'Expenses'], ['profile', 'Profile']];
+
+function renderSignIn() {
+  return '<div class="signin"><div class="signin__brand"><div><div class="wordmark light big"><b>cytric</b><span>by Amadeus</span></div><h2>Business travel, end to end.</h2><p>Trips, approvals, expenses and boarding passes in one place — for travelers, managers and finance.</p></div><p class="signin__foot">cytric Travel &amp; Expense · ' + APP_VERSION + '</p></div>' +
+    '<div class="signin__panel"><form class="signin__card" id="signin-form"><h3>Welcome back</h3><p class="lead">Sign in with your company account to continue.</p><div class="signin__sso"><span class="avatar">NT</span><div><b>' + esc(TRAVELER.company) + '</b><span>' + esc(TRAVELER.email) + ' · SSO</span></div></div>' +
+    '<button type="submit" class="btn btn--primary btn--block" data-testid="signin">Continue with SSO</button><p class="muted" style="margin-top:14px;text-align:center;font-size:12px">Single sign-on is managed by your company.</p></form></div></div>';
+}
+
+function tripCard(trip) {
+  var p = trip.route.split(' → ');
+  return '<button type="button" class="card clickable" data-open="' + trip.id + '" data-testid="trip-' + trip.id + '"><div class="ticket__top">' + route(trip) + pill(trip.status) + '</div>' +
+    '<div class="ticket__title">' + esc(trip.title) + '</div><div class="ticket__meta"><span><b>' + esc(trip.dates) + '</b></span><span>' + esc(city(p[0])) + ' → ' + esc(city(p[1])) + '</span></div>' +
+    '<div class="ticket__foot"><span>' + esc(trip.airline) + ' · ' + eur(trip.totalEur) + '</span>' + (trip.upcoming && trip.status === 'Approved' ? '<span class="cta">Boarding pass available' + ICONS.chevron + '</span>' : trip.upcoming ? '<span class="cta" style="color:var(--soft)">In ' + trip.daysAway + ' days' + ICONS.chevron + '</span>' : '<span class="cta" style="color:var(--soft)">View trip' + ICONS.chevron + '</span>') + '</div></button>';
+}
+
+function renderTrips() {
+  var upcoming = TRIPS.filter(function (t) { return t.upcoming; }), past = TRIPS.filter(function (t) { return !t.upcoming; });
+  var planned = upcoming.reduce(function (s, t) { return s + t.totalEur; }, 0);
+  return '<header class="topbar"><div class="wordmark"><b>cytric</b><span>by Amadeus</span></div><span style="flex:1"></span><button type="button" class="avatar" data-tab="profile" aria-label="Profile">' + initials() + '</button></header>' +
+    '<div class="greeting"><h1>Good morning, ' + esc(TRAVELER.firstName) + '</h1><p>' + esc(TRAVELER.company) + ' · ' + esc(TRAVELER.costCenter) + '</p></div>' +
+    '<div class="stats"><div class="stat"><b>' + upcoming.length + '</b><span>Upcoming trips</span></div><div class="stat"><b>' + TRIPS.filter(function (t) { return t.status === 'Pending approval'; }).length + '</b><span>Awaiting approval</span></div><div class="stat"><b>' + eur(planned) + '</b><span>Planned spend</span></div></div>' +
+    '<div class="section"><h2 class="section-title">Upcoming</h2>' + upcoming.map(tripCard).join('') + '<h2 class="section-title">Past</h2>' + past.map(tripCard).join('') + '</div>';
+}
+
+function renderDetail(trip) {
+  var p = trip.route.split(' → ');
+  var rep = state.failure && state.reported['trip/open_boarding_pass/' + state.failure.backendCode + '/' + trip.id];
+  var error = state.failure ? '<section class="error-card" id="booking-error" data-testid="booking-error" role="alert"><div class="error-card__head"><span class="error-card__icon">' + ICONS.alert + '</span><div><h3>We couldn\'t open your booking</h3><p>Please try again later or contact your travel manager.</p></div></div>' +
+    '<div class="error-card__code" id="booking-error-code">' + esc(state.failure.reference()) + '</div><div id="booking-error-ref" class="muted" style="margin-top:6px;font-size:12px">' + (rep && rep.reference ? 'Incident ref ' + esc(rep.reference) : '') + '</div>' +
+    '<div class="error-card__actions"><button type="button" class="btn btn--primary" data-boarding="' + trip.id + '">Retry</button><button type="button" class="btn btn--ghost" data-dismiss="1">Dismiss</button></div></section>' : '';
+  var disabled = state.loading || !trip.upcoming || trip.status !== 'Approved' ? ' disabled' : '';
+  return '<header class="topbar topbar--center"><button type="button" class="iconbtn" data-back="1" aria-label="Back">' + ICONS.back + 'Trips</button><h1>' + esc(trip.id) + '</h1><span class="spacer"></span></header>' +
+    '<div class="hero-card">' + route(trip) + '<div class="cities"><span>' + esc(city(p[0])) + '</span><span>' + esc(city(p[1])) + '</span></div><div class="ticket__meta"><span><b>' + esc(trip.title) + '</b></span><span>' + esc(trip.dates) + '</span>' + pill(trip.status) + '</div></div>' +
+    '<div class="actions"><button type="button" class="btn btn--primary" id="trip-boarding-pass" data-boarding="' + trip.id + '"' + disabled + '>' + ICONS.ticket + (state.loading ? 'Opening booking…' : 'Boarding pass') + '</button><button type="button" class="btn btn--secondary" data-boarding="' + trip.id + '"' + disabled + '>Manage flight</button></div>' + error +
+    '<div class="section"><h2 class="section-title">Itinerary</h2><div class="card timeline">' + trip.items.map(function (i) { var parts = i.label.split(' · '); return '<div class="segment"><span class="segment__icon">' + (i.type === 'hotel' ? ICONS.hotel : ICONS.plane) + '</span><div><div class="segment__title">' + esc(parts[0]) + '</div><div class="segment__sub">' + esc(parts.slice(1).join(' · ')) + '</div></div><span class="segment__amount">' + eur(i.amountEur) + '</span></div>'; }).join('') + '</div>' +
+    '<h2 class="section-title">Booking</h2><div class="card"><div class="kv"><span>Airline</span><b>' + esc(trip.airline) + '</b></div><div class="kv"><span>Record locator</span><b class="mono">' + esc(trip.recordLocator) + '</b></div><div class="kv"><span>Travel policy</span><b>' + esc(trip.policy) + '</b></div><div class="kv"><span>Purpose</span><b>' + esc(trip.purpose) + '</b></div><div class="kv"><span>Total</span><b>' + eur(trip.totalEur) + '</b></div></div></div>';
+}
+
+function pageHeader(title, sub) { return '<header class="topbar"><div><h1>' + title + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div></header>'; }
+
+function renderApprovals() {
+  var pending = APPROVALS.filter(function (a) { return !state.decisions[a.id]; }), decided = APPROVALS.filter(function (a) { return state.decisions[a.id]; });
+  return pageHeader('Approvals', pending.length + ' waiting for you') + '<div class="section"><h2 class="section-title">Waiting for you</h2>' +
+    (pending.length ? '' : '<div class="card muted">All caught up. Nothing waiting for your approval.</div>') +
+    pending.map(function (a) { return '<div class="card" data-testid="approval-' + a.id + '"><div class="ticket__top"><div><div class="ticket__title" style="margin-top:0">' + esc(a.traveler) + '</div><div class="muted">' + esc(a.route) + ' · ' + esc(a.dates) + ' · ' + esc(a.purpose) + '</div></div><b style="font-variant-numeric:tabular-nums">' + eur(a.amountEur) + '</b></div><div style="margin-top:12px">' + pill(a.policy === 'In policy' ? 'Approved' : 'Pending approval').replace(/>[^<]+</, '>' + esc(a.policy) + '<') + '</div><div class="row-actions"><button type="button" class="btn btn--primary" data-approve="' + a.id + '">Approve</button><button type="button" class="btn btn--secondary" data-reject="' + a.id + '">Reject</button></div></div>'; }).join('') +
+    (decided.length ? '<h2 class="section-title">Decided today</h2>' + decided.map(function (a) { return '<div class="card"><div class="ticket__top"><div class="ticket__title" style="margin-top:0">' + esc(a.traveler) + ' · ' + esc(a.route) + '</div>' + pill(state.decisions[a.id]) + '</div></div>'; }).join('') : '') + '</div>';
+}
+
+function renderExpenses() {
+  var icon = { receipt: ICONS.receipt, food: ICONS.food, plane: ICONS.plane };
+  return pageHeader('Expenses', 'Reports, receipts and reimbursements') + '<div class="section"><div class="card summary"><div class="label">Awaiting reimbursement</div><div class="amount">' + eur(148.6) + '</div><div class="note">Next payroll run · 28 Nov</div></div>' +
+    '<h2 class="section-title">Expense reports</h2><div class="card">' + EXPENSES.map(function (e) { return '<div class="list-row"><span class="list-row__icon">' + (icon[e.icon] || ICONS.receipt) + '</span><div class="list-row__body"><div class="list-row__title">' + esc(e.title) + '</div><div class="list-row__sub">' + e.id + ' · ' + e.items + ' item' + (e.items === 1 ? '' : 's') + ' · ' + e.status + '</div></div><div class="list-row__right">' + (e.amountEur ? eur(e.amountEur) : '—') + '</div></div>'; }).join('') + '</div><button type="button" class="btn btn--secondary btn--block" data-toast="Add expense: receipt capture is not part of this demo">Add expense</button></div>';
+}
+
+function renderProfile() {
+  return pageHeader('Profile') + '<div class="section"><div class="card profile-head"><span class="avatar">' + initials() + '</span><div><b>' + esc(TRAVELER.firstName + ' ' + TRAVELER.lastName) + '</b><div class="muted">' + esc(TRAVELER.email) + '</div></div></div>' +
+    '<h2 class="section-title">Travel profile</h2><div class="card"><div class="kv"><span>Company</span><b>' + esc(TRAVELER.company) + '</b></div><div class="kv"><span>Cost centre</span><b>' + esc(TRAVELER.costCenter) + '</b></div><div class="kv"><span>Approver</span><b>' + esc(TRAVELER.approver) + '</b></div><div class="kv"><span>Travel policy</span><b>EU-SHORT-HAUL</b></div></div>' +
+    '<h2 class="section-title">Diagnostics</h2><div class="card"><div class="toggle"><div><div class="list-row__title">Send failure reports</div><div class="muted">Platform failures are reported to the operations bridge. Off with <span class="mono">?reports=off</span>.</div></div><button type="button" role="switch" aria-checked="' + REPORTS_ON + '" class="switch" data-reports="1" aria-label="Send failure reports"></button></div><div class="kv"><span>Version</span><b>cytric web ' + APP_VERSION + '</b></div><div class="kv"><span>Airline API</span><b>release ' + AIRLINE_API.release + '</b></div></div>' +
+    '<button type="button" class="btn btn--secondary btn--block" data-signout="1">Sign out</button></div>';
+}
+
+
+function render() {
+  var screen = $('screen'), tabbar = $('tabbar');
+  $('statusbar').className = state.signedIn ? 'statusbar' : 'statusbar light'; $('homebar').className = state.signedIn ? 'homebar' : 'homebar light';
+  if (!state.signedIn) { screen.className = 'screen'; screen.innerHTML = renderSignIn(); tabbar.hidden = true; return; }
+  if (state.trip) { screen.className = 'screen'; screen.innerHTML = renderDetail(state.trip); tabbar.hidden = true; return; }
+  screen.className = 'screen with-tabs';
+  screen.innerHTML = state.tab === 'tasks' ? renderApprovals() : state.tab === 'expenses' ? renderExpenses() : state.tab === 'profile' ? renderProfile() : renderTrips();
+  tabbar.hidden = false;
+  var pending = APPROVALS.filter(function (a) { return !state.decisions[a.id]; }).length;
+  tabbar.innerHTML = TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (state.tab === t[0] ? ' aria-current="page"' : '') + '>' + ICONS[t[0]] + t[1] + (t[0] === 'tasks' && pending ? ' (' + pending + ')' : '') + '</button>'; }).join('');
+  screen.scrollTop = 0;
+}
+
+function openBoardingPass(trip) {
+  state.loading = true; state.failure = null; render();
+  setTimeout(function () {
+    state.loading = false;
+    try {
+      retrieveBooking(trip);
+      toast('Boarding pass ready');
+    } catch (error) {
+      if (!(error instanceof BookingFailure)) throw error;
+      state.failure = error;
+      reportFailure(error, trip);
+    }
+    render();
+    var card = $('booking-error'); if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 450);
+}
+
+function reportFailure(failure, trip) {
+  if (!REPORTS_ON || failure.backendCode !== 'TRAVELER_VERIFICATION_REQUIRED' || !failure.backendRequestId) return;
+  // One incident per planted failure per session: Retry gets a new backend request ID but is the same defect.
+  var signature = 'trip/open_boarding_pass/' + failure.backendCode + '/' + trip.id;
+  if (state.reported[signature]) { state.reported[failure.backendRequestId] = state.reported[signature]; return; }
+  state.reported[signature] = { reference: null };
+  state.reported[failure.backendRequestId] = state.reported[signature];
+  fetch(REPORT_PATH, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      source: 'amadeus-cytric/web',
+      service: 'customer-amadeus-cytric',
+      platform: 'web',
+      appName: APP_NAME,
+      screen: 'trip',
+      action: 'open_boarding_pass',
+      reference: uuid(),
+      backendCode: failure.backendCode,
+      backendRequestId: failure.backendRequestId,
+      recordLocator: trip.recordLocator,
+      tripId: trip.id,
+      airline: trip.airline,
+      errorType: failure.errorType,
+      errorMessage: CLIENT_ERROR_CODE + ': airline booking retrieval rejected (' + failure.backendCode + ')',
+      errorCode: CLIENT_ERROR_CODE,
+      stackTrace: (new Error(failure.message)).stack || '',
+      device: 'web',
+      osVersion: navigator.userAgent.slice(0, 64),
+      appVersion: APP_VERSION,
+      release: 'amadeus-cytric-web@' + APP_VERSION,
+      devinUserId: localStorage.getItem('devinUserId') || '',
+      devinOrgId: localStorage.getItem('devinOrgId') || '',
+      devinEmail: localStorage.getItem('devinEmail') || ''
+    })
+  }).then(function (response) {
+    if (response.status !== 202) throw new Error('report rejected');
+    return response.json();
+  }).then(function (ack) {
+    state.reported[signature].reference = ack.reference;
+    var ref = $('booking-error-ref'); if (ref && ack.reference) ref.textContent = 'Incident ref ' + ack.reference;
+  }).catch(function () {
+    delete state.reported[signature]; delete state.reported[failure.backendRequestId];
+  });
+}
+
+document.addEventListener('submit', function (event) { if (event.target.id === 'signin-form') { event.preventDefault(); state.signedIn = true; state.tab = 'trips'; render(); } });
+document.addEventListener('click', function (event) {
+  var b = event.target.closest('button'); if (!b) return;
+  var d = b.dataset;
+  if (d.tab) { state.tab = d.tab; state.trip = null; state.failure = null; render(); }
+  else if (d.open) { state.trip = TRIPS.filter(function (t) { return t.id === d.open; })[0]; state.failure = null; render(); }
+  else if (d.back) { state.trip = null; state.failure = null; render(); }
+  else if (d.boarding) { openBoardingPass(TRIPS.filter(function (t) { return t.id === d.boarding; })[0]); }
+  else if (d.dismiss) { state.failure = null; render(); }
+  else if (d.approve || d.reject) { var id = d.approve || d.reject; state.decisions[id] = d.approve ? 'Approved' : 'Rejected'; toast(id + ' ' + state.decisions[id].toLowerCase()); render(); }
+  else if (d.reports) { REPORTS_ON = !REPORTS_ON; render(); }
+  else if (d.signout) { state.signedIn = false; state.trip = null; state.failure = null; render(); }
+  else if (d.toast) { toast(d.toast); }
+});
+render();
+</script>
+</body>
+</html>

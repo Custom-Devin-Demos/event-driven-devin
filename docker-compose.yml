@@ -26,6 +26,7 @@ services:
       - NODE_ENV=production
       - APP_VERSION=${APP_VERSION:-1.0.0}
       - APP_SCENARIO=${APP_SCENARIO:-healthy}
+      - HABITATGE_TRAMITS_URL=${HABITATGE_TRAMITS_URL:-http://habitatge-tramits:8081}
       # Internal slow-query patrol guardrails
       - INTERNAL_JOB_RATE_WINDOW_MS=${INTERNAL_JOB_RATE_WINDOW_MS:-60000}
       - INTERNAL_JOB_PER_IP_RATE_LIMIT=${INTERNAL_JOB_PER_IP_RATE_LIMIT:-4}
@@ -67,6 +68,9 @@ services:
       # GitHub
       - GITHUB_WEBHOOK_SECRET=${GITHUB_WEBHOOK_SECRET:-}
       - GITHUB_PAT=${GITHUB_PAT:-}
+      - JUMP_T2T_GITHUB_PAT=${JUMP_T2T_GITHUB_PAT:-}
+      - JUMP_ONCALL_WEBHOOK_URL=${JUMP_ONCALL_WEBHOOK_URL:-}
+      - JUMP_ONCALL_WEBHOOK_SECRET=${JUMP_ONCALL_WEBHOOK_SECRET:-}
       # Devin API (for auto-investigation via Sentry webhooks)
       - DEVIN_SERVICE_KEY=${DEVIN_SERVICE_KEY:-}
       - DEVIN_API_KEY=${DEVIN_API_KEY:-}
@@ -132,6 +136,10 @@ services:
       - LOCK_ORG=${LOCK_ORG:-}
       - DEVIN_USER_ID=${DEVIN_USER_ID:-}
       # Per-customer overrides (add _<SLUG> suffixed vars as needed)
+      - DEVIN_SERVICE_KEY_4491BCFA=${DEVIN_SERVICE_KEY_4491BCFA:-}
+      - DEVIN_USER_ID_4491BCFA=${DEVIN_USER_ID_4491BCFA:-}
+      - DEVIN_ORG_ID_4491BCFA=${DEVIN_ORG_ID_4491BCFA:-}
+      - C4491BCFA_SLACK_MEMBER_ID=${C4491BCFA_SLACK_MEMBER_ID:-}
       - DEVIN_API_KEY_A6B38C63=${DEVIN_API_KEY_A6B38C63:-}
       - DEVIN_PLAYBOOK_ID_A6B38C63=${DEVIN_PLAYBOOK_ID_A6B38C63:-}
       - SONAR_TARGET_REPO_A6B38C63=${SONAR_TARGET_REPO_A6B38C63:-}
@@ -508,6 +516,24 @@ services:
         limits:
           memory: 384M
 
+  # ─── habitatge-tramits (Java 17 / Spring Boot, ajuts al lloguer joves) ───
+  # Presentation/business/data layers of the HAB020SOL2 submission.
+  # checkout-api forwards POST /api/oncall/ajutslloguer/enviament to it;
+  # scripts/deploy-ec2.sh step 5d rebuilds it best-effort.
+  habitatge-tramits:
+    build:
+      context: ./habitatge-tramits
+    expose:
+      - "8081"
+    environment:
+      - PORT=8081
+      - JAVA_OPTS=-Xms64m -Xmx160m -XX:+UseSerialGC
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
   # ─── Avature Talent Suite (recruiting-platform demo, separate repo) ───
   # Built from ./avature-src, a checkout of COG-GTM/avature-talent-demo that
   # scripts/deploy-ec2.sh step 5b refreshes with GITHUB_PAT (never stored in
@@ -535,6 +561,108 @@ services:
       resources:
         limits:
           memory: 192M
+
+  # f2ec3d90 demo (separate repo, optional all-in-one container).
+  f2ec3d90:
+    profiles: ["f2ec3d90"]
+    build:
+      context: ./f2ec3d90-src
+      dockerfile: Dockerfile.devindemos
+      args:
+        GIT_SHA: ${F2EC3D90_GIT_SHA:-unknown}
+    ports:
+      - "127.0.0.1:3400:3000"
+    environment:
+      - BASE_PATH=/f2ec3d90
+      - ONCALL_INCIDENT_URL=http://checkout-api:3000/api/f2ec3d90/incident
+      - DD_AGENT_HOST=datadog-agent
+      - DD_ENV=demo
+      - DD_TRACE_ENABLED=true
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+
+  # ─── b8d844e5 demo: store pickup inventory (Java 21 / Spring Boot / Kafka, separate repo COG-GTM/inventory-availability-service, checked out to ./b8d844e5-src by scripts/deploy-ec2.sh step 5d) ───
+  # Profile-gated; nginx resolves the storefront lazily so only /b8d844e5/ is affected when absent.
+  b8d844e5-kafka:
+    profiles: ["b8d844e5"]
+    image: apache/kafka:3.9.0
+    environment:
+      - KAFKA_NODE_ID=1
+      - KAFKA_PROCESS_ROLES=broker,controller
+      - KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://b8d844e5-kafka:9092
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1
+      - KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0
+      - KAFKA_HEAP_OPTS=-Xms128m -Xmx320m
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      retries: 30
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 640M
+
+  b8d844e5-pos:
+    profiles: ["b8d844e5"]
+    build:
+      context: ./b8d844e5-src
+      args:
+        MODULE: store-pos-simulator
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=b8d844e5-kafka:9092
+      - JAVA_OPTS=-Xms64m -Xmx192m -XX:+UseSerialGC
+    depends_on:
+      b8d844e5-kafka:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+
+  b8d844e5-inventory:
+    profiles: ["b8d844e5"]
+    build:
+      context: ./b8d844e5-src
+      args:
+        MODULE: inventory-availability
+        GIT_SHA: ${B8D844E5_GIT_SHA:-unknown}
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=b8d844e5-kafka:9092
+      - POS_BASE_URL=http://b8d844e5-pos:8082
+      - ONCALL_INCIDENT_URL=http://checkout-api:3000/api/b8d844e5/incident
+      - JAVA_OPTS=-Xms64m -Xmx256m -XX:+UseSerialGC
+    depends_on:
+      b8d844e5-kafka:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 448M
+
+  b8d844e5-storefront:
+    profiles: ["b8d844e5"]
+    build:
+      context: ./b8d844e5-src/storefront
+    environment:
+      - INVENTORY_UPSTREAM=http://b8d844e5-inventory:8081
+    ports:
+      - "127.0.0.1:3500:80"
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 64M
 
   # ─── Migration Control Tower (Ab Initio -> dbt parity demo) ───
   migration-tower:

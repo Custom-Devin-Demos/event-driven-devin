@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manifest OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Condensed:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Anton&family=Hanken+Grotesk:wght@200;300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1b100d;
+      --brown: #765d44;
+      --muted: #6b6b6b;
+      --line: #d9d9d9;
+      --serif: 'Libre Caslon Condensed', 'Times New Roman', serif;
+      --sans: 'Inter', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--sans); color: var(--ink); background: #fff; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; }
+
+    header.site { position: sticky; top: 0; z-index: 40; background: var(--ink); color: #fff; height: 80px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 25px; }
+    .nav { display: flex; gap: 30px; font-size: 14px; text-transform: uppercase; letter-spacing: .01em; }
+    .nav.right { justify-content: flex-end; align-items: center; }
+    .nav .dd::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 9px; border-right: 1.3px solid #fff; border-bottom: 1.3px solid #fff; transform: translateY(-3px) rotate(45deg); }
+    .wordmark img { height: 20px; }
+    .wordmark .fallback { display: none; font-family: var(--serif); letter-spacing: .18em; font-size: 18px; }
+    .btn-demo { background: #fff; color: var(--ink); border-radius: 3px; padding: 9px 12px; font-size: 13px; text-transform: none; }
+
+    .view { display: none; }
+    .view.on { display: block; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 140px 20px 70px; }
+    .hero h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 78px; line-height: 1; letter-spacing: -.02em; }
+    .hero h1 b { display: block; font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 62px; letter-spacing: -.01em; margin-top: 8px; }
+    .hero p { max-width: 640px; margin: 50px auto 50px; font-family: var(--serif); font-size: 25px; line-height: 1.15; }
+    .btn-line { display: inline-block; border: 1px solid #c9c9c9; border-radius: 3px; padding: 12px 16px; font-size: 15px; background: #fff; color: var(--ink); cursor: pointer; }
+    .btn-line.dark { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); font-size: 14px; }
+    .stats { display: flex; justify-content: center; padding: 30px 20px 50px; }
+    .stat { text-align: center; padding: 0 60px; position: relative; }
+    .stat + .stat::before { content: ''; position: absolute; left: 0; top: 50px; height: 42px; border-left: 1px solid #ccc; }
+    .stat .num { font-family: var(--serif); font-size: 118px; line-height: 1; letter-spacing: -.03em; }
+    .stat .num sup { font-size: 70px; vertical-align: 26px; }
+    .stat .lbl { margin-top: 18px; font-size: 14px; color: #444; text-transform: uppercase; line-height: 1.35; }
+    .fine { text-align: center; color: #8a8a8a; font-size: 11px; line-height: 1.6; max-width: 1360px; margin: 0 auto; padding: 0 40px; }
+    .team-photo { margin: 70px 72px 0; height: 740px; background: #2b2b2b center / cover no-repeat; }
+    .column-art { height: 520px; background: url('https://framerusercontent.com/images/FgemYJ1C7tCrixhffEzxbYCbw.jpg') right top / auto 100% no-repeat; opacity: .85; }
+
+    /* 01 Brown */
+    .brown { background: var(--brown); color: #fff; padding: 150px 100px 90px; text-align: center; }
+    .brown .icon { width: 245px; margin: 0 auto 100px; }
+    .brown h2 { margin: 0 0 70px; font-family: var(--serif); font-weight: 400; font-size: 54px; line-height: 1.12; }
+    .brown h2 em { font-weight: 500; }
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+    .pillar { border: 1px solid rgba(255,255,255,.28); height: 365px; padding: 50px 30px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+    .pillar .rn { font-family: var(--serif); font-size: 64px; }
+    .pillar p { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.1; }
+    .motivation { display: grid; grid-template-columns: 570px 1fr; gap: 130px; align-items: center; margin-top: 100px; text-align: left; }
+    .motivation .ph { height: 760px; background: #5d4936 center / cover no-repeat; }
+    .motivation h3 { margin: 0 0 40px; font-family: var(--serif); font-weight: 400; font-size: 68px; line-height: .95; }
+    .motivation blockquote { margin: 0 0 30px; font-family: var(--serif); font-size: 29px; line-height: 1.12; }
+    .motivation .sig { width: 190px; margin-bottom: 14px; }
+    .motivation .by { font-size: 14px; font-weight: 600; text-transform: uppercase; }
+
+    /* 02 Dark */
+    .dark-sec { background: var(--ink); color: #fff; text-align: center; padding: 110px 20px 70px; }
+    .dark-sec img { width: 610px; margin: 0 auto; }
+    .eyebrow { font-size: 16px; color: #8d8d8d; letter-spacing: .04em; margin: 50px 0 30px; }
+    .dark-sec h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 64px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; max-width: 1100px; margin: 70px auto 0; text-align: left; }
+    .steps h4 { margin: 0 0 16px; font-family: var(--serif); font-weight: 400; font-size: 30px; }
+    .steps p { margin: 0; color: #cfc8c2; font-size: 15px; line-height: 1.55; }
+
+    /* 03 Results */
+    .results { text-align: center; padding: 100px 20px 60px; }
+    .results .scales { width: 380px; margin: 0 auto; }
+    .results h2 { margin: 0 0 120px; font-family: var(--serif); font-weight: 400; font-size: 68px; line-height: 1; }
+    .results .stat .num { font-size: 140px; }
+    .results .stat .lbl { font-family: var(--serif); font-size: 17px; }
+    .attorneys-title { text-align: center; font-family: var(--serif); font-size: 32px; margin: 130px 0 70px; }
+    .attorneys-title b { font-weight: 700; }
+    .rail { display: flex; gap: 20px; overflow: hidden; padding: 0 0 0 76px; }
+    .card { flex: 0 0 405px; height: 520px; position: relative; background: #e9cfbc center top / cover no-repeat; color: #fff; }
+    .card::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+    .card .meta { position: absolute; left: 40px; bottom: 40px; z-index: 1; }
+    .card h5 { margin: 0 0 16px; font-family: var(--serif); font-weight: 400; font-size: 24px; }
+    .card span { display: inline-block; font-size: 14px; padding: 7px 12px 7px 32px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; background: rgba(0,0,0,.35) radial-gradient(circle at 15px 50%, #6b5b4d 5px, transparent 6px); }
+
+    /* 04 Firms */
+    .firms-head { text-align: center; padding: 110px 20px 70px; }
+    .firms-head h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 68px; }
+    .firms { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 20px; }
+    .firms .img { height: 700px; background: #3a2a1f center / cover no-repeat; }
+    .firms .txt { height: 700px; background: var(--ink); color: #fff; padding: 110px 70px; }
+    .firms .txt.short { height: 665px; }
+    .firms h3 { margin: 0 0 70px; font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1.1; }
+    .firms p { margin: 0 0 50px; font-family: var(--serif); font-size: 26px; line-height: 1.35; }
+
+    /* Form page */
+    .form-wrap { display: grid; grid-template-columns: 670px 1fr; gap: 120px; padding: 20px 20px 90px; }
+    .form-photo { height: 860px; background: #c7b9a6 url('https://framerusercontent.com/images/CnTtLzxBALvhrbhvEwuBz8Pdv0.jpg') center / cover no-repeat; }
+    .form-col { max-width: 512px; padding-top: 80px; }
+    .form-col h1 { margin: 0 0 76px; font-family: var(--serif); font-weight: 400; font-size: 62px; letter-spacing: -.01em; }
+    .form-col h2 { margin: 0 0 18px; font-family: var(--serif); font-weight: 400; font-size: 27px; }
+    .radio { display: flex; align-items: center; gap: 12px; font-size: 16px; margin-bottom: 12px; cursor: pointer; }
+    .radio input { appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #eee; margin: 0; cursor: pointer; }
+    .radio input:checked { background: #fff; border: 5px solid var(--ink); }
+    .field { margin-top: 32px; }
+    .field input, .field textarea { width: 100%; border: 1px solid #ccc; border-radius: 3px; padding: 10px 11px; font: 20px var(--sans); color: var(--ink); }
+    .field input::placeholder, .field textarea::placeholder { color: #8a8a8a; }
+    .field textarea { height: 144px; resize: vertical; }
+    .field label { display: block; font-size: 12px; margin-bottom: 14px; }
+    .check { display: flex; align-items: center; gap: 12px; font-size: 12px; margin-top: 16px; cursor: pointer; }
+    .check:first-of-type { margin-top: 40px; }
+    .check input { appearance: none; width: 15px; height: 15px; background: #eee; border-radius: 2px; margin: 0; cursor: pointer; }
+    .check input:checked { background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E") center / 12px no-repeat; }
+    .check a { text-decoration: underline; }
+    .submit { width: 100%; margin-top: 40px; background: var(--ink); color: #fff; border: 0; border-radius: 3px; padding: 15px; font: 500 16px var(--sans); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .submit[disabled] { opacity: .85; cursor: wait; }
+    .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: rot .8s linear infinite; display: none; }
+    .submit[disabled] .spin { display: inline-block; }
+    @keyframes rot { to { transform: rotate(360deg); } }
+    .success { display: none; border: 1px solid var(--line); border-radius: 3px; padding: 36px 32px; }
+    .success.on { display: block; }
+    .success h2 { margin: 0 0 14px; font-family: var(--serif); font-weight: 400; font-size: 40px; }
+    .success p { margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #333; }
+    .success dl { display: grid; grid-template-columns: 150px 1fr; gap: 10px 16px; margin: 0 0 26px; font-size: 14px; }
+    .success dt { color: var(--muted); }
+    .success dd { margin: 0; }
+
+    footer.site { background: var(--ink); color: #fff; padding: 30px 30px 26px; }
+    .big { font-family: 'Hanken Grotesk', Arial, sans-serif; font-weight: 200; font-size: clamp(120px, 15.5vw, 260px); line-height: .85; letter-spacing: .02em; display: flex; justify-content: space-between; }
+    .fcols { display: grid; grid-template-columns: 1.1fr 1.2fr 1.15fr 1fr .5fr; gap: 20px; margin-top: 75px; }
+    .fcols h4 { margin: 0 0 22px; font-family: var(--serif); font-weight: 400; font-size: 17px; text-transform: uppercase; }
+    .fcols a, .fcols span { display: block; font-size: 13px; margin-bottom: 15px; }
+    .disclaimer { margin-top: 70px; font-size: 13px; line-height: 1.5; }
+    .disclaimer a { text-decoration: underline; }
+    .copy { display: flex; gap: 30px; align-items: center; margin-top: 40px; font-size: 13px; color: #8d8580; }
+    .copy img { width: 54px; margin-left: auto; }
+    .demo-note { background: #000; color: #9a9a9a; text-align: center; font-size: 11px; padding: 6px; }
+
+    .toast { display: none; position: fixed; right: 24px; bottom: 24px; z-index: 60; max-width: 380px; background: #fff; border-left: 4px solid #b3261e; box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 14px 18px; font-size: 14px; line-height: 1.45; }
+    .toast.show { display: block; }
+    .toast strong { display: block; color: #b3261e; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <nav class="nav">
+      <a class="dd" href="#">Practices</a>
+      <a class="dd" href="#">Products</a>
+      <a href="#">For Lawyers</a>
+      <a href="#">For Clients</a>
+    </nav>
+    <a class="wordmark" data-home href="#" aria-label="Manifest OS">
+      <img src="https://framerusercontent.com/images/i15EgMhx7FqUdauMFMiThPMc0.png" alt="Manifest OS" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+      <span class="fallback">MANIFEST<sup>®</sup> <i>OS</i></span>
+    </a>
+    <nav class="nav right">
+      <a href="#">Our Standards</a>
+      <a class="dd" href="#">About Us</a>
+      <a class="btn-demo" data-form href="#">Request a Demo</a>
+    </nav>
+  </header>
+
+  <main id="view-home" class="view">
+    <section class="hero">
+      <h1>THE COMPANY BEHIND <b>THE LEGAL REVOLUTION</b></h1>
+      <p>We’re powering the next generation of AI-native law firms with one unified global brand, a proprietary technology platform, and a centralized back office.</p>
+      <a class="btn-line" data-form href="#">Learn More</a>
+    </section>
+    <div class="stats">
+      <div class="stat"><div class="num">59</div><div class="lbl">Manifest OS-Powered Lawyers*</div></div>
+      <div class="stat"><div class="num">489<sup>+</sup></div><div class="lbl">Corporate programs, from startups<br>to publicly traded $50B+ companies</div></div>
+      <div class="stat"><div class="num">4.9</div><div class="lbl">Stars on Google Reviews*</div></div>
+    </div>
+    <p class="fine">*Number of Manifest OS-powered lawyers as of January 2026. Total cases filed provided by Manifest lawyers in connection with cases handled with Manifest and lawyer’s prior firms. Lawyers include Manifest's network of staff attorneys and co-counsels. Data is provided as of February 2026. Average client rating refers to the rating of Manifest OS-powered lawyers on Google Reviews.</p>
+    <div class="team-photo" style="background-image:url('https://framerusercontent.com/images/qaWNRLGN2hhis6gzAGiKFxZF4w.png')"></div>
+    <div class="column-art"></div>
+
+    <section class="brown">
+      <img class="icon" src="https://framerusercontent.com/images/eLL4BvtAk3KIxLP6Htq0xnSNRd0.svg" alt="" onerror="this.style.visibility='hidden'">
+      <h2><em>Manifest O.S. provides</em><br>its law firms with:</h2>
+      <div class="pillars">
+        <div class="pillar"><div class="rn">I.</div><p>License to operate under a single global brand.</p></div>
+        <div class="pillar"><div class="rn">II.</div><p>A centralized back office staffed with proficient personnel trained to handle administrative work, client intake, billing and collections.</p></div>
+        <div class="pillar"><div class="rn">III.</div><p>AI-native platform to streamline document drafting, client communication and case collaboration.</p></div>
+      </div>
+      <div class="motivation">
+        <div class="ph" style="background-image:url('https://framerusercontent.com/images/j3nIHxYMZ07X80fM5ER3dYP2U.png')"></div>
+        <div>
+          <h3>Our<br><em>Motivation…</em></h3>
+          <blockquote>"I started Manifest OS with a simple belief: The way legal services are delivered today is not serving anyone well enough. When you redesign the system with AI at its core, you eliminate manual “busy” work and enable lawyers to focus on what matters — delivering exceptional legal outcomes for their clients."</blockquote>
+                    <div class="by">Founder &amp; CEO, Manifest OS</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark-sec">
+      <img src="https://framerusercontent.com/images/B8NQS4FT20UGOfONYmYbkVh9Vo.png" alt="" onerror="this.style.display='none'">
+      <div class="eyebrow">02</div>
+      <h2>How It Works.</h2>
+      <div class="steps">
+        <div><h4>OS gets smarter with every case.</h4><p>The system improves with each matter as intake, drafting and filing playbooks are refined across every Manifest OS-powered firm.</p></div>
+        <div><h4>Lawyers are more productive.</h4><p>The centralized back office and AI drafting tools remove administrative work so attorneys spend their time on strategy and clients.</p></div>
+        <div><h4>Clients get better outcomes.</h4><p>Faster response times, transparent case preparation and predictable billing bring more clients to Manifest OS-powered firms.</p></div>
+      </div>
+    </section>
+
+    <section class="results">
+      <img class="scales" src="https://framerusercontent.com/images/XOY0drT8GSqXN0Gru9hjnh3EF8g.png" alt="" onerror="this.style.display='none'">
+      <div class="eyebrow">03</div>
+      <h2>The results of attorneys<br>powered by Manifest OS</h2>
+      <div class="stats">
+        <div class="stat"><div class="num">&lt;5</div><div class="lbl">Hours Response Time*</div></div>
+        <div class="stat"><div class="num">3x</div><div class="lbl">Faster Filing Timeline*</div></div>
+        <div class="stat"><div class="num">3K+</div><div class="lbl">Signed Engagements**</div></div>
+      </div>
+      <p class="fine">*Average response time experienced by clients of Manifest OS-powered law firms as of January 2026. **Average filing timeline as experienced by clients of Manifest OS-powered law firms during Q4 2025. ***Number of engagements entered into by clients of Manifest-powered law firms since inception.</p>
+    </section>
+    <div class="attorneys-title"><b>Manifest O.S-Powered</b> Attorneys.</div>
+    <div class="rail" id="rail"></div>
+
+    <div class="firms-head"><div class="eyebrow">04</div><h2>Manifest OS-Powered Firms.</h2></div>
+    <section class="firms">
+      <div class="img" style="background-image:url('https://framerusercontent.com/images/F4x7fnzF8KM29WOLg9DNlTa2x1k.png')"></div>
+      <div class="txt"><h3>Individual<br><em>Immigration.</em></h3><p>Unlike many traditional immigration firms, Manifest Law lawyers provide their clients with transparency into case preparation and achieves approval rates higher than the national average. Manifest Law attorneys support clients in all types of legal immigration cases, including extraordinary ability visas, employment-based green cards, and family-related immigration matters.</p><a class="btn-line dark" data-form href="#">Discover More</a></div>
+      <div class="txt short"><h3>Corporate<br><em>Immigration.</em></h3><p>Manifest Law attorneys' corporate immigration practices are built around outcomes and operational excellence. Employers receive full visibility into their global foreign national population through a single unified platform. They also benefit from a single point of contact across countries and simplified, predictable billing.</p><a class="btn-line dark" data-form href="#">Discover More</a></div>
+      <div class="img" style="height:665px;background-image:url('https://framerusercontent.com/images/9gCkthduNm4GMdLVjA31oFQmSnw.jpg')"></div>
+    </section>
+    <div style="height:110px"></div>
+  </main>
+
+  <main id="view-form" class="view">
+    <section class="form-wrap">
+      <div class="form-photo" role="img" aria-label="Law, Done Better."></div>
+      <div class="form-col">
+        <h1>Take the first step.</h1>
+        <form id="inquiry-form" novalidate>
+          <h2>I am a</h2>
+          <div id="roles"></div>
+          <div class="field"><input id="fullName" value="Jordan Rivera" placeholder="Full Name*" autocomplete="name"></div>
+          <div class="field"><input id="email" type="email" value="jordan.rivera@example.com" placeholder="Email*" autocomplete="email"></div>
+          <div class="field"><input id="phone" type="tel" value="+1 (212) 555-0142" placeholder="Phone Number*" autocomplete="tel"></div>
+          <div class="field"><input id="company" value="Rivera &amp; Partners LLP" placeholder="Company / Organization" autocomplete="organization"></div>
+          <div class="field"><label for="message">What can we help with?</label><textarea id="message" placeholder="Write here...">We are a 12-attorney immigration practice exploring Manifest OS for client intake and AI drafting. Could someone walk us through the platform?</textarea></div>
+          <label class="check"><input type="checkbox" id="marketing"> I agree to receive marketing emails from Manifest.</label>
+          <label class="check"><input type="checkbox" id="terms" checked> <span>I agree to Manifest’s <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.*</span></label>
+          <button class="submit" id="submit" type="submit"><span class="spin"></span><span id="submit-label">Submit</span></button>
+        </form>
+        <div class="success" id="success" role="status">
+          <h2>Thank you.</h2>
+          <p id="success-copy"></p>
+          <dl>
+            <dt>Reference</dt><dd id="s-ref"></dd>
+            <dt>I am a</dt><dd id="s-role"></dd>
+            <dt>Routed to</dt><dd id="s-desk"></dd>
+            <dt>Expected response</dt><dd id="s-eta"></dd>
+          </dl>
+          <button class="btn-line" type="button" id="again">Submit another inquiry</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="big" aria-hidden="true"><span>M</span><span>A</span><span>N</span><span>I</span><span>F</span><span>E</span><span>S</span><span>T</span></div>
+    <div class="fcols">
+      <div><h4>Practices</h4><a href="#">Individual Immigration</a><a href="#">Corporate Immigration</a></div>
+      <div><h4>Products</h4><a href="#">Individual Client Portal</a><a href="#">Immigration Manager Portal</a><a href="#">AI Drafter</a><a href="#">AI Case Evaluation</a></div>
+      <div><h4>Company</h4><a href="#">The Company</a><a href="#">Our Communities</a><a href="#">Data Privacy and Security</a><a href="#">Compliance</a><a href="#">For Lawyers</a><a href="#">For Clients</a><a href="#">Our Standards</a><a href="#">Careers</a></div>
+      <div><h4>Location</h4><span>902 Broadway</span><span>8th Floor</span><span>New York NY 10010</span><h4 style="margin-top:26px">Find Us</h4><a href="#">Instagram</a><a href="#">LinkedIn</a></div>
+      <div><h4>Contact</h4><a href="#">Press</a><a href="#">contact@manifestos.com</a></div>
+    </div>
+    <p class="disclaimer">Disclaimer: Manifest Legal Tech, Inc. and Manifest OS is not a law firm and does not provide legal services. Nothing on this website is intended to be legal advice or attorney advertising. Any legal services are provided by Manifest O.S.-powered law firms available at <a href="#">www.manifestlaw.com</a></p>
+    <div class="copy"><span>©Copyright 2026 Manifest Legal Tech, Inc.</span><span>Privacy Policy</span><span>Terms of Use</span><span>Your Privacy/Cookies Choices</span><img src="https://framerusercontent.com/images/HSNG7JoA05XoxH5Ds8waxe9gkY.png" alt="AICPA SOC" onerror="this.style.display='none'"></div>
+  </footer>
+  <div class="demo-note">NOT A MANIFEST OS SITE &mdash; internal demo only, not affiliated with or endorsed by Manifest Legal Tech, Inc.</div>
+
+  <div class="toast" id="toast" role="alert"><strong>We couldn't submit your inquiry</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/c03f9a72';
+    var base = '/manifestos';
+    var isForm = /\/form\/?$/i.test(location.pathname) || location.hash === '#form';
+    document.getElementById(isForm ? 'view-form' : 'view-home').classList.add('on');
+    if (isForm) document.title = 'Take the first step | Manifest OS';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-form]'), function (a) { a.href = base + '/form'; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-home]'), function (a) { a.href = base; });
+
+    var IMG = 'https://framerusercontent.com/images/';
+    var ATTORNEYS = [
+      ['Immigration Attorney', 15, '0lHoVGkv22zJrxN2f9h2ZKsHX4Y.png'],
+      ['Corporate Immigration', 10, '3LWKAc3fhoJgDdN8pqeQInAhJ7s.png'],
+      ['Employment-Based Visas', 13, 'rXlUBQnTisk9aPgEwOv3XgR7r8.png'],
+      ['Family Immigration', 21, 'NDsbY5aAY9Jpo3rXt1StQRuiDsk.png'],
+      ['Extraordinary Ability', 13, 'ncc77EXXyPhKJ2eZ9sceNhXTkL4.png'],
+      ['Global Mobility', 28, 'AyEX1e0RXhPZGiVHsPX3SXf92Ds.png'],
+      ['Naturalization', 12, '5n0wUKnNHk3sP9yxCtgGSyfW8.png'],
+      ['Business Immigration', 10, 'KXUcNf9dybl2sbcbDcAxxFw9FFI.png'],
+      ['Investor Visas', 14, 'jaAqnlnDmVg6A9VO2v5CDEM.png'],
+    ];
+    var rail = document.getElementById('rail');
+    ATTORNEYS.forEach(function (a) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.backgroundImage = 'url(' + IMG + a[2] + ')';
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      var h = document.createElement('h5');
+      h.textContent = a[0];
+      var s = document.createElement('span');
+      s.textContent = a[1] + ' Years Of Experience';
+      meta.appendChild(h);
+      meta.appendChild(s);
+      card.appendChild(meta);
+      rail.appendChild(card);
+    });
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    var form = document.getElementById('inquiry-form');
+    var submit = document.getElementById('submit');
+    var success = document.getElementById('success');
+
+    function renderRoles(roles, defaultRole) {
+      var wrap = document.getElementById('roles');
+      wrap.innerHTML = '';
+      roles.forEach(function (r) {
+        var label = document.createElement('label');
+        label.className = 'radio';
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'role';
+        input.value = r.id;
+        input.checked = r.id === defaultRole;
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(r.label));
+        wrap.appendChild(label);
+      });
+    }
+
+    function value(id) { return document.getElementById(id).value; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var checked = form.querySelector('input[name="role"]:checked');
+      submit.disabled = true;
+      document.getElementById('submit-label').textContent = 'Submitting…';
+      identityReady.then(function () {
+        return fetch(API + '/inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role: checked ? checked.value : undefined,
+            fullName: value('fullName'),
+            email: value('email'),
+            phone: value('phone'),
+            company: value('company'),
+            message: value('message'),
+            marketingOptIn: document.getElementById('marketing').checked,
+            termsAccepted: document.getElementById('terms').checked,
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
+          var inq = res.data.inquiry;
+          window.__manifestInquiry = res.data;
+          document.getElementById('success-copy').textContent = 'Thanks, ' + inq.fullName.split(' ')[0] + '. Your inquiry has been received and a member of our team will be in touch shortly.';
+          document.getElementById('s-ref').textContent = res.data.requestId;
+          document.getElementById('s-role').textContent = inq.roleLabel;
+          document.getElementById('s-desk').textContent = inq.routedTo.label + ' \u2014 ' + inq.routedTo.team;
+          document.getElementById('s-eta').textContent = 'Within ' + inq.routedTo.responseHours + ' business hours';
+          form.style.display = 'none';
+          success.classList.add('on');
+          success.scrollIntoView({ block: 'center' });
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          submit.disabled = false;
+          document.getElementById('submit-label').textContent = 'Submit';
+        });
+    });
+
+    document.getElementById('again').addEventListener('click', function () {
+      form.reset();
+      renderRoles(window.__manifestRoles || [], 'other');
+      success.classList.remove('on');
+      form.style.display = '';
+    });
+
+    if (isForm) {
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (cfg) {
+          window.__manifestRoles = cfg.roles || [];
+          renderRoles(window.__manifestRoles, cfg.defaultRole || 'other');
+        })
+        .catch(function () { showToast('Network error. Please try again.'); });
+    }
+  </script>
+</body>
+</html>

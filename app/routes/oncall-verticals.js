@@ -1,10 +1,19 @@
+const { randomUUID } = require('crypto');
 const express = require('express');
 const { processTransfer } = require('../services/oncall-verticals/banking');
+const { processCashTransfer } = require('../services/oncall-verticals/statestreet-transfers');
+const mchNav = require('../services/oncall-verticals/statestreet-mch');
+const { submitOrder: submitWealthOrder } = require('../services/oncall-verticals/wealthorders');
+const { submitPayment: submitWealthPayment } = require('../services/oncall-verticals/wealthpayments');
+const { changePlan: changeInternetPlan } = require('../services/oncall-verticals/internetupgrades');
+const { listCases: listDecisionCases, runDecision: runCaseDecision } = require('../services/oncall-verticals/casedecisions');
+const { ACCOUNTS: REGIONS_ACCOUNTS, processCashTransfer: processRegionsTransfer } = require('../services/oncall-verticals/regions-transfers');
 const { upgradePlan } = require('../services/oncall-verticals/telco');
 const { provisionLicense } = require('../services/oncall-verticals/hightech');
 const { processClaim } = require('../services/oncall-verticals/insurance');
 const { finalizeTranscript } = require('../services/oncall-verticals/voice');
 const { runCompletion } = require('../services/oncall-verticals/inference');
+const streamtv = require('../services/oncall-verticals/streamtv');
 const { processQuote } = require('../services/oncall-verticals/industrials');
 const { addToCart } = require('../services/oncall-verticals/marketplace');
 const { submitOrder } = require('../services/oncall-verticals/vaccines');
@@ -12,35 +21,264 @@ const { submitClaim } = require('../services/oncall-verticals/pbm');
 const { submitPriorAuth } = require('../services/oncall-verticals/priorauth');
 const { submitSampleOrder, PRESCRIBERS, PRODUCTS } = require('../services/oncall-verticals/samples');
 const { addToBag } = require('../services/oncall-verticals/apparel');
+const { purchasePlan } = require('../services/oncall-verticals/mobilityplans');
 const { addKitToCart } = require('../services/oncall-verticals/fluidanalysis');
 const { addToPickList } = require('../services/oncall-verticals/picklist');
 const { findRetailers } = require('../services/oncall-verticals/wheretobuy');
+const { evaluateReleaseGate } = require('../services/oncall-verticals/releasegate');
+const { changeoverLine } = require('../services/oncall-verticals/linecontrol');
+const { generateQuote } = require('../services/oncall-verticals/softwarequote');
+const { enterOrder: enterBookbuildOrder } = require('../services/oncall-verticals/bookbuild');
+const { quoteRates } = require('../services/oncall-verticals/shippingrates');
+const { submitAogRequest } = require('../services/oncall-verticals/aogrequest');
+const { evaluateLog } = require('../services/oncall-verticals/loginterp');
+const { createDraft } = require('../services/oncall-verticals/reportdraft');
+const { readWindows: readUpfWindows, receiveAlarmEvent: receiveUpfAlarmEvent } = require('../services/oncall-verticals/upfsla');
+const { createCase } = require('../services/oncall-verticals/supportcase');
+const { placeGiftOrder } = require('../services/oncall-verticals/giftcheckout');
+const { placeMsiOrder } = require('../services/oncall-verticals/msicheckout');
+const { enviarSollicitud } = require('../services/oncall-verticals/ajutslloguer');
+const { pulseLine, listLines } = require('../services/oncall-verticals/linepulse');
+const { approveFieldTicket } = require('../services/oncall-verticals/fieldticket');
 const { checkEligibility } = require('../services/oncall-verticals/eligibility');
 const { lookupEsn } = require('../services/oncall-verticals/esnlookup');
 const { searchRecalls } = require('../services/oncall-verticals/recalllookup');
 const { createReservation } = require('../services/oncall-verticals/evreservation');
 const { checkCoverage } = require('../services/oncall-verticals/coveragecheck');
+const { getAvailability: getPatientAvailability, bookAppointment } = require('../services/oncall-verticals/patientscheduling');
 const { createDeployment } = require('../services/oncall-verticals/privatecloud');
 const { filterPortfolio } = require('../services/oncall-verticals/portfoliofilter');
+const { answerResearchQuery } = require('../services/oncall-verticals/research');
+const { loadAssessments } = require('../services/oncall-verticals/commodityprices');
 const { checkoutOrder: checkoutSportingGoodsOrder } = require('../services/oncall-verticals/sportinggoods');
 const { checkoutOrder: checkoutClickCollectOrder } = require('../services/oncall-verticals/clickcollect');
 const { checkoutOrder: checkoutStorePickupOrder } = require('../services/oncall-verticals/storepickup');
+const { checkoutOrder: checkoutWirelessOrder } = require('../services/oncall-verticals/wirelesscheckout');
+const { checkoutOrder: checkoutHomeImprovementOrder } = require('../services/oncall-verticals/homeimprovement');
+const { checkoutBasket: checkoutBrandStoreBasket } = require('../services/oncall-verticals/brandstore');
 const { rebookFlight } = require('../services/oncall-verticals/rebooking');
 const { submitCardPayment } = require('../services/oncall-verticals/cardpayment');
+const ericaDispute = require('../services/oncall-verticals/ericadispute');
 const { createSessionAndAlert } = require('../services/devin-session');
 const { getOncallSkin } = require('../../config/oncall-skins');
 const { runWithAlertDestination } = require('../services/alert-destination');
 const logger = require('../telemetry/logger');
 const { createEnvironment, createApplication } = require('../services/oncall-verticals/identity');
 const { getAvailability, confirmBooking } = require('../services/oncall-verticals/examscheduling');
+const {
+  referenceData, searchSessions, getSession, getWaitlist, bookSeat, candidateBookings, changeCapacity,
+} = require('../services/oncall-verticals/assessmentscheduling');
 const { generateReport } = require('../services/oncall-verticals/devicereports');
+const { refreshRefillQueue, REFILLS } = require('../services/oncall-verticals/refillqueue');
 const { dispatchResponsePlan } = require('../services/oncall-verticals/emergencydispatch');
 const { createSession: createMemberSession } = require('../services/oncall-verticals/memberlogin');
 const { prepareFulfillment, listCollection } = require('../services/oncall-verticals/nftcheckout');
 const { getCatalog: getB2bCatalog, submitOrder: submitB2bOrder } = require('../services/oncall-verticals/b2bordering');
 const { checkoutOrder, defaultPickupSlot: defaultGroceryPickupSlot, CART_ITEMS: GROCERY_CART_ITEMS } = require('../services/oncall-verticals/grocery');
 
+const { processTransfer: processCibcTransfer } = require('../services/oncall-verticals/cibc-transfers');
+const { evaluateRouting, releaseSupplierPOs } = require('../services/oncall-verticals/logicbroker-routing');
+const { placeOrder: placeWalmartOrder } = require('../services/oncall-verticals/walmartorders');
+const { reserveVehicle } = require('../services/oncall-verticals/vehiclereserve');
 const router = express.Router();
+
+router.post('/api/oncall/walmartorders/orders', async (req, res) => {
+  try {
+    res.json(await placeWalmartOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_ORDER';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: error.code || 'ORDER_NOT_PLACED',
+      error: invalid ? error.message : "We couldn't place your order. You haven't been charged.",
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.post('/api/oncall/logicbroker/evaluate', (req, res) => {
+  try {
+    res.json(evaluateRouting(req.body || {}));
+  } catch (error) {
+    res.status(400).json({ success: false, code: error.code, error: error.message });
+  }
+});
+
+router.post('/api/oncall/logicbroker/release', async (req, res) => {
+  try {
+    res.json(await releaseSupplierPOs(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_ROUTING';
+    res.status(invalid ? 400 : 500).json({ success: false, code: error.code || 'ROUTING_RELEASE_FAILED', error: invalid ? error.message : 'Supplier POs could not be released. The order remains pending. Please retry or contact operations.' });
+  }
+});
+
+router.post('/api/oncall/cibc/transfers', async (req, res) => {
+  try {
+    res.json(await processCibcTransfer(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_TRANSFER';
+    res.status(invalid ? 400 : 500).json({ success: false, code: error.code || 'TRANSFER_POSTING_FAILED', error: invalid ? error.message : 'Your transfer could not be completed. No money was moved.' });
+  }
+});
+
+router.post('/api/oncall/internetupgrades/orders', async (req, res) => {
+  try {
+    res.json(await changeInternetPlan(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_PLAN_CHANGE';
+    if (!invalid) logger.error('Internet plan change failed', { error: error.message, errorClass: error.name });
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: error.code || 'PLAN_CHANGE_FAILED',
+      error: invalid ? error.message : 'We couldn\u2019t update your plan.',
+      errorClass: error.name,
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.get('/api/oncall/casedecisions/cases', (_req, res) => {
+  res.json({ cases: listDecisionCases() });
+});
+
+router.post('/api/oncall/casedecisions/decisions', async (req, res) => {
+  try {
+    res.json(await runCaseDecision(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_DECISION_REQUEST';
+    if (!invalid) logger.error('Coverage decision failed', { error: error.message, errorClass: error.name });
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: error.code || 'DECISION_FAILED',
+      error: invalid ? error.message : 'The Decision Engine could not draft a coverage position for this claim.',
+      errorClass: error.name,
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.post('/api/oncall/wealthpayments/payments', async (req, res) => {
+  try {
+    res.json(await submitWealthPayment(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_PAYMENT';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: invalid ? error.code : 'PAYMENT_ROUTING_FAILED',
+      error: invalid ? error.message : 'The payment could not be routed. No money was sent.',
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.post('/api/oncall/wealthorders/orders', async (req, res) => {
+  try {
+    res.json(await submitWealthOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_ORDER';
+    if (!invalid) logger.error('Advisor Desk order routing failed', { error: error.message, errorClass: error.name });
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: error.code || 'ORDER_ROUTING_FAILED',
+      error: invalid ? error.message : 'The order could not be routed.',
+      errorClass: error.name,
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.get('/api/oncall/regions/accounts', (_req, res) => {
+  res.json({
+    client: { entity: 'Alex Morgan', clientId: 'RG-DEMO-042' },
+    accounts: Object.values(REGIONS_ACCOUNTS),
+    defaultFromAccount: 'CHK-1234', defaultToAccount: 'SAV-2345',
+  });
+});
+
+router.post('/api/oncall/regions/transfers', async (req, res) => {
+  try {
+    res.json(await processRegionsTransfer(req.body));
+  } catch (error) {
+    logger.error('Regions Bank cash transfer failed', { code: error.code, error: error.message });
+    res.status(error.code === 'INVALID_TRANSFER' ? 400 : 500).json({
+      success: false, code: error.code || 'CASH_TRANSFER_FAILED',
+      error: error.code === 'INVALID_TRANSFER' ? error.message : 'Unable to complete the cash transfer.',
+    });
+  }
+});
+
+router.post('/api/oncall/statestreet/transfers', async (req, res) => {
+  try {
+    res.json(await processCashTransfer(req.body));
+  } catch (error) {
+    logger.error('State Street cash transfer failed', { code: error.code, error: error.message });
+    res.status(error.code === 'INVALID_TRANSFER' ? 400 : 500).json({
+      success: false, code: error.code || 'CASH_TRANSFER_FAILED',
+      error: error.code === 'INVALID_TRANSFER' ? error.message : 'Unable to complete the cash transfer.',
+    });
+  }
+});
+
+function sendNavError(res, req, error, fallbackCode) {
+  const invalid = error instanceof mchNav.ValidationError;
+  return res.status(invalid ? error.statusCode : 500).json({
+    success: false,
+    error: invalid ? error.message : 'NAV processing could not be completed.',
+    errorClass: error.name,
+    code: invalid ? error.code : fallbackCode,
+    requestId: error.requestId || req.requestId,
+  });
+}
+
+router.get('/api/oncall/statestreet-mch/cycle', (_req, res) => {
+  res.json(mchNav.getCycle());
+});
+
+router.post(mchNav.ROUTE, async (req, res) => {
+  try {
+    res.json(await mchNav.strikeNav(req.body || {}));
+  } catch (error) {
+    sendNavError(res, req, error, 'NAV_STRIKE_FAILED');
+  }
+});
+
+router.post(mchNav.RELEASE_ROUTE, async (req, res) => {
+  try {
+    const result = await mchNav.releaseNav(req.body || {}, {
+      suppressIncident: req.get('X-Demo-Alerts') === 'off',
+    });
+    res.status(result.statusCode).json(result.body);
+  } catch (error) {
+    sendNavError(res, req, error, 'NAV_RELEASE_FAILED');
+  }
+});
+
+router.post('/api/oncall/statestreet-mch/sod-reset', (_req, res) => {
+  mchNav.resetCycle();
+  res.json({ success: true });
+});
+
+router.get('/api/oncall/refillqueue/refills', (_req, res) => {
+  res.json({ refills: REFILLS });
+});
+
+router.post('/api/oncall/refillqueue/refresh', async (req, res) => {
+  try {
+    res.json(await refreshRefillQueue(req.body));
+  } catch (error) {
+    const timeout = error.code === 'REFILL_REFRESH_TIMEOUT';
+    res.status(timeout ? 504 : error.code === 'INVALID_REFILLS' ? 400 : 500).json({
+      success: false,
+      error: timeout
+        ? 'Refill statuses could not be refreshed in time. Your saved queue is unchanged. Please try again.'
+        : error.code === 'INVALID_REFILLS' ? error.message : 'Unable to refresh refill statuses. Please try again.',
+      code: error.code || 'REFILL_REFRESH_FAILED',
+      refreshId: error.refreshId,
+      requestId: req.requestId,
+    });
+  }
+});
 
 /**
  * Upstream hold windows for skins with failAfterHang: the slow request then
@@ -50,9 +288,10 @@ const UPSTREAM_HOLD_TTL_MS = { banking: 5000, telco: 5000, hightech: 4000 };
 
 function upstreamHold(req, vertical) {
   const skin = getOncallSkin(req.get('x-oncall-skin'));
-  return skin && skin.failAfterHang && skin.vertical === vertical
-    ? { holdTtlMs: UPSTREAM_HOLD_TTL_MS[vertical] }
-    : {};
+  if (!skin || !skin.failAfterHang || skin.vertical !== vertical) return {};
+  return Number(skin.failAfterMs) > 0
+    ? { holdTtlMs: Number(skin.failAfterMs), releaseHoldEarly: true }
+    : { holdTtlMs: UPSTREAM_HOLD_TTL_MS[vertical] };
 }
 
 function sendHoldExpired(req, res, error, message) {
@@ -518,6 +757,32 @@ router.post('/api/oncall/cardpayment/payment', async (req, res) => {
 });
 
 /**
+ * POST /api/oncall/ericadispute/chat — Erica chat on the Online Banking skin
+ * (1d03555d). Its 500s page on-call through the shim (scenario alertOnStatus).
+ */
+router.post('/api/oncall/ericadispute/chat', (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(ericaDispute.chat({
+      text: typeof body.text === 'string' ? body.text.slice(0, 500) : '',
+      action: body.action,
+      locale: body.locale,
+      sessionKey: req.get('X-CSRF-Token') || req.ip,
+    }));
+  } catch (error) {
+    res.status(500).json({
+      error: {
+        code: 'ERICA_ACTION_FAILED',
+        message: "Erica couldn't file your dispute. Nothing has changed.",
+        errorClass: error.name,
+        correlation_id: error.referenceId || req.requestId,
+      },
+      messages: error.ericaMessages,
+    });
+  }
+});
+
+/**
  * POST /api/oncall/sportinggoods/checkout — place a sporting-goods cart checkout
  */
 router.post('/api/oncall/sportinggoods/checkout', async (req, res) => {
@@ -576,6 +841,28 @@ router.post('/api/oncall/clickcollect/checkout', async (req, res) => {
 });
 
 /**
+ * POST /api/oncall/wirelesscheckout/checkout — place a wireless device + plan order
+ */
+router.post('/api/oncall/wirelesscheckout/checkout', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await checkoutWirelessOrder({ items: body.items, state: body.state }));
+  } catch (error) {
+    const isTimeout = error.code === 'ACTIVATION_TIMEOUT';
+    const status = isTimeout ? 504 : error.code === 'INVALID_ORDER' ? 400 : 500;
+    res.status(status).json({
+      success: false,
+      error: isTimeout
+        ? 'Your order timed out while activating your line. You have not been charged. Please try again in a few minutes.'
+        : error.message,
+      errorClass: isTimeout ? 'GatewayTimeout' : error.name,
+      code: error.code || 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
  * POST /api/oncall/storepickup/checkout — place a cart checkout
  */
 router.post('/api/oncall/storepickup/checkout', async (req, res) => {
@@ -596,6 +883,61 @@ router.post('/api/oncall/storepickup/checkout', async (req, res) => {
       success: false,
       error: isTimeout
         ? 'Your order timed out while reserving items at your store. Please try again in a few minutes.'
+        : error.message,
+      errorClass: isTimeout ? 'GatewayTimeout' : error.name,
+      code: error.code || 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/brandstore/checkout — place a brand-store basket checkout
+ */
+router.post('/api/oncall/brandstore/checkout', async (req, res) => {
+  const body = req.body || {};
+  try {
+    const result = await checkoutBrandStoreBasket({
+      items: body.items,
+      redeemPointz: body.redeemPointz === true,
+      memberId: body.memberId,
+    });
+    res.json(result);
+  } catch (error) {
+    const isTimeout = error.code === 'POINTZ_REDEMPTION_TIMEOUT';
+    const status = isTimeout ? 504 : error.code === 'INVALID_BASKET' ? 400 : 500;
+    res.status(status).json({
+      success: false,
+      error: isTimeout
+        ? 'We couldn\u2019t apply your Pointz right now. Please try again in a few minutes.'
+        : error.message,
+      errorClass: isTimeout ? 'GatewayTimeout' : error.name,
+      code: error.code || 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/homeimprovement/checkout — place a home-improvement cart checkout
+ */
+router.post('/api/oncall/homeimprovement/checkout', async (req, res) => {
+  const body = req.body || {};
+  try {
+    const result = await checkoutHomeImprovementOrder({
+      items: body.items,
+      fulfillment: body.fulfillment || 'delivery',
+      storeNumber: body.storeNumber || '6177',
+      zipCode: body.zipCode,
+    });
+    res.json(result);
+  } catch (error) {
+    const isTimeout = error.code === 'PICKUP_RESERVATION_TIMEOUT';
+    const status = isTimeout ? 504 : error.code === 'INVALID_CART' ? 400 : 500;
+    res.status(status).json({
+      success: false,
+      error: isTimeout
+        ? 'We were unable to reserve your items at your store. Please try again in a few minutes.'
         : error.message,
       errorClass: isTimeout ? 'GatewayTimeout' : error.name,
       code: error.code || 'CHECKOUT_FAILED',
@@ -650,6 +992,30 @@ router.post('/api/oncall/apparel/bag', async (req, res) => {
       error: 'We couldn\u2019t add this item to your Bag.',
       errorClass: error.name,
       code: error.code || 'BAG_ADD_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/mobilityplans/purchase — buy a mobility plan for a line
+ */
+router.post('/api/oncall/mobilityplans/purchase', async (req, res) => {
+  try {
+    const result = await purchasePlan({
+      accountId: req.body.accountId || 'CUST-3001',
+      currentPlanCode: String(req.body.currentPlanCode || 'BASIC-5G').toUpperCase(),
+      planCode: String(req.body.planCode || 'COMPLETE-5G').toUpperCase(),
+      addon: req.body.addon || 'none',
+    });
+    res.json(result);
+  } catch (error) {
+    const status = { PLAN_NOT_FOUND: 404, SAME_PLAN: 409 }[error.code] || 500;
+    res.status(status).json({
+      success: false,
+      error: 'We couldn\u2019t complete your plan purchase.',
+      errorClass: error.name,
+      code: error.code || 'PLAN_PURCHASE_FAILED',
       requestId: req.requestId,
     });
   }
@@ -816,6 +1182,346 @@ router.post('/api/oncall/wheretobuy/retailers', async (req, res) => {
 });
 
 /**
+ * POST /api/oncall/releasegate/evaluate — score a program's release candidate
+ */
+router.post('/api/oncall/releasegate/evaluate', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await evaluateReleaseGate({ program: body.program || 'INV800' }));
+  } catch (error) {
+    res.status(error.code === 'PROGRAM_NOT_FOUND' ? 404 : 500).json({
+      success: false,
+      error: 'Release gate evaluation failed.',
+      errorClass: error.name,
+      code: error.code || 'RELEASE_GATE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/linecontrol/changeover — change an assembly line over to
+ * a new model and download station recipes
+ */
+router.post('/api/oncall/linecontrol/changeover', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await changeoverLine({ line: body.line || 'L3', model: body.model || 'HX-450-G2', workOrder: body.workOrder }));
+  } catch (error) {
+    const notFound = error.code === 'LINE_NOT_FOUND' || error.code === 'MODEL_NOT_FOUND';
+    res.status(notFound ? 404 : 500).json({
+      success: false,
+      error: notFound ? error.message : 'Changeover failed: station recipe download was rejected.',
+      errorClass: error.name,
+      code: error.code || 'CHANGEOVER_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/softwarequote/quote — price the cart under the selected
+ * agreement term and create a software quote
+ */
+router.post('/api/oncall/softwarequote/quote', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await generateQuote({
+      agreementTerm: body.agreementTerm,
+      items: body.items,
+      customerPo: body.customerPo,
+      country: body.country,
+    }));
+  } catch (error) {
+    const status = { INVALID_TERM: 400, EMPTY_CART: 400, INVALID_QUANTITY: 400, PRODUCT_NOT_FOUND: 404 }[error.code] || 500;
+    res.status(status).json({
+      success: false,
+      error: status === 500 ? 'We were unable to generate your quote.' : error.message,
+      errorClass: error.name,
+      code: error.code || 'QUOTE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/bookbuild/orders — enter an institutional order into a live
+ * ECM bookbuild
+ */
+router.post('/api/oncall/bookbuild/orders', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await enterBookbuildOrder({
+      dealId: body.dealId,
+      investorId: body.investorId,
+      demandAud: body.demandAud,
+      orderType: body.orderType,
+      limitPrice: body.limitPrice,
+    }));
+  } catch (error) {
+    const status = { INVALID_ORDER: 400, DEAL_NOT_FOUND: 404, INVESTOR_NOT_FOUND: 404 }[error.code] || 500;
+    res.status(status).json({
+      success: false,
+      error: status === 500 ? 'Order could not be entered into the book.' : error.message,
+      errorClass: error.name,
+      code: error.code || 'BOOKBUILD_ORDER_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/shippingrates/rates — quote FedEx list rates per service
+ */
+router.post('/api/oncall/shippingrates/rates', async (req, res) => {
+  try {
+    res.json(await quoteRates(req.body || {}));
+  } catch (error) {
+    res.status(error.code === 'INVALID_SHIPMENT' ? 400 : 500).json({
+      success: false,
+      error: error.code === 'INVALID_SHIPMENT' ? error.message : 'Rates are unavailable right now.',
+      errorClass: error.name,
+      code: error.code || 'RATE_QUOTE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/loginterp/evaluate — SLB Log Interpretation Charts
+ * openhole zone evaluation (Gen-6, Gen-9, SP-1, SP-2, Archie)
+ */
+router.post('/api/oncall/loginterp/evaluate', async (req, res) => {
+  try {
+    res.json(await evaluateLog(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't evaluate this zone. Please try again later.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'ZONE_EVALUATION_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/reportdraft/drafts — Harrison.Rad 2 draft report with
+ * findings linked to images
+ */
+router.post('/api/oncall/reportdraft/drafts', async (req, res) => {
+  try {
+    res.json(await createDraft(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't draft a report for this study. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'REPORT_DRAFT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/vehiclereserve/reservations — inventory "Reserve this
+ * vehicle": holds a dealer stock unit with a refundable deposit
+ */
+router.post('/api/oncall/vehiclereserve/reservations', async (req, res) => {
+  try {
+    res.json(await reserveVehicle(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't reserve this vehicle. Your deposit was not charged. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'RESERVATION_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+function sendUpfError(req, res, error, fallback) {
+  const invalid = error.code === 'INVALID_REQUEST';
+  res.status(invalid ? 400 : 500).json({
+    success: false,
+    error: invalid ? error.message : fallback,
+    field: invalid ? error.field : undefined,
+    code: error.code || 'UPF_TELEMETRY_FAILED',
+    requestId: req.requestId,
+  });
+}
+
+/**
+ * GET /api/oncall/upfsla/windows — izzi NOC live UPF telemetry (2 s windows)
+ */
+router.get('/api/oncall/upfsla/windows', (req, res) => {
+  try {
+    res.json(readUpfWindows(req.query));
+  } catch (error) {
+    sendUpfError(req, res, error, 'No se pudo leer la telemetría del UPF.');
+  }
+});
+
+/**
+ * POST /api/oncall/upfsla/alarms — izzi NOC monitor alarm.raise / alarm.clear
+ */
+router.post('/api/oncall/upfsla/alarms', (req, res) => {
+  try {
+    res.json(receiveUpfAlarmEvent(req.body || {}));
+  } catch (error) {
+    sendUpfError(req, res, error, 'No se pudo registrar la alarma.');
+  }
+});
+
+/**
+ * POST /api/oncall/supportcase/cases — Ubisoft Help: open a support case
+ */
+router.post('/api/oncall/supportcase/cases', async (req, res) => {
+  try {
+    res.json(await createCase(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't open your case right now. Please try again later.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'CASE_CREATE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/giftcheckout/checkout — Marshalls gift checkout: Place Order
+ */
+router.post('/api/oncall/giftcheckout/checkout', async (req, res) => {
+  try {
+    res.json(await placeGiftOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "Sorry, we couldn't place your order. You have not been charged. Please try again.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/msicheckout/checkout — Office Depot México checkout: Pagar ahora
+ */
+router.post('/api/oncall/msicheckout/checkout', async (req, res) => {
+  try {
+    res.json(await placeMsiOrder(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_CHECKOUT';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : 'No pudimos procesar tu pago. No se realizó ningún cargo a tu tarjeta. Intenta de nuevo.',
+      errorClass: invalid ? 'Revisa tu compra' : 'Pago no procesado',
+      code: invalid ? error.code : 'CHECKOUT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/ajutslloguer/enviament — OVT ayudas al alquiler jóvenes: Enviar a tramitar
+ */
+router.post('/api/oncall/ajutslloguer/enviament', async (req, res) => {
+  try {
+    res.status(201).json(await enviarSollicitud(req.body || {}));
+  } catch (error) {
+    const invalid = error.status === 400;
+    res.status(invalid ? 400 : error.status === 503 ? 503 : 500).json({
+      success: false,
+      error: invalid ? error.message : "No se ha podido enviar la solicitud. Vuelva a intentarlo más tarde.",
+      camp: invalid ? error.body.camp : undefined,
+      code: invalid ? 'SOLLICITUD_INVALIDA' : 'ERROR_ENVIAMENT',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * GET /api/oncall/linepulse/lines — LEAP final-assembly pulse lines (board)
+ */
+router.get('/api/oncall/linepulse/lines', (_req, res) => {
+  res.json(listLines());
+});
+
+/**
+ * POST /api/oncall/linepulse/pulse — pulse a final-assembly line one station
+ * forward and load each station's work instruction and torque program
+ */
+router.post('/api/oncall/linepulse/pulse', async (req, res) => {
+  try {
+    res.json(await pulseLine(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't pulse the line. The line is held at its current position.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'LINE_PULSE_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/aogrequest/requests — Boeing Global Services AOG &
+ * Emergent Services request for a grounded airplane
+ */
+router.post('/api/oncall/aogrequest/requests', async (req, res) => {
+  try {
+    res.json(await submitAogRequest(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't submit your AOG request. Please try again later.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'AOG_REQUEST_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/fieldticket/approve — myHalliburton Commerce Central
+ * field ticket approval (customer e-sign)
+ */
+router.post('/api/oncall/fieldticket/approve', async (req, res) => {
+  try {
+    res.json(await approveFieldTicket(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      error: invalid ? error.message : "We couldn't approve this field ticket. Please try again later.",
+      field: invalid ? error.field : undefined,
+      errorClass: error.name,
+      code: error.code || 'FIELD_TICKET_APPROVAL_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
  * POST /api/oncall/evreservation/reservations — place a refundable R2
  * reservation for the configured build
  */
@@ -854,6 +1560,48 @@ router.post('/api/oncall/coveragecheck/coverage', async (req, res) => {
 });
 
 /**
+ * POST /api/oncall/patientscheduling/availability — open times for a
+ * provider at a location
+ */
+router.post('/api/oncall/patientscheduling/availability', (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(getPatientAvailability({ providerId: body.providerId, locationId: body.locationId }));
+  } catch (error) {
+    res.status(error.code === 'INVALID_BOOKING' ? 400 : 500).json({
+      success: false,
+      error: error.code === 'INVALID_BOOKING' ? error.message : 'We couldn\'t load open times. Please try again.',
+      errorClass: error.name,
+      code: error.code || 'AVAILABILITY_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/patientscheduling/appointments — book an open time
+ */
+router.post('/api/oncall/patientscheduling/appointments', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await bookAppointment({
+      providerId: body.providerId,
+      locationId: body.locationId,
+      visitType: body.visitType,
+      slotId: body.slotId,
+    }));
+  } catch (error) {
+    res.status(error.code === 'INVALID_BOOKING' ? 400 : 500).json({
+      success: false,
+      error: error.code === 'INVALID_BOOKING' ? error.message : 'This time can\'t be booked right now.',
+      errorClass: error.name,
+      code: error.code || 'BOOKING_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
  * POST /api/oncall/privatecloud/deployments — render the desired-state plan
  * for a validated blueprint and start the deployment on a site
  */
@@ -875,6 +1623,47 @@ router.post('/api/oncall/privatecloud/deployments', async (req, res) => {
       error: 'The deployment could not be started. No changes were made to the selected endpoints.',
       errorClass: error.name,
       code: error.code || 'DEPLOYMENT_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/research/answers — answer a research question from the
+ * in-scope filings (native research app)
+ */
+router.post('/api/oncall/research/answers', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await answerResearchQuery({
+      query: body.query, tickers: body.tickers, sources: body.sources, model: body.model,
+    }));
+  } catch (error) {
+    const status = error.code === 'INVALID_QUERY' ? 400 : 500;
+    res.status(status).json({
+      success: false,
+      error: status === 400 ? error.message : 'The answer could not be generated.',
+      errorClass: error.name,
+      code: error.code || 'RESEARCH_ANSWER_FAILED',
+      requestId: req.requestId,
+    });
+  }
+});
+
+/**
+ * POST /api/oncall/commodityprices/assessments — latest daily benchmark
+ * assessments for one commodity sector (price grid)
+ */
+router.post('/api/oncall/commodityprices/assessments', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await loadAssessments({ sector: body.sector }, { synthetic: Boolean(req.headers['x-synthetic']) }));
+  } catch (error) {
+    const status = error.code === 'INVALID_SECTOR' ? 400 : 500;
+    res.status(status).json({
+      success: false,
+      error: status === 400 ? 'Choose an available sector.' : 'Assessments could not be loaded.',
+      code: error.code || 'ASSESSMENTS_FAILED',
       requestId: req.requestId,
     });
   }
@@ -979,6 +1768,61 @@ router.post('/api/oncall/examscheduling/appointments', async (req, res) => {
     });
   }
 });
+
+const ASSESSMENT_SCHEDULING_STATUS = {
+  VALIDATION: 400,
+  CENTER_NOT_FOUND: 404,
+  SESSION_NOT_FOUND: 404,
+  SESSION_NOT_OPEN: 409,
+  DUPLICATE_BOOKING: 409,
+  NO_ACCOMMODATION_SEAT: 409,
+  CAPACITY_BELOW_ACCOMMODATION_FLOOR: 409,
+};
+
+// Same error body as scheduling-service's ApiExceptionHandler: {"error","message","legacyCode"}.
+function sendAssessmentSchedulingError(req, res, error, fallbackCode) {
+  const status = ASSESSMENT_SCHEDULING_STATUS[error.code] || 500;
+  if (status === 500) logger.error('scheduling-service replica error', { error: error.message, requestId: req.requestId });
+  res.status(status).json({
+    error: status === 500 ? fallbackCode : error.code,
+    message: status === 500 ? 'scheduling-service could not process the request' : error.message,
+    legacyCode: status === 500 ? null : (error.legacyCode ?? null),
+  });
+}
+
+// Mounted in server.js on the assessmentscheduling prefix: malformed JSON bodies
+// answer 400 BAD_REQUEST (as scheduling-service does) instead of the global 500.
+function assessmentSchedulingBodyErrorHandler(err, req, res, next) {
+  if (err && err.type === 'entity.parse.failed') {
+    // The request-ID middleware runs after the body parser, so set it here.
+    const requestId = req.requestId || req.headers['x-request-id'] || randomUUID();
+    res.setHeader('x-request-id', requestId);
+    return res.status(400).json({ error: 'BAD_REQUEST', message: 'Malformed JSON request body', legacyCode: null });
+  }
+  return next(err);
+}
+
+/**
+ * Northwind scheduling-service replica: session search, seat booking and
+ * session capacity changes for centre administrators.
+ */
+function assessmentSchedulingRoute(path, handler, fallbackCode, status = 200) {
+  router.post(`/api/oncall/assessmentscheduling${path}`, (req, res) => {
+    try {
+      res.status(status).json(handler(req.body || {}));
+    } catch (error) {
+      sendAssessmentSchedulingError(req, res, error, fallbackCode);
+    }
+  });
+}
+
+assessmentSchedulingRoute('/reference', () => referenceData(), 'REFERENCE_FAILED');
+assessmentSchedulingRoute('/sessions/search', (b) => searchSessions({ centerCode: b.centerCode, examCode: b.examCode, from: b.from, to: b.to }), 'SEARCH_FAILED');
+assessmentSchedulingRoute('/sessions/detail', (b) => getSession({ sessionId: b.sessionId }), 'SESSION_FAILED');
+assessmentSchedulingRoute('/sessions/waitlist', (b) => getWaitlist({ sessionId: b.sessionId }), 'WAITLIST_FAILED');
+assessmentSchedulingRoute('/bookings', (b) => bookSeat({ sessionId: b.sessionId, candidateNumber: b.candidateNumber, accommodationCode: b.accommodationCode }), 'BOOKING_FAILED', 201);
+assessmentSchedulingRoute('/candidates/bookings', (b) => candidateBookings({ candidateNumber: b.candidateNumber }), 'BOOKINGS_FAILED');
+assessmentSchedulingRoute('/sessions/capacity', (b) => changeCapacity({ sessionId: b.sessionId, newCapacity: b.newCapacity, actor: b.actor }), 'CAPACITY_CHANGE_FAILED');
 
 router.post('/api/oncall/devicereports/reports', async (req, res) => {
   const body = req.body || {};
@@ -1107,4 +1951,49 @@ router.post('/api/oncall/b2bordering/orders', async (req, res) => {
   }
 });
 
+/**
+ * streamtv-home-api — the StreamTV TV home screen (skin 6217a32d) calls these
+ * directly. Resume points come from the watch-progress service.
+ */
+function sendHomeApiError(res, req, error) {
+  const status = error.status || 500;
+  res.status(status).json({
+    error: error.code || 'HOME_API_ERROR',
+    message: status >= 500 ? 'Something went wrong. Try again.' : error.message,
+    requestId: req.requestId,
+  });
+}
+
+router.get('/api/home/rows', async (req, res) => {
+  const profileId = String(req.query.profileId || 'p-maya');
+  try {
+    res.json(await streamtv.getHomeRows(profileId));
+  } catch (error) {
+    sendHomeApiError(res, req, error);
+  }
+});
+
+router.get('/api/home/continue-watching', async (req, res) => {
+  const profileId = String(req.query.profileId || '');
+  if (!profileId) {
+    return res.status(400).json({ error: 'PROFILE_ID_REQUIRED', message: 'profileId is required', requestId: req.requestId });
+  }
+  try {
+    res.set('Cache-Control', 'private, no-store');
+    res.json(await streamtv.getContinueWatching(profileId));
+  } catch (error) {
+    sendHomeApiError(res, req, error);
+  }
+});
+
+router.post('/api/playback/start', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await streamtv.startPlayback({ profileId: body.profileId, titleId: body.titleId, row: body.row }));
+  } catch (error) {
+    sendHomeApiError(res, req, error);
+  }
+});
+
 module.exports = router;
+module.exports.assessmentSchedulingBodyErrorHandler = assessmentSchedulingBodyErrorHandler;

@@ -31,7 +31,7 @@ const {
 } = require('../app/services/alert-destination');
 
 const TEAMS_URL = 'https://default1.environment.api.powerplatform.com/powerautomate/automations/direct/workflows/abc';
-const savedEnv = { url: process.env.AUTOMATIONS_TEAMS_WEBHOOK_URL, channel: process.env.SLACK_CHANNEL_ID };
+const savedEnv = { url: process.env.AUTOMATIONS_TEAMS_WEBHOOK_URL, channel: process.env.SLACK_CHANNEL_ID, lowes: process.env.LOWES_TEAMS_WEBHOOK_URL };
 
 const alert = () => ({
   issueTitle: 'TypeError: Cannot read properties of undefined (reading \'limit\')',
@@ -63,6 +63,7 @@ describe('hub demo alert destination (Slack / Teams)', () => {
     axios.post.mockResolvedValue({ status: 202 });
     process.env.SLACK_CHANNEL_ID = 'C123';
     process.env.AUTOMATIONS_TEAMS_WEBHOOK_URL = TEAMS_URL;
+    delete process.env.LOWES_TEAMS_WEBHOOK_URL;
   });
 
   afterEach(() => {
@@ -70,6 +71,8 @@ describe('hub demo alert destination (Slack / Teams)', () => {
     else process.env.AUTOMATIONS_TEAMS_WEBHOOK_URL = savedEnv.url;
     if (savedEnv.channel === undefined) delete process.env.SLACK_CHANNEL_ID;
     else process.env.SLACK_CHANNEL_ID = savedEnv.channel;
+    if (savedEnv.lowes === undefined) delete process.env.LOWES_TEAMS_WEBHOOK_URL;
+    else process.env.LOWES_TEAMS_WEBHOOK_URL = savedEnv.lowes;
   });
 
   test('without a destination choice the alert is Slack-only and unchanged', async () => {
@@ -131,6 +134,27 @@ describe('hub demo alert destination (Slack / Teams)', () => {
     expect(axios.post).not.toHaveBeenCalled();
   });
 
+  test('a configured customer target sends once without changing another customer’s route', async () => {
+    const dedicatedUrl = 'https://lowes.webhook.office.com/workflows/test';
+    process.env.LOWES_TEAMS_WEBHOOK_URL = dedicatedUrl;
+    await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), customer: 'a4c19e72' }));
+    await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), customer: '12b28f14' }));
+    expect(axios.post.mock.calls.map(([url]) => url)).toEqual([dedicatedUrl, TEAMS_URL]);
+    expect(postAlertToSlack).not.toHaveBeenCalled();
+    expect(postBugReportToTriage).not.toHaveBeenCalled();
+    expect(createDevinSession).not.toHaveBeenCalled();
+  });
+
+  test.each([undefined, 'https://not-teams.example/test'])('an exclusive customer target never falls back to the shared channel or Slack: %p', async target => {
+    if (target) process.env.LOWES_TEAMS_WEBHOOK_URL = target;
+    const result = await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), customer: 'a4c19e72' }));
+    expect(result).toBeNull();
+    expect(axios.post).not.toHaveBeenCalled();
+    expect(postAlertToSlack).not.toHaveBeenCalled();
+    expect(postBugReportToTriage).not.toHaveBeenCalled();
+    expect(createDevinSession).not.toHaveBeenCalled();
+  });
+
   test('the Teams card carries the service-owned remediation directive for the responder', async () => {
     const promptAppendix = 'Open a PR against main in COG-GTM/event-driven-devin.';
     await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), promptAppendix }));
@@ -147,6 +171,41 @@ describe('hub demo alert destination (Slack / Teams)', () => {
     expect(result).toBeNull();
     expect(createDevinSession).not.toHaveBeenCalled();
   });
+
+  test('exposes the run evidence on the Teams card for responders', async () => {
+    const runEvidence = { url: 'https://devindemos.com/fleet-health?run=run-01234567', requestId: 'test-request-id' };
+    await runWithAlertDestination('teams', () => createSessionAndAlert({ ...alert(), runEvidence }));
+    const [alertCard] = teamsCards();
+    expect(alertCard.body).toContainEqual(expect.objectContaining({
+      type: 'TextBlock',
+      text: expect.stringContaining(`Run: ${runEvidence.url} | Request ID: test-request-id`),
+    }));
+    expect(alertCard.body.find((b) => b.type === 'ActionSet').actions).toContainEqual({
+      type: 'Action.OpenUrl', title: 'View pipeline run', url: runEvidence.url,
+    });
+  });
+
+  test('keeps the request ID without rendering a missing run link', async () => {
+    await runWithAlertDestination('teams', () => createSessionAndAlert({
+      ...alert(),
+      runEvidence: { requestId: 'test-request-id' },
+    }));
+    const [alertCard] = teamsCards();
+    expect(alertCard.body).toContainEqual(expect.objectContaining({
+      type: 'TextBlock', text: expect.stringContaining('Request ID: test-request-id'),
+    }));
+    expect(JSON.stringify(alertCard)).not.toMatch(/View pipeline run|Run: undefined/);
+  });
+
+  test.each([undefined, 'https://devindemos.com/fleet-health?run=run-01234567'])(
+    'the Devin prompt includes the pipeline link only when present: %s',
+    async url => {
+      await createSessionAndAlert({ ...alert(), runEvidence: { url } });
+      const [prompt] = createDevinSession.mock.calls[0];
+      if (url) expect(prompt).toContain(`Pipeline run: ${url}`);
+      else expect(prompt).not.toContain('Pipeline run:');
+    },
+  );
 });
 
 describe('selectedAlertDestination', () => {

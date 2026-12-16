@@ -90,10 +90,10 @@ async function transitionTo(key, statusName) {
 
 /**
  * Create an issue. `description` may be plain text (wrapped via adf()) or a
- * prebuilt ADF doc. Returns { id, key, url }.
+ * prebuilt ADF doc. Pass `parentKey` to create a sub-task. Returns { id, key, url }.
  */
 async function createIssue({
-  projectKey, issueType = 'Bug', summary, description, labels, priority, assigneeAccountId,
+  projectKey, issueType = 'Bug', summary, description, labels, priority, assigneeAccountId, parentKey,
 }) {
   const fields = {
     project: { key: projectKey },
@@ -106,6 +106,7 @@ async function createIssue({
   if (Array.isArray(labels) && labels.length) fields.labels = labels;
   if (priority) fields.priority = { name: priority };
   if (assigneeAccountId) fields.assignee = { accountId: assigneeAccountId };
+  if (parentKey) fields.parent = { key: parentKey };
   const { data } = await client().post('/issue', { fields });
   return { id: data.id, key: data.key, url: issueUrl(data.key) };
 }

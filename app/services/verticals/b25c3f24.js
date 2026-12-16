@@ -17,32 +17,109 @@ const LINEAR_ASSIGNEE_ID = process.env.LINEAR_ASSIGNEE_ID_B25C3F24 || '4d616028-
 const LINEAR_STATE_IN_PROGRESS_ID = process.env.LINEAR_STATE_IN_PROGRESS_B25C3F24 || '99c9b96f-39b3-4a09-9112-53c054f3dbab';
 const LINEAR_STATE_IN_REVIEW_ID = process.env.LINEAR_STATE_IN_REVIEW_B25C3F24 || 'd79ea314-a400-4382-9140-d4861fb4e30f';
 
-const PAYMENT_PLANS = [
-  {
-    id: 'plan-6',
-    termMonths: 6,
-    apr: 0,
-    monthlyPayment: 324.06,
-    interest: 0,
-    totalOfPayments: 1944.39,
-  },
-  {
-    id: 'plan-12',
-    termMonths: 12,
-    apr: 31.35,
-    monthlyPayment: 190.85,
-    interest: 345.87,
-    totalOfPayments: 2290.26,
-  },
-  {
-    id: 'plan-24',
-    termMonths: 24,
-    apr: 31.35,
-    monthlyPayment: 110.13,
-    interest: 698.86,
-    totalOfPayments: 2643.25,
-  },
-];
+const DEFAULT_ORDER_TOTAL = 1944.39;
+const MIN_PURCHASE_AMOUNT = 50;
+const MAX_PURCHASE_AMOUNT = 30000;
+
+/**
+ * Plan menu each merchant offers. Quotes for any purchase amount are worked
+ * out from these terms by quotePlans(), so the web checkout and the iOS app
+ * show the same numbers.
+ *
+ * cadence: 'biweekly' — first payment due today, then every 2 weeks.
+ *          'monthly'  — first payment one month after purchase, $0 due today.
+ */
+const MERCHANT_PLAN_MENUS = {
+  'brilliant-earth': [
+    { id: 'plan-6', cadence: 'monthly', installments: 6, apr: 0 },
+    { id: 'plan-12', cadence: 'monthly', installments: 12, apr: 31.35 },
+    { id: 'plan-24', cadence: 'monthly', installments: 24, apr: 31.35 },
+  ],
+  solstice: [
+    { id: 'pay-in-4', cadence: 'biweekly', installments: 4, apr: 0 },
+    { id: 'plan-6', cadence: 'monthly', installments: 6, apr: 15 },
+    { id: 'plan-12', cadence: 'monthly', installments: 12, apr: 15 },
+  ],
+};
+
+const PERIODS_PER_YEAR = { biweekly: 26, monthly: 12 };
+
+function planValidationError(message, code) {
+  const error = new Error(message);
+  error.name = 'ValidationError';
+  error.code = code;
+  error.statusCode = 400;
+  return error;
+}
+
+/**
+ * Amortizes amountCents over the plan's installments. Interest accrues each
+ * period on the remaining balance (rounded to the cent); the last payment
+ * absorbs rounding so the balance ends at exactly $0.
+ */
+function quotePlan(term, amountCents) {
+  const periodsPerYear = PERIODS_PER_YEAR[term.cadence];
+  const rate = term.apr / 100 / periodsPerYear;
+  // Integer numerator keeps half-cent ties exact (e.g. $50.00 at 15% → 62.5¢ rounds up).
+  const periodInterestCents = (balance) => Math.round((balance * term.apr) / (100 * periodsPerYear));
+  const paymentCents = rate === 0
+    ? Math.round(amountCents / term.installments)
+    : Math.round((amountCents * rate) / (1 - (1 + rate) ** -term.installments));
+
+  let balance = amountCents;
+  let interestCents = 0;
+  for (let i = 1; i < term.installments; i += 1) {
+    const periodInterest = periodInterestCents(balance);
+    interestCents += periodInterest;
+    balance = balance + periodInterest - paymentCents;
+  }
+  const lastInterest = periodInterestCents(balance);
+  interestCents += lastInterest;
+  const lastPaymentCents = balance + lastInterest;
+  const totalCents = amountCents + interestCents;
+
+  return {
+    id: term.id,
+    cadence: term.cadence,
+    installments: term.installments,
+    termMonths: term.cadence === 'monthly'
+      ? term.installments
+      : Math.ceil(((term.installments - 1) * 14) / 30),
+    apr: term.apr,
+    payment: paymentCents / 100,
+    lastPayment: lastPaymentCents / 100,
+    dueToday: term.cadence === 'biweekly' ? paymentCents / 100 : 0,
+    interest: interestCents / 100,
+    totalOfPayments: totalCents / 100,
+  };
+}
+
+/**
+ * GET /api/b25c3f24/plans — the single source of plan quotes for every
+ * Affirm checkout surface (web and iOS).
+ */
+function quotePlans({ amount = DEFAULT_ORDER_TOTAL, merchant = 'brilliant-earth' } = {}) {
+  const menu = Object.hasOwn(MERCHANT_PLAN_MENUS, merchant) ? MERCHANT_PLAN_MENUS[merchant] : null;
+  if (!menu) {
+    throw planValidationError(`Unknown merchant: ${merchant}`, 'UNKNOWN_MERCHANT');
+  }
+  const value = Number(amount);
+  if (!Number.isFinite(value) || value < MIN_PURCHASE_AMOUNT || value > MAX_PURCHASE_AMOUNT) {
+    throw planValidationError(
+      `Purchase amount must be between $${MIN_PURCHASE_AMOUNT} and $${MAX_PURCHASE_AMOUNT}.`,
+      'INVALID_AMOUNT',
+    );
+  }
+  const amountCents = Math.round(value * 100);
+  return {
+    merchant,
+    amount: amountCents / 100,
+    currency: 'USD',
+    plans: menu.map((term) => quotePlan(term, amountCents)),
+  };
+}
+
+const PAYMENT_PLANS = quotePlans().plans;
 
 /**
  * Verification policy tiers cover the Affirm plan term ranges.
@@ -330,6 +407,8 @@ async function verifyIdentity(data) {
 
 module.exports = {
   verifyIdentity,
+  quotePlans,
+  MERCHANT_PLAN_MENUS,
   PAYMENT_PLANS,
   IDENTITY_VERIFICATION_PROVIDERS,
   REMEDIATION_DIRECTIVE,

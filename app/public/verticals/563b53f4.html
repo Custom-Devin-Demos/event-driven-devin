@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Claims workspace | Brain Co.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --stage: #74aae2; --card: #fbfaf5; --ink: #16181d; --mute: #5b6472; --line: #e3e1d8; --blue: #1f6fd1; --blue-d: #185bb0; --cite-bg: #fde6dc; --cite: #c2410c; --ok-bg: #dff3e4; --ok: #17723a; --err-bg: #fde4e4; --err: #b42318; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: var(--stage); font-size: 15px; line-height: 1.45; }
+    button { font: inherit; }
+    .top { background: #000; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 28px; height: 60px; }
+    .top b { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; }
+    .top span { color: #b9bec7; font-size: 14px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .wrap > * { min-width: 0; }
+    h1 { grid-column: 1 / -1; margin: 0; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; color: #0b1a2e; }
+    h1 small { display: block; font-size: 15px; font-weight: 400; letter-spacing: 0; color: #17355c; margin-top: 4px; }
+    .card { background: var(--card); border-radius: 8px; box-shadow: 0 1px 2px rgba(11, 26, 46, .12), 0 8px 24px rgba(11, 26, 46, .10); padding: 16px 18px; }
+    .card + .card { margin-top: 14px; }
+    .card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sub { color: var(--mute); font-size: 13px; }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 500; white-space: nowrap; background: #ecebe4; color: var(--mute); }
+    .badge--ok { background: var(--ok-bg); color: var(--ok); }
+    .badge--err { background: var(--err-bg); color: var(--err); }
+    .badge--run { background: #dce9fa; color: var(--blue-d); }
+    .cite { display: inline-block; background: var(--cite-bg); color: var(--cite); border-radius: 4px; padding: 1px 7px; font-size: 12px; font-weight: 500; }
+    .btn { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 500; cursor: pointer; }
+    .btn:hover { background: var(--blue-d); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn--ghost { background: #ecebe4; color: var(--ink); }
+    .btn--ghost:hover { background: #e0dfd6; }
+    .claims { list-style: none; margin: 0; padding: 0; }
+    .claims li { border-top: 1px solid var(--line); }
+    .claims li:first-child { border-top: 0; }
+    .claims button { width: 100%; min-height: 56px; text-align: left; background: none; border: 0; padding: 9px 8px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: inherit; }
+    .claims button:hover, .claims button.sel { background: #efeee6; }
+    .claims strong { font-weight: 500; display: block; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .list-head h2 { margin: 0; }
+    .tally { display: flex; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--mute); }
+    .tally b { color: var(--ink); font-weight: 600; }
+    .meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; font-size: 14px; }
+    .meta span { display: block; color: var(--mute); font-size: 12px; }
+    .flags { list-style: none; margin: 0 0 12px; padding: 0; }
+    .flags li { padding: 4px 0 4px 18px; position: relative; }
+    .flags li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+    .ask { color: #a14b0b; font-weight: 500; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    .finding { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: flex-start; }
+    .finding:first-of-type { border-top: 0; }
+    .letter p { margin: 0 0 10px; }
+    .letter-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+    .err { background: var(--err-bg); color: var(--err); border-radius: 6px; padding: 12px 14px; }
+    .err code, .okline code { display: block; margin-top: 4px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: inherit; opacity: .85; }
+    .ftr { text-align: center; color: #17355c; font-size: 13px; padding: 0 24px 32px; }
+    @media (max-width: 900px) {
+      .wrap { grid-template-columns: minmax(0, 1fr); padding: 20px 14px 40px; }
+      .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top { padding: 0 16px; }
+      .top span { display: none; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top"><b>BrainCo</b><span>Claims workspace &middot; Meridian Specialty</span></header>
+  <main class="wrap">
+    <h1>Coverage decisions<small>Open professional-lines claims waiting for a coverage position before mediation.</small></h1>
+
+    <section class="card">
+      <div class="list-head">
+        <h2>Open claims</h2>
+        <button class="btn btn--ghost" id="run-all" type="button">Draft all</button>
+      </div>
+      <ul class="claims" id="queue"><li class="sub">Loading claims&hellip;</li></ul>
+      <div class="tally"><span><b id="kpi-queue">&ndash;</b> open</span><span><b id="kpi-decided">0</b> decided</span><span><b id="kpi-failed">0</b> failed</span></div>
+    </section>
+
+    <div id="detail"><section class="card sub">Select a claim to see its analysis.</section></div>
+  </main>
+  <footer class="ftr">Coverage positions are drafted by the Decision Engine and reviewed by a claims professional before they are sent.</footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var CASES_ENDPOINT = '/api/oncall/casedecisions/cases';
+      var DECISION_ENDPOINT = '/api/563b53f4/decisions';
+      var DEVIN_EMAIL = localStorage.getItem('devinEmail') || '';
+      var INTAKE = { esign: 'E-signed PDF', portal_upload: 'Broker portal upload', fax: 'Fax', mail_scan: 'Mail scan' };
+      var cases = [];
+      var state = {};
+      var selected = null;
+      var $ = function (id) { return document.getElementById(id); };
+
+      function esc(v) {
+        return String(v).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      function money(v) { return '$' + Number(v).toLocaleString('en-US'); }
+      function badge(s) {
+        if (!s) return '<span class="badge">Needs decision</span>';
+        if (s.running) return '<span class="badge badge--run">Drafting&hellip;</span>';
+        if (s.error) return '<span class="badge badge--err">Draft failed</span>';
+        return '<span class="badge badge--ok">' + (s.data.letter ? 'Draft ready' : 'No reservation') + '</span>';
+      }
+      function renderQueue() {
+        $('queue').innerHTML = cases.map(function (c) {
+          return '<li><button type="button" data-case="' + esc(c.caseId) + '"' + (selected === c.caseId ? ' class="sel"' : '') + '>'
+            + '<span><strong>' + esc(c.matter) + '</strong><span class="sub">' + esc(c.caseId) + ' &middot; ' + esc(INTAKE[c.intake] || c.intake) + '</span></span>'
+            + badge(state[c.caseId]) + '</button></li>';
+        }).join('');
+        $('kpi-queue').textContent = cases.length;
+        $('kpi-decided').textContent = cases.filter(function (c) { return state[c.caseId] && state[c.caseId].data; }).length;
+        $('kpi-failed').textContent = cases.filter(function (c) { return state[c.caseId] && state[c.caseId].error; }).length;
+      }
+      function renderDetail() {
+        var c = cases.filter(function (x) { return x.caseId === selected; })[0];
+        if (!c) return;
+        var s = state[c.caseId];
+        var html = '<section class="card"><h2>Case summary &middot; ' + esc(c.matter) + '<span class="badge badge--ok">AI intake done</span></h2>'
+          + '<div class="sub">' + esc(c.caseId) + ' &middot; ' + esc(c.line) + '</div>'
+          + '<div class="meta"><div><span>Insured</span>' + esc(c.insured) + '</div><div><span>Demand</span>' + money(c.demand) + '</div>'
+          + '<div><span>Policy form</span>' + esc(c.policyForm) + ' &middot; ' + esc(c.pages) + ' pages</div><div><span>Policy received by</span>' + esc(INTAKE[c.intake] || c.intake) + '</div></div></section>';
+        html += '<section class="card"><h2>Claim analysis</h2><ul class="flags"><li>Damages breakdown updated</li><li>' + esc(c.issue) + ' flagged</li><li>Mediation allocation unresolved</li></ul>'
+          + '<div class="ask">This action needs your decision</div><div>Does the ' + esc(c.issue.toLowerCase()) + ' require a reservation of rights?</div>'
+          + '<div class="row"><button class="btn" type="button" id="submitBtn" data-run="' + esc(c.caseId) + '"' + (s && s.running ? ' disabled' : '') + '>'
+          + (s && s.running ? 'Drafting&hellip;' : 'Draft reservation') + '</button></div></section>';
+        if (s && s.error) {
+          html += '<section class="card"><div class="err" id="result" role="alert"><strong>Draft failed.</strong> ' + esc(s.error.error || 'The Decision Engine could not draft a coverage position for this claim.')
+            + '<code>HTTP ' + esc(s.status) + (s.error.requestId ? ' &middot; request ' + esc(s.error.requestId) : '') + '</code></div></section>';
+        } else if (s && s.data) {
+          var d = s.data;
+          html += '<section class="card okline" id="result"><h2>Suggested from the evidence<span class="badge badge--ok">' + Math.round(d.confidence * 100) + '% confidence</span></h2>'
+            + '<div>' + (d.recommendation === 'RESERVATION_RECOMMENDED' ? 'Reservation recommended.' : 'No reservation needed on the current record.') + '</div>'
+            + '<code>' + esc(d.model) + ' &middot; ' + esc(d.pages) + ' pages &middot; $' + d.costUsd.toFixed(4) + '</code>'
+            + d.findings.map(function (f) {
+              return '<div class="finding"><span class="badge ' + (f.result === 'pass' ? 'badge--ok' : 'badge--err') + '">' + (f.result === 'pass' ? 'Met' : 'Review') + '</span>'
+                + '<div>' + esc(f.finding) + '<div class="sub">' + esc(f.ruleId) + ' &middot; <span class="cite">' + esc(f.evidence) + '</span></div></div></div>';
+            }).join('') + '</section>';
+          if (d.letter) html += '<section class="card letter"><h2>' + esc(d.letter.title) + '<span class="badge">' + esc(d.letter.status) + '</span></h2>'
+            + d.letter.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('')
+            + '<div class="letter-foot"><span class="sub">Cites ' + d.letter.cites.map(function (ct) { return '<span class="cite">' + esc(ct.form) + ' &middot; p. ' + esc(ct.page) + '</span>'; }).join(' ') + '</span>'
+            + '<button class="btn" type="button" data-copy>Copy letter</button></div></section>';
+        }
+        $('detail').innerHTML = html;
+      }
+      function render() { renderQueue(); renderDetail(); }
+
+      function runDecision(caseId) {
+        if (state[caseId] && state[caseId].running) return state[caseId].pending;
+        selected = caseId;
+        var entry = state[caseId] = { running: true };
+        render();
+        return entry.pending = fetch(DECISION_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ caseId: caseId, devinEmail: DEVIN_EMAIL })
+        }).then(function (resp) {
+          return resp.json().catch(function () { return {}; }).then(function (data) {
+            state[caseId] = resp.ok ? { data: data } : { error: data, status: resp.status };
+          });
+        }).catch(function () {
+          state[caseId] = { error: { error: 'Network error. Try again.' }, status: 0 };
+        }).then(render);
+      }
+
+      $('queue').addEventListener('click', function (e) {
+        var row = e.target.closest('[data-case]');
+        if (row) { selected = row.getAttribute('data-case'); render(); }
+      });
+      $('detail').addEventListener('click', function (e) {
+        var run = e.target.closest('[data-run]');
+        if (run) { runDecision(run.getAttribute('data-run')); return; }
+        var copy = e.target.closest('[data-copy]');
+        if (copy && navigator.clipboard) {
+          var letter = state[selected].data.letter;
+          navigator.clipboard.writeText(letter.title + '\n\n' + letter.body.join('\n\n') + '\n\nCites: ' + letter.cites.map(function (ct) { return ct.form + ', p. ' + ct.page; }).join('; ')).then(function () { copy.textContent = 'Copied'; });
+        }
+      });
+      $('run-all').addEventListener('click', function () {
+        var btn = $('run-all');
+        btn.disabled = true;
+        cases.reduce(function (chain, c) {
+          return chain.then(function () { return runDecision(c.caseId); });
+        }, Promise.resolve()).then(function () { btn.disabled = false; });
+      });
+
+      fetch(CASES_ENDPOINT).then(function (r) { return r.json(); }).then(function (d) {
+        cases = d.cases || [];
+        if (cases.length) selected = cases[0].caseId;
+        render();
+      }).catch(function () {
+        $('queue').innerHTML = '<li class="sub">The open claims could not be loaded.</li>';
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

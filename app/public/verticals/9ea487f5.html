@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transferencias | CaixaBank demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #007eae;
+      --blue-hover: #006d96;
+      --blue-dark: #004a67;
+      --ink: #00151c;
+      --text: #212427;
+      --muted: #7a8690;
+      --line: #d7dde1;
+      --soft: #ebf9ff;
+      --soft-2: #def6ff;
+      --soft-3: #bfedff;
+      --error: #c12a2a;
+      --error-bg: #fdf1f1;
+      --ok: #0b7a44;
+      --ok-bg: #edf8f2;
+      --grey-bg: #f5f7f8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family: Rubik, Arial, sans-serif; font-size: 16px; line-height: 1.5; color: var(--text); background: #fff; overflow-x: hidden; }
+    a { color: var(--blue); }
+    button, input, select { font: inherit; color: inherit; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .topbar { border-bottom: 1px solid #eef1f3; font-size: 13px; }
+    .topbar .wrap { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+    .segments { display: flex; gap: 24px; }
+    .segments a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
+    .segments a.on { font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+    .topbar__right { display: flex; align-items: center; gap: 24px; color: var(--text); }
+    .topbar__right .stock { text-decoration: underline; }
+    .lang { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .lang svg { width: 10px; height: 10px; }
+
+    header.site { border-bottom: 1px solid #eef1f3; background: #fff; }
+    .site__main { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+    .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .logo img { height: 34px; width: auto; display: block; }
+    .logo .mark { display: inline-flex; align-items: center; gap: 8px; font-family: Sora, Arial, sans-serif; font-weight: 600; font-size: 24px; color: var(--blue-dark); }
+    .user { display: flex; align-items: center; gap: 16px; }
+    .user__who { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--soft-2); color: var(--blue-dark); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+    .user__who small { display: block; color: var(--muted); font-size: 12px; line-height: 1.2; }
+    .btn-outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border: 1px solid var(--blue-dark); border-radius: 999px; background: #fff; color: var(--blue-dark); font-weight: 500; font-size: 14px; text-decoration: none; cursor: pointer; }
+    .btn-outline:hover { background: var(--soft); }
+    nav.menu .wrap { display: flex; align-items: center; justify-content: space-between; }
+    nav.menu ul { list-style: none; display: flex; gap: 4px; }
+    nav.menu a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 12px; color: var(--text); text-decoration: none; font-size: 14px; }
+    nav.menu a:hover { color: var(--blue); }
+    nav.menu a[aria-current="page"] { color: var(--blue-dark); font-weight: 600; box-shadow: inset 0 -3px 0 var(--blue); }
+    nav.menu .search { display: inline-flex; align-items: center; gap: 8px; color: var(--blue-dark); font-weight: 600; }
+    nav.menu .search svg { width: 18px; height: 18px; }
+
+    .hero { background: linear-gradient(180deg, var(--soft) 0%, #fff 100%); padding: 24px 0 8px; }
+    .crumbs { font-size: 13px; color: var(--muted); }
+    .crumbs a { color: var(--muted); text-decoration: none; }
+    .crumbs span[aria-current] { color: var(--text); }
+    .eyebrow { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--ink); }
+    .eyebrow i { width: 12px; height: 12px; border-radius: 3px; background: var(--blue); transform: rotate(45deg); display: inline-block; }
+    h1 { font-family: Sora, Arial, sans-serif; font-weight: 300; font-size: 40px; line-height: 1.15; color: var(--ink); margin: 8px 0 6px; letter-spacing: -.5px; }
+    h1 b { font-weight: 700; }
+    .hero p.lead { color: var(--text); max-width: 640px; }
+
+    .steps { display: flex; gap: 0; margin: 28px 0 0; list-style: none; counter-reset: s; max-width: 560px; }
+    .steps li { flex: 1; position: relative; padding-top: 34px; font-size: 13px; color: var(--muted); text-align: center; }
+    .steps li::before { counter-increment: s; content: counter(s); position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: #fff; line-height: 26px; font-weight: 600; color: var(--muted); z-index: 1; }
+    .steps li::after { content: ""; position: absolute; top: 14px; left: -50%; width: 100%; height: 1px; background: var(--line); }
+    .steps li:first-child::after { display: none; }
+    .steps li.on { color: var(--ink); font-weight: 600; }
+    .steps li.on::before { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    main.page { padding: 32px 0 64px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: 28px; }
+    .card + .card { margin-top: 20px; }
+    .card h2 { font-family: Sora, Arial, sans-serif; font-size: 20px; font-weight: 600; color: var(--ink); margin-bottom: 18px; }
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+    label.lbl { display: block; font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 8px; }
+    .control { width: 100%; min-height: 52px; border: 1px solid #a9b4bb; border-radius: 8px; background: #fff; padding: 0 14px; font-size: 16px; }
+    select.control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23004a67' d='M1.9 5.03a1.07 1.07 0 011.5 0L8 9.53l4.6-4.5a1.07 1.07 0 011.5 1.5L8.75 11.8a1.07 1.07 0 01-1.5 0L1.9 6.53a1.07 1.07 0 010-1.5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; padding-right: 40px; }
+    .control:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--soft-3); }
+    .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .amount { position: relative; }
+    .amount .control { font-family: Sora, Arial, sans-serif; font-size: 22px; font-weight: 600; padding-right: 44px; }
+    .amount span { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    fieldset { border: 0; min-width: 0; }
+    .types { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .type { position: relative; display: block; cursor: pointer; }
+    .type input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .type span { display: block; height: 100%; padding: 14px 16px; border: 1px solid #a9b4bb; border-radius: 8px; }
+    .type b { display: block; font-weight: 500; color: var(--ink); }
+    .type small { display: block; font-size: 13px; color: var(--muted); }
+    .type input:checked + span { border: 2px solid var(--blue); padding: 13px 15px; background: var(--soft); }
+    .type input:focus-visible + span { box-shadow: 0 0 0 3px var(--soft-3); }
+    .benef { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-top: 10px; border-radius: 8px; background: var(--grey-bg); font-size: 14px; }
+    .benef .avatar { flex: 0 0 auto; }
+    .benef small { display: block; color: var(--muted); }
+
+    aside.summary { position: sticky; top: 24px; }
+    .summary .card { padding: 24px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
+    .row span:first-child { color: var(--muted); }
+    .row.total { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 14px; font-family: Sora, Arial, sans-serif; font-weight: 600; font-size: 18px; color: var(--ink); }
+    .row.total span:first-child { color: var(--ink); }
+    .btn-primary { width: 100%; min-height: 52px; margin-top: 22px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 500; cursor: pointer; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-primary:disabled { opacity: .8; cursor: progress; }
+    .btn-primary .spin { display: inline-block; width: 16px; height: 16px; margin: 0 10px -3px 0; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .btn-primary .spin { animation-duration: 2.4s; } }
+    .btn-link { width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: none; color: var(--blue); font-weight: 500; text-decoration: underline; cursor: pointer; }
+    .btn-link:disabled { opacity: .5; cursor: default; }
+    .secure { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .secure svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--blue-dark); margin-top: 1px; }
+    .result-box { display: none; margin-top: 16px; padding: 14px 16px; border-radius: 8px; font-size: 14px; }
+    .result-box .ttl { font-weight: 600; margin-bottom: 2px; display: flex; gap: 8px; align-items: center; }
+    .result-box .ttl svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .result-box.success { display: block; background: var(--ok-bg); color: #0a4d2d; border: 1px solid #b7e1c9; }
+    .result-box.error { display: block; background: var(--error-bg); color: #6d1414; border: 1px solid #f1b8b8; }
+    .result-box.error .ttl svg { color: var(--error); }
+    .status { color: var(--muted); font-size: 12px; margin-top: 10px; text-align: center; min-height: 18px; }
+    .help { margin-top: 20px; background: var(--soft); border: 0; }
+    .help h2 { font-size: 16px; margin-bottom: 6px; }
+    .help p { font-size: 14px; }
+
+    footer.site { background: #fff; border-top: 1px solid #eef1f3; padding: 48px 0 0; }
+    .foot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr); gap: 32px; }
+    .foot h3 { font-size: 14px; font-weight: 600; color: var(--blue); margin-bottom: 10px; }
+    .foot ul { list-style: none; }
+    .foot li a { display: inline-flex; align-items: center; min-height: 28px; color: var(--text); font-size: 13px; text-decoration: none; }
+    .foot li a:hover { color: var(--blue); }
+    .boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; }
+    .box { display: flex; gap: 10px; padding: 14px; border: 1px solid var(--blue); border-radius: 12px; color: var(--text); text-decoration: none; font-size: 12px; }
+    .box svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--blue); }
+    .box b { display: block; font-size: 13px; color: var(--ink); }
+    .social { grid-column: 4; display: flex; gap: 10px; justify-content: flex-end; }
+    .social a { width: 32px; height: 32px; border: 1px solid var(--blue); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--blue); font-size: 11px; font-weight: 600; text-decoration: none; }
+    .legal { margin-top: 36px; padding: 18px 0 28px; border-top: 1px solid #eef1f3; font-size: 11px; color: var(--text); }
+    .legal .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; }
+    .legal a { color: var(--text); text-decoration: none; display: inline-flex; align-items: center; min-height: 28px; }
+
+    @media (max-width: 1080px) { nav.menu li:nth-child(n+6) { display: none; } .topbar__right .stock { display: none; } }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+      aside.summary { position: static; }
+      .foot { grid-template-columns: 1fr 1fr; }
+      .boxes, .social { grid-column: 1 / -1; justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      .segments { gap: 16px; }
+      .site__main { height: 64px; }
+      .logo img { height: 28px; }
+      .user__who > div { display: none; }
+      .btn-outline { padding: 0 14px; }
+      nav.menu ul { overflow-x: auto; max-width: calc(100vw - 32px); scrollbar-width: none; }
+      nav.menu li:nth-child(n+6) { display: list-item; }
+      nav.menu a { white-space: nowrap; padding: 0 10px; }
+      nav.menu .search { display: none; }
+      h1 { font-size: 30px; }
+      .card { padding: 20px; border-radius: 12px; }
+      .grid2, .types { grid-template-columns: minmax(0, 1fr); }
+      .foot { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .boxes { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <nav class="segments" aria-label="Segmentos"><a href="#" class="on" aria-current="true">Particulares</a><a href="#">Empresas</a></nav>
+      <div class="topbar__right">
+        <a href="#" class="stock" style="color:inherit">Acción CABK 10,865 -0,09% 13:07</a>
+        <span class="lang">ES <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1.9 5.03a1.07 1.07 0 011.5 0L8 9.53l4.6-4.5a1.07 1.07 0 011.5 1.5L8.75 11.8a1.07 1.07 0 01-1.5 0L1.9 6.53a1.07 1.07 0 010-1.5z"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <header class="site" role="banner">
+    <div class="wrap site__main">
+      <a class="logo" href="#" aria-label="CaixaBank, inicio"><img src="https://www.caixabank.es/deployedfiles/particulares/R2025/Estaticos/Imagenes/logo.svg" alt="CaixaBank" width="163" height="34" onerror="this.outerHTML='<span class=&quot;mark&quot;><svg width=&quot;30&quot; height=&quot;30&quot; viewBox=&quot;0 0 30 30&quot; aria-hidden=&quot;true&quot;><path fill=&quot;#007eae&quot; d=&quot;M15 2l3 9h9l-7 6 3 9-8-6-8 6 3-9-7-6h9z&quot;/></svg>CaixaBank</span>'"></a>
+      <div class="user">
+        <div class="user__who"><span class="avatar" aria-hidden="true">LG</span><div>Hola, Laura<small>Último acceso: hoy, 09:12</small></div></div>
+        <a href="#" class="btn-outline">Salir</a>
+      </div>
+    </div>
+    <nav class="menu" aria-label="Menú principal">
+      <div class="wrap">
+        <ul>
+          <li><a href="#">Posición global</a></li>
+          <li><a href="#">Cuentas</a></li>
+          <li><a href="#">Tarjetas</a></li>
+          <li><a href="#" aria-current="page">Transferencias y Bizum</a></li>
+          <li><a href="#">Préstamos e hipotecas</a></li>
+          <li><a href="#">Ahorro e inversión</a></li>
+          <li><a href="#">Seguros</a></li>
+        </ul>
+        <a href="#" class="search"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M7 13A6 6 0 107 1a6 6 0 000 12zm0-13a7 7 0 015.6 11.2l2.75 2.74a1 1 0 01-1.41 1.42l-2.75-2.75A7 7 0 117 0z"/></svg>Buscar</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Ruta"><a href="#">Inicio</a> › <a href="#">Transferencias y Bizum</a> › <span aria-current="page">Nueva transferencia</span></nav>
+      <span class="eyebrow"><i aria-hidden="true"></i>Transferencias</span>
+      <h1>Envía dinero <b>al momento</b></h1>
+      <p class="lead">Haz una transferencia a cualquier cuenta de España o de la zona SEPA. Sin comisiones con tu Cuenta Online.</p>
+      <ol class="steps" aria-label="Pasos">
+        <li class="on" aria-current="step">Datos</li>
+        <li>Confirmación</li>
+        <li>Firma</li>
+      </ol>
+    </div>
+  </section>
+
+  <main class="page">
+    <div class="wrap">
+      <form id="transferForm" class="layout" novalidate>
+        <div>
+          <section class="card" aria-labelledby="hOrigen">
+            <h2 id="hOrigen">Desde qué cuenta</h2>
+            <div class="field">
+              <label class="lbl" for="fromAccount">Cuenta de cargo</label>
+              <select id="fromAccount" class="control">
+                <option value="ACCT-1002" data-tier="standard" data-balance="3245.18" selected>Cuenta Online · ES21 2100 •••• 4521 · 3.245,18 €</option>
+                <option value="ACCT-1001" data-tier="premium" data-balance="18920.40">Cuenta Premier · ES48 2100 •••• 7730 · 18.920,40 €</option>
+              </select>
+              <p class="hint" id="balanceHint">Saldo disponible: 3.245,18 €</p>
+            </div>
+            <select id="accountTier" hidden aria-hidden="true" tabindex="-1">
+              <option value="standard" selected>standard</option>
+              <option value="premium">premium</option>
+            </select>
+          </section>
+
+          <section class="card" aria-labelledby="hDestino">
+            <h2 id="hDestino">A quién</h2>
+            <div class="field">
+              <label class="lbl" for="toAccount">Beneficiario</label>
+              <select id="toAccount" class="control">
+                <option value="ACCT-1003" data-iban="ES76 0049 •••• •••• 3310" selected>Marta Ruiz Gómez</option>
+                <option value="ACCT-1004" data-iban="ES12 0182 •••• •••• 0457">Comunidad de Propietarios Diagonal 312</option>
+                <option value="ACCT-EXT-001" data-iban="ES90 0081 •••• •••• 9921">Academia de Idiomas Sants</option>
+              </select>
+              <div class="benef" aria-live="polite"><span class="avatar" id="benefInitials" aria-hidden="true">MR</span><div><b id="benefName">Marta Ruiz Gómez</b><small id="benefIban">ES76 0049 •••• •••• 3310</small></div></div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="hImporte">
+            <h2 id="hImporte">Cuánto y cuándo</h2>
+            <div class="grid2">
+              <div class="field">
+                <label class="lbl" for="amount">Importe</label>
+                <div class="amount"><input type="number" id="amount" class="control" value="150" min="1" step="0.01" inputmode="decimal"><span aria-hidden="true">€</span></div>
+              </div>
+              <div class="field">
+                <label class="lbl" for="concept">Concepto</label>
+                <input type="text" id="concept" class="control" value="Cena cumpleaños" maxlength="140">
+              </div>
+            </div>
+            <fieldset class="field">
+              <legend class="lbl">Tipo de transferencia</legend>
+              <div class="types">
+                <label class="type"><input type="radio" name="kind" value="inmediata" checked><span><b>Inmediata</b><small>Llega en segundos · 0,00 €</small></span></label>
+                <label class="type"><input type="radio" name="kind" value="ordinaria"><span><b>Ordinaria</b><small>Llega el siguiente día hábil · 0,00 €</small></span></label>
+              </div>
+            </fieldset>
+          </section>
+        </div>
+
+        <aside class="summary" aria-labelledby="hResumen">
+          <div class="card">
+            <h2 id="hResumen">Resumen</h2>
+            <div class="row"><span>Beneficiario</span><span id="sumName">Marta Ruiz Gómez</span></div>
+            <div class="row"><span>Importe</span><span id="sumAmount">150,00 €</span></div>
+            <div class="row"><span>Comisión</span><span>0,00 €</span></div>
+            <div class="row total"><span>Total a cargar</span><span id="sumTotal">150,00 €</span></div>
+            <button type="submit" class="btn-primary" id="submitBtn">Enviar transferencia</button>
+            <button type="button" class="btn-link" id="resetBtn">Nueva transferencia</button>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+            <p class="status" id="status"></p>
+            <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3zm0 2.1L6 6.4V11c0 3.9 2.5 7.4 6 8.9 3.5-1.5 6-5 6-8.9V6.4l-6-2.3z"/></svg>Confirmarás la operación con CaixaBankSign en tu móvil.</p>
+          </div>
+          <div class="card help">
+            <h2>¿Necesitas ayuda?</h2>
+            <p>Escríbenos desde el Muro o llama al 900 40 40 90, las 24 horas.</p>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap foot">
+      <div><h3>Productos y servicios</h3><ul><li><a href="#">Cuentas</a></li><li><a href="#">Tarjetas</a></li><li><a href="#">Préstamos personales</a></li><li><a href="#">Hipotecas</a></li><li><a href="#">Ahorro y jubilación</a></li><li><a href="#">Inversión</a></li><li><a href="#">Seguros</a></li><li><a href="#">Alarmas</a></li></ul></div>
+      <div><h3>Te puede interesar</h3><ul><li><a href="#">Cambiar de banco</a></li><li><a href="#">Descarga la aplicación</a></li><li><a href="#">Pagos online</a></li><li><a href="#">Seguridad</a></li><li><a href="#">Cultura financiera</a></li><li><a href="#">Tramitar herencia</a></li></ul></div>
+      <div><h3>Información corporativa</h3><ul><li><a href="#">Web corporativa</a></li><li><a href="#">CaixaBank Research</a></li><li><a href="#">Actualidad</a></li><li><a href="#">Sostenibilidad</a></li><li><a href="#">Trabaja con nosotros</a></li><li><a href="#">Accesibilidad</a></li></ul></div>
+      <div class="boxes">
+        <a href="#" class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3a8 8 0 00-8 8v5a2 2 0 002 2h2v-6H6v-1a6 6 0 1112 0v1h-2v6h2a2 2 0 002-2v-5a8 8 0 00-8-8z"/></svg><span><b>Contáctanos</b>Te ayudamos a resolver tus dudas</span></a>
+        <a href="#" class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16v12H7l-3 3V4zm2 2v8.2l.2-.2H18V6H6z"/></svg><span><b>Servicio de Atención al Cliente</b>Presenta una reclamación</span></a>
+        <a href="#" class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h14v10H3V5zm2 2v6h10V7H5zm14 2h2v10h-8v-2h6V9z"/></svg><span><b>Banca digital</b>Tu banco desde tu ordenador o tu móvil</span></a>
+        <a href="#" class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z"/></svg><span><b>Pide cita</b>A través de la app o la web</span></a>
+      </div>
+      <div class="social" aria-label="Redes sociales"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="X">X</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="TikTok">tt</a><a href="#" aria-label="YouTube">yt</a></div>
+    </div>
+    <div class="legal"><div class="wrap"><span>© CaixaBank, S.A. 2026</span><a href="#">Política de cookies</a><a href="#">Privacidad</a><a href="#">Aviso legal</a><a href="#">Tarifas e información de interés</a><a href="#">MIFID y enlaces de interés</a></div></div>
+  </footer>
+
+  <script>
+    (function () {
+      try { if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return; } catch (_e) { return; }
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+
+    (function () {
+      var form = document.getElementById('transferForm');
+      var fromAccount = document.getElementById('fromAccount');
+      var toAccount = document.getElementById('toAccount');
+      var amountInput = document.getElementById('amount');
+      var tierSelect = document.getElementById('accountTier');
+      var submitBtn = document.getElementById('submitBtn');
+      var resetBtn = document.getElementById('resetBtn');
+      var resultEl = document.getElementById('result');
+      var statusEl = document.getElementById('status');
+      var LABEL = 'Enviar transferencia';
+      var eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+      var params = new URLSearchParams(location.search);
+      if (params.get('cuenta') === 'premier') fromAccount.value = 'ACCT-1001';
+
+      function selected(sel) { return sel.options[sel.selectedIndex]; }
+      function sync() {
+        var from = selected(fromAccount);
+        var to = selected(toAccount);
+        var amt = parseFloat(amountInput.value) || 0;
+        tierSelect.value = from.dataset.tier;
+        document.getElementById('balanceHint').textContent = 'Saldo disponible: ' + eur.format(parseFloat(from.dataset.balance));
+        document.getElementById('benefName').textContent = to.text;
+        document.getElementById('benefIban').textContent = to.dataset.iban;
+        document.getElementById('benefInitials').textContent = to.text.split(' ').filter(function (w) { return /^[A-ZÁÉÍÓÚ]/.test(w); }).slice(0, 2).map(function (w) { return w[0]; }).join('');
+        document.getElementById('sumName').textContent = to.text;
+        document.getElementById('sumAmount').textContent = eur.format(amt);
+        document.getElementById('sumTotal').textContent = eur.format(amt);
+      }
+      [fromAccount, toAccount, amountInput].forEach(function (el) { el.addEventListener('input', sync); el.addEventListener('change', sync); });
+      window.addEventListener('load', sync);
+      sync();
+
+      function show(kind, title, body) {
+        resultEl.className = 'result-box ' + kind;
+        var icon = kind === 'error'
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2L1 21h22L12 2zm0 4.8L19.5 19h-15L12 6.8zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.4-1.4z"/></svg>';
+        resultEl.innerHTML = '<div class="ttl">' + icon + title + '</div><div></div>';
+        resultEl.lastChild.textContent = body;
+      }
+
+      var pending = false;
+      resetBtn.addEventListener('click', function () {
+        if (pending) return;
+        resultEl.className = 'result-box';
+        resultEl.innerHTML = '';
+        statusEl.textContent = '';
+        submitBtn.disabled = false;
+        submitBtn.textContent = LABEL;
+      });
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var amt = parseFloat(amountInput.value);
+        if (pending) return;
+        if (!(amt > 0)) { show('error', 'Revisa el importe', 'Introduce un importe mayor que 0,00 €.'); return; }
+        sync();
+        var payee = selected(toAccount).text;
+        pending = true;
+        resetBtn.disabled = true;
+        var devin = {
+          devinUserId: localStorage.getItem('devinUserId') || '',
+          devinOrgId: localStorage.getItem('devinOrgId') || '',
+          devinEmail: localStorage.getItem('devinEmail') || '',
+        };
+        resultEl.className = 'result-box';
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spin" aria-hidden="true"></span>Enviando transferencia…';
+        statusEl.textContent = 'Estamos procesando tu operación. No cierres esta ventana.';
+        var started = Date.now();
+        var response;
+        var data = {};
+        try {
+          response = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromAccount.value,
+              toAccount: toAccount.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: tierSelect.value,
+              devinUserId: devin.devinUserId,
+              devinOrgId: devin.devinOrgId,
+              devinEmail: devin.devinEmail,
+            }),
+          });
+          data = await response.json().catch(function () { return {}; });
+        } catch (_err) {
+          response = null;
+        }
+        var secs = ((Date.now() - started) / 1000).toFixed(1).replace('.', ',');
+        pending = false;
+        resetBtn.disabled = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = LABEL;
+        if (response && response.ok && data.success !== false) {
+          var ref = (data.receipt && data.receipt.receiptId) || data.transactionId || '';
+          show('success', 'Transferencia enviada', eur.format(amt) + ' a ' + payee + '. ' + (ref ? 'Referencia ' + ref + '.' : ''));
+          statusEl.textContent = 'Operación completada en ' + secs + ' s';
+        } else {
+          show('error', 'No hemos podido realizar la transferencia', 'No se ha hecho ningún cargo en tu cuenta. Inténtalo de nuevo en unos minutos.');
+          statusEl.textContent = '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

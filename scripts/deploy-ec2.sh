@@ -40,13 +40,17 @@ MIN_FREE_MB=${MIN_FREE_MB:-3072}
 BUILD_CACHE_KEEP=${BUILD_CACHE_KEEP:-1GB}
 PM2_LOG_DIR=${PM2_LOG_DIR:-$APP_DIR/.pm2/logs}
 PM2_LOG_MAX_MB=${PM2_LOG_MAX_MB:-50}
+# Best-effort extra stacks (5b-5d) build on the same small host after the main
+# swap; skip a build below this much RAM + swap, and kill one that runs too long.
+EXTRA_BUILD_MIN_MEM_MB=${EXTRA_BUILD_MIN_MEM_MB:-1024}
+EXTRA_BUILD_TIMEOUT=${EXTRA_BUILD_TIMEOUT:-600}
 
 # Vertical registries: never deleted on the host (see header).
 PROTECTED_APP=(routes/verticals public/verticals services/verticals)
 PROTECTED_CONFIG=(customers)
 # Host-only top-level entries that must never be replaced even if a staging
 # tree happens to contain them.
-NEVER_TOUCH=(.env .env.example.local .ssh certbot docker-compose.override.yml archive releases node_modules .git data)
+NEVER_TOUCH=(.env .env.example.local .ssh certbot docker-compose.override.yml archive releases node_modules .git data avature-src f2ec3d90-src b8d844e5-src)
 
 CRITICAL_PATHS=(/ /health /retail /api/verticals /oncall /publix /qbe /4f645972)
 
@@ -103,17 +107,34 @@ cp -a "$APP_DIR/.env" "$APP_DIR/.env.bak"
 # the lock and after the backup above, so rollback restores the previous .env.
 # The staged file holds one `KEY=value` line per allowlisted key; each value
 # must match its key's format (Teams webhooks: single-line https URL; FCTO
-# Slack app: signing secret, xoxb- bot token, channel ID). Invalid or duplicate
+# Slack app: signing secret, xoxb- bot token, channel ID; PIF PoC: 4–12 char
+# access code, LLM API keys; NEXEN webhook secret: non-empty, no whitespace,
+# at most 256 characters). Invalid or duplicate
 # lines are logged and skipped; a file with more lines than allowlisted keys is
 # ignored entirely (deploy continues with the current .env).
 ENV_SYNC_KEYS=(ONCALL_TEAMS_WEBHOOK_URL AUTOMATIONS_TEAMS_WEBHOOK_URL ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI
-  ONCALL_TEAMS_WEBHOOK_URL_HEALTHCARE
-  FCTO_SLACK_SIGNING_SECRET FCTO_SLACK_BOT_TOKEN FCTO_CHANNEL_ID)
+  ONCALL_TEAMS_WEBHOOK_URL_HEALTHCARE LOWES_TEAMS_WEBHOOK_URL
+  FCTO_SLACK_SIGNING_SECRET FCTO_SLACK_BOT_TOKEN FCTO_CHANNEL_ID
+  PIF_ACCESS_CODE PIF_OPENAI_API_KEY PIF_FIREWORKS_API_KEY
+  BATCH_PD_ROUTING_KEY_MFT BATCH_PD_ROUTING_KEY_SQL BATCH_PD_ROUTING_KEY_MF BATCH_PD_API_TOKEN BATCH_PD_WEBHOOK_SECRET
+  NEXEN_SRE_BOT_WEBHOOK_SECRET BNY_IOS_BOT_WEBHOOK_SECRET JUMP_T2T_GITHUB_PAT
+  JUMP_ONCALL_WEBHOOK_URL JUMP_ONCALL_WEBHOOK_SECRET
+  VANGUARD_TEAMS_WEBHOOK_URL VANGUARD_DEVIN_WEBHOOK_URL VANGUARD_DEVIN_WEBHOOK_SECRET)
 env_sync_value_ok() {
   case "$1" in
+    NEXEN_SRE_BOT_WEBHOOK_SECRET) [[ -n "$2" && ${#2} -le 256 && "$2" != *[[:space:]]* ]] ;;
+    BATCH_PD_ROUTING_KEY_MFT|BATCH_PD_ROUTING_KEY_SQL|BATCH_PD_ROUTING_KEY_MF) [[ "$2" =~ ^[A-Za-z0-9]{32}$ ]] ;;
+    BATCH_PD_API_TOKEN) [[ "$2" =~ ^[A-Za-z0-9_+-]{20,64}$ ]] ;;
+    JUMP_ONCALL_WEBHOOK_URL) [[ "$2" =~ ^https://[A-Za-z0-9._~:/?#@!\$\&\'()*+,\;=%-]{8,500}$ ]] ;;
+    VANGUARD_DEVIN_WEBHOOK_SECRET) [[ "$2" =~ ^[A-Za-z0-9._~+/=:-]{8,256}$ ]] ;;
+    JUMP_ONCALL_WEBHOOK_SECRET) [[ -n "$2" && ${#2} -le 256 && "$2" != *[[:space:]]* ]] ;;
+    JUMP_T2T_GITHUB_PAT) [[ "$2" =~ ^(github_pat_|ghp_)[A-Za-z0-9_]{20,255}$ ]] ;;
+    BATCH_PD_WEBHOOK_SECRET|BNY_IOS_BOT_WEBHOOK_SECRET) [[ "$2" =~ ^[A-Za-z0-9_-]{16,128}$ ]] ;;
     FCTO_SLACK_SIGNING_SECRET) [[ "$2" =~ ^[A-Za-z0-9]{16,128}$ ]] ;;
     FCTO_SLACK_BOT_TOKEN) [[ "$2" =~ ^xoxb-[A-Za-z0-9-]{10,250}$ ]] ;;
     FCTO_CHANNEL_ID) [[ "$2" =~ ^[CG][A-Z0-9]{6,20}$ ]] ;;
+    PIF_ACCESS_CODE) [[ "$2" =~ ^[A-Za-z0-9]{4,12}$ ]] ;;
+    PIF_OPENAI_API_KEY|PIF_FIREWORKS_API_KEY) [[ "$2" =~ ^[A-Za-z0-9_-]{20,250}$ ]] ;;
     *) [[ "$2" =~ ^https://[^[:space:]\"\'\$]+$ ]] ;;
   esac
 }
@@ -151,6 +172,25 @@ if [ -n "${ENV_SYNC_FILE:-}" ] && [ -s "$ENV_SYNC_FILE" ]; then
     done < "$ENV_SYNC_FILE"
   fi
   rm -f "$ENV_SYNC_FILE"
+fi
+# Release version: the deploy workflow passes RELEASE_VERSION (short git SHA)
+# and it is written to .env as DD_VERSION / APP_VERSION / SENTRY_RELEASE, so
+# Datadog metrics/APM and Sentry events are tagged with the release that
+# produced them (the product loop's release monitor compares versions).
+# Kept in .env so a deploy from the other source repo keeps the last version,
+# and restored with .env on rollback. Unset or malformed: .env left as-is.
+if [ -n "${RELEASE_VERSION:-}" ]; then
+  if [[ "$RELEASE_VERSION" =~ ^[0-9a-f]{7,40}$ ]]; then
+    tmp_env=$(mktemp "$APP_DIR/.env.release.XXXXXX")
+    grep -v -e '^DD_VERSION=' -e '^APP_VERSION=' -e '^SENTRY_RELEASE=' "$APP_DIR/.env" > "$tmp_env" || true
+    printf 'DD_VERSION=%s\nAPP_VERSION=%s\nSENTRY_RELEASE=acme-checkout@%s\n' \
+      "$RELEASE_VERSION" "$RELEASE_VERSION" "$RELEASE_VERSION" >> "$tmp_env"
+    cat "$tmp_env" > "$APP_DIR/.env"
+    rm -f "$tmp_env"
+    log "release version: $RELEASE_VERSION"
+  else
+    log "release version: WARNING RELEASE_VERSION has an unexpected format; .env left unchanged"
+  fi
 fi
 # Staged files abandoned by interrupted runs (never applied) are pruned here,
 # under the lock, so a waiting run's freshly staged file is never touched.
@@ -299,7 +339,8 @@ bash "$APP_DIR/scripts/host-bootstrap.sh" 2>&1 | log_lines || fail "host bootstr
 
 # ── 4. build + swap checkout-api ────────────────────────────────────────────
 compose config -q || fail "docker compose config is invalid"
-AVAIL_MEM_MB=$(awk '/^(MemAvailable|SwapFree):/ {s += $2} END {print int(s / 1024)}' /proc/meminfo)
+avail_mem_mb() { awk '/^(MemAvailable|SwapFree):/ {s += $2} END {print int(s / 1024)}' /proc/meminfo; }
+AVAIL_MEM_MB=$(avail_mem_mb)
 log "building with ${AVAIL_MEM_MB}MB available (RAM + swap)"
 # The build context is the live $APP_DIR, and files written there while the
 # context is sent (release uploads, pm2, guards) have produced images missing
@@ -417,6 +458,19 @@ avature_sync() {
   avature_git -C "$AV_SRC" fetch -q --depth 1 origin "$AV_REF" && git -C "$AV_SRC" checkout -q --detach FETCH_HEAD
 }
 AV_ERR=$(mktemp); trap 'rm -f "$AV_ERR"' EXIT
+extra_mem_ok() {  # <name>: enough RAM + swap left to build this extra stack?
+  local avail; avail=$(avail_mem_mb)
+  [ "$avail" -ge "$EXTRA_BUILD_MIN_MEM_MB" ] && return 0
+  echo "skipped: ${avail}MB available (RAM + swap) < EXTRA_BUILD_MIN_MEM_MB=${EXTRA_BUILD_MIN_MEM_MB}" >>"$AV_ERR"
+  log "warning: $1 build skipped, only ${avail}MB available (RAM + swap); running container left as-is"
+  return 1
+}
+extra_build() { timeout -k 30 "$EXTRA_BUILD_TIMEOUT" docker compose "$@"; }
+extra_built_marker() { echo "$1/.git/devindemos-built-sha"; }
+extra_current() {  # <profile> <service> <src> <sha>: same source already built and running?
+  [ -n "$4" ] && [ "$(cat "$(extra_built_marker "$3")" 2>/dev/null)" = "$4" ] \
+    && [ -n "$(docker compose --profile "$1" ps -q --status running "$2" 2>/dev/null)" ]
+}
 if avature_sync 2>"$AV_ERR" && compose --profile avature build --pull avature >/dev/null 2>>"$AV_ERR" \
    && compose --profile avature up -d --no-deps avature >/dev/null 2>>"$AV_ERR"; then
   log "avature: built $(git -C "$AV_SRC" rev-parse --short HEAD) from $AV_REF"
@@ -433,14 +487,89 @@ else
   tail -5 "$AV_ERR" | log_lines '   '
 fi
 
+# ── 5b. f2ec3d90 demo (separate public repo, best effort) ─────────────────
+# Keep failures isolated from the main stack; nginx resolves this service lazily.
+F2EC3D90_SRC="$APP_DIR/f2ec3d90-src"
+F2EC3D90_REF=${F2EC3D90_REF:-$(env_value F2EC3D90_REF)}; F2EC3D90_REF=${F2EC3D90_REF:-main}
+f2ec3d90_sync() {
+  if [ ! -d "$F2EC3D90_SRC/.git" ]; then
+    mkdir -p "$F2EC3D90_SRC" && git -C "$F2EC3D90_SRC" init -q \
+      && git -C "$F2EC3D90_SRC" remote add origin https://github.com/COG-GTM/civil-money-claims-demo.git || return 1
+  fi
+  git -C "$F2EC3D90_SRC" fetch -q --depth 1 origin "$F2EC3D90_REF" \
+    && git -C "$F2EC3D90_SRC" checkout -q --detach FETCH_HEAD \
+    && F2EC3D90_GIT_SHA=$(git -C "$F2EC3D90_SRC" rev-parse HEAD) && export F2EC3D90_GIT_SHA
+}
+if f2ec3d90_sync 2>"$AV_ERR" && extra_current f2ec3d90 f2ec3d90 "$F2EC3D90_SRC" "$F2EC3D90_GIT_SHA"; then
+  log "f2ec3d90: ${F2EC3D90_GIT_SHA:0:7} already built and running, rebuild skipped"
+elif [ -n "${F2EC3D90_GIT_SHA:-}" ] && extra_mem_ok f2ec3d90 \
+   && extra_build --profile f2ec3d90 build --pull f2ec3d90 >/dev/null 2>>"$AV_ERR" \
+   && compose --profile f2ec3d90 up -d --no-deps f2ec3d90 >/dev/null 2>>"$AV_ERR"; then
+  echo "$F2EC3D90_GIT_SHA" >"$(extra_built_marker "$F2EC3D90_SRC")"
+  log "f2ec3d90: built $(git -C "$F2EC3D90_SRC" rev-parse --short HEAD) from $F2EC3D90_REF"
+  F2EC3D90_STATUS=000
+  for _ in $(seq 1 60); do
+    F2EC3D90_STATUS=$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' "${F2EC3D90_HEALTH_URL:-http://localhost:3400/f2ec3d90/health}" || true)
+    [ "$F2EC3D90_STATUS" = 200 ] && break
+    sleep 2
+  done
+  if [ "$F2EC3D90_STATUS" = 200 ]; then log "f2ec3d90 health 200"; else log "warning: f2ec3d90 health returned $F2EC3D90_STATUS"; fi
+else
+  log "warning: f2ec3d90 sync/build/start failed or skipped — /f2ec3d90/ left as-is"
+  tail -5 "$AV_ERR" | log_lines '   '
+fi
+
 # ── 5c. resort-inventory (Java service for /90ccfbb2, best effort) ─────────
 # Built from ./resort-inventory in this repo. A failed build only affects the
 # Disney Parks storefront, which answers 503 INVENTORY_UNAVAILABLE.
-if compose build resort-inventory >/dev/null 2>"$AV_ERR" \
+: >"$AV_ERR"
+if extra_mem_ok resort-inventory && extra_build build resort-inventory >/dev/null 2>>"$AV_ERR" \
    && compose up -d --no-deps resort-inventory >/dev/null 2>>"$AV_ERR"; then
   log "resort-inventory: built and started"
 else
-  log "warning: resort-inventory build/start failed — /90ccfbb2 will report inventory unavailable"
+  log "warning: resort-inventory build/start failed or skipped — /90ccfbb2 keeps its running container, if any"
+  tail -5 "$AV_ERR" | log_lines '   '
+fi
+
+# ── 5c2. habitatge-tramits (Java service for the ajuts al lloguer skin, best effort) ──
+# Built from ./habitatge-tramits in this repo. A failed build only affects the
+# OVT submission step, which answers 503 ERROR_ENVIAMENT.
+: >"$AV_ERR"
+if extra_mem_ok habitatge-tramits && extra_build build habitatge-tramits >/dev/null 2>>"$AV_ERR" \
+   && compose up -d --no-deps habitatge-tramits >/dev/null 2>>"$AV_ERR"; then
+  log "habitatge-tramits: built and started"
+else
+  log "warning: habitatge-tramits build/start failed or skipped — keeps its running container, if any"
+  tail -5 "$AV_ERR" | log_lines '   '
+fi
+
+# ── 5d. b8d844e5 store-pickup inventory stack (separate repo, best effort) ──
+# Kafka + POS simulator + inventory-availability + storefront from private COG-GTM/inventory-availability-service
+# (fetched with GITHUB_PAT via avature_git).
+# A failure only affects /b8d844e5/.
+B8D844E5_SRC="$APP_DIR/b8d844e5-src"
+B8D844E5_REF=${B8D844E5_REF:-$(env_value B8D844E5_REF)}; B8D844E5_REF=${B8D844E5_REF:-main}
+b8d844e5_sync() {
+  if [ ! -d "$B8D844E5_SRC/.git" ]; then
+    mkdir -p "$B8D844E5_SRC" && git -C "$B8D844E5_SRC" init -q \
+      && git -C "$B8D844E5_SRC" remote add origin https://github.com/COG-GTM/inventory-availability-service.git || return 1
+  fi
+  avature_git -C "$B8D844E5_SRC" fetch -q --depth 1 origin "$B8D844E5_REF" \
+    && git -C "$B8D844E5_SRC" checkout -q --detach FETCH_HEAD \
+    && B8D844E5_GIT_SHA=$(git -C "$B8D844E5_SRC" rev-parse --short HEAD) && export B8D844E5_GIT_SHA
+}
+if b8d844e5_sync 2>"$AV_ERR" && extra_current b8d844e5 b8d844e5-storefront "$B8D844E5_SRC" "$B8D844E5_GIT_SHA"; then
+  log "b8d844e5: $B8D844E5_GIT_SHA already built and running, rebuild skipped"
+elif [ -n "${B8D844E5_GIT_SHA:-}" ] \
+   && extra_mem_ok b8d844e5-pos && extra_build --profile b8d844e5 build b8d844e5-pos >/dev/null 2>>"$AV_ERR" \
+   && extra_mem_ok b8d844e5-inventory && extra_build --profile b8d844e5 build b8d844e5-inventory >/dev/null 2>>"$AV_ERR" \
+   && extra_mem_ok b8d844e5-storefront && extra_build --profile b8d844e5 build b8d844e5-storefront >/dev/null 2>>"$AV_ERR" \
+   && extra_mem_ok b8d844e5 \
+   && compose --profile b8d844e5 up -d --wait --wait-timeout 180 b8d844e5-kafka b8d844e5-pos b8d844e5-inventory b8d844e5-storefront >/dev/null 2>>"$AV_ERR"; then
+  echo "$B8D844E5_GIT_SHA" >"$(extra_built_marker "$B8D844E5_SRC")"
+  log "b8d844e5: built $B8D844E5_GIT_SHA from $B8D844E5_REF and started"
+else
+  log "warning: b8d844e5 sync/build/start failed or skipped — /b8d844e5/ left as-is"
   tail -5 "$AV_ERR" | log_lines '   '
 fi
 

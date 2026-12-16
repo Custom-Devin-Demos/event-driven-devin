@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pix e transferências | Bradesco Internet Banking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #CC092F;
+      --ink: #1F1F1F;
+      --surface: #FFFFFF;
+      --chrome-bg: #CC092F;
+      --chrome-text: #FFFFFF;
+      --red-dark: #A30725;
+      --magenta: #B8124F;
+      --muted: #6B6B6B;
+      --line: #E6E6E6;
+      --paper: #F5F5F5;
+      --ok: #1B7F4B;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: "Nunito Sans", Arial, sans-serif; color: var(--ink); background: var(--surface); font-size: 15px; line-height: 1.45; }
+    button, input, select { font: inherit; }
+    a { color: var(--accent); }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .util { background: #F0F0F0; font-size: 12px; color: #4A4A4A; }
+    .util .container { display: flex; gap: 18px; align-items: center; min-height: 32px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+    .util a { color: #4A4A4A; text-decoration: none; }
+    .util a.on { color: var(--accent); font-weight: 800; }
+    .util .right { margin-left: auto; display: flex; gap: 18px; }
+    header.site { background: #fff; border-bottom: 1px solid var(--line); }
+    header.site .top { display: flex; align-items: center; gap: 22px; min-height: 76px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--accent); font-weight: 800; font-size: 24px; letter-spacing: -.5px; }
+    .brand svg { width: 42px; height: 42px; display: block; }
+    nav.main { display: flex; gap: 4px; flex-wrap: wrap; }
+    nav.main a { color: #333; text-decoration: none; font-weight: 700; font-size: 14px; padding: 10px 12px; border-radius: 6px; }
+    nav.main a:hover { background: #FBEAEE; color: var(--accent); }
+    .search { margin-left: auto; display: flex; align-items: center; gap: 8px; border: 1px solid #CFCFCF; border-radius: 24px; padding: 0 14px; min-height: 40px; color: var(--muted); font-size: 13px; }
+    .hero { background: linear-gradient(120deg, var(--accent) 0%, var(--magenta) 55%, #7A0A3A 100%); color: #fff; position: relative; overflow: hidden; }
+    .hero::after { content: ""; position: absolute; right: -120px; top: -120px; width: 460px; height: 460px; border-radius: 50%; background: rgba(255,255,255,.08); }
+    .hero .container { display: grid; grid-template-columns: 1.3fr 380px; gap: 32px; padding-top: 40px; padding-bottom: 44px; position: relative; z-index: 1; }
+    .hero .tag { display: inline-block; background: rgba(255,255,255,.18); border-radius: 20px; font-size: 12px; font-weight: 800; padding: 4px 12px; margin-bottom: 12px; }
+    .hero h1 { font-size: 38px; line-height: 1.12; margin: 0 0 12px; font-weight: 800; max-width: 560px; }
+    .hero p { font-size: 17px; margin: 0 0 22px; opacity: .94; max-width: 520px; }
+    .dots { display: flex; gap: 8px; margin-top: 26px; }
+    .dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.45); }
+    .dots span.on { background: #fff; width: 26px; border-radius: 6px; }
+    .login { background: #fff; color: var(--ink); border-radius: 14px; padding: 22px; box-shadow: 0 12px 36px rgba(0,0,0,.22); align-self: start; }
+    .login h2 { margin: 0 0 4px; font-size: 18px; }
+    .login .hint { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .login .row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 13px; font-weight: 700; color: #444; }
+    .field input, .field select { min-height: 46px; border: 1px solid #C9C9C9; border-radius: 8px; padding: 0 12px; background: #fff; color: var(--ink); width: 100%; }
+    .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 26px; border-radius: 24px; border: 0; background: var(--accent); color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: var(--red-dark); }
+    .btn:disabled { opacity: .7; cursor: progress; }
+    .btn.block { width: 100%; }
+    .btn.light { background: #fff; color: var(--accent); }
+    .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    .login .links { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 13px; }
+    .shortcuts { padding: 34px 0 10px; }
+    .shortcuts h2, .section h2 { font-size: 22px; margin: 0 0 16px; }
+    .sc-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+    .sc { border: 1px solid var(--line); border-radius: 12px; padding: 16px 12px; text-align: center; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 14px; background: #fff; min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+    .sc:hover { border-color: var(--accent); box-shadow: 0 4px 14px rgba(204,9,47,.12); }
+    .sc .ic { width: 40px; height: 40px; border-radius: 50%; background: #FBEAEE; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+    .section { padding: 26px 0; }
+    .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .promo { border-radius: 14px; padding: 22px; min-height: 170px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; }
+    .promo h3 { margin: 0 0 6px; font-size: 19px; }
+    .promo p { margin: 0; font-size: 14px; opacity: .92; }
+    .p1 { background: linear-gradient(135deg, #CC092F, #E2475F); }
+    .p2 { background: linear-gradient(135deg, #3A3A3A, #6B6B6B); }
+    .p3 { background: linear-gradient(135deg, #B8124F, #7A0A3A); }
+    footer.site { background: #2B2B2B; color: #D6D6D6; margin-top: 30px; font-size: 13px; }
+    footer.site .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; padding: 32px 0 22px; }
+    footer.site h4 { color: #fff; margin: 0 0 10px; font-size: 14px; }
+    footer.site a { color: #D6D6D6; text-decoration: none; display: block; padding: 3px 0; }
+    footer.site .legal { border-top: 1px solid #444; padding: 14px 0 22px; color: #A8A8A8; font-size: 12px; }
+    /* Logged-in area */
+    .ib-bar { background: var(--chrome-bg); color: var(--chrome-text); }
+    .ib-bar .container { display: flex; align-items: center; gap: 14px; min-height: 60px; }
+    .ib-bar .brand { color: #fff; font-size: 20px; }
+    .ib-bar .user { margin-left: auto; text-align: right; font-size: 13px; }
+    .ib-bar .user b { display: block; font-size: 15px; }
+    .ib-tabs { background: #fff; border-bottom: 1px solid var(--line); }
+    .ib-tabs .container { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .ib-tabs a { flex: 0 0 auto; color: #444; text-decoration: none; font-weight: 700; font-size: 14px; padding: 14px; border-bottom: 3px solid transparent; }
+    .ib-tabs a.on { color: var(--accent); border-color: var(--accent); }
+    .ib { background: var(--paper); padding: 22px 0 40px; }
+    .ib h1 { font-size: 24px; margin: 0 0 4px; }
+    .ib .sub { color: var(--muted); margin: 0 0 18px; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; }
+    .card { background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    .card h2 { font-size: 17px; margin: 0 0 12px; }
+    .bal { font-size: 28px; font-weight: 800; margin: 0 0 4px; }
+    .accts { list-style: none; margin: 0; padding: 0; }
+    .accts li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .accts li:last-child { border-bottom: 0; }
+    .accts small { display: block; color: var(--muted); font-size: 12px; }
+    .neg { color: var(--accent); white-space: nowrap; }
+    .pos { color: var(--ok); white-space: nowrap; }
+    .pix-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .pix-head .ic { width: 38px; height: 38px; border-radius: 10px; background: #FBEAEE; color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .summary { background: #FAFAFA; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 4px 0 14px; font-size: 14px; }
+    .summary div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+    .summary .total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 7px; font-weight: 800; }
+    .fee-note { font-size: 12px; color: var(--muted); margin: -6px 0 14px; }
+    .status { min-height: 20px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .result-box { margin-top: 12px; border-radius: 10px; padding: 0; font-size: 14px; white-space: pre-line; }
+    .result-box.success { padding: 14px; background: #EAF6EF; color: #135A35; border: 1px solid #BFE3CC; }
+    .result-box.notice { padding: 14px; background: #FDECEF; color: #8A0620; border: 1px solid #F3B9C4; }
+    [hidden] { display: none !important; }
+    @media (max-width: 960px) {
+      nav.main, .search { display: none; }
+      .hero .container { grid-template-columns: 1fr; padding-top: 26px; }
+      .hero h1 { font-size: 28px; }
+      .sc-grid { grid-template-columns: repeat(3, 1fr); }
+      .cards3, .grid { grid-template-columns: 1fr; }
+      footer.site .cols { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 520px) {
+      .container { padding: 0 16px; }
+      .sc-grid { grid-template-columns: repeat(2, 1fr); }
+      .two, .login .row { grid-template-columns: 1fr; }
+      .ib-bar .user span { display: none; }
+      .ib-bar .brand { font-size: 16px; white-space: nowrap; }
+      .ib-bar .brand svg { width: 34px; height: 34px; }
+      .ib-bar .user b { font-size: 13px; white-space: nowrap; }
+      .card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="publico">
+    <div class="util"><div class="container">
+      <a class="on" href="#">Para você</a><a href="#">Exclusive</a><a href="#">Prime</a><a href="#">Private</a><a href="#">Empresas</a><a href="#">Corporate</a>
+      <span class="right"><a href="#">Acessibilidade</a><a href="#">Segurança</a><a href="#">Atendimento</a></span>
+    </div></div>
+    <header class="site"><div class="container top">
+      <a class="brand" href="#" aria-label="Bradesco — início">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#CC092F"/><text x="24" y="33" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="28" font-weight="800" fill="#fff">b</text></svg>
+        <span>bradesco</span>
+      </a>
+      <nav class="main" aria-label="Produtos">
+        <a href="#">Conta</a><a href="#">Cartões</a><a href="#">Empréstimos</a><a href="#">Investimentos</a><a href="#">Seguros</a><a href="#">Pix</a>
+      </nav>
+      <div class="search" role="search">Buscar</div>
+    </div></header>
+
+    <section class="hero" aria-label="Destaques"><div class="container">
+      <div>
+        <span class="tag">Pix no Internet Banking</span>
+        <h1>Pix na hora, a qualquer hora, direto da sua conta.</h1>
+        <p>Envie, receba e agende Pix com segurança. Acesse com sua Agência e Conta para começar.</p>
+        <a class="btn light" href="#acesso">Acessar minha conta</a>
+        <div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+      </div>
+      <form class="login" id="acesso" aria-label="Acesse sua conta">
+        <h2>Acesse sua conta</h2>
+        <p class="hint">Pessoa Física</p>
+        <div class="row">
+          <div class="field"><label for="agencia">Agência</label><input id="agencia" inputmode="numeric" value="3172" autocomplete="off"></div>
+          <div class="field"><label for="conta">Conta</label><input id="conta" inputmode="numeric" value="0048213-7" autocomplete="off"></div>
+        </div>
+        <button type="submit" class="btn block" id="entrarBtn">Entrar</button>
+        <div class="links"><a href="#">Primeiro acesso</a><a href="#">Abra sua conta</a></div>
+      </form>
+    </div></section>
+
+    <section class="shortcuts"><div class="container">
+      <h2>Acesso rápido</h2>
+      <div class="sc-grid">
+        <a class="sc" href="#acesso" data-open-pix><span class="ic">Px</span>Pix</a>
+        <a class="sc" href="#acesso"><span class="ic">Cr</span>Cartões</a>
+        <a class="sc" href="#acesso"><span class="ic">2v</span>2ª via de boleto</a>
+        <a class="sc" href="#acesso"><span class="ic">Em</span>Empréstimos</a>
+        <a class="sc" href="#acesso"><span class="ic">In</span>Investimentos</a>
+        <a class="sc" href="#acesso"><span class="ic">Sg</span>Seguros</a>
+      </div>
+    </div></section>
+
+    <section class="section"><div class="container">
+      <h2>Para você</h2>
+      <div class="cards3">
+        <div class="promo p1"><h3>Pix agendado</h3><p>Programe pagamentos e transferências com antecedência.</p></div>
+        <div class="promo p2"><h3>Cartão de crédito</h3><p>Acompanhe a fatura e o limite pelo Internet Banking.</p></div>
+        <div class="promo p3"><h3>Investimentos</h3><p>CDB, fundos e previdência em um só lugar.</p></div>
+      </div>
+    </div></section>
+  </div>
+
+  <div id="area" hidden>
+    <div class="ib-bar"><div class="container">
+      <span class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#fff"/><text x="24" y="33" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="28" font-weight="800" fill="#CC092F">b</text></svg>Internet Banking</span>
+      <div class="user"><b>Olá, Ana Paula</b><span>Ag. 3172 · C/C 0048213-7</span></div>
+      <button type="button" class="btn light" id="sairBtn" style="min-height:44px;padding:0 18px">Sair</button>
+    </div></div>
+    <nav class="ib-tabs" aria-label="Internet Banking"><div class="container">
+      <a href="#area">Início</a><a class="on" href="#pix">Pix e transferências</a><a href="#area">Extrato</a><a href="#area">Cartões</a><a href="#area">Pagamentos</a><a href="#area">Investimentos</a>
+    </div></nav>
+    <main class="ib"><div class="container">
+      <h1>Pix e transferências</h1>
+      <p class="sub">Envie um Pix para uma chave cadastrada ou transfira entre suas contas.</p>
+      <div class="grid">
+        <section class="card" id="pix" aria-labelledby="pixTitle">
+          <div class="pix-head"><span class="ic">Px</span><h2 id="pixTitle" style="margin:0">Enviar Pix</h2></div>
+          <form id="transferForm" novalidate>
+            <div class="two">
+              <div class="field"><label for="fromAccount">Conta de origem</label><select id="fromAccount"><option value="ACCT-1002">Conta Corrente · 0048213-7</option><option value="ACCT-1003">Poupança · 1048213-0</option></select></div>
+              <div class="field"><label for="toAccount">Para (chave Pix)</label><select id="toAccount"><option value="ACCT-1001">Carlos Mendes · CPF ***.482.193-**</option><option value="ACCT-1004">Padaria Bom Grão Ltda · CNPJ</option><option value="ACCT-1005">Juliana Rocha · celular (11) 9****-4410</option></select></div>
+            </div>
+            <div class="two">
+              <div class="field"><label for="amount">Valor (R$)</label><input type="number" id="amount" min="0.01" step="0.01" value="350.00" inputmode="decimal"></div>
+              <div class="field"><label for="accountTier">Segmento do cliente</label><select id="accountTier"><option value="standard">Clássico</option><option value="premium">Prime</option></select></div>
+            </div>
+            <div class="summary" aria-live="polite">
+              <div><span>Para</span><span id="summaryTo"></span></div>
+              <div><span>Valor</span><span id="summaryAmount"></span></div>
+              <div><span>Tarifa</span><span id="summaryFee"></span></div>
+              <div class="total"><span>Total a debitar</span><span id="summaryTotal"></span></div>
+            </div>
+            <p class="fee-note">Tarifas por segmento: Clássico 0,1% (mínimo R$ 2,50); Prime sem tarifa.</p>
+            <button type="submit" class="btn block" id="submitBtn">Confirmar Pix</button>
+            <div class="status" id="transferStatus" aria-live="polite"></div>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+        </section>
+        <aside class="card" aria-labelledby="saldoTitle">
+          <h2 id="saldoTitle">Saldo disponível</h2>
+          <p class="bal">R$ 8.420,55</p>
+          <p class="sub" style="margin:0 0 14px">Conta Corrente · limite incluso R$ 2.000,00</p>
+          <h2>Últimos lançamentos</h2>
+          <ul class="accts">
+            <li><span>Pix recebido<small>Marcos Lima · hoje</small></span><b class="pos">+ R$ 120,00</b></li>
+            <li><span>Supermercado Vila Nova<small>Cartão de débito · ontem</small></span><b class="neg">− R$ 286,40</b></li>
+            <li><span>Conta de luz<small>Pagamento · 28/11</small></span><b class="neg">− R$ 198,73</b></li>
+            <li><span>Salário<small>Crédito · 25/11</small></span><b class="pos">+ R$ 6.850,00</b></li>
+          </ul>
+        </aside>
+      </div>
+    </div></main>
+  </div>
+
+  <footer class="site"><div class="container">
+    <div class="cols">
+      <div><h4>Produtos</h4><a href="#">Conta corrente</a><a href="#">Cartões</a><a href="#">Empréstimos</a></div>
+      <div><h4>Atendimento</h4><a href="#">Fone Fácil</a><a href="#">SAC</a><a href="#">Ouvidoria</a></div>
+      <div><h4>Segurança</h4><a href="#">Dicas de segurança</a><a href="#">Privacidade</a></div>
+      <div><h4>Institucional</h4><a href="#">Sobre</a><a href="#">Sustentabilidade</a></div>
+    </div>
+    <div class="legal">Demo interna com dados fictícios. Clientes, contas, chaves Pix e saldos são ilustrativos.</div>
+  </div></footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    const FEE_TIERS = { premium: { rate: 0, flat: 0 }, standard: { rate: 0.001, flat: 2.50 } };
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const publico = document.getElementById('publico');
+    const area = document.getElementById('area');
+    const form = document.getElementById('transferForm');
+    const button = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const status = document.getElementById('transferStatus');
+    const fromAccount = document.getElementById('fromAccount');
+    const toAccount = document.getElementById('toAccount');
+    const tierSelect = document.getElementById('accountTier');
+    const amountInput = document.getElementById('amount');
+    const buttonLabel = 'Confirmar Pix';
+    function selected(select) { return select.options[select.selectedIndex].text.split(' · ')[0]; }
+    function transferFee(amount) { const t = FEE_TIERS[tierSelect.value] || FEE_TIERS.standard; return amount > 0 ? Math.round(Math.max(t.rate * amount, t.flat) * 100) / 100 : 0; }
+    function render() {
+      const amount = parseFloat(amountInput.value) || 0;
+      const fee = transferFee(amount);
+      document.getElementById('summaryTo').textContent = selected(toAccount);
+      document.getElementById('summaryAmount').textContent = brl.format(amount);
+      document.getElementById('summaryFee').textContent = fee ? brl.format(fee) : 'Sem tarifa';
+      document.getElementById('summaryTotal').textContent = brl.format(amount + fee);
+    }
+    [toAccount, fromAccount, tierSelect, amountInput].forEach((el) => { el.addEventListener('change', render); el.addEventListener('input', render); });
+    function showArea() {
+      publico.hidden = true;
+      area.hidden = false;
+      render();
+      window.scrollTo(0, 0);
+    }
+    function showPublic() {
+      area.hidden = true;
+      publico.hidden = false;
+      form.reset();
+      result.className = 'result-box';
+      result.textContent = '';
+      status.textContent = '';
+      render();
+      if (location.hash === '#pix') history.replaceState(null, '', location.pathname + location.search);
+    }
+    document.getElementById('acesso').addEventListener('submit', (e) => { e.preventDefault(); showArea(); });
+    document.getElementById('sairBtn').addEventListener('click', showPublic);
+    if (location.hash === '#pix') showArea();
+    window.addEventListener('hashchange', () => { if (location.hash === '#pix') showArea(); });
+    render();
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const amount = parseFloat(amountInput.value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        result.className = 'result-box notice';
+        result.textContent = 'Informe um valor válido.';
+        return;
+      }
+      button.disabled = true;
+      button.textContent = 'Processando Pix…';
+      status.textContent = 'Estamos processando seu Pix. Não feche esta janela…';
+      result.className = 'result-box';
+      result.textContent = '';
+      try {
+        const response = await fetch('/api/banking/transfer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fromAccount: fromAccount.value,
+            toAccount: toAccount.value,
+            amount,
+            accountTier: tierSelect.value,
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.receipt) throw new Error('transfer-failed');
+        result.className = 'result-box success';
+        const recipient = Array.from(toAccount.options).find((option) => option.value === data.receipt.to);
+        result.textContent = `Pix enviado para ${recipient ? recipient.text.split(' · ')[0] : data.receipt.to}.\nTotal debitado: ${brl.format(Number(data.receipt.totalDebit))} (valor ${brl.format(Number(data.receipt.amount))} + tarifa ${brl.format(Number(data.receipt.fee))}).\nComprovante: ${data.receipt.receiptId}`;
+        status.textContent = 'Pix confirmado.';
+      } catch (_error) {
+        result.className = 'result-box notice';
+        result.textContent = 'Não foi possível concluir seu Pix agora. Nenhum valor foi debitado; tente novamente em alguns minutos ou ligue para o Fone Fácil.';
+        status.textContent = 'Pix não realizado.';
+      } finally {
+        button.disabled = false;
+        button.textContent = buttonLabel;
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

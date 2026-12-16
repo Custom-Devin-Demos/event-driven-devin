@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Del backlog al prototipo · Devin × BBVA Innovación</title>
+<style>
+:root{--ink:#070E46;--navy:#001391;--blue:#0C6DFF;--sky:#D5EDFB;--bg:#F7F8F8;--muted:#4A5070;--line:#E2E6EE;--ok:#0A7A55;--warn:#B25E00;--bad:#C0263A;--sans:"Benton Sans BBVA","Helvetica Neue",Helvetica,Arial,sans-serif;--serif:"Tiempos Headline",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+a{color:var(--navy)}
+.disclaimer{background:var(--ink);color:#fff;font-size:12px;text-align:center;padding:6px 12px;letter-spacing:.2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+header.top{position:sticky;top:12px;z-index:10;margin:12px auto 0;max-width:1240px;padding:0 24px}
+header.top .bar{background:#fff;border-radius:16px;box-shadow:0 -1px 10px rgba(7,14,70,.15);display:flex;align-items:center;gap:24px;padding:14px 28px}
+.wordmark{font:800 28px/1 var(--sans);letter-spacing:1.5px;color:var(--navy);text-decoration:none}
+.nav{display:flex;gap:22px;font-weight:500;font-size:15px}
+.nav a{text-decoration:none;color:var(--ink)}
+.nav a.on{color:var(--navy);box-shadow:inset 0 -2px 0 var(--blue);padding-bottom:4px}
+.spacer{flex:1}
+.btn{border:0;border-radius:8px;padding:14px 28px;font:500 15px/1 var(--sans);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:#0a5fe0}
+.btn.secondary{background:var(--bg);color:var(--navy)}
+.btn.secondary:hover{background:#eceff3}
+.btn.small{padding:10px 18px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:end;padding:56px 0 28px}
+.eyebrow{font-size:14px;font-weight:500;color:var(--navy);margin:0 0 10px}
+h1{font:700 48px/1.1 var(--serif);color:var(--navy);margin:0 0 16px}
+.lead{font-size:18px;line-height:1.5;color:var(--ink);margin:0;max-width:640px}
+.info{background:#fff;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px}
+.info h3{margin:0;font:700 18px/1.2 var(--serif);color:var(--navy)}
+.info ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--sky);color:var(--navy);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:500;white-space:nowrap}
+.pill.ok{background:#DDF3EA;color:var(--ok)}
+.pill.warn{background:#FFF1DE;color:var(--warn)}
+.pill.bad{background:#FBE3E6;color:var(--bad)}
+.pill.live::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+h2.section{font:700 32px/1.2 var(--serif);color:var(--navy);margin:20px 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:20px}
+.tile{background:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.tile .head{display:flex;gap:14px;align-items:flex-start}
+.ico{width:48px;height:48px;border-radius:50%;background:var(--sky);display:grid;place-items:center;flex:none}
+.ico svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.role{font-size:13px;color:var(--muted);font-weight:500}
+.tile h3{margin:2px 0 0;font:700 21px/1.25 var(--serif);color:var(--navy)}
+.tile textarea{width:100%;min-height:62px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg)}
+.tile textarea:focus{outline:2px solid var(--blue);outline-offset:-1px;background:#fff}
+.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.sugs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:13px var(--sans);cursor:pointer;color:var(--navy)}
+.sugs button:hover{border-color:var(--blue)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lnk{font-size:13px;font-weight:500;color:var(--blue)}
+.err{color:var(--bad);font-size:13px;min-height:1em;margin-top:-6px}
+.out{display:flex;gap:14px;align-items:center;background:var(--bg);border-radius:12px;padding:12px}
+.qr{width:116px;height:116px;flex:none;background:#fff;border-radius:8px;display:block}
+.qr svg{width:100%;height:100%;display:block}
+.out .meta{display:flex;flex-direction:column;gap:4px;min-width:0}
+.out .idea{font-weight:500;line-height:1.35}
+.out small{color:var(--muted);font-size:12px}
+.out a.url{font-size:13px;font-weight:500;word-break:break-all;text-decoration:none;color:var(--blue)}
+footer.foot{margin:40px 0 24px;background:var(--navy);color:#fff;border-radius:16px;padding:32px 40px;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center}
+footer.foot .wordmark{color:#fff}
+footer.foot p{margin:0;font-size:14px;color:#C9D6FF;flex:1;min-width:260px}
+.modal{position:fixed;inset:0;background:rgba(7,14,70,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.open{display:flex}
+.sheet{background:#fff;border-radius:16px;padding:16px;max-width:440px;display:flex;flex-direction:column;gap:12px;max-height:100%}
+.sheet .row{display:flex;gap:10px;align-items:center}
+.sheet .row b{flex:1;font:700 18px/1.2 var(--serif);color:var(--navy)}
+.phone{width:400px;height:min(780px,calc(100vh - 140px));border:10px solid var(--ink);border-radius:36px;overflow:hidden;background:#fff}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:32px}h1{font-size:36px}.nav{display:none}header.top .bar{padding:12px 16px}}
+@media (max-width:600px){.tiles{grid-template-columns:1fr}.phone{width:calc(100vw - 72px)}}
+</style>
+</head>
+<body>
+<div class="disclaimer">NO ES UN SITIO REAL DE BBVA — demo interna, sin afiliación ni respaldo de BBVA. Datos ficticios.</div>
+<header class="top"><div class="bar">
+  <a class="wordmark" href="/bbva/ideas" aria-label="Inicio">BBVA</a>
+  <nav class="nav" aria-label="Principal"><a class="on" href="/bbva/ideas">Innovación</a><a href="#backlog">Backlog</a><a href="#como">Cómo funciona</a></nav>
+  <span class="spacer"></span>
+  <span class="pill warn" id="sim" hidden>Modo ensayo (sin Devin real)</span>
+  <button class="btn secondary" id="all" type="button">Construir todos</button>
+  <a class="btn primary" href="#backlog">Elegir una idea</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Devin × BBVA · Equipo de Innovación en IA</p>
+      <h1>Del backlog al prototipo, en directo</h1>
+      <p class="lead">Cada iniciativa del backlog se convierte en una app que funciona durante la reunión. Elige o dicta una idea, pulsa <b>Construir</b> y Devin la programa y la publica. Escanea el QR para probarla en tu móvil.</p>
+    </div>
+    <aside class="info" id="como" aria-label="Cómo funciona">
+      <h3>Cómo funciona</h3>
+      <ol><li>Una idea en una frase, por iniciativa.</li><li>Devin abre una sesión, escribe la app en un único archivo y la publica aquí.</li><li>La app corre aislada: sin red, sin datos reales, sin acceso a sistemas del banco.</li></ol>
+      <div class="stats"><span class="pill" id="cap">…</span><span class="pill" id="sum">…</span></div>
+    </aside>
+  </section>
+  <h2 class="section" id="backlog">Backlog de iniciativas</h2>
+  <section class="tiles" id="tiles"></section>
+  <footer class="foot">
+    <span class="wordmark">BBVA</span>
+    <p>Mientras la versión en directo no está lista, el QR abre la versión de ensayo. Demo interna de Cognition: no es un producto ni un sitio de BBVA. Todos los datos son ficticios.</p>
+  </footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Vista previa del prototipo">
+  <div class="sheet">
+    <div class="row"><b id="mtitle">Prototipo</b><a class="btn secondary small" id="mopen" href="#" target="_blank" rel="noopener">Abrir en pestaña</a><button class="btn primary small" id="mclose" type="button">Cerrar</button></div>
+    <div class="phone"><iframe id="mframe" title="Prototipo" src="about:blank"></iframe></div>
+  </div>
+</div>
+<script src="/verticals/36a12699/qrcode.js?v=1"></script>
+<script>
+const API = '/api/36a12699/ideas';
+const KEY = '36a12699-presenter';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ICONS = {
+  'agente-personal': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/><path d="M17 4l2-2M19 8h2"/>',
+  'asistente-desarrollo': '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
+  'riesgo-explicado': '<path d="M3 20h18M6 16V9M11 16V5M16 16v-4M21 16v-7"/>',
+  'fraude-claro': '<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  'tesoreria-pymes': '<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',
+  'voz-cliente': '<path d="M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z"/>',
+};
+const STATE = {
+  ensayo: ['Ensayo listo', ''],
+  construyendo: ['Construyendo…', 'warn live'],
+  listo: ['Listo · en directo', 'ok'],
+  fallo: ['Usando la versión de ensayo', 'bad'],
+  'no-configurado': ['Devin no configurado · ensayo', 'bad'],
+};
+let presenterRequired = false;
+const drafts = {};
+const errors = {};
+function presenterKey() {
+  if (!presenterRequired) return '';
+  let k = sessionStorage.getItem(KEY) || '';
+  if (!k) { k = prompt('Clave del presentador') || ''; if (k) sessionStorage.setItem(KEY, k); }
+  return k;
+}
+function qrSvg(url) {
+  if (typeof qrcode !== 'function') return '';
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 4, margin: 14, scalable: true });
+}
+function elapsed(iso) {
+  if (!iso) return '';
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+let last = null;
+function render(data) {
+  last = data;
+  presenterRequired = data.presenterKeyRequired;
+  document.getElementById('cap').textContent = `${data.usedToday} de ${data.cap} construcciones hoy`;
+  const ready = data.tiles.filter((t) => t.state === 'listo').length;
+  const building = data.tiles.filter((t) => t.state === 'construyendo').length;
+  document.getElementById('sum').textContent = `${ready} en directo · ${building} construyendo`;
+  document.getElementById('sim').hidden = !data.simulated;
+  const root = document.getElementById('tiles');
+  const html = data.tiles.map((t) => {
+    const [label, cls] = t.state === 'fallo' && t.live ? ['Falló · se mantiene la última versión', 'bad'] : STATE[t.state] || [t.state, ''];
+    const busy = t.state === 'construyendo';
+    const shownIdea = t.state === 'ensayo' ? t.rehearsalIdea : t.idea;
+    return `<article class="tile" data-tile="${t.slug}" data-state="${t.state}">
+      <div class="head"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t.slug] || ''}</svg></div><div style="flex:1;min-width:0"><div class="rl"><span class="role">${esc(t.role)}</span><span class="pill ${cls}">${esc(label)}${busy ? ` <span data-elapsed="${esc(t.startedAt)}">${elapsed(t.startedAt)}</span>` : ''}</span></div><h3>${esc(t.rehearsalIdea)}</h3></div></div>
+      <textarea data-idea="${t.slug}" placeholder="¿Cuál es la idea? Ej.: ${esc(t.suggestions[1] || t.suggestions[0])}" ${busy ? 'disabled' : ''}>${esc(drafts[t.slug] ?? '')}</textarea>
+      <div class="sugs">${t.suggestions.map((s) => `<button type="button" data-sug="${t.slug}" ${busy ? 'disabled' : ''}>${esc(s)}</button>`).join('')}</div>
+      <div class="actions"><button class="btn primary small" type="button" data-build="${t.slug}" ${busy ? 'disabled' : ''}>${busy ? 'Construyendo…' : 'Construir'}</button>
+        <button class="btn secondary small" type="button" data-view="${t.slug}">Ver prototipo</button>
+        ${t.state !== 'ensayo' ? `<button class="btn secondary small" type="button" data-reset="${t.slug}">Volver al ensayo</button>` : ''}
+        ${t.sessionUrl ? `<a class="lnk" href="${esc(t.sessionUrl)}" target="_blank" rel="noopener">Ver a Devin trabajando</a>` : ''}</div>
+      <div class="err">${esc(errors[t.slug] || '')}</div>
+      <div class="out"><a class="qr" href="${esc(t.path)}" target="_blank" rel="noopener" aria-label="Código QR del prototipo">${qrSvg(t.url)}</a>
+        <div class="meta"><div class="idea">${esc(shownIdea)}</div><small>${t.live ? 'Construido en directo por Devin' : 'Versión de ensayo (preconstruida)'}</small><a class="url" href="${esc(t.path)}" target="_blank" rel="noopener">${esc(t.url.replace(/^https?:\/\//, ''))}</a></div></div>
+    </article>`;
+  });
+  const tiles = root.children;
+  if (tiles.length !== html.length) { root.innerHTML = html.join(''); return; }
+  html.forEach((h, i) => {
+    const tile = tiles[i];
+    if (tile.contains(document.activeElement)) {
+      const fresh = document.createElement('template');
+      fresh.innerHTML = h.trim();
+      const next = fresh.content.firstElementChild;
+      for (const sel of ['.head', '.actions', '.err', '.out']) tile.querySelector(sel).replaceWith(next.querySelector(sel));
+      tile.dataset.state = next.dataset.state;
+      tile.querySelector('textarea').disabled = next.querySelector('textarea').disabled;
+    } else {
+      tile.outerHTML = h;
+    }
+  });
+}
+async function load() {
+  try {
+    const r = await fetch(API, { cache: 'no-store' });
+    const d = await r.json();
+    if (d.success) render(d);
+  } catch (_) { /* retry on next tick */ }
+}
+async function build(slug) {
+  const tile = last.tiles.find((t) => t.slug === slug);
+  const idea = (drafts[slug] || '').trim() || tile.rehearsalIdea;
+  errors[slug] = '';
+  const r = await fetch(`${API}/${slug}/build`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Presenter-Key': presenterKey() }, body: JSON.stringify({ idea }) });
+  const d = await r.json().catch(() => ({}));
+  if (!d.success) { errors[slug] = d.error || 'No se pudo iniciar.'; if (r.status === 401) sessionStorage.removeItem(KEY); }
+  else if (d.tile && d.tile.state === 'construyendo') delete drafts[slug];
+  if (document.activeElement) document.activeElement.blur();
+  await load();
+}
+const modal = document.getElementById('modal');
+function openPreview(slug) {
+  const tile = last.tiles.find((t) => t.slug === slug);
+  document.getElementById('mtitle').textContent = tile.state === 'ensayo' ? tile.rehearsalIdea : tile.idea;
+  document.getElementById('mopen').href = tile.path;
+  document.getElementById('mframe').src = `${tile.path}?t=${Date.now()}`;
+  modal.classList.add('open');
+}
+function closePreview() { modal.classList.remove('open'); document.getElementById('mframe').src = 'about:blank'; }
+modal.addEventListener('click', (e) => { if (e.target === modal) closePreview(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePreview(); });
+window.addEventListener('message', (e) => { if (e.source === document.getElementById('mframe').contentWindow && e.data === 'bbva-ideas:escape') closePreview(); });
+document.addEventListener('input', (e) => { if (e.target.dataset.idea) drafts[e.target.dataset.idea] = e.target.value; });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'mclose') { closePreview(); return; }
+  if (b.dataset.sug) { drafts[b.dataset.sug] = b.textContent; const ta = document.querySelector(`textarea[data-idea="${b.dataset.sug}"]`); if (ta) ta.value = b.textContent; return; }
+  if (b.dataset.view) { openPreview(b.dataset.view); return; }
+  if (b.dataset.build) { b.disabled = true; await build(b.dataset.build); return; }
+  if (b.dataset.reset) {
+    if (!confirm('¿Volver a la versión de ensayo de esta iniciativa?')) return;
+    const r = await fetch(`${API}/${b.dataset.reset}/reset`, { method: 'POST', headers: { 'X-Presenter-Key': presenterKey() } });
+    const d = await r.json().catch(() => ({}));
+    errors[b.dataset.reset] = d.success ? '' : (d.error || 'No se pudo volver al ensayo.');
+    if (r.status === 401) sessionStorage.removeItem(KEY);
+    await load();
+    return;
+  }
+  if (b.id === 'all') {
+    if (!confirm('¿Construir en directo todas las iniciativas que no están construyéndose ni listas?')) return;
+    if (!last) await load();
+    if (!last) return;
+    for (const slug of last.tiles.map((x) => x.slug)) {
+      const t = last.tiles.find((x) => x.slug === slug);
+      if (t.state !== 'construyendo' && t.state !== 'listo') await build(slug);
+    }
+  }
+});
+setInterval(() => { document.querySelectorAll('[data-elapsed]').forEach((el) => { el.textContent = elapsed(el.dataset.elapsed); }); }, 1000);
+load();
+setInterval(load, 5000);
+</script>
+</body>
+</html>

@@ -13,6 +13,9 @@ initSentry();
 
 // Routes
 const healthRoutes = require('./routes/health');
+const dynatraceDemoMcpRoutes = require('./routes/dynatrace-demo-mcp');
+const dellFeatureFlagMcpRoutes = require('./routes/dell-feature-flag-mcp');
+const bloombergFeatureFlagMcpRoutes = require('./routes/bloomberg-feature-flag-mcp');
 const loginRoutes = require('./routes/login');
 const searchRoutes = require('./routes/search');
 const checkoutRoutes = require('./routes/checkout');
@@ -43,6 +46,9 @@ const PORT = process.env.PORT || 3000;
 // The hub landing page is served by the verticals router at /
 app.use(lifecoRoutes);
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+
+// The bridge owns its small body parser and limits before any body parsing.
+app.use(require('./routes/verticals/nourish-mobile'));
 
 // Middleware: parse JSON (capture raw body for webhook signature verification)
 app.use(express.json({
@@ -114,6 +120,9 @@ app.use((req, res, next) => {
 
 // Mount routes
 app.use(healthRoutes);
+app.use(dynatraceDemoMcpRoutes);
+app.use(dellFeatureFlagMcpRoutes);
+app.use(bloombergFeatureFlagMcpRoutes);
 app.use(loginRoutes);
 app.use(searchRoutes);
 app.use(checkoutRoutes);
@@ -125,7 +134,10 @@ app.use(sentryWebhookRoutes);
 app.use(devinUsersRoutes);
 app.use(webinarRoutes);
 app.use(oncallRoutes);
+app.use(require('./routes/pershing-kpis'));
+app.use(require('./routes/jump-trading-ops'));
 app.use(oncallVerticalRoutes);
+app.use('/api/oncall/assessmentscheduling', oncallVerticalRoutes.assessmentSchedulingBodyErrorHandler);
 app.use(internalJobsRoutes);
 app.use(cibcCardApplyRoutes);
 app.use(incidentLabRoutes);

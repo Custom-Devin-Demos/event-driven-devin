@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Line Ops — LEAP final assembly | GE Aerospace</title>
+<meta name="description" content="Line Ops MES line control for LEAP engine final assembly.">
+<style>
+:root{--navy:#0B1F3F;--navy2:#13294F;--bg:#DDE1E6;--panel:#FFFFFF;--head:#EEF0F3;--line:#C3C9D1;--ink:#1D232B;--muted:#5D6773;--blue:#005EB8;--ok:#1E7B34;--warn:#B26A00;--bad:#C8102E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 "Segoe UI",Tahoma,Arial,sans-serif}
+button{font:inherit}
+.mes-top{display:flex;align-items:center;gap:18px;height:52px;padding:0 16px;background:var(--navy);color:#fff}
+.mes-top img{height:26px;width:auto;display:block}
+.mes-app{font-size:15px;font-weight:600;padding-left:16px;border-left:1px solid #3A4E73;white-space:nowrap}
+.mes-app small{font-weight:400;color:#AFC0D9;margin-left:6px}
+.mes-crumb{color:#AFC0D9;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mes-crumb b{color:#fff;font-weight:600}
+.mes-user{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:12px;color:#C9D4E5;white-space:nowrap}
+.mes-user b{color:#fff;font-weight:600}
+.mes-env{background:#1F7A3A;color:#fff;font-weight:700;font-size:11px;padding:2px 6px;border-radius:2px;letter-spacing:.04em}
+.mes-nav{display:flex;gap:0;background:var(--navy2);padding:0 8px;overflow-x:auto}
+.mes-nav span{color:#C9D4E5;text-decoration:none;padding:9px 14px;font-size:13px;white-space:nowrap;border-bottom:3px solid transparent}
+.mes-nav span.on{color:#fff;border-bottom-color:#4C9BE8;font-weight:600}
+.mes-alarm{display:none;align-items:center;gap:12px;background:var(--bad);color:#fff;padding:7px 16px;font-weight:600}
+.mes-alarm.show{display:flex}
+.mes-alarm .p{background:#fff;color:var(--bad);font-size:11px;font-weight:700;padding:1px 6px;border-radius:2px}
+.mes-alarm span:last-child{font-weight:400}
+.mes-wrap{padding:12px 16px 20px;max-width:1600px;margin:0 auto}
+.mes-bar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.mes-bar label{font-weight:600;color:var(--muted)}
+.mes-seg{display:flex;border:1px solid #9AA4B1;border-radius:2px;overflow:hidden;background:#fff}
+.mes-seg button{border:0;background:#fff;padding:0 14px;min-height:34px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.mes-seg button+button{border-left:1px solid #9AA4B1}
+.mes-seg button[aria-pressed="true"]{background:#DCE8F6;font-weight:600;box-shadow:inset 0 -2px 0 var(--blue)}
+.sq{width:9px;height:9px;background:var(--ok);display:inline-block}
+.sq.down{background:var(--bad)}
+.mes-bar .ts{margin-left:auto;color:var(--muted);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line)}
+.panel>h2{margin:0;padding:6px 10px;background:var(--head);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#39424D;display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.panel>h2 span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)}
+.mes-kpi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:10px}
+.mes-kpi div{padding:8px 10px;border-right:1px solid var(--line)}
+.mes-kpi div:last-child{border-right:0}
+.mes-kpi p{margin:0 0 2px;font-size:11px;color:var(--muted)}
+.mes-kpi strong{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.mes-kpi .state strong{font-size:14px;display:inline-block;padding:3px 8px;background:#E3F1E6;color:var(--ok);border:1px solid #9BC9A6}
+.mes-kpi .state.down strong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.mes-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;margin-bottom:10px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;font-size:12px;color:#39424D;background:#F6F7F9;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #E3E6EA;white-space:nowrap}
+tr.moved td{animation:flash 1.2s ease}
+@keyframes flash{0%{background:#FFF6CC}100%{background:transparent}}
+.mono{font-family:Consolas,"Liberation Mono",monospace;font-size:12px}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st::before{content:"";width:8px;height:8px;background:var(--ok)}
+.st.held{color:var(--bad);font-weight:600}.st.held::before{background:var(--bad)}
+.muted{color:var(--muted)}
+.ctl{padding:10px}
+.ilk{list-style:none;margin:0 0 12px;padding:0}
+.ilk li{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--line)}
+.ilk b{color:var(--ok);font-weight:600}
+.ilk b.no{color:var(--bad)}
+.cta{width:100%;min-height:44px;background:var(--blue);color:#fff;border:1px solid #004A93;border-radius:2px;font-size:14px;font-weight:600;cursor:pointer;letter-spacing:.02em}
+.cta:hover{background:#004F9C}.cta[disabled]{background:#8FA6BF;border-color:#8FA6BF;cursor:default}
+.ctl .note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.ctl .err{display:none;margin:10px 0 0;padding:8px;border:1px solid var(--bad);background:#FBE9EC;color:#7A0A1C;font-size:12px;word-break:break-word}
+.ctl .err.show{display:block}
+.mes-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pri{display:inline-block;min-width:20px;text-align:center;font-weight:700;font-size:11px;color:#fff;background:var(--bad);padding:1px 4px}
+.pri.p3{background:#6B7785}
+tr.unack td{background:#FBE9EC}
+td.wrap{white-space:normal;min-width:220px}
+.empty td{color:var(--muted);text-align:center;padding:14px}
+.mes-foot{display:flex;justify-content:space-between;gap:12px;padding:6px 16px;background:#C9CED5;color:#39424D;font-size:11px;flex-wrap:wrap}
+@media (max-width:1100px){.mes-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}.mes-kpi div:nth-child(4){border-right:0}.mes-grid,.mes-low{grid-template-columns:minmax(0,1fr)}.mes-crumb{display:none}}
+@media (max-width:600px){.mes-top{gap:10px;padding:0 10px}.mes-app small,.mes-user .hide-sm{display:none}.mes-wrap{padding:10px}.mes-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.mes-kpi div{border-bottom:1px solid var(--line)}.mes-bar .ts{display:none}.mes-seg{width:100%}.mes-seg button{flex:1;min-height:44px;justify-content:center}}
+</style>
+</head>
+<body>
+<header class="mes-top">
+  <img src="/verticals/a454f53d/ge-aerospace-logo-white.svg" alt="GE Aerospace">
+  <span class="mes-app">Line Ops <small>MES 8.4</small></span>
+  <span class="mes-crumb">Lafayette, IN › LEAP Final Assembly › <b id="crumb-line">Line 2</b> › Line Control</span>
+  <span class="mes-user"><span class="mes-env">PROD</span><span class="hide-sm">Shift <b>B</b></span><span class="hide-sm"><b>J. Ramirez</b> · Line Supervisor</span><span id="clock">--:--:--</span></span>
+</header>
+<nav class="mes-nav" aria-label="Line Ops">
+  <span>Overview</span><span class="on" aria-current="page">Line Control</span><span>Work Orders</span><span>Quality</span><span>Torque</span><span>Maintenance</span><span>Andon</span><span>Reports</span>
+</nav>
+<div class="mes-alarm" id="alarm" role="alert"><span class="p">P1</span><span id="alarm-title">LINE 2 DOWN</span><span id="alarm-msg"></span></div>
+<main class="mes-wrap">
+  <div class="mes-bar">
+    <label>Line</label>
+    <div class="mes-seg" id="tabs" role="group" aria-label="Line">
+      <button type="button" data-line="L2" aria-pressed="true"><span class="sq" data-dot="L2"></span>Line 2 · LEAP-1B</button>
+      <button type="button" data-line="L1" aria-pressed="false"><span class="sq" data-dot="L1"></span>Line 1 · LEAP-1A</button>
+    </div>
+    <span class="ts" id="refreshed">Last refresh --:--:--</span>
+  </div>
+  <section class="panel mes-kpi" aria-label="Line status">
+    <div class="state" id="k-state"><p>Line state</p><strong id="k-state-v">RUNNING</strong></div>
+    <div><p>Current pulse</p><strong id="k-pulse">—</strong></div>
+    <div><p>Takt</p><strong>06:00:00</strong></div>
+    <div><p>Time in pulse</p><strong id="k-tip">—</strong></div>
+    <div><p>Shipped WTD / plan</p><strong id="k-ship">—</strong></div>
+    <div><p>Pulses this shift</p><strong id="k-shift">0 / 2</strong></div>
+    <div><p>Downtime this shift</p><strong id="k-down">00:00:00</strong></div>
+  </section>
+  <div class="mes-grid">
+    <section class="panel" aria-label="Stations">
+      <h2 id="st-title">Station status — Line 2 (LEAP-1B · 737 MAX)<span id="st-next"></span></h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Station</th><th>Operation</th><th>ESN</th><th>Work order</th><th>Work instruction</th><th>Torque program</th><th>Joints</th><th>Status</th></tr></thead>
+        <tbody id="stations"></tbody>
+      </table></div>
+    </section>
+    <section class="panel" aria-label="Pulse control">
+      <h2>Pulse control</h2>
+      <div class="ctl">
+        <ul class="ilk" id="ilk">
+          <li>All stations signed off <b>OK</b></li>
+          <li>Torque tools in calibration <b>OK</b></li>
+          <li>Overhead crane interlock <b>CLEAR</b></li>
+          <li>Open quality holds <b>0</b></li>
+          <li>MES pulse transaction <b id="ilk-mes">READY</b></li>
+        </ul>
+        <button type="button" class="cta" id="pulse-btn" disabled>Pulse line</button>
+        <p class="note" id="pulse-note">Moves every engine one station and releases station work instructions and torque programs.</p>
+        <div class="err" id="pulse-err" role="status"></div>
+      </div>
+    </section>
+  </div>
+  <div class="mes-low">
+    <section class="panel" aria-label="Active alarms">
+      <h2>Active alarms<span id="alarm-count">0 active</span></h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Time</th><th>Pri</th><th>Source</th><th>Description</th><th>State</th></tr></thead>
+        <tbody id="alarms"><tr class="empty"><td colspan="5">No active alarms</td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="panel" aria-label="Event log">
+      <h2>Event log<span>Shift B</span></h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Time</th><th>Line</th><th>Event</th></tr></thead>
+        <tbody id="log"></tbody>
+      </table></div>
+    </section>
+  </div>
+</main>
+<footer class="mes-foot"><span>Line Ops MES · LEAP Final Assembly · Lafayette, IN</span><span>Synthetic engine serials and line data</span></footer>
+<script>
+(function () {
+  var API = '/api/a454f53d/pulse';
+  var LINES_API = '/api/oncall/linepulse/lines';
+  var lines = {};
+  var state = {};
+  var lineId = 'L2';
+  var btn = document.getElementById('pulse-btn');
+  var $ = function (id) { return document.getElementById(id); };
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function hms(sec) { return pad(Math.floor(sec / 3600)) + ':' + pad(Math.floor(sec / 60) % 60) + ':' + pad(sec % 60); }
+  function now() { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function row(cells, cls) { var tr = el('tr', cls); cells.forEach(function (c) { var td = el('td'); if (c instanceof Node) td.append(c); else td.textContent = c; tr.append(td); }); return tr; }
+  function addLog(id, text) { $('log').prepend(row([now(), lines[id] ? lines[id].name : '', text])); }
+  function downSeconds(s) { return s.downAccum + (s.downSince ? Math.floor((Date.now() - s.downSince) / 1000) : 0); }
+  function renderAlarms() {
+    var body = $('alarms');
+    body.innerHTML = '';
+    var active = Object.keys(state).filter(function (k) { return state[k].alarm; });
+    active.forEach(function (k) {
+      var a = state[k].alarm;
+      var tr = row([a.time, el('span', 'pri', '1'), lines[k].name + ' / MES', a.text, 'Active · Unack'], 'unack');
+      tr.children[3].className = 'wrap';
+      body.append(tr);
+    });
+    if (!active.length) { var none = row(['No active alarms'], 'empty'); none.firstChild.colSpan = 5; body.append(none); }
+    $('alarm-count').textContent = active.length + ' active';
+    var first = active[0] && state[active[0]].alarm;
+    $('alarm').classList.toggle('show', !!first);
+    if (first) { $('alarm-title').textContent = lines[active[0]].name.toUpperCase() + ' DOWN'; $('alarm-msg').textContent = first.text; }
+  }
+  function tick() {
+    $('clock').textContent = now();
+    var s = state[lineId];
+    if (!s) return;
+    $('k-down').textContent = hms(downSeconds(s));
+    $('k-tip').textContent = hms(Math.floor((Date.now() - s.pulseStart) / 1000));
+  }
+  function render(moved) {
+    var line = lines[lineId];
+    var s = state[lineId];
+    if (!line) return;
+    var down = !!s.downSince;
+    $('crumb-line').textContent = line.name;
+    $('k-state').classList.toggle('down', down);
+    $('k-state-v').textContent = down ? 'DOWN · MES FAULT' : 'RUNNING';
+    $('k-pulse').textContent = line.pulseNumber.toLocaleString('en-US');
+    $('k-ship').textContent = line.shippedThisWeek + ' / ' + line.weeklyPlan;
+    $('k-shift').textContent = s.shiftPulses + ' / 2';
+    $('st-title').firstChild.textContent = 'Station status — ' + line.name + ' (' + line.model + ' · ' + line.aircraft + ')';
+    $('st-next').textContent = 'Next in queue: ESN ' + (line.nextInQueue || '—');
+    var body = $('stations');
+    body.innerHTML = '';
+    line.stations.forEach(function (st) {
+      var tq = st.torqueProgram;
+      var status = el('span', 'st' + (down ? ' held' : ''), down ? 'Held' : 'Signed off');
+      body.append(row([
+        el('b', null, st.id), st.name, el('span', 'mono', st.esn), el('span', 'mono', 'WO-' + st.esn.replace('-', '')),
+        el('span', 'mono', st.workInstruction || '—'), tq ? el('span', 'mono', tq.id) : el('span', 'muted', '—'),
+        tq ? tq.joints + ' @ ' + tq.targetNm + ' N·m' : el('span', 'muted', '—'), status,
+      ], moved ? 'moved' : ''));
+    });
+    $('ilk-mes').textContent = down ? 'FAULTED' : 'READY';
+    $('ilk-mes').className = down ? 'no' : '';
+    $('pulse-err').classList.toggle('show', down);
+    $('pulse-err').textContent = down ? s.message : '';
+    document.querySelectorAll('[data-dot]').forEach(function (d) { var x = state[d.getAttribute('data-dot')]; d.classList.toggle('down', !!(x && x.downSince)); });
+    btn.disabled = s.busy || !line.nextInQueue;
+    btn.textContent = s.busy ? 'Pulsing…' : 'Pulse line';
+    renderAlarms();
+    tick();
+  }
+  $('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-line]');
+    if (!b) return;
+    lineId = b.getAttribute('data-line');
+    document.querySelectorAll('#tabs button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    render(false);
+  });
+  btn.addEventListener('click', function () {
+    var id = lineId;
+    var line = lines[id];
+    var s = state[id];
+    var moved = false;
+    s.busy = true;
+    render(false);
+    addLog(id, 'Pulse ' + (line.pulseNumber + 1).toLocaleString('en-US') + ' requested by J. Ramirez');
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lineId: id, pulse: line.pulse }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; }); })
+      .then(function (r) {
+        if (!r.ok || !r.data.success) {
+          if (r.data.code === 'INVALID_REQUEST') { addLog(id, r.data.error); return; }
+          var ref = r.data.requestId ? ' Ref ' + r.data.requestId : '';
+          if (!s.downSince) s.downSince = Date.now();
+          s.message = 'MES-PLS-' + r.status + ': ' + (r.data.error || "We couldn't pulse the line. The line is held at its current position.") + ref;
+          s.alarm = { time: s.alarm ? s.alarm.time : now(), text: 'Pulse transaction failed (HTTP ' + r.status + '). Line held at pulse ' + line.pulseNumber.toLocaleString('en-US') + '.' + ref };
+          addLog(id, 'Pulse failed (MES-PLS-' + r.status + '). Line held. Andon raised.');
+          return;
+        }
+        var d = r.data;
+        if (s.downSince) { s.downAccum = downSeconds(s); s.downSince = 0; s.alarm = null; addLog(id, 'Alarm cleared. Line running.'); }
+        s.shiftPulses += 1;
+        s.pulseStart = Date.now();
+        lines[id] = d;
+        addLog(id, 'Pulse ' + d.pulseNumber.toLocaleString('en-US') + ' complete. ESN ' + d.shipped + ' to test cell, ESN ' + d.loaded + ' loaded at ST10');
+        moved = true;
+      })
+      .catch(function () {
+        if (!s.downSince) s.downSince = Date.now();
+        s.message = "MES-PLS: We couldn't pulse the line. The line is held at its current position.";
+        s.alarm = { time: s.alarm ? s.alarm.time : now(), text: 'Pulse transaction failed (no response). Line held.' };
+        addLog(id, 'Pulse failed. Line held.');
+      })
+      .then(function () {
+        s.busy = false;
+        render(moved && id === lineId);
+      });
+  });
+  fetch(LINES_API).then(function (res) { return res.json(); }).then(function (data) {
+    data.lines.forEach(function (l, i) {
+      lines[l.lineId] = l;
+      state[l.lineId] = { shiftPulses: 0, downSince: 0, downAccum: 0, message: '', alarm: null, busy: false, pulseStart: Date.now() - (5 * 3600 + 22 * 60 + i * 1460) * 1000 };
+    });
+    $('refreshed').textContent = 'Last refresh ' + now();
+    addLog('L1', 'Shift B started');
+    addLog('L2', 'Shift B started');
+    render(false);
+  }).catch(function () { $('pulse-err').textContent = 'Line Ops could not load the line. Refresh to retry.'; $('pulse-err').classList.add('show'); });
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>

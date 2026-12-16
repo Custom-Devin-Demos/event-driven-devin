@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agente personal que actúa por el cliente con su consentimiento PSD2 · BBVA Innovación</title>
+<style>
+:root{--ink:#070E46;--navy:#001391;--blue:#0C6DFF;--sky:#D5EDFB;--bg:#F7F8F8;--muted:#4A5070;--line:#E2E6EE;--ok:#0A7A55;--warn:#B25E00;--bad:#C0263A;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.disc{background:var(--ink);color:#fff;font-size:11.5px;text-align:center;padding:6px 10px}
+header{margin:12px;background:#fff;border-radius:16px;box-shadow:0 -1px 10px rgba(7,14,70,.15);display:flex;align-items:center;gap:14px;padding:12px 18px}
+.wm{font:800 24px/1 var(--sans);letter-spacing:1.4px;color:var(--navy)}.hsub{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+main{max-width:960px;margin:0 auto;padding:12px 16px 8px}
+.label{font-size:13px;font-weight:500;color:var(--muted);margin:12px 0 4px}
+h1{font:700 30px/1.15 var(--serif);color:var(--navy);margin:0 0 8px}h2{font:700 21px/1.2 var(--serif);color:var(--navy);margin:0 0 12px}
+.lead{margin:0 0 18px;color:var(--ink)}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.btn{border:0;border-radius:8px;padding:12px 22px;font:500 15px/1 var(--sans);cursor:pointer}
+.btn.p{background:var(--blue);color:#fff}.btn.s{background:var(--bg);color:var(--navy)}.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:500;background:var(--sky);color:var(--navy)}
+.pill.ok{background:#DDF3EA;color:var(--ok)}.pill.warn{background:#FFF1DE;color:var(--warn)}.pill.bad{background:#FBE3E6;color:var(--bad)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}.muted{color:var(--muted);font-size:13px}.big{font:700 28px/1.1 var(--serif);color:var(--navy)}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.sw{position:relative;display:inline-block;vertical-align:middle;width:44px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#C5CBD8;border-radius:26px;transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90vw}
+footer{margin:16px 12px 12px;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px;font-size:13px}footer b{font:800 18px/1 var(--sans);letter-spacing:1.2px;margin-right:12px}
+.acc{display:flex;gap:12px;align-items:center}.bank{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.prop{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:center}.prop.off{opacity:.45}
+.log{font-size:13px;max-height:220px;overflow:auto}.log div{padding:6px 0;border-top:1px solid var(--line)}
+.sca{position:fixed;inset:0;background:rgba(7,14,70,.55);display:none;align-items:center;justify-content:center;padding:16px}.sca .card{max-width:380px;width:100%}
+.code{letter-spacing:6px;font-size:22px;text-align:center}
+</style>
+</head>
+<body>
+<div class="disc">NO ES UN SITIO REAL DE BBVA — demo interna, sin afiliación ni respaldo de BBVA. Datos ficticios.</div>
+<header><span class="wm">BBVA</span><span class="hsub">Mi agente · Lucía Ferrer (cliente ficticia)</span></header>
+<main>
+<p class="label">Backlog: Innovación en Clientes · Open Banking</p>
+<h1>Agente personal que actúa por el cliente con su consentimiento PSD2</h1>
+<p class="lead">Tu agente lee tus cuentas de otros bancos solo con tu permiso (AIS), te propone ahorros y, si lo autorizas, inicia pagos (PIS) con tu confirmación reforzada (SCA). Puedes revocarlo todo en un toque.</p>
+<div class="grid">
+<section class="card"><h2>Mis consentimientos</h2><div id="accs"></div>
+<p class="label">Límite por operación sin preguntarme: <b id="limv"></b></p><input type="range" id="lim" min="0" max="300" step="10" value="50">
+<p class="muted">Renovación de consentimiento cada 180 días con SCA (RTS PSD2). Por encima del límite, el agente siempre te pide confirmación.</p>
+<button class="btn s" id="revoke">Revocar todos los permisos</button></section>
+<section class="card"><h2>Propuestas del agente</h2><p class="big" id="save">0 €</p><p class="muted">ahorro estimado al año con las cuentas que has conectado</p><div id="props"></div></section>
+</div>
+<section class="card"><h2>Registro de actividad del agente</h2><div class="log" id="log"></div></section>
+<div class="sca" id="sca"><div class="card"><h2>Confirma la operación</h2><p id="scatxt"></p><p class="muted">Hemos enviado un código a tu app (ficticio: <b id="scacode"></b>).</p>
+<input type="text" id="scain" class="code" maxlength="6" inputmode="numeric" placeholder="······"><p class="muted" id="scaerr"></p>
+<div style="display:flex;gap:8px"><button class="btn p" id="scaok">Confirmar</button><button class="btn s" id="scano" data-dismiss>Cancelar</button></div></div></div>
+</main>
+<div class="toast" id="toast"></div>
+<footer><b>BBVA</b>Construido por Devin durante la reunión · datos ficticios</footer>
+<script>
+const eur = (n) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const $ = (s) => document.querySelector(s);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const d = [...document.querySelectorAll('[data-dismiss]')].find((b) => b.offsetParent); if (d) d.click(); else if (window.parent !== window) window.parent.postMessage('bbva-ideas:escape', '*'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-k],[data-a],[data-tp]')) { e.preventDefault(); const k = ['k', 'a', 'tp'].find((x) => x in e.target.dataset), v = e.target.dataset[k]; e.target.click(); const el = document.querySelector(`[data-${k}="${CSS.escape(v)}"]`); if (el) el.focus(); } });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+const accs = [
+  { id: 'aurora', bank: 'Banco Aurora', iban: 'ES12 0000 0000 41 0000123456', color: '#7A3FB8', ais: true, pis: false },
+  { id: 'norte', bank: 'Caja Norte', iban: 'ES34 0000 0000 52 0000654321', color: '#0A7A55', ais: false, pis: false },
+  { id: 'bbva', bank: 'BBVA (cuenta principal)', iban: 'ES56 0000 0000 63 0000987654', color: '#001391', ais: true, pis: true },
+];
+const props = [
+  { id: 'dup', acc: 'aurora', title: 'Suscripción duplicada: StreamBox se cobra en dos cuentas', monthly: 12.99, pay: 0, action: 'Cancelar el cargo en Banco Aurora' },
+  { id: 'luz', acc: 'bbva', title: 'Cambiar a la tarifa de luz Plana Sol (comercializadora ficticia)', monthly: 18, pay: 0, action: 'Firmar el cambio de tarifa' },
+  { id: 'ocio', acc: 'norte', title: 'Mover 4.200 € ociosos de Caja Norte a tu cuenta remunerada', monthly: 10.5, pay: 4200, action: 'Iniciar transferencia SEPA' },
+  { id: 'seg', acc: 'aurora', title: 'Pagar hoy el seguro del coche y evitar el recargo de 25 €', monthly: 25 / 12, pay: 238, action: 'Iniciar pago del recibo' },
+];
+const done = new Set();
+const log = [];
+const now = () => new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function addLog(t) { log.unshift(`${now()} · ${t}`); $('#log').innerHTML = log.map((l) => `<div>${l}</div>`).join(''); }
+const acc = (id) => accs.find((a) => a.id === id);
+function render() {
+  $('#limv').textContent = eur(+$('#lim').value);
+  $('#accs').innerHTML = accs.map((a) => `<div class="row acc"><div class="bank" style="background:${a.color}">${a.bank[0]}</div><div class="grow"><b>${a.bank}</b><div class="muted">${a.iban}</div>
+    <div class="muted">${a.ais ? 'Caduca en 178 días' : 'Sin acceso'}</div></div>
+    <div style="display:grid;gap:6px;justify-items:end"><label class="muted">Ver (AIS) <span class="sw"><input type="checkbox" data-ais="${a.id}" ${a.ais ? 'checked' : ''}><span></span></span></label>
+    <label class="muted">Pagar (PIS) <span class="sw"><input type="checkbox" data-pis="${a.id}" ${a.pis ? 'checked' : ''}><span></span></span></label></div></div>`).join('');
+  let year = 0;
+  const visible = props.filter((p) => acc(p.acc).ais);
+  const hidden = props.length - visible.length;
+  $('#props').innerHTML = visible.map((p) => {
+    const a = acc(p.acc);
+    if (!done.has(p.id)) year += p.monthly * 12;
+    const st = done.has(p.id) ? '<span class="pill ok">Hecho</span>' : `<button class="btn p" data-go="${p.id}">Autorizar</button>`;
+    return `<div class="prop"><div class="grow"><b>${p.title}</b><div class="muted">${p.action} · ${a.bank} · ahorro ${eur(p.monthly * 12)}/año</div></div>${st}</div>`;
+  }).join('') + (hidden ? `<p class="muted">El agente no ve las cuentas sin permiso de consulta (AIS): conéctalas para recibir más propuestas.</p>` : '');
+  $('#save').textContent = eur(year);
+}
+let pending = null;
+function execute(p) { done.add(p.id); addLog(`Ejecutado: ${p.action} (${acc(p.acc).bank})${p.pay ? ` · ${eur(p.pay)} vía PIS` : ''}`); toast('Hecho. Lo verás en tu registro de actividad.'); render(); }
+document.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.ais) { const a = acc(t.dataset.ais); a.ais = t.checked; if (!t.checked) a.pis = false; addLog(`${t.checked ? 'Concedido' : 'Revocado'} acceso a movimientos (AIS) · ${a.bank}`); }
+  if (t.dataset.pis) { const a = acc(t.dataset.pis); a.pis = t.checked && a.ais; if (t.checked && !a.ais) toast('Primero concede acceso a movimientos (AIS).'); else addLog(`${t.checked ? 'Concedido' : 'Revocado'} inicio de pagos (PIS) · ${a.bank}`); }
+  render();
+});
+$('#lim').addEventListener('input', () => { render(); });
+$('#lim').addEventListener('change', () => addLog(`Límite sin confirmación fijado en ${eur(+$('#lim').value)}`));
+document.addEventListener('click', (e) => {
+  const id = e.target.dataset && e.target.dataset.go;
+  if (!id) return;
+  const p = props.find((x) => x.id === id);
+  const a = acc(p.acc);
+  if (p.pay && !a.pis) { toast(`Para esto el agente necesita permiso de pago (PIS) en ${a.bank}.`); addLog(`Bloqueado: ${p.action} — falta consentimiento PIS`); return; }
+  if (p.pay > +$('#lim').value || !p.pay) {
+    pending = p; $('#scacode').textContent = String(100000 + Math.floor(Math.random() * 899999)); $('#scain').value = ''; $('#scaerr').textContent = '';
+    $('#scatxt').textContent = `${p.action}${p.pay ? ` por ${eur(p.pay)}` : ''} en ${a.bank}.`; $('#sca').style.display = 'flex'; $('#scain').focus(); return;
+  }
+  execute(p);
+});
+$('#scaok').addEventListener('click', () => {
+  if ($('#scain').value !== $('#scacode').textContent) { $('#scaerr').textContent = 'El código no coincide.'; return; }
+  $('#sca').style.display = 'none'; addLog('SCA superada (código de un solo uso)'); execute(pending);
+});
+$('#scano').addEventListener('click', () => { $('#sca').style.display = 'none'; addLog(`Cancelado por la clienta: ${pending.action}`); });
+$('#revoke').addEventListener('click', () => { accs.forEach((a) => { a.ais = false; a.pis = false; }); addLog('Revocados todos los permisos. El agente ya no puede ver ni pagar.'); render(); });
+addLog('Agente activado por Lucía Ferrer (cliente ficticia)');
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# Field map: ICG FrontRetail store export -> target POS item & price import.
+# Reused by every store group that exports from ICG; only the rollout file changes.
+name: ICG FrontRetail -> Target POS (items, barcodes, prices)
+version: 3
+source_system: ICG FrontRetail
+target_system: Target POS
+
+sources:
+  articulos:      {file: articulos.csv,      delimiter: ";"}
+  codigos_barras: {file: codigos_barras.csv, delimiter: ";"}
+  tarifas:        {file: tarifas.csv,        delimiter: ";"}
+  tiendas:        {file: tiendas.csv,        delimiter: ";"}
+
+lookups:
+  department:      {"1": FRAG, "2": COSM, "3": LIQR, "4": TOBC, "5": CONF, "6": WTCH, "7": ACCS}
+  tax_group:       {"0": DF_EXEMPT, "1": DP_STANDARD, "2": DP_EXCISE}
+  unit_of_measure: {UD: EA, BOT: EA, PAQ: PK}
+
+entities:
+  store:
+    source: tiendas
+    key: [store_id]
+    fields:
+      store_id:   {from: CODTIENDA, transform: [strip, upper], required: true}
+      store_name: {from: NOMBRE,    transform: [strip]}
+      currency:   {from: MONEDA,    transform: [strip, upper], required: true}
+
+  item:
+    source: articulos
+    key: [item_id]
+    exclude_when: {DESCATALOGADO: ["T"]}
+    fields:
+      item_id:         {from: CODARTICULO,  transform: [strip], required: true}
+      sku:             {from: REFERENCIA,   transform: [strip, upper], required: true}
+      description:     {from: DESCRIPCION,  transform: [strip, collapse_spaces, "truncate:40"], required: true}
+      department_code: {from: DEPARTAMENTO, transform: [strip, "lookup:department"], required: true}
+      brand:           {from: MARCA,        transform: [strip, title]}
+      tax_group:       {from: IVA,          transform: [strip, "lookup:tax_group"], required: true}
+      uom:             {from: UNIDADMEDIDA, transform: [strip, upper, "lookup:unit_of_measure"], required: true}
+      created_date:    {from: FECHAALTA,    transform: [strip, "date:%d/%m/%Y"]}
+
+  item_barcode:
+    source: codigos_barras
+    key: [barcode]
+    parent: {entity: item, field: item_id}
+    fields:
+      item_id: {from: CODARTICULO, transform: [strip], required: true}
+      barcode: {from: CODBARRAS,   transform: [strip, digits_only], required: true}
+
+  item_price:
+    source: tarifas
+    join: {source: tiendas, by: IDTARIFA}
+    key: [store_id, item_id]
+    parent: {entity: item, field: item_id}
+    fields:
+      store_id:       {from: tiendas.CODTIENDA, transform: [strip, upper], required: true}
+      item_id:        {from: CODARTICULO,       transform: [strip], required: true}
+      price_minor:    {from: PRECIO,            transform: [strip, decimal_comma, minor_units], required: true}
+      currency:       {from: MONEDA,            transform: [strip, upper], required: true}
+      effective_from: {from: FECHAINI,          transform: [strip, "date:%d/%m/%Y"], required: true}
+      effective_to:   {from: FECHAFIN,          transform: [strip, "date:%d/%m/%Y"]}

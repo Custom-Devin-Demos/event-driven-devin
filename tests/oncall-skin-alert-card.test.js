@@ -72,6 +72,18 @@ describe('per-skin alertCard overrides on the #oncall-alerts card', () => {
     expect(Object.values(alertCard).join(' ')).not.toMatch(/\.js|TypeError|screening|compliance|premium|tier/i);
   });
 
+  test('RCCL checkout posts the regular metric-shaped card to the shared Slack channel', async () => {
+    const skin = getOncallSkin('8ec31d7a');
+    const { text, blocks } = await postCard(skin);
+    expect(postMessage).toHaveBeenCalledTimes(1);
+    expect(postMessage.mock.calls[0][1]).toBe('C0TEST');
+    expect(text).toContain('*[Triggered] 5xx rate — Cruise Planner add-on checkout*');
+    expect(text).toContain('*Endpoint:* POST /api/oncall/cruiseplanner/checkout');
+    expect(text).toContain('/oncall/c/8ec31d7a');
+    expect(blocks).toContain('http.status_code:500');
+    expect(`${text}\n${blocks}`).not.toMatch(/TypeError|\.js:\d+/);
+  });
+
   test('a banking skin without alertCard keeps the vertical card text', async () => {
     const skin = getOncallSkin('cb84fd21');
     expect(skin.alertCard).toBeUndefined();
@@ -167,6 +179,20 @@ describe('per-skin alertCard overrides on the #oncall-alerts card', () => {
     for (const out of [text, blocks]) {
       expect(out).not.toMatch(/5xx|error rate|504 on/i);
     }
+    for (const key of ['release', 'team', 'metricQuery']) {
+      expect(skin.alertCard[key]).not.toMatch(new RegExp(skin.company, 'i'));
+    }
+  });
+
+  test('eaf6aa64 (Manulife) reuses the insurance claim latency card with its own release and team', async () => {
+    const skin = getOncallSkin('eaf6aa64');
+    expect(skin.vertical).toBe('insurance');
+    expect(skin.paths).toEqual(['/manulife-claims']);
+    const { text } = await postCard(skin);
+
+    expect(text).toContain('*[Triggered] p95 latency — group benefits claim submissions*');
+    expect(text).toContain('Release: gb-member-claims@2.14.0');
+    expect(text).not.toMatch(/MetLife|mybenefits/i);
     for (const key of ['release', 'team', 'metricQuery']) {
       expect(skin.alertCard[key]).not.toMatch(new RegExp(skin.company, 'i'));
     }

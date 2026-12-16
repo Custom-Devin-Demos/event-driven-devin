@@ -13,8 +13,18 @@ const {
   getOncallConfigView,
 } = require('../services/oncall');
 const { getOncallSkin, ONCALL_SKINS } = require('../../config/oncall-skins');
+const { createBatchSettlement } = require('../services/oncall-verticals/batchsettlement');
+const batchSettlementRouter = require('./batchsettlement');
 const { normalizeAlertDestination } = require('../services/alert-destination');
+const { BATCH: STATESTREET_BATCH, releaseSettlementBatch } = require('../services/oncall-verticals/statestreet');
+const { BATCH: REGIONS_BILLS, submitBillPayments } = require('../services/oncall-verticals/regions');
+const { BATCH: WEALTH_REBALANCE, submitRebalance } = require('../services/oncall-verticals/wealthrebalance');
+const { BILL: XFINITY_BILL, submitPayment: submitXfinityPayment } = require('../services/oncall-verticals/billpayments');
+const { BATCH: CIBC_PAYMENT, sendMoney } = require('../services/oncall-verticals/cibc-etransfer');
+const { BATCH: LB_REROUTE, rerouteOrders } = require('../services/oncall-verticals/logicbroker-reroute');
+const { STORE: WALMART_PICKUP_STORE, reservePickupSlot } = require('../services/oncall-verticals/walmartfulfillment');
 const { isTeamsWebhookUrl } = require('../services/teams');
+const { createOlbRouter, rebaseOlbLinks } = require('../services/verticals/e7fd3fee-olb');
 const {
   FLEET,
   isFleetReport,
@@ -29,6 +39,8 @@ const {
   reportLockLatency,
   getLockLatencyStatus,
 } = require('../services/oncall-verticals/cardlock');
+const kestrelMobile = require('../services/oncall-verticals/kestrel-mobile');
+const portfolioAnalytics = require('../services/oncall-verticals/portfolio-analytics');
 const {
   PARTIFUL,
   isPartifulReport,
@@ -78,6 +90,14 @@ for (const skin of Object.values(ONCALL_SKINS)) {
  */
 const ONCALL_HOURLY_CAPS = {
   trigger: 50,
+  settlement: 50,
+  batchSettlement: 50,
+  regionsBillPay: 50,
+  wealthRebalance: 50,
+  xfinityBillPay: 50,
+  cibcEtransfer: 50,
+  logicbrokerReroute: 50,
+  walmartPickup: 50,
   alert: 50,
   infra: 50,
   config: 120,
@@ -251,6 +271,11 @@ function buildSkinBrandShim(skin) {
  * URL a DE shares for a custom demo; the /oncall hub itself is never skinned.
  * Registered before /oncall/:vertical so "c" is never treated as a vertical.
  */
+function decorateSkinHtml(skin, scenario, html) {
+  const page = skin.siteReplica === 'e7fd3fee-olb' ? rebaseOlbLinks(html, `/oncall/c/${skin.slug}/olb`) : html;
+  return page.replace('</body>', () => `${buildOncallShim(scenario, skin.slug, skin.hideRibbon, skin)}\n${buildSkinBrandShim(skin)}\n</body>`);
+}
+
 function serveSkinPage(skin, res, next) {
   const scenario = ALERT_SCENARIOS[skin.vertical];
   if (!scenario) return next();
@@ -258,10 +283,19 @@ function serveSkinPage(skin, res, next) {
   if (!pagePath) return next();
   fs.readFile(pagePath, 'utf8', (err, html) => {
     if (err) return next(err);
-    res.type('html').send(
-      html.replace('</body>', () => `${buildOncallShim(scenario, skin.slug, skin.hideRibbon, skin)}\n${buildSkinBrandShim(skin)}\n</body>`)
-    );
+    res.type('html').send(decorateSkinHtml(skin, scenario, html));
   });
+}
+
+/**
+ * Skins with siteReplica 'e7fd3fee-olb' carry the whole Online Banking replica
+ * under /oncall/c/<slug>/olb, every page shimmed, so the presenter can sign in
+ * and navigate exactly as on /e7fd3fee/olb.
+ */
+for (const skin of Object.values(ONCALL_SKINS)) {
+  const scenario = ALERT_SCENARIOS[skin.vertical];
+  if (skin.siteReplica !== 'e7fd3fee-olb' || !scenario) continue;
+  router.use(createOlbRouter(`/oncall/c/${skin.slug}/olb`, (html) => decorateSkinHtml(skin, scenario, html)));
 }
 
 router.get('/oncall/c/:slug', (req, res, next) => {
@@ -492,6 +526,16 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
       var RETRY_WINDOW_MS = 60 * 1000;
       var alertPostedAt = 0;
       function postAlertTrigger() {
+        // ?reports=off rehearses the failure without posting an alert.
+        if (new URLSearchParams(location.search).get('reports') === 'off') {
+          if (ribbonCollapsed) expandRibbon();
+          var offEl = document.getElementById('oncall-status');
+          if (offEl) {
+            offEl.style.color = '#d29922';
+            offEl.textContent = 'Alerts off (?reports=off): no alert posted';
+          }
+          return;
+        }
         var postedAt = Date.now();
         alertPostedAt = postedAt;
         if (ribbonCollapsed) expandRibbon();
@@ -623,13 +667,100 @@ router.get('/oncall/:vertical', (req, res, next) => {
   serveOncallScenarioPage(scenario, res, next);
 });
 
+router.post('/api/oncall/statestreet/settlement-batches/release', (req, res, next) => {
+  if (!req.body || req.body.batchId !== STATESTREET_BATCH.id) {
+    return res.status(400).json({ success: false, code: 'INVALID_BATCH', error: 'Choose an available settlement batch.' });
+  }
+  next();
+}, oncallCap('settlement'), async (req, res) => {
+  try {
+    const result = await releaseSettlementBatch(req.body || {});
+    res.status(result.statusCode).json(result.body);
+  } catch (error) {
+    logger.error('State Street batch release failed', { error: error.message });
+    res.status(500).json({ success: false, error: 'Unable to release the settlement batch.' });
+  }
+});
+
+router.post('/api/oncall/walmartfulfillment/pickup-slots/reserve', (req, res, next) => {
+  if (!req.body || req.body.storeId !== WALMART_PICKUP_STORE.id || !WALMART_PICKUP_STORE.slots.includes(req.body.slotId)) {
+    return res.status(400).json({ success: false, code: 'INVALID_PICKUP_SLOT', error: 'Choose an available pickup time.' });
+  }
+  next();
+}, oncallCap('walmartPickup'), async (req, res) => {
+  const result = await reservePickupSlot(req.body);
+  res.status(result.statusCode).json(result.body);
+});
+
+router.post('/api/oncall/logicbroker/reroute', (req, res, next) => {
+  if (!req.body || req.body.batchId !== LB_REROUTE.id) return res.status(400).json({ success: false, code: 'INVALID_REROUTE', error: 'Choose the at-risk order batch.' });
+  next();
+}, oncallCap('logicbrokerReroute'), async (req, res) => {
+  const result = await rerouteOrders(req.body);
+  res.status(result.statusCode).json(result.body);
+});
+
+router.post('/api/oncall/cibc/etransfer/send', (req, res, next) => {
+  if (!req.body || req.body.batchId !== CIBC_PAYMENT.id) return res.status(400).json({ success: false, code: 'INVALID_ETRANSFER', error: 'Choose a CAD contact payment.' });
+  next();
+}, oncallCap('cibcEtransfer'), async (req, res) => {
+  const result = await sendMoney(req.body);
+  res.status(result.statusCode).json(result.body);
+});
+
+router.post('/api/oncall/billpayments/submit', (req, res, next) => {
+  if (!req.body || req.body.billId !== XFINITY_BILL.id) {
+    return res.status(400).json({ success: false, code: 'INVALID_PAYMENT', error: 'Choose the bill you want to pay.' });
+  }
+  next();
+}, oncallCap('xfinityBillPay'), async (req, res) => {
+  try {
+    const result = await submitXfinityPayment(req.body || {});
+    res.status(result.statusCode).json(result.body);
+  } catch (error) {
+    logger.error('Xfinity bill payment failed', { error: error.message });
+    res.status(500).json({ success: false, error: 'Unable to submit the payment.' });
+  }
+});
+
+router.post('/api/oncall/wealthrebalance/submit', (req, res, next) => {
+  if (!req.body || req.body.batchId !== WEALTH_REBALANCE.id) {
+    return res.status(400).json({ success: false, code: 'INVALID_REBALANCE', error: 'Choose a proposed model rebalance.' });
+  }
+  next();
+}, oncallCap('wealthRebalance'), async (req, res) => {
+  try {
+    const result = await submitRebalance(req.body || {});
+    res.status(result.statusCode).json(result.body);
+  } catch (error) {
+    logger.error('Advisor Desk rebalance failed', { error: error.message });
+    res.status(500).json({ success: false, error: 'Unable to submit the model rebalance.' });
+  }
+});
+
+router.post('/api/oncall/regions/bill-pay/submit', (req, res, next) => {
+  if (!req.body || req.body.batchId !== REGIONS_BILLS.id) {
+    return res.status(400).json({ success: false, code: 'INVALID_BATCH', error: 'Choose your scheduled bill payments.' });
+  }
+  next();
+}, oncallCap('regionsBillPay'), async (req, res) => {
+  try {
+    const result = await submitBillPayments(req.body || {});
+    res.status(result.statusCode).json(result.body);
+  } catch (error) {
+    logger.error('Regions Bank bill payment failed', { error: error.message });
+    res.status(500).json({ success: false, error: 'Unable to submit bill payments.' });
+  }
+});
+
 /**
  * POST /api/oncall/trigger/:vertical — posts the on-call alert card. The
  * shimmed branded pages call this alongside the on-call vertical API, whose
  * telemetry fires normally; the legacy automated-alert pipeline is not used.
  */
 router.post('/api/oncall/trigger/:vertical', (req, res, next) => {
-  if (!ALERT_SCENARIOS[req.params.vertical]) {
+  const scenario = ALERT_SCENARIOS[req.params.vertical];
+  if (!scenario || scenario.webhookOnly) {
     return res.status(404).json({ ok: false, error: `Unknown vertical: ${req.params.vertical}` });
   }
   next();
@@ -756,6 +887,75 @@ router.get(`${CARDLOCK_FAILURE_PATH}/:reference`, (req, res) => {
   const status = getLockLatencyStatus(req.params.reference, token);
   if (!status) return res.status(404).json({ error: 'Unknown reference' });
   return res.json(status);
+});
+
+/**
+ * POST /api/oncall/2e790636/mobile/payments — Kestrel Bank "Make a payment"
+ * from the native iOS and Android apps (shared kestrel-payments-api). A failed
+ * payment raises one alert + one Devin session per cooldown window, only when
+ * the app sends `X-Demo-Alerts: on` and the request is not synthetic.
+ */
+router.post(`/api/oncall/${kestrelMobile.KESTREL.slug}/mobile/payments`, async (req, res, next) => {
+  try {
+    const payment = kestrelMobile.validatePayment(req.body);
+    if (!payment) {
+      return res.status(400).json({ status: 'rejected', error: 'Expected the Kestrel Everyday Account, a saved payee and a GBP amount' });
+    }
+    const platform = kestrelMobile.platformOf(req.get('x-client-platform'));
+    const release = kestrelMobile.clientRelease(req.get('x-client-release'));
+    const result = await kestrelMobile.makePayment(payment);
+    if (result.ok) {
+      return res.json({
+        status: 'completed',
+        confirmationId: result.confirmationId,
+        balanceMinor: result.balanceMinor,
+        durationMs: result.durationMs,
+      });
+    }
+    const alertsOn = String(req.get('x-demo-alerts') || '').toLowerCase() === 'on' && !req.get('x-synthetic');
+    let reference = null;
+    if (alertsOn) {
+      const raised = kestrelMobile.raiseIncident(result, { platform, release });
+      ({ reference } = raised.incident);
+    }
+    return res.status(504).json({
+      status: 'failed',
+      error: result.error,
+      message: kestrelMobile.CALM_ERROR,
+      durationMs: result.durationMs,
+      reference,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+/**
+ * GET /api/oncall/79ab6e09/analytics — last published holdings snapshot for
+ * the portfolio analytics workbench (synthetic data).
+ */
+router.get(`/api/oncall/${portfolioAnalytics.ANALYTICS.slug}/analytics`, (req, res) => {
+  res.json(portfolioAnalytics.getSnapshot());
+});
+
+/**
+ * POST /api/oncall/79ab6e09/analytics/refresh — Run analytics. A refresh over
+ * the latency budget raises one alert + one responder per cooldown window,
+ * only when the page sends `X-Demo-Alerts: on` and the request is not synthetic.
+ */
+router.post(`/api/oncall/${portfolioAnalytics.ANALYTICS.slug}/analytics/refresh`, async (req, res, next) => {
+  try {
+    const { spans, factorReadConcurrency, ...result } = await portfolioAnalytics.refreshAnalytics();
+    const alertsOn = String(req.get('x-demo-alerts') || '').toLowerCase() === 'on' && !req.get('x-synthetic');
+    let reference = null;
+    if (result.overBudget && alertsOn) {
+      const raised = portfolioAnalytics.raiseIncident({ ...result, spans, factorReadConcurrency });
+      ({ reference } = raised.incident);
+    }
+    return res.json({ ...result, reference });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 const PARTIFUL_FAILURE_PATH = `/api/oncall/${PARTIFUL.slug}/rsvp-page-failure`;
@@ -990,5 +1190,9 @@ router.post('/api/oncall/config', oncallCap('config'), (req, res) => {
   if (!result.ok) return res.status(400).json(result);
   res.json(result);
 });
+
+router.use('/api/oncall/batchsettlement', batchSettlementRouter(
+  createBatchSettlement({ postAlert: postOncallAlert, getSkin: getOncallSkin }), oncallCap('batchSettlement'),
+));
 
 module.exports = router;

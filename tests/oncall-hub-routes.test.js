@@ -519,6 +519,80 @@ test('a skin alertDestination overrides the presenter\'s saved choice', async ()
   expect(slack).toContain("localStorage.getItem('alertDestinationExplicit') !== '1' && scenarioAlertDestination");
 });
 
+test('the Banco BICE skin serves its native transfer page in Spanish at /bice-oncall and pages the presenter as On Call', async () => {
+  expect(getOncallSkin('ff37de53')).toMatchObject({
+    vertical: 'banking', locale: 'es', alertDestination: 'slack', paths: ['/bice-oncall'],
+    page: { file: 'ff37de53.html' },
+    devinSession: { auto: true, onCallIsTriggerer: true },
+  });
+  const [skinned, friendly] = await Promise.all([
+    fetch(`${baseUrl}/oncall/c/ff37de53`),
+    fetch(`${baseUrl}/bice-oncall`),
+  ]);
+  expect(skinned.status).toBe(200);
+  expect(friendly.status).toBe(200);
+  const html = await skinned.text();
+  expect(await friendly.text()).toEqual(html);
+  expect(html).toContain('var skinAlertDestination = "slack";');
+  expect(html).toContain('/api/oncall/banking/transfer');
+  expect(html).toContain('Transferir a terceros');
+  expect(html).toContain('BICE Pass');
+  expect(html).toContain('ESTE NO ES UN SITIO REAL DE BANCO BICE');
+  expect(html).toContain("devinEmail: localStorage.getItem('devinEmail') || ''");
+  for (const id of ['transferForm', 'submitBtn', 'fromAccount', 'toAccount', 'amount', 'accountTier', 'result']) {
+    expect(html).toContain(`id="${id}"`);
+  }
+});
+
+test('the Copa Airlines skin forces Slack and serves its native booking page', async () => {
+  const res = await fetch(`${baseUrl}/oncall/c/90bf6ab8`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain('var skinAlertDestination = "slack";');
+  expect(html).toContain('Pagar reserva');
+  expect(html).toContain('Seleccionar tarifa');
+  expect(html).toContain('NOT ACTUALLY A COPA AIRLINES SITE');
+  expect(html).toMatch(/<input[^>]*id="amount"[^>]*readonly/);
+});
+
+test('the B3 skin forces Slack and serves its native B3 Investidor page', async () => {
+  const res = await fetch(`${baseUrl}/oncall/c/407cff9e`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain('var skinAlertDestination = "slack";');
+  expect(html).toContain('Confirmar investimento');
+  expect(html).toContain('Mariana Souza');
+  expect(html).toContain('Tesouro Selic 2029');
+  expect(html).toContain('Taxa de custódia B3');
+  expect(html).toContain('receipt.totalDebit');
+  expect(html).toContain('NOT ACTUALLY A B3 SITE');
+  expect(html).toMatch(/<input[^>]*id="amount"[^>]*value="1.284,50"[^>]*data-amount="1284.50"[^>]*readonly/);
+});
+
+test('the Banco General skin forces Teams and serves its native Banca en Línea page', async () => {
+  const res = await fetch(`${baseUrl}/oncall/c/bcf7af3a`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain('var skinAlertDestination = "teams";');
+  expect(html).toContain('Confirmar transferencia');
+  expect(html).toContain('María Fernanda Rodríguez');
+  expect(html).toContain('receipt.totalDebit');
+  expect(html).toContain("fetch('/api/banking/transfer'");
+  expect(html).toContain('NOT ACTUALLY A BANCO GENERAL SITE');
+  expect(html).toMatch(/<input[^>]*id="amount"[^>]*data-amount="1284.50"[^>]*readonly/);
+});
+
+test('the Banco General Chat Estrella skin forces Teams and posts chat messages to the insurance endpoint', async () => {
+  const res = await fetch(`${baseUrl}/oncall/c/9af9f631`);
+  const html = await res.text();
+  expect(res.status).toBe(200);
+  expect(html).toContain('var skinAlertDestination = "teams";');
+  expect(html).toContain('Chatea con Estrella, tu asistente virtual');
+  expect(html).toContain('id="botLauncher"');
+  expect(html).toContain("fetch('/api/insurance/claim'");
+  expect(html).toContain('NOT ACTUALLY A BANCO GENERAL SITE');
+});
+
 describe('on-call hub page contract', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'public', 'oncall.html'), 'utf8');
 

@@ -3,6 +3,7 @@ const {
   getFleet,
   getEngine,
   getOperatorSchema,
+  getRun,
   listRuns,
   runAllOperators,
   runPipeline,
@@ -20,6 +21,12 @@ router.get('/api/a693dab5/runs', (req, res) => {
     limit: req.query.limit,
     operatorCode: req.query.operator,
   }) });
+});
+
+router.get('/api/a693dab5/runs/:runId', (req, res) => {
+  const run = getRun(req.params.runId);
+  if (!run) return res.status(404).json({ error: 'Run not found' });
+  return res.json({ run });
 });
 
 router.get('/api/a693dab5/engines/:esn', (req, res) => {

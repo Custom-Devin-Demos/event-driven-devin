@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Transferencias | BBVA España</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bb-ink: #070e46;
+      --bb-brand: #001391;
+      --bb-cta: #0c6dff;
+      --bb-cta-hover: #0a5ad6;
+      --bb-sky: #85c8ff;
+      --bb-bg: #f7f8f8;
+      --bb-white: #ffffff;
+      --bb-line: #e2e6ea;
+      --bb-muted: #47536d;
+      --bb-soft: #eef3ff;
+      --bb-ok: #0a7a52;
+      --bb-err: #c4122f;
+      --sans: "Benton Sans BBVA", "Libre Franklin", Helvetica, Arial, sans-serif;
+      --serif: "Tiempos Headline", "Source Serif 4", Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--sans); font-size: 15px; line-height: 1.5; color: var(--bb-ink); background: var(--bb-bg); -webkit-font-smoothing: antialiased; }
+    a { color: var(--bb-cta); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    .topwrap { padding: 16px 0 0; }
+    header.main { background: var(--bb-white); border-radius: 16px; box-shadow: 0 2px 12px rgba(7,14,70,.08); }
+    header.main .bar { display: flex; align-items: center; gap: 32px; height: 72px; padding: 0 24px; }
+    .logo { display: inline-flex; align-items: center; color: var(--bb-brand); text-decoration: none; flex: 0 0 auto; }
+    .logo svg { height: 26px; width: auto; display: block; }
+    .segments { display: flex; gap: 28px; list-style: none; }
+    .segments a { display: inline-block; padding: 24px 0 21px; color: var(--bb-ink); text-decoration: none; font-weight: 500; font-size: 15px; border-bottom: 3px solid transparent; }
+    .segments a.on { border-bottom-color: var(--bb-brand); color: var(--bb-brand); }
+    .hright { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+    .hright .icon { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; color: var(--bb-ink); border-radius: 50%; }
+    .hright .icon svg { width: 22px; height: 22px; }
+    .user { display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--bb-brand); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px; }
+    .who { font-size: 14px; font-weight: 600; line-height: 1.25; }
+    .who span { display: block; font-weight: 400; font-size: 12px; color: var(--bb-muted); }
+    .btn-out { height: 40px; padding: 0 18px; border: 1px solid var(--bb-brand); border-radius: 8px; background: transparent; color: var(--bb-brand); font: 500 14px var(--sans); cursor: pointer; }
+    .subnav { display: flex; gap: 28px; list-style: none; padding: 0 24px; border-top: 1px solid var(--bb-line); overflow-x: auto; }
+    .subnav a { display: inline-block; padding: 14px 0 11px; color: var(--bb-muted); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; }
+    .subnav a.on { color: var(--bb-brand); border-bottom-color: var(--bb-cta); }
+
+    .pagehead { padding: 40px 0 24px; }
+    .crumbs { font-size: 13px; color: var(--bb-muted); margin-bottom: 12px; }
+    .crumbs a { color: var(--bb-muted); text-decoration: none; }
+    .pagehead h1 { font-family: var(--serif); font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--bb-brand); letter-spacing: -.5px; }
+    .pagehead p { margin-top: 10px; font-size: 17px; color: var(--bb-muted); max-width: 640px; }
+
+    .accounts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .acc { background: var(--bb-white); border-radius: 12px; padding: 20px 22px; box-shadow: 0 1px 4px rgba(7,14,70,.06); }
+    .acc.primary { background: var(--bb-brand); color: #fff; }
+    .acc .type { font-size: 14px; font-weight: 600; }
+    .acc .iban { font-size: 13px; color: var(--bb-muted); margin-top: 2px; letter-spacing: .3px; }
+    .acc.primary .iban, .acc.primary .sub { color: #c9d4ff; }
+    .acc .bal { font-family: var(--serif); font-size: 30px; font-weight: 700; margin-top: 14px; line-height: 1.1; }
+    .acc .bal small { font-size: 18px; }
+    .acc .sub { font-size: 12px; color: var(--bb-muted); margin-top: 2px; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+    .card { background: var(--bb-white); border-radius: 12px; box-shadow: 0 1px 4px rgba(7,14,70,.06); }
+    .card-h { padding: 28px 32px 0; }
+    .card-h h2 { font-family: var(--serif); font-size: 28px; font-weight: 700; color: var(--bb-brand); line-height: 1.2; }
+    .card-h p { color: var(--bb-muted); margin-top: 6px; }
+    .tabs { display: flex; gap: 24px; margin: 20px 32px 0; border-bottom: 1px solid var(--bb-line); }
+    .tabs a { padding: 12px 0 10px; font-weight: 500; font-size: 14px; color: var(--bb-muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+    .tabs a.on { color: var(--bb-brand); border-bottom-color: var(--bb-cta); }
+    form#transferForm { padding: 24px 32px 32px; }
+    .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .fg { margin-bottom: 20px; }
+    .fg label { display: block; font-size: 13px; font-weight: 600; color: var(--bb-ink); margin-bottom: 8px; }
+    .fg input, .fg select { width: 100%; height: 52px; padding: 0 16px; border: 1px solid #c3cad3; border-radius: 8px; background: var(--bb-white); font: 400 16px var(--sans); color: var(--bb-ink); appearance: none; -webkit-appearance: none; }
+    .fg select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23001391' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 44px; }
+    .fg input:focus, .fg select:focus { outline: none; border-color: var(--bb-cta); box-shadow: 0 0 0 3px rgba(12,109,255,.18); }
+    .amount-wrap { position: relative; }
+    .amount-wrap::after { content: "€"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--bb-muted); font-weight: 600; }
+    .amount-wrap input { padding-right: 40px; }
+    .hint { font-size: 12px; color: var(--bb-muted); margin-top: 6px; }
+    .actions { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--bb-line); }
+    .actions .note { font-size: 13px; color: var(--bb-muted); max-width: 360px; }
+    .btn { height: 56px; min-width: 200px; padding: 0 32px; border: 0; border-radius: 8px; background: var(--bb-cta); color: #fff; font: 500 16px var(--sans); cursor: pointer; transition: background .15s; }
+    .btn:hover { background: var(--bb-cta-hover); }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .result-box { display: none; margin: 0 32px 28px; padding: 16px 18px; border-radius: 8px; font-size: 14px; }
+    .result-box.success { display: block; background: #e8f6ef; color: var(--bb-ok); }
+    .result-box.error { display: block; background: #fdecee; color: var(--bb-err); }
+    .result-box .t { font-weight: 700; margin-bottom: 2px; }
+
+    .side { display: grid; gap: 16px; }
+    .side .card { padding: 22px 24px; }
+    .side h3 { font-size: 16px; font-weight: 600; color: var(--bb-ink); margin-bottom: 14px; }
+    .contacts { list-style: none; display: grid; gap: 14px; }
+    .contacts li { display: flex; gap: 12px; align-items: center; }
+    .ini { width: 38px; height: 38px; border-radius: 50%; background: var(--bb-soft); color: var(--bb-brand); font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    .contacts .n { font-size: 14px; font-weight: 500; }
+    .contacts .i { font-size: 12px; color: var(--bb-muted); }
+    .limits div { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+    .limits div span:first-child { color: var(--bb-muted); }
+    .limits .bar { height: 6px; background: var(--bb-line); border-radius: 3px; padding: 0; margin: 6px 0; display: block; }
+    .limits .bar i { display: block; height: 100%; width: 18%; background: var(--bb-cta); border-radius: 3px; }
+    .safe { background: var(--bb-brand) !important; color: #fff; }
+    .safe h3 { color: #fff; }
+    .safe p { font-size: 14px; color: #c9d4ff; }
+    .safe a { display: inline-block; margin-top: 10px; color: var(--bb-sky); font-weight: 600; font-size: 14px; text-decoration: none; }
+
+    .moves { margin: 24px 0 48px; }
+    .moves .card-h { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; }
+    .moves .card-h a { font-size: 14px; font-weight: 600; text-decoration: none; }
+    table.mv { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.mv th { text-align: left; font-size: 12px; font-weight: 600; color: var(--bb-muted); padding: 10px 32px; border-bottom: 1px solid var(--bb-line); }
+    table.mv td { padding: 14px 32px; border-bottom: 1px solid var(--bb-line); }
+    table.mv tr:last-child td { border-bottom: 0; }
+    table.mv .c { display: block; font-size: 12px; color: var(--bb-muted); }
+    table.mv .num { text-align: right; white-space: nowrap; font-weight: 600; }
+    .neg { color: var(--bb-ink); }
+    .pos { color: var(--bb-ok); }
+
+    footer { background: var(--bb-ink); color: #c9d4ff; padding: 48px 0 32px; }
+    .fcols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+    .fbrand svg { height: 24px; width: auto; color: #fff; }
+    footer p { font-size: 14px; margin-top: 12px; max-width: 320px; }
+    footer h4 { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+    footer ul { list-style: none; display: grid; gap: 8px; }
+    footer ul a { color: #c9d4ff; text-decoration: none; font-size: 14px; }
+    .legal { border-top: 1px solid rgba(255,255,255,.15); margin-top: 32px; padding-top: 20px; font-size: 12px; }
+
+    @media (max-width: 1024px) {
+      .segments li:not(:first-child), .who { display: none; }
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .topwrap { padding: 8px 0 0; }
+      header.main { border-radius: 12px; }
+      header.main .bar { height: 60px; gap: 12px; padding: 0 16px; }
+      .segments, .hright .icon.search, .btn-out { display: none; }
+      .subnav { padding: 0 16px; gap: 20px; }
+      .pagehead { padding: 24px 0 16px; }
+      .pagehead h1 { font-size: 32px; }
+      .pagehead p { font-size: 15px; }
+      .accounts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .accounts .acc:not(.primary) { display: none; }
+      .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .card-h { padding: 22px 16px 0; }
+      .card-h h2 { font-size: 24px; }
+      .tabs { margin: 16px 16px 0; overflow-x: auto; gap: 18px; }
+      .tabs a { white-space: nowrap; }
+      form#transferForm { padding: 20px 16px 24px; }
+      .actions { flex-direction: column; align-items: stretch; }
+      .btn { width: 100%; }
+      .result-box { margin: 0 16px 20px; }
+    }
+    /* App tab bar (mobile) */
+    .tabbar { display: none; }
+    @media (max-width: 640px) {
+      .side, .moves, footer { display: none; }
+      main.container { padding-bottom: 0; }
+      .tabbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: calc(72px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--bb-white); border-top: 1px solid var(--bb-line); box-shadow: 0 -4px 16px rgba(7,14,70,.08); }
+      .tabbar a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; font-size: 11px; font-weight: 500; color: var(--bb-muted); }
+      .tabbar a svg { width: 24px; height: 24px; }
+      .tabbar a.on { color: var(--bb-brand); font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topwrap">
+    <div class="container">
+      <header class="main">
+        <div class="bar">
+          <a href="#" class="logo" aria-label="BBVA">
+            <svg viewBox="0 0 120 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="0" y="29" font-family="Libre Franklin, Helvetica, Arial, sans-serif" font-size="35" font-weight="800" font-style="italic" letter-spacing="-1" fill="currentColor">BBVA</text></svg>
+          </a>
+          <ul class="segments">
+            <li><a href="#" class="on">Personas</a></li>
+            <li><a href="#">Autónomos y empresas</a></li>
+            <li><a href="#">Global Wealth</a></li>
+          </ul>
+          <div class="hright">
+            <a href="#" class="icon search" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+            <div class="user">
+              <div class="avatar">LM</div>
+              <div class="who">Lucía Martín Ruiz<span>Último acceso: hoy, 09:12</span></div>
+            </div>
+            <button type="button" class="btn-out">Salir</button>
+          </div>
+        </div>
+        <ul class="subnav">
+          <li><a href="#">Posición global</a></li>
+          <li><a href="#">Cuentas</a></li>
+          <li><a href="#">Tarjetas</a></li>
+          <li><a href="#" class="on">Transferencias</a></li>
+          <li><a href="#">Bizum</a></li>
+          <li><a href="#">Ahorro e inversión</a></li>
+          <li><a href="#">Préstamos</a></li>
+        </ul>
+      </header>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="pagehead">
+      <div class="crumbs"><a href="#">Inicio</a> &rsaquo; <a href="#">Operaciones</a> &rsaquo; Transferencias</div>
+      <h1>Transferencias</h1>
+      <p>Envía dinero a tus cuentas o a cualquier cuenta de la zona SEPA, al momento o en el siguiente día hábil.</p>
+    </div>
+
+    <section class="accounts" aria-label="Tus cuentas">
+      <div class="acc primary">
+        <div class="type">Cuenta Online BBVA</div>
+        <div class="iban">ES21 0182 1001 •••• •••• 4821</div>
+        <div class="bal">12.483,57 <small>€</small></div>
+        <div class="sub">Saldo disponible</div>
+      </div>
+      <div class="acc">
+        <div class="type">Cuenta Ahorro</div>
+        <div class="iban">ES68 0182 1002 •••• •••• 0937</div>
+        <div class="bal">28.150,00 <small>€</small></div>
+        <div class="sub">Saldo disponible</div>
+      </div>
+      <div class="acc">
+        <div class="type">Tarjeta Aqua Débito</div>
+        <div class="iban">•••• •••• •••• 5512</div>
+        <div class="bal">1.240,18 <small>€</small></div>
+        <div class="sub">Gastado este mes</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="card" aria-label="Nueva transferencia">
+        <div class="card-h">
+          <h2>Nueva transferencia</h2>
+          <p>Las transferencias entre tus cuentas BBVA se abonan en el momento.</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <a href="#" class="on">Nacional y SEPA</a>
+          <a href="#">Internacional</a>
+          <a href="#">Periódicas</a>
+          <a href="#">Programadas</a>
+        </div>
+        <form id="transferForm" novalidate>
+          <div class="row">
+            <div class="fg">
+              <label for="fromAccount">Cuenta de cargo</label>
+              <select id="fromAccount">
+                <option value="ACCT-1001">Cuenta Online &middot; &bull;&bull;4821</option>
+                <option value="ACCT-1002">Cuenta Ahorro &middot; &bull;&bull;0937</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label for="toAccount">Destinatario</label>
+              <select id="toAccount">
+                <option value="ACCT-2001">Javier Gómez Sanz &middot; ES91 &bull;&bull;&bull;&bull; 3310</option>
+                <option value="ACCT-2002">Comunidad de Propietarios Olmo 12 &middot; ES07 &bull;&bull;&bull;&bull; 2284</option>
+                <option value="ACCT-1002">Cuenta Ahorro &middot; &bull;&bull;0937 (propia)</option>
+                <option value="ACCT-1001">Cuenta Online &middot; &bull;&bull;4821 (propia)</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="fg">
+              <label for="amount">Importe</label>
+              <div class="amount-wrap"><input type="number" id="amount" value="500" min="1" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+            </div>
+            <div class="fg">
+              <label for="transferType">Tipo de transferencia</label>
+              <select id="transferType">
+                <option value="inmediata">Inmediata &middot; llega en segundos</option>
+                <option value="ordinaria">Ordinaria &middot; siguiente día hábil</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="fg">
+              <label for="concept">Concepto</label>
+              <input type="text" id="concept" value="Alquiler" maxlength="140">
+            </div>
+            <div class="fg">
+              <label for="accountTier">Modalidad de cuenta</label>
+              <select id="accountTier">
+                <option value="standard">Cuenta Online BBVA</option>
+                <option value="premium">BBVA Premium</option>
+                <option value="basic">Cuenta Básica</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <div class="note">Si el importe supera tu límite diario, te pediremos confirmar la operación en la app BBVA.</div>
+            <button type="submit" class="btn" id="submitBtn">Transferir</button>
+          </div>
+        </form>
+        <div id="result" class="result-box"></div>
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <h3>Destinatarios frecuentes</h3>
+          <ul class="contacts">
+            <li><div class="ini">JG</div><div><div class="n">Javier Gómez Sanz</div><div class="i">ES91 &bull;&bull;&bull;&bull; 3310</div></div></li>
+            <li><div class="ini">CP</div><div><div class="n">Comunidad de Propietarios Olmo 12</div><div class="i">ES07 &bull;&bull;&bull;&bull; 2284</div></div></li>
+            <li><div class="ini">AM</div><div><div class="n">Ana Martín Ruiz</div><div class="i">ES44 &bull;&bull;&bull;&bull; 7719</div></div></li>
+          </ul>
+        </div>
+        <div class="card limits">
+          <h3>Límites de operación</h3>
+          <div><span>Límite diario</span><span>6.000,00 €</span></div>
+          <div class="bar"><i></i></div>
+          <div><span>Usado hoy</span><span>1.080,00 €</span></div>
+          <div><span>Límite por operación</span><span>3.000,00 €</span></div>
+        </div>
+        <div class="card safe">
+          <h3>Opera con seguridad</h3>
+          <p>BBVA nunca te pedirá tus claves por teléfono, SMS o correo electrónico.</p>
+          <a href="#">Consejos de seguridad &rsaquo;</a>
+        </div>
+      </aside>
+    </div>
+
+    <section class="card moves" aria-label="Últimos movimientos">
+      <div class="card-h"><h2>Últimos movimientos</h2><a href="#">Ver todos</a></div>
+      <table class="mv">
+        <thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Importe</th></tr></thead>
+        <tbody>
+          <tr><td>12 dic</td><td>Transferencia a Cuenta Ahorro<span class="c">Ahorro mensual</span></td><td class="num neg">-300,00 €</td></tr>
+          <tr><td>10 dic</td><td>Bizum de Ana Martín Ruiz<span class="c">Cena viernes</span></td><td class="num pos">+24,50 €</td></tr>
+          <tr><td>05 dic</td><td>Recibo Comunidad Olmo 12<span class="c">Cuota diciembre</span></td><td class="num neg">-85,00 €</td></tr>
+          <tr><td>30 nov</td><td>Nómina<span class="c">Abono mensual</span></td><td class="num pos">+2.640,00 €</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Navegación de la app">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Inicio</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18"/></svg><span>Cuentas</span></a>
+    <a href="#" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>Transferir</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h20v12H2zM2 10h20M6 15h4"/></svg><span>Tarjetas</span></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Más</span></a>
+  </nav>
+
+  <footer>
+    <div class="container">
+      <div class="fcols">
+        <div>
+          <div class="fbrand"><svg viewBox="0 0 120 34" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><text x="0" y="29" font-family="Libre Franklin, Helvetica, Arial, sans-serif" font-size="35" font-weight="800" font-style="italic" letter-spacing="-1" fill="currentColor">BBVA</text></svg></div>
+          <p>Creando oportunidades.</p>
+        </div>
+        <div><h4>Productos</h4><ul><li><a href="#">Cuentas</a></li><li><a href="#">Tarjetas</a></li><li><a href="#">Hipotecas</a></li><li><a href="#">Préstamos</a></li></ul></div>
+        <div><h4>Ayuda</h4><ul><li><a href="#">Centro de ayuda</a></li><li><a href="#">Oficinas y cajeros</a></li><li><a href="#">Atención al cliente</a></li><li><a href="#">Seguridad</a></li></ul></div>
+        <div><h4>Legal</h4><ul><li><a href="#">Aviso legal</a></li><li><a href="#">Privacidad</a></li><li><a href="#">Cookies</a></li><li><a href="#">Tarifas y comisiones</a></li></ul></div>
+      </div>
+      <div class="legal">Demostración interna con datos sintéticos.</div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    function eur(v) { return Number(v).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' \u20AC'; }
+    document.getElementById('transferForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      btn.disabled = true; btn.textContent = 'Procesando\u2026';
+      result.className = 'result-box';
+      try {
+        const res = await fetch('/api/banking/transfer', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fromAccount: document.getElementById('fromAccount').value, toAccount: document.getElementById('toAccount').value, amount: parseFloat(document.getElementById('amount').value), accountTier: document.getElementById('accountTier').value, userId: 'usr_banking_1', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'result-box error';
+          result.innerHTML = '<div class="t">No hemos podido completar la transferencia</div><div class="d">Int\u00E9ntalo de nuevo en unos minutos. No se ha realizado ning\u00FAn cargo en tu cuenta.</div>';
+        } else {
+          result.className = 'result-box success';
+          result.innerHTML = '<div class="t">Transferencia realizada</div><div class="d">Se han cargado ' + eur(data.debitAmount) + ' en tu cuenta (incluye ' + eur(data.fee) + ' de comisi\u00F3n).</div>';
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        result.innerHTML = '<div class="t">Error de conexi\u00F3n</div><div class="d">Comprueba tu conexi\u00F3n e int\u00E9ntalo de nuevo.</div>';
+      } finally { btn.disabled = false; btn.textContent = 'Transferir'; }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

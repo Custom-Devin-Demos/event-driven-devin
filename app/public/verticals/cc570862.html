@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell on GetYourGuide | Supplier Payouts</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --page: #FDFAF5;
+      --ink: #020226;
+      --ink-2: rgba(2, 2, 38, 0.7);
+      --brand: #FA4F2D;
+      --brand-edge: #B22217;
+      --brown: #3B0B03;
+      --navy: #020226;
+      --inv: #FFFFFF;
+      --inv-2: #E3E4F5;
+      --nav-ink: #EAEBF0;
+      --chip: #FFE1D8;
+      --btn-shadow: 0 4px 8px 0 rgba(2, 2, 38, 0.1);
+      --font: 'GYG Sans VF', 'Figtree', Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); font-size: 16px; font-weight: 300; line-height: 22.4px; color: var(--ink); background: var(--page); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4, h5, h6, .h2, .card .t, .ticket-title, .eyebrow { font-weight: 800 !important; }
+    img { display: block; max-width: 100%; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 99999px; font-size: 16px; font-weight: 400; line-height: 16px; letter-spacing: -0.16px; box-shadow: var(--btn-shadow); border: 1px solid var(--brand-edge); background: var(--brand); color: #fff; cursor: pointer; font-family: var(--font); white-space: nowrap; position: relative; }
+    .btn.white { background: #fff; color: var(--ink); border-color: rgba(2, 2, 38, 0.08); }
+    .btn.sm { height: 32px; padding: 0 12px; font-size: 12px; line-height: 12px; letter-spacing: -0.12px; }
+    .btn.sm::before { content: ''; position: absolute; inset: -6px 0; }
+
+    /* Nav */
+    .nav { background: var(--brown); padding: 0 80px; position: relative; z-index: 20; }
+    .nav-inner { max-width: 1440px; margin: 0 auto; height: 72px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
+    .logo { display: block; width: 48px; height: 37px; }
+    .logo svg { width: 48px; height: 37px; display: block; }
+    .nav-links { display: flex; gap: 24px; }
+    .nav-item { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; color: var(--nav-ink); font-size: 14px; font-weight: 700; line-height: 22.4px; letter-spacing: -0.14px; }
+    .nav-item svg { width: 10px; height: 10px; }
+    .nav-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .burger { display: none; width: 44px; height: 44px; align-items: center; justify-content: center; color: #fff; }
+
+    /* Hero */
+    .hero { background: var(--brown); border-radius: 0 0 32px 32px; min-height: 952px; padding: 0 64px 80px; position: relative; overflow: hidden; }
+    .hero-inner { max-width: 1312px; margin: 0 auto; display: flex; justify-content: space-between; gap: 40px; }
+    .hero-copy { padding-top: 181px; width: 740px; flex-shrink: 0; }
+    .eyebrow { color: var(--brand); font-size: 20px; font-weight: 700; line-height: 30px; letter-spacing: -0.2px; margin-bottom: 48px; }
+    .hero h1 { color: #fff; font-size: 80px; font-weight: 700; line-height: 80px; letter-spacing: -0.8px; margin-bottom: 24px; }
+    .hero-desc { color: var(--inv-2); font-size: 16px; font-weight: 400; line-height: 24px; max-width: 452px; margin-bottom: 32px; }
+    .ticket-wrap { padding-top: 80px; width: 476px; flex-shrink: 0; margin-right: 10px; }
+    .ticket { width: 440px; transform: rotate(6deg); position: relative; }
+    .ticket-photo { background: var(--brand); border-radius: 24px 24px 0 0; padding: 12px 12px 0; }
+    .ticket-photo img, .ticket-photo .ph { width: 100%; height: 430px; object-fit: cover; border-radius: 16px; background: #5a2a1a; }
+    .ticket-stub { background: var(--brand); border-radius: 0 0 24px 24px; height: 200px; padding: 56px 28px 0; position: relative; }
+    .ticket-stub::before, .ticket-stub::after { content: ''; position: absolute; top: -24px; width: 48px; height: 48px; border-radius: 50%; background: var(--brown); }
+    .ticket-stub::before { left: -24px; } .ticket-stub::after { right: -24px; }
+    .stars { display: flex; gap: 4px; margin-bottom: 4px; }
+    .stars svg { width: 22px; height: 22px; fill: var(--brown); }
+    .ticket-title { font-size: 36px; font-weight: 700; line-height: 43.2px; letter-spacing: -0.36px; color: var(--brown); }
+    .ticket-title span { color: #fff; }
+
+    /* Payout form (in place of the hero CTA) */
+    .payout { max-width: 520px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px; padding: 24px; }
+    .payout h2 { color: #fff; font-size: 20px; font-weight: 700; line-height: 30px; letter-spacing: -0.2px; }
+    .payout .sub { color: var(--inv-2); font-size: 14px; font-weight: 400; line-height: 21px; margin-bottom: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; color: var(--inv-2); font-size: 12px; font-weight: 600; line-height: 16px; margin-bottom: 6px; }
+    .form-group select, .form-group input { width: 100%; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(2, 2, 38, 0.08); background: var(--page); color: var(--ink); font-family: var(--font); font-size: 14px; font-weight: 500; appearance: none; -webkit-appearance: none; }
+    .form-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M1 3l4 4 4-4' fill='none' stroke='%23020226' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 32px; }
+    .payout .btn { height: 44px; margin-top: 4px; }
+    .payout .btn:disabled { opacity: 0.7; cursor: progress; }
+    .result-box { display: none; margin-top: 16px; border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 21px; font-weight: 400; }
+    .result-box.success { display: block; background: #E7F6EC; color: #0B4D24; }
+    .result-box.error { display: block; background: var(--chip); color: var(--brown); }
+    .error-title { font-weight: 700; }
+
+    /* Data */
+    .data { background: var(--page); padding: 80px 80px 40px; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .h2 { font-size: 42px; font-weight: 700; line-height: 50.4px; letter-spacing: -0.42px; max-width: 640px; }
+    .data .h2 { text-align: center; margin: 0 auto 86px; max-width: 520px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 124px; padding: 0 12px; }
+    .stat img { width: 29px; height: 29px; margin-bottom: 20px; }
+    .stat h3 { font-size: 20px; font-weight: 700; line-height: 30px; letter-spacing: -0.2px; margin-bottom: 8px; }
+    .stat p { font-size: 14px; font-weight: 400; line-height: 21px; color: var(--ink-2); }
+
+    /* Testimonials */
+    .testi { background: var(--page); padding: 80px 0 64px; overflow: hidden; }
+    .slides { position: relative; height: 474px; }
+    .slide { position: absolute; top: 0; width: 842px; height: 474px; border-radius: 20px; overflow: hidden; background: #3b2a22; }
+    .slide img { width: 100%; height: 100%; object-fit: cover; }
+    .slide.side { opacity: 0.5; }
+    .slide.c { left: calc(50% - 421px); }
+    .slide.l { left: calc(50% - 421px - 882px); }
+    .slide.r { left: calc(50% + 461px); }
+    .play { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; background: var(--brand); display: flex; align-items: center; justify-content: center; }
+    .play svg { width: 16px; height: 16px; fill: #fff; margin-left: 3px; }
+    .quote { width: 640px; margin: 40px auto 0; margin-left: calc(50% - 421px); }
+    .quote blockquote { font-size: 16px; font-weight: 400; line-height: 24px; margin-bottom: 24px; }
+    .author { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 14px; }
+    .author::before { content: ''; width: 6px; height: 6px; border-radius: 1px; background: var(--brand); }
+
+    /* Dark container */
+    .scale { margin: 0 16px; background: var(--navy); border-radius: 32px; padding: 80px 64px; color: #fff; text-align: center; }
+    .scale .kicker { color: var(--inv-2); font-size: 16px; font-weight: 400; line-height: 16px; margin-bottom: 16px; }
+    .scale .h2 { margin: 0 auto 74px; max-width: 480px; }
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; max-width: 1209px; margin: 0 auto; }
+    .pillar .pic { width: 170px; height: 170px; margin: 0 auto 18px; border-radius: 20px; position: relative; box-shadow: 2.76px 2.76px 5px rgba(0,0,0,.25), inset -1.38px -1.38px 0 rgba(0,0,0,.25), inset 1.38px 1.38px 0 rgba(255,255,255,.5); }
+    .pillar .pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+    .pillar .pic.tilt-l { transform: rotate(-6deg); } .pillar .pic.tilt-r { transform: rotate(4deg); }
+    .bubble { position: absolute; left: -36px; top: 20px; background: #DAD2F4; color: var(--ink); border-radius: 1000px; padding: 6px 10px; font-size: 10px; font-weight: 800; line-height: 10px; transform: rotate(-14deg); }
+    .chip-white { position: absolute; background: #fff; color: var(--ink); border-radius: 8px; padding: 5px 8px; font-size: 12px; font-weight: 800; line-height: 12px; box-shadow: 0 8px 15px rgba(0,0,0,.25); }
+    .pillar h4 { font-size: 20px; font-weight: 700; line-height: 30px; letter-spacing: -0.2px; margin-bottom: 12px; }
+    .pillar p { color: var(--inv-2); font-size: 14px; font-weight: 400; line-height: 21px; max-width: 350px; margin: 0 auto; }
+
+    /* Bento */
+    .bento { padding: 184px 80px 0; }
+    .bento-head p { color: var(--ink-2); font-size: 16px; font-weight: 400; line-height: 24px; letter-spacing: -0.42px; margin-top: 16px; }
+    .bento-grid { margin-top: 64px; display: grid; grid-template-columns: 650px 1fr; gap: 24px; }
+    .bento-grid.row2 { grid-template-columns: 581px 1fr; margin-top: 24px; }
+    .card { border-radius: 40px; padding: 32px; position: relative; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; }
+    .card.o { background: var(--brand); } .card.b { background: var(--brown); }
+    .card.r1 { height: 525px; } .card.r2 { height: 587px; }
+    .card h3, .card .t { font-size: 36px; font-weight: 700; line-height: 36px; letter-spacing: -0.36px; margin-bottom: 24px; }
+    .card p { font-size: 16px; font-weight: 400; line-height: 24px; }
+    .card p.s { font-size: 14px; line-height: 21px; }
+    .card.top { justify-content: flex-start; }
+    .mini { position: absolute; left: 180px; top: 49px; width: 289px; height: 289px; background: var(--page); border-radius: 20px; padding: 32px 12px 16px; transform: rotate(-3deg); color: var(--ink); text-align: center; }
+    .mini svg { width: 36px; height: 36px; margin: 0 auto 8px; display: block; }
+    .mini .t { color: var(--ink); font-size: 32px; line-height: 32px; letter-spacing: -1px; margin: 0 auto 28px; width: 180px; }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+    .chips span { background: var(--chip); color: var(--brand); border-radius: 1000px; padding: 4px 6px; font-size: 10px; font-weight: 600; line-height: 9px; }
+    .bento-visual { position: absolute; right: 0; bottom: 0; width: 443px; height: 333px; object-fit: cover; object-position: left top; border-radius: 8px 0 0 0; }
+    .phone { position: absolute; left: 131px; top: -17px; width: 450px; height: 512px; object-fit: contain; }
+    .charts { position: absolute; left: 0; top: 94px; width: 594px; height: 297px; object-fit: contain; }
+
+    /* Globe */
+    .globe { padding: 220px 80px 140px; }
+    .globe-inner { display: flex; align-items: center; gap: 98px; padding-left: 163px; }
+    .globe img { width: 300px; height: 285px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 12px; max-width: 600px; margin-top: 40px; }
+    .tags span { display: inline-flex; align-items: center; gap: 12px; color: var(--ink-2); font-size: 14px; font-weight: 400; line-height: 14px; }
+    .tags span:not(:last-child)::after { content: ''; width: 3px; height: 3px; background: var(--brand); }
+
+    /* Benefit cards */
+    .benefits { background: #fff; padding: 80px 80px 160px; }
+    .bcards { margin-top: 80px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+    .bcard { border-radius: 20px; border: 1px solid rgba(59, 11, 3, 0.1); box-shadow: 4px 2px 6px rgba(59,11,3,.04), 16px 2px 12px rgba(59,11,3,.03); overflow: hidden; min-height: 318px; background: linear-gradient(180deg, #fff 60%, #F8F6FB 100%); }
+    .bcard img { width: 100%; height: 170px; object-fit: cover; }
+    .bcard .bd { padding: 24px 24px 24px; }
+    .bcard h3 { font-size: 16px; font-weight: 700; line-height: 24px; letter-spacing: -0.16px; margin-bottom: 8px; }
+    .bcard p { font-size: 14px; font-weight: 400; line-height: 21px; }
+
+    /* Logos */
+    .logos { background: var(--page); padding: 40px 0 24px; text-align: center; overflow: hidden; }
+    .logos h5 { font-size: 16px; font-weight: 700; line-height: 24px; letter-spacing: -0.16px; margin-bottom: 32px; }
+    .logo-row { display: flex; gap: 56px; justify-content: center; }
+    .logo-row img { width: 105px; height: 84px; object-fit: contain; opacity: .6; flex-shrink: 0; }
+
+    /* CTA ticket */
+    .cta { padding: 40px 40px 0; overflow: hidden; }
+    .cta-ticket { max-width: 1345px; margin: 0 auto; background: var(--brand); border-radius: 40px; min-height: 550px; display: grid; grid-template-columns: 1fr 468px; gap: 32px; padding: 16px 16px 16px 64px; position: relative; box-shadow: inset -0.7px -0.7px 0 rgba(0,0,0,.2), 0.7px 0.7px 0 rgba(255,255,255,.5); }
+    .cut { position: absolute; width: 48px; height: 48px; border-radius: 24px; background: var(--page); left: 797px; }
+    .cut.t { top: -24px; } .cut.b { bottom: -24px; }
+    .cta-left { padding: 70px 0 48px; }
+    .cta-left .stars svg { width: 24px; height: 24px; }
+    .cta h2 { font-size: 80px; font-weight: 700; line-height: 72px; letter-spacing: -0.8px; color: #fff; margin: 14px 0 32px; }
+    .cta h2 strong { color: var(--brown); font-weight: 700; }
+    .cta-left p { color: #fff; font-size: 16px; font-weight: 400; line-height: 24px; margin-bottom: 48px; max-width: 781px; }
+    .cta-right { background: var(--brown); border-radius: 26px; padding: 102px 0 0 82px; position: relative; }
+    .step { display: flex; align-items: center; gap: 8px; height: 62px; margin-bottom: 64px; position: relative; z-index: 1; }
+    .step .n { width: 62px; height: 62px; border-radius: 1000px; background: var(--brand); border: 3px solid #fff; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: 700; letter-spacing: -0.2px; }
+    .step h3 { color: #fff; font-size: 20px; font-weight: 700; line-height: 30px; letter-spacing: -0.2px; }
+    .line { position: absolute; left: 106px; top: 105px; width: 13px; height: 308px; background: var(--brand); }
+
+    /* FAQ */
+    .faq { padding: 160px 80px 120px; }
+    .faq .h2 { text-align: center; margin: 0 auto 32px; max-width: 400px; }
+    .faq ul { list-style: none; max-width: 803px; margin: 0 auto; }
+    .faq li { display: flex; justify-content: space-between; align-items: center; min-height: 71px; border-bottom: 1px solid rgba(2, 2, 38, 0.08); font-size: 16px; font-weight: 700; line-height: 24px; letter-spacing: -0.16px; }
+    .faq li svg { width: 16px; height: 16px; stroke: var(--ink-2); flex-shrink: 0; }
+    .faq .more { text-align: center; margin-top: 36px; }
+
+    /* Footer */
+    footer { background: var(--brown); border-radius: 32px 32px 0 0; padding: 40px 40px 40px; }
+    .foot-cols { display: flex; justify-content: flex-end; gap: 40px; padding-right: 0; }
+    .foot-col { width: 139px; }
+    .foot-col h6 { color: #fff; font-size: 14px; font-weight: 700; line-height: 22.4px; letter-spacing: -0.14px; margin-bottom: 24px; }
+    .foot-col a { display: block; color: var(--inv-2); font-size: 14px; font-weight: 400; line-height: 21px; margin-bottom: 6px; }
+    .wordmark { margin: 36px 0 26px; }
+    .wordmark svg { width: 100%; height: auto; display: block; }
+    .foot-bottom { display: flex; justify-content: space-between; align-items: center; color: var(--inv-2); font-size: 14px; font-weight: 400; line-height: 14px; }
+    .foot-bottom nav { display: flex; gap: 16px; }
+    .foot-bottom nav a { color: #fff; }
+
+    @media (max-width: 991px) {
+      .nav { padding: 0 16px; }
+      .nav-inner { grid-template-columns: 1fr auto; height: 64px; }
+      .nav-links, .nav-actions { display: none; }
+      .burger { display: inline-flex; justify-self: end; }
+      .hero { padding: 0 32px 40px; min-height: 0; }
+      .hero-inner { flex-direction: column-reverse; align-items: center; gap: 0; }
+      .ticket-wrap { padding-top: 17px; width: 238px; margin: 0; }
+      .ticket { width: 238px; }
+      .ticket-photo { padding: 6px 6px 0; border-radius: 12px 12px 0 0; }
+      .ticket-photo img, .ticket-photo .ph { height: 226px; border-radius: 8px; }
+      .ticket-stub { height: 95px; padding: 26px 14px 0; border-radius: 0 0 12px 12px; }
+      .ticket-stub::before, .ticket-stub::after { width: 24px; height: 24px; top: -12px; }
+      .ticket-stub::before { left: -12px; } .ticket-stub::after { right: -12px; }
+      .stars svg { width: 11px; height: 11px; }
+      .ticket-title { font-size: 18px; line-height: 22px; }
+      .hero-copy { width: 100%; padding-top: 50px; }
+      .eyebrow { font-size: 14px; line-height: 21px; text-align: center; margin-bottom: 16px; }
+      .hero h1 { font-size: 42px; line-height: 42px; letter-spacing: -0.42px; text-align: center; }
+      .hero-desc { text-align: center; margin: 0 auto 32px; }
+      .payout { padding: 20px 16px; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .payout .btn { width: 100%; }
+      .data { padding: 80px 16px 40px; }
+      .h2 { font-size: 32px; line-height: 38.4px; letter-spacing: -0.32px; }
+      .data .h2 { font-size: 36px; line-height: 43.2px; margin-bottom: 53px; }
+      .stats { grid-template-columns: 1fr; gap: 36px; text-align: center; }
+      .stat img { margin: 0 auto 11px; }
+      .stat h3 { font-size: 16px; line-height: 24px; }
+      .testi { padding: 80px 0 40px; }
+      .slides { height: 200px; }
+      .slide { width: 351px; height: 200px; }
+      .slide.c { left: 20px; } .slide.l { display: none; } .slide.r { left: 387px; }
+      .quote { width: auto; margin: 40px 20px 0; }
+      .scale { padding: 80px 0; display: flex; flex-direction: column; }
+      .scale .h2 { order: 1; } .scale .kicker { order: 2; margin: 0 24px 60px; line-height: 21px; } .scale .pillars { order: 3; min-width: 0; width: 100%; }
+      .scale .h2 { font-size: 20px; line-height: 24px; max-width: 299px; margin-bottom: 16px; }
+      .pillars { display: flex; gap: 24px; padding: 0 24px; overflow: hidden; }
+      .pillar { flex: 0 0 240px; }
+      .pillar h4 { font-size: 16px; line-height: 24px; }
+      .bento { padding: 128px 16px 0; }
+      .bento-head { text-align: center; }
+      .bento-head .h2 { margin: 0 auto; }
+      .bento-grid, .bento-grid.row2 { grid-template-columns: 1fr; margin-top: 40px; }
+      .bento-grid.row2 { margin-top: 24px; }
+      .card.r1 { height: 514px; } .card.r2 { height: 587px; }
+      .mini { left: 66px; top: 16px; width: 226px; height: 226px; padding: 24px 10px 12px; }
+      .mini .t { font-size: 26px; line-height: 26px; margin-bottom: 18px; }
+      .bento-visual { width: 358px; height: 269px; }
+      .phone { left: 0; width: 100%; }
+      .charts { width: 100%; }
+      .globe { padding: 80px 16px 80px; }
+      .globe-inner { flex-direction: column; padding-left: 0; gap: 40px; text-align: center; }
+      .globe img { width: 300px; height: 285px; }
+      .tags { justify-content: center; }
+      .benefits { background: var(--page); padding: 40px 16px 64px; }
+      .benefits .h2 { text-align: center; margin: 0 auto; max-width: 257px; }
+      .bcards { display: flex; gap: 16px; overflow-x: auto; margin-top: 64px; scrollbar-width: none; }
+      .bcard { flex: 0 0 332px; min-height: 331px; }
+      .logo-row { justify-content: flex-start; gap: 32px; }
+      .cta { padding: 40px 8px 0; }
+      .cta-ticket { grid-template-columns: 1fr; padding: 0 16px 24px; gap: 32px; }
+      .cut { left: -24px; top: 424px; } .cut.t { top: 424px; } .cut.b { left: auto; right: -24px; bottom: auto; top: 424px; }
+      .cta-left { padding: 40px 16px 0; }
+      .cta h2 { font-size: 36px; line-height: 32.4px; letter-spacing: -0.36px; }
+      .cta-left .btn { width: 100%; }
+      .cta-left p { margin-bottom: 48px; }
+      .cta-right { padding: 37px 0 37px 32px; }
+      .step { margin-bottom: 82px; height: 44px; } .step:last-of-type { margin-bottom: 0; }
+      .step .n { width: 44px; height: 44px; font-size: 16px; }
+      .step h3 { font-size: 16px; line-height: 24px; }
+      .line { left: 47px; top: 40px; height: 250px; }
+      .faq { padding: 120px 16px 80px; }
+      .faq li { gap: 16px; }
+      footer { padding: 40px 16px; }
+      .foot-cols { flex-wrap: wrap; justify-content: flex-start; gap: 32px 24px; }
+      .foot-cols { flex-direction: column; padding: 0 12px; } .foot-col { width: 100%; }
+      .foot-bottom { flex-direction: column; align-items: flex-start; gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#" class="logo" aria-label="GetYourGuide home">
+        <svg viewBox="0 0 48 37" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="#fff" font-family="Figtree, Arial, sans-serif" font-weight="900" font-size="12.6" letter-spacing="-0.6"><text x="0" y="10">GET</text><text x="0" y="22.5">YOUR</text><text x="0" y="35">GUIDE</text></g></svg>
+      </a>
+      <nav class="nav-links">
+        <a href="#" class="nav-item">Growth Hub <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5l3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a>
+        <a href="#" class="nav-item">Help center</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="#" class="btn white sm">Login</a>
+        <a href="#" class="btn sm">Sell on GetYourGuide</a>
+      </div>
+      <a href="#" class="burger" aria-label="Menu"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="#fff" stroke-width="2"/></svg></a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">Partner with GetYourGuide</div>
+        <h1>Reach millions of travelers. Grow your business.</h1>
+        <p class="hero-desc">Earn up to $5,232 a month in the United States &ndash; no upfront costs.</p>
+
+        <div class="payout" id="payouts">
+          <h2>Transfer your earnings</h2>
+          <div class="sub">Move completed-booking earnings from your supplier balance to your bank account.</div>
+          <form id="transferForm">
+            <div class="form-row">
+              <div class="form-group"><label for="fromAccount">From</label><select id="fromAccount"><option value="ACCT-1001">Supplier balance &mdash; ACCT-1001</option><option value="ACCT-1002">Booking earnings &mdash; ACCT-1002</option></select></div>
+              <div class="form-group"><label for="toAccount">To</label><select id="toAccount"><option value="ACCT-EXT-001">Business bank account ****4921</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="amount">Amount (USD)</label><input type="number" id="amount" value="1250" min="1" required step="0.01" placeholder="$0.00"></div>
+              <div class="form-group"><label for="accountTier">Payout option</label><select id="accountTier"><option value="standard">Standard payout</option><option value="premium">Instant payout</option><option value="basic">Monthly payout</option></select></div>
+            </div>
+            <button type="submit" class="btn" id="submitBtn">Transfer earnings</button>
+          </form>
+          <div id="result" class="result-box"></div>
+        </div>
+      </div>
+
+      <div class="ticket-wrap">
+        <div class="ticket">
+          <div class="ticket-photo"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69f8b2bbcef219fcb067512e_h1.webp" alt="" onerror="this.outerHTML='<div class=&quot;ph&quot;></div>'"></div>
+          <div class="ticket-stub">
+            <div class="stars" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+            </div>
+            <div class="ticket-title">Your <span>experience</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="data">
+    <div class="wrap">
+      <h2 class="h2">Turn visibility into revenue with our globally trusted marketplace</h2>
+      <div class="stats">
+        <div class="stat"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d60a93e19612ab0e4978d4_IconCopy.svg" alt="" onerror="this.style.visibility='hidden'"><h3>4.8&#9733; rating</h3><p>240K+ reviews on the App Store</p></div>
+        <div class="stat"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d60a8a2a2c571d2dc58af2_IconCrown.svg" alt="" onerror="this.style.visibility='hidden'"><h3>#1 app for experiences</h3><p>Most downloaded worldwide</p></div>
+        <div class="stat"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d60a9a7327e51fed600bce_IconWallet.svg" alt="" onerror="this.style.visibility='hidden'"><h3>200,000+ activities</h3><p>Available in over 120,000 cities</p></div>
+        <div class="stat"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69e62249706d7054716e6bf6_Iconlanguage.svg" alt="" onerror="this.style.visibility='hidden'"><h3>37 languages and currencies</h3><p>Serving 86% of all traveler nationalities</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testi">
+    <div class="slides">
+      <div class="slide side l"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69f210eb3624f4e517ea1851_Broadway.webp" alt="" onerror="this.style.display='none'"></div>
+      <div class="slide c"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69f210d18b4bce1864a2265e_PhillyTours-p-1600.webp" alt="" onerror="this.style.display='none'"><span class="play"><svg viewBox="0 0 16 16"><path d="M2 1l13 7-13 7z"/></svg></span></div>
+      <div class="slide side r"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69f210a06785f9a0cf5c25da_InsiderBerlin-p-1600.webp" alt="" onerror="this.style.display='none'"></div>
+    </div>
+    <div class="quote">
+      <blockquote>&ldquo;GetYourGuide reaches an audience that none of the other OTAs have &ndash; and that&rsquo;s an international audience, especially within the European countries.&rdquo;</blockquote>
+      <div class="author">City Food Tours Philadelphia</div>
+    </div>
+  </section>
+
+  <div class="scale">
+    <div class="kicker">You&rsquo;ve proven your concept &mdash; now it&rsquo;s time to scale</div>
+    <h2 class="h2">Succeed on your terms with global reach, tools, and insights</h2>
+    <div class="pillars">
+      <div class="pillar"><div class="pic tilt-l"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d6423e35d3266744596acf_Img-newaudiences.webp" alt="" onerror="this.style.display='none'"><span class="bubble">Awesome!</span><span class="chip-white" style="right:-12px;bottom:28px">5 &#9733;</span></div><h4>Reach new audiences</h4><p>Stand out to millions of travelers searching for quality experiences.</p></div>
+      <div class="pillar"><div class="pic tilt-r"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1635/69eb5d183dd251b0b7d91bd8_3pieceImage.png" alt="" onerror="this.style.display='none'"><span class="chip-white" style="left:-34px;top:39px">Income &#8599;</span></div><h4>Earn more</h4><p>Stay competitive and maximize revenue.</p></div>
+      <div class="pillar"><div class="pic"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d6424c69348e617c38dc9a_img-maximiserevenue.webp" alt="" onerror="this.style.display='none'"></div><h4>Grow efficiently</h4><p>Focus on creating great experiences while we handle the systems and support.</p></div>
+    </div>
+  </div>
+
+  <section class="bento">
+    <div class="wrap">
+      <div class="bento-head">
+        <h2 class="h2">Connect with millions of travelers ready to book</h2>
+        <p>Our unrivalled marketing capabilities help you get seen at the right places at the right time.</p>
+      </div>
+      <div class="bento-grid">
+        <div class="card o r1">
+          <div class="mini">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FA4F2D" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20"/></svg>
+            <div class="t">Global exposure</div>
+            <div class="chips"><span>Online publishers</span><span>Transport</span><span>OTS&rsquo;s</span><span>Accommodation</span></div>
+          </div>
+          <h3>Get discovered across 30,000+ touchpoints</h3>
+          <p class="s">We partner with 2,500+ affiliates like Emirates, Expedia, Hilton and more &ndash; putting you in front of travelers as they are planning and booking their next trip.</p>
+        </div>
+        <div class="card b r1 top">
+          <h3>Premium ad placement</h3>
+          <p>Targeted ads ensure you appear at the top of travelers&rsquo; search results at every stage of their planning.</p>
+          <img class="bento-visual" src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69e9d99ae4f8c62663db2ffa_BentoUISnippet.webp" alt="" onerror="this.style.display='none'">
+        </div>
+      </div>
+      <div class="bento-grid row2">
+        <div class="card b r2">
+          <img class="phone" src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69e9dec54d31263237d41137_PhoneMockup%20(2).webp" alt="" onerror="this.style.display='none'">
+          <p class="t" style="position:relative">Showcase your quality</p>
+          <p style="position:relative">Join a vetted marketplace where every supplier is verified and only top activities are approved.</p>
+        </div>
+        <div class="card o r2">
+          <img class="charts" src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69f09c24e09afc6b23afb1e4_Img.png" alt="" onerror="this.style.display='none'">
+          <p class="t">Turn data into insights</p>
+          <p>Data-driven insights and tools make it easy to optimize your listings, stay competitive and fill more slots. All on your own terms.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="globe">
+    <div class="wrap globe-inner">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1635/69d531659c4ead0401758b5c_Globe-GetYourGuide.png" alt="" onerror="this.style.visibility='hidden'">
+      <div>
+        <h2 class="h2">More than 200,000<br>experiences<br>around the world</h2>
+        <div class="tags"><span>Attractions</span><span>Theme Parks</span><span>Guided &amp; City Tours</span><span>City Cards</span><span>Hop-on-hop-off</span><span>Transfers</span><span>Activities</span><span>Workshops</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="benefits">
+    <div class="wrap">
+      <h2 class="h2">A platform built<br>for your success</h2>
+      <div class="bcards">
+        <div class="bcard"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d64393ea316a7ecf2ce706_img-peaksales.webp" alt="" onerror="this.style.visibility='hidden'"><div class="bd"><h3>Up to 20% more off-peak sales</h3><p>Access data-driven insights to fill quieter slots and maximize your availability.</p></div></div>
+        <div class="bcard"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69de12172088c152ed1d055e_BenefitCardsImage3.webp" alt="" onerror="this.style.visibility='hidden'"><div class="bd"><h3>Maximize every booking</h3><p>Increase revenue per guest with add-ons and cross-selling features.</p></div></div>
+        <div class="bcard"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d643a7dd73d8e288878aff_img-createlistings.webp" alt="" onerror="this.style.visibility='hidden'"><div class="bd"><h3>Create listings in minutes</h3><p>Use our AI-powered tools to write listings and add photos, pricing, and availability in just a few steps.</p></div></div>
+        <div class="bcard"><img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69d643d5df6705a9eb9c64ff_img-appearon%20(1).webp" alt="" onerror="this.style.visibility='hidden'"><div class="bd"><h3>Build credibility through reviews</h3><p>Use verified reviews to drive trust and increase bookings.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="logos">
+    <h5>Work your way with 250+ connectivity partners</h5>
+    <div class="logo-row">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535c1b78416ead3959537_Logo-ExperienceBank.png" alt="Experience Bank" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535c544a098e9d0093849_Logo-Fareharbor.png" alt="FareHarbor" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535c9a5e165f243da588e_Logo-Palisis.png" alt="Palisis" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535cd0508594a69328fd5_Logo-Travelotopos.png" alt="Travelotopos" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535cfdaa419be859f760c_Logo-Ventrata.png" alt="Ventrata" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535bbf1c73d9e0604547c_Logo-Bokun.png" alt="Bokun" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535be44db68067b4eeebd_Logo-Bookingkit.png" alt="bookingkit" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535c1b78416ead3959537_Logo-ExperienceBank.png" alt="" onerror="this.style.visibility='hidden'">
+      <img src="https://cdn.prod.website-files.com/69b3dce24fd8b23fdc9e1663/69c535c544a098e9d0093849_Logo-Fareharbor.png" alt="" onerror="this.style.visibility='hidden'">
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="cta-ticket">
+      <span class="cut t"></span><span class="cut b"></span>
+      <div class="cta-left">
+        <div class="stars" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.6 7L12 17.5 5.8 21.2l1.6-7L2 9.5l7.1-.6z"/></svg>
+        </div>
+        <h2>Start selling<br><strong>your experiences worldwide</strong></h2>
+        <p>Become a supplier in a few simple steps. Reach millions of travelers, manage bookings on one dashboard, and get paid securely.</p>
+        <a href="#payouts" class="btn white">Become a supplier</a>
+      </div>
+      <div class="cta-right">
+        <span class="line"></span>
+        <div class="step"><span class="n">01.</span><h3>Create an account</h3></div>
+        <div class="step"><span class="n">02.</span><h3>Verify your business</h3></div>
+        <div class="step"><span class="n">03.</span><h3>List your first experience</h3></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2 class="h2">Frequently Asked Questions</h2>
+    <ul>
+      <li>What is GetYourGuide?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>Can I link my reservation system to my GetYourGuide account?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>Who can register?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>Will my activity be accepted?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>How much does it cost?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>How and when do I get paid?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>What is the commission fee?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>What happens when I sign up?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+      <li>Are there any obligations on my side?<svg viewBox="0 0 16 16" fill="none" stroke-width="1.3"><path d="M8 1v14M1 8h14"/></svg></li>
+    </ul>
+    <div class="more"><a href="#" class="btn">Ask support</a></div>
+  </section>
+
+  <footer>
+    <div class="foot-cols">
+      <div class="foot-col"><h6>About us</h6><a href="#">About GetYourGuide</a><a href="#">Customer website</a><a href="#">Product updates</a></div>
+      <div class="foot-col"><h6>Support</h6><a href="#">Help Center</a><a href="#">Contact us</a></div>
+      <div class="foot-col"><h6>Supplier</h6><a href="#">Login</a><a href="#">Become a supplier</a><a href="#">Connectivity Partners</a><a href="#">Resources</a></div>
+    </div>
+    <div class="wordmark" aria-hidden="true">
+      <svg viewBox="0 0 1360 130" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><text x="680" y="124" text-anchor="middle" textLength="1352" lengthAdjust="spacingAndGlyphs" fill="#FA4F2D" font-family="Figtree, Arial, sans-serif" font-weight="900" font-size="172">GET YOUR GUIDE</text></svg>
+    </div>
+    <div class="foot-bottom">
+      <div>&copy;&nbsp;2008 - 2026&nbsp;GetYourGuide</div>
+      <nav><a href="#">Privacy Policy</a><a href="#">Terms &amp; Conditions</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    document.getElementById('transferForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      btn.disabled = true; btn.textContent = 'Processing...';
+      result.className = 'result-box';
+      try {
+        const res = await fetch('/api/banking/transfer', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fromAccount: document.getElementById('fromAccount').value, toAccount: document.getElementById('toAccount').value, amount: parseFloat(document.getElementById('amount').value), accountTier: document.getElementById('accountTier').value, userId: 'usr_alice_chen', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'result-box error';
+          result.innerHTML = `<div class="error-title">Transfer failed</div><div class="error-detail">${data.errorClass}: ${data.error}</div>`;
+        } else {
+          result.className = 'result-box success';
+          result.innerHTML = `<div class="error-title">Transfer initiated</div><div class="error-detail">$${data.debitAmount} debited from your supplier balance (includes $${data.fee} payout fee)</div>`;
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        result.innerHTML = `<div class="error-title">Network error</div><div class="error-detail">${err.message}</div>`;
+      } finally { btn.disabled = false; btn.textContent = 'Transfer earnings'; }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

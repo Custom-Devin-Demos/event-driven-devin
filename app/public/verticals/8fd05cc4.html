@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Mercedes-Benz app | Mercedes-Benz USA</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,700;1,400&family=Noto+Serif+Display:ital,wdth,wght@0,62.5..100,400;1,62.5..100,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --chrome: #0d0d0d;
+      --blue: #0078d6;
+      --blue-dark: #0063b1;
+      --link: #0000ee;
+      --rule: #c8c8c8;
+      --muted: #9f9f9f;
+      --tile-bg: #f0f0f0;
+      --title: 'MBCorpoA', 'Noto Serif Display', Georgia, serif;
+      --text: 'MBCorpoS', 'IBM Plex Sans', Arial, sans-serif;
+      --wrap: 1170px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: var(--text); font-size: 16px; line-height: 24px; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, h4, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .title { font-family: var(--title); font-weight: 400; font-stretch: 72%; }
+    .wrapper { max-width: var(--wrap); margin: 0 auto; }
+
+    /* Global header */
+    .gh { position: relative; height: 80px; background: var(--chrome); color: #fff; padding: 20px 32px; }
+    .gh__row { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+    .gh__list { display: flex; align-items: center; gap: 8px; padding: 2px; }
+    .gh__link { display: inline-flex; align-items: center; height: 34px; padding: 5px 10px; font-size: 16px; line-height: 24px; color: #fff; background: none; border: 0; font-family: var(--text); cursor: pointer; }
+    .gh__link svg { width: 20px; height: 20px; margin-right: 6px; }
+    .gh__icon { width: 40px; justify-content: center; padding: 5px 10px; }
+    .gh__icon svg { margin: 0; }
+    .gh__ask { height: 36px; padding: 0 12px; margin-left: 8px; border: 1px solid #3c8ce6; border-radius: 4px; line-height: 16px; }
+    .gh__ask svg { width: 16px; height: 16px; margin-right: 8px; }
+    .gh__logo { position: absolute; left: 50%; top: 19px; width: 42px; height: 42px; margin-left: -21px; }
+    .gh__logo svg { width: 42px; height: 42px; display: block; }
+    .gh__mobile { display: none; }
+
+    /* Fixed hero */
+    .hero { position: relative; min-height: 360px; color: #fff; overflow: hidden; background: #1a1a1a; }
+    .hero__media { position: absolute; inset: 0; }
+    .hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .hero__media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,13,13,.72) 0, rgba(13,13,13,.5) 32%, rgba(13,13,13,0) 55%); }
+    .hero__interior { position: relative; padding: 64px 0; }
+    .hero__wrap { margin: 0 144px; }
+    .hero__copy { width: 366px; }
+    .hero__heading { font-size: 40px; line-height: 48px; margin-bottom: 24px; font-style: italic; white-space: nowrap; }
+    .hero__sub { margin-bottom: 24px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border: 0; border-radius: 2px; font-family: var(--text); font-size: 16px; line-height: 24px; font-weight: 700; cursor: pointer; }
+    .button_primary { background: var(--blue); color: #fff; }
+    .button_primary:hover { background: var(--blue-dark); }
+    .button_primary:disabled { opacity: .7; cursor: progress; }
+
+    /* Plan form in hero, styled after the site's form fields */
+    .plan-form { display: grid; gap: 12px; margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; line-height: 16px; margin-bottom: 4px; color: #f4f4f4; }
+    .field select, .field input { width: 100%; height: 48px; padding: 0 16px; font-family: var(--text); font-size: 16px; line-height: 24px; color: #fff; background: rgba(13,13,13,.55); border: 1px solid var(--muted); border-radius: 0; appearance: none; -webkit-appearance: none; }
+    .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 44px; }
+    .field select option { color: var(--ink); }
+    .field input::placeholder { color: #c8c8c8; }
+    .field select:focus, .field input:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+    .plan-form .button { justify-self: start; margin-top: 4px; }
+    .result-box { display: none; margin-top: 16px; padding: 12px 16px; font-size: 14px; line-height: 20px; border-left: 4px solid; background: #fff; color: var(--ink); }
+    .result-box.success { display: block; border-color: #198025; }
+    .result-box.error { display: block; border-color: #d92121; }
+    .error-title { font-weight: 700; }
+
+    /* Sticky in-page nav */
+    .sticky-nav { background: #fff; }
+    .sticky-nav__list { display: flex; margin: 0 139.6px; border-bottom: 1px solid var(--rule); }
+    .sticky-nav__list li { flex: 1 1 0; position: relative; }
+    .sticky-nav__list li + li::before { content: ''; position: absolute; left: 0; top: 16px; height: 24px; border-left: 1px solid var(--rule); }
+    .sticky-nav__list a { display: flex; justify-content: center; padding: 16px 32px; }
+    .sticky-nav__mobile { display: none; }
+
+    /* Sections */
+    .section { padding: 0 0 32px; }
+    .section-head { padding-top: 32px; text-align: center; }
+    .section-head h2 { font-size: 32px; line-height: 40px; margin: 0 auto 24px; max-width: 771px; }
+    .section-head p { max-width: 771px; margin: -8px auto 0; }
+    .section-head a { color: var(--link); }
+    .intro-head { display: none; }
+
+    .tile-grid { display: grid; grid-template-columns: 571px 571px; justify-content: space-between; padding: 32px 0; text-align: center; }
+    .tile-grid img { width: 571px; height: 373px; object-fit: cover; background: var(--tile-bg); }
+    .tile-grid h3 { font-size: 16px; line-height: 24px; font-weight: 700; margin: 16px 0 8px; }
+    .tile-grid p { max-width: 380px; margin: 0 auto; }
+
+    .media-text { display: flex; align-items: center; min-height: 437px; padding: 32px 0; }
+    .media-text__media { width: 571px; height: 373px; flex: 0 0 571px; background: var(--tile-bg); overflow: hidden; }
+    .media-text__media img { width: 100%; height: 100%; object-fit: cover; }
+    .media-text__copy { width: 471px; margin-left: 128px; }
+    .media-text--flip { flex-direction: row-reverse; }
+    .media-text--flip .media-text__copy { margin-left: 0; margin-right: 128px; }
+    .media-text h3 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 16px; }
+    .media-text p { margin-bottom: 16px; }
+    .media-text--small h3 { font-size: 13px; line-height: 20px; margin-bottom: 8px; }
+    .media-text--small p { font-size: 15px; }
+    sup { font-size: 12px; line-height: 0; color: var(--blue); }
+
+    .tabs { display: flex; padding-top: 32px; border-bottom: 1px solid var(--rule); }
+    .tabs button { flex: 1 1 0; padding: 16px; height: 59px; background: none; border: 0; border-bottom: 3px solid transparent; font-family: var(--text); font-size: 16px; line-height: 24px; color: var(--ink); cursor: pointer; margin-bottom: -1px; }
+    .tabs button.on { color: var(--blue); border-bottom-color: var(--blue); }
+
+    .video-grid { display: grid; grid-template-columns: 571px 571px; justify-content: space-between; padding: 32px 0; text-align: center; }
+    .video-grid .thumb { position: relative; width: 571px; height: 373px; background: #2b2b2b; }
+    .video-grid .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .video-grid .thumb::after { content: ''; position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); background: rgba(13,13,13,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M7 4l13 8-13 8z' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat 56% 50%; }
+    .video-grid h3 { font-size: 16px; line-height: 24px; font-weight: 700; margin-top: 16px; }
+
+    .faq h3 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 16px; }
+    .faq ul { border-top: 1px solid var(--rule); }
+    .faq li { border-bottom: 1px solid var(--rule); }
+    .faq button { position: relative; display: block; width: 100%; min-height: 56px; padding: 16px 24px 16px 0; background: none; border: 0; text-align: left; font-family: var(--text); font-size: 16px; line-height: 24px; color: var(--ink); cursor: pointer; }
+    .tab-acc { display: none; }
+    .faq button::after { content: ''; position: absolute; right: 6px; top: 8px; width: 9px; height: 9px; border-right: 2px solid var(--blue); border-bottom: 2px solid var(--blue); transform: rotate(45deg); }
+
+    .content-tiles { display: grid; grid-template-columns: repeat(3, 372px); justify-content: space-between; padding: 96px 0 32px; text-align: center; }
+    .content-tiles h4 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 8px; }
+    .content-tiles p { margin-bottom: 16px; }
+    .content-tiles a { color: var(--blue); line-height: 20px; }
+
+    .quick-links { text-align: center; padding: 32px 0 40px; }
+    .quick-links hr { width: 32px; margin: 0 auto 24px; border: 0; border-top: 1px solid var(--rule); }
+    .quick-links ul { display: flex; justify-content: center; gap: 168px; }
+    .quick-links a { display: inline-flex; align-items: center; gap: 6px; line-height: 20px; }
+    .quick-links svg { width: 16px; height: 16px; }
+
+    /* Footer */
+    .footer { position: relative; overflow: hidden; background: var(--chrome); color: #fff; padding: 56px 72px 72px; }
+    .footer__mark { position: absolute; right: -120px; top: -15px; width: 530px; height: 530px; opacity: .1; pointer-events: none; }
+    .footer__top { position: relative; display: flex; justify-content: space-between; padding-bottom: 56px; border-bottom: 1px solid #4b4b4b; }
+    .footer__stay h2 { font-family: 'MBCorpoS', 'IBM Plex Sans', Arial, sans-serif; font-size: 40px; line-height: 48px; font-weight: 300; max-width: 487px; margin-bottom: 16px; }
+    .footer__stay p { color: #f4f4f4; }
+    .footer__signup { width: 640px; }
+    .footer__email { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px 0 24px; background: #404040; border: 1px solid var(--muted); color: #fff; }
+    .footer__email svg { width: 24px; height: 24px; }
+    .footer__social { display: flex; gap: 20px; margin-top: 16px; padding-left: 4px; }
+    .footer__social svg { width: 20px; height: 20px; fill: #fff; }
+    .footer__cols { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); padding: 32px 0 48px; border-bottom: 1px solid #4b4b4b; }
+    .footer__cols h3 { font-size: 20px; line-height: 28px; font-weight: 700; margin-bottom: 14px; }
+    .footer__cols li { font-size: 15px; line-height: 24px; color: #c8c8c8; padding: 6px 0 6px; max-width: 220px; }
+    .footer__other { padding: 24px 0 24px; border-bottom: 1px solid #4b4b4b; }
+    .footer__other h3 { font-size: 20px; line-height: 28px; font-weight: 700; margin-bottom: 16px; }
+    .footer__other div { display: flex; justify-content: space-between; align-items: center; font-family: 'Times New Roman', Georgia, serif; font-size: 18px; }
+    .footer__amg { font-family: var(--text); font-weight: 700; font-style: italic; font-size: 13px; letter-spacing: 1px; }
+    .footer__legal { display: flex; justify-content: space-between; padding-top: 24px; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .footer__legal ul { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; max-width: 980px; }
+    .footer__legal li:first-child svg { width: 34px; height: 34px; display: block; }
+    .footer__legal-right { display: flex; flex-direction: column; gap: 8px; width: 200px; }
+    .footer__legal-right span + span { margin-left: 16px; }
+
+    @media (max-width: 1239px) {
+      .wrapper { margin: 0 24px; }
+      .tile-grid, .video-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+      .tile-grid img, .video-grid .thumb { width: 100%; height: auto; aspect-ratio: 571 / 373; }
+      .media-text__media { flex: 0 0 50%; width: 50%; height: auto; aspect-ratio: 571/373; }
+      .media-text__copy { margin-left: 64px; }
+      .media-text--flip .media-text__copy { margin-right: 64px; }
+      .content-tiles { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+      .footer__signup { width: 50%; }
+      .hero__wrap { margin: 0 72px; }
+      .sticky-nav__list { margin: 0 24px; }
+    }
+
+    @media (max-width: 767px) {
+      .gh { height: 70px; padding: 14px 20px; }
+      .gh__row { height: 42px; }
+      .gh__row > .gh__list { display: none; }
+      .gh__logo { left: 20px; top: 14px; margin-left: 0; }
+      .gh__mobile { display: flex; gap: 8px; margin-left: auto; }
+      .gh__mobile .gh__icon { width: 44px; height: 44px; padding: 10px; }
+      .gh__mobile svg { width: 24px; height: 24px; }
+
+      .hero { color: var(--ink); background: #fff; min-height: 0; }
+      .hero__media { position: relative; height: 405px; overflow: hidden; }
+      .hero__img { position: absolute; left: 50%; width: 768px; max-width: none; height: 405px; margin-left: -384px; }
+      .hero__interior { padding: 24px 0; }
+      .hero__wrap { margin: 0 13px; }
+      .hero__copy { width: auto; }
+      .hero__heading { font-size: 32px; line-height: 40px; margin-bottom: 16px; white-space: normal; }
+      .hero__sub { margin-bottom: 16px; }
+      .field label { color: var(--ink); }
+      .field select, .field input { color: var(--ink); background-color: #fff; }
+      .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%230d0d0d' stroke-width='1.5'/%3E%3C/svg%3E"); }
+      .field input::placeholder { color: #767676; }
+      .result-box { background: #f4f4f4; }
+
+      .sticky-nav__list { display: none; }
+      .sticky-nav__mobile { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 50px; border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); background: #fff; font-family: var(--text); font-size: 16px; color: var(--ink); }
+      .sticky-nav__mobile::after { content: ''; width: 9px; height: 9px; margin-top: -5px; border-right: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg); }
+
+      .wrapper { margin: 0 13px; }
+      .section { padding-bottom: 16px; }
+      .section-head { padding-top: 24px; }
+      .section-head h2 { font-size: 24px; line-height: 32px; }
+      .intro-head { display: block; }
+      .tile-grid, .video-grid { grid-template-columns: 1fr; gap: 24px; padding: 16px 0; }
+      .tile-grid p { max-width: none; }
+      .media-text, .media-text--flip { flex-direction: column; align-items: stretch; min-height: 0; padding: 16px 0; }
+      .media-text__media { width: 100%; flex: none; }
+      .media-text__copy, .media-text--flip .media-text__copy { width: auto; margin: 0; }
+      .media-text h3 { margin: 16px 0; }
+      .tabs, .tab-panel { display: none; }
+      #connected-features .wrapper { display: flex; flex-direction: column; }
+      .tab-acc, .tab-acc ul { display: contents; }
+      .tab-acc li { order: 3; border-bottom: 1px solid var(--rule); }
+      .tab-acc li:first-child { order: 1; margin-top: 8px; border-top: 1px solid var(--rule); }
+      .tab-panel { order: 2; }
+      .tab-panel.open { display: block; }
+      .tab-acc button { font-size: 12px; }
+      .hero__media::after { display: none; }
+      .content-tiles { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 24px; }
+      .quick-links ul { gap: 40px; }
+      .quick-links a { min-height: 44px; }
+
+      .footer { padding: 32px 20px 48px; }
+      .footer__mark { width: 380px; height: 380px; right: -160px; top: 120px; }
+      .footer__top { flex-direction: column; gap: 32px; padding-bottom: 32px; }
+      .footer__stay h2 { font-size: 32px; line-height: 40px; }
+      .footer__signup { width: 100%; }
+      .footer__cols { grid-template-columns: 1fr; padding: 8px 0 16px; }
+      .footer__cols > div { border-bottom: 1px solid #4b4b4b; }
+      .footer__cols h3 { position: relative; margin: 0; padding: 16px 0; }
+      .footer__cols h3 { font-size: 16px; line-height: 24px; }
+      .footer__cols h3::after { content: '+'; position: absolute; right: 4px; top: 14px; font-size: 24px; font-weight: 300; }
+      .footer__cols ul { display: none; }
+      .footer__other div { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .footer__legal { flex-direction: column; gap: 16px; }
+      .footer__legal-right { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="mb-star" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" stroke-width="5"/>
+        <path d="M50 6 L56 51 L88 72 L50 58 L12 72 L44 51 Z" fill="currentColor"/>
+        <path d="M50 6 L50 58 L12 72 L44 51 Z" fill="currentColor" opacity=".7"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="gh">
+    <div class="gh__row">
+      <ul class="gh__list">
+        <li><a class="gh__link" href="#">Vehicles</a></li>
+        <li><a class="gh__link" href="#">Electric</a></li>
+        <li><a class="gh__link" href="#">Shopping</a></li>
+        <li><a class="gh__link" href="#">Owners</a></li>
+      </ul>
+      <a class="gh__logo" href="#" aria-label="Mercedes-Benz home"><svg style="color:#fff"><use href="#mb-star"/></svg></a>
+      <ul class="gh__list">
+        <li><a class="gh__link" href="#"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.4"><path d="M10 18s6-5.6 6-10a6 6 0 1 0-12 0c0 4.4 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></svg>Find a Dealer</a></li>
+        <li><button class="gh__link gh__ask" type="button"><svg viewBox="0 0 16 16" fill="#fff"><path d="M8 0l1.6 6.4L16 8l-6.4 1.6L8 16l-1.6-6.4L0 8l6.4-1.6z"/></svg>Ask Mercedes-Benz</button></li>
+        <li><a class="gh__link gh__icon" href="#" aria-label="Account"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.4"><circle cx="10" cy="10" r="8.5"/><circle cx="10" cy="8" r="3"/><path d="M4.5 16c1.3-2.2 3.2-3.2 5.5-3.2s4.2 1 5.5 3.2"/></svg></a></li>
+        <li><a class="gh__link gh__icon" href="#" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></a></li>
+      </ul>
+      <div class="gh__mobile">
+        <a class="gh__link gh__icon" href="#" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></a>
+        <a class="gh__link gh__icon" href="#" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 5h18M3 12h18M3 19h18"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__media">
+        <picture>
+          <source media="(max-width: 767px)" srcset="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Hero-S.jpg">
+          <img class="hero__img" src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Hero-L.jpg" alt="" onerror="this.style.display='none'">
+        </picture>
+      </div>
+      <div class="hero__interior">
+        <div class="hero__wrap">
+          <div class="hero__copy">
+            <h1 class="hero__heading title">The Mercedes-Benz app</h1>
+            <p class="hero__sub">Access your vehicle from anywhere and experience all the benefits of ownership with the Mercedes-Benz app.</p>
+            <form id="upgradeForm" class="plan-form">
+              <div class="field">
+                <label for="currentPlan">Current services</label>
+                <select id="currentPlan">
+                  <option value="BASIC-12">Mercedes-Benz app services &mdash; complimentary trial</option>
+                  <option value="PLUS-24">Mercedes-Benz app services &mdash; 1-year</option>
+                  <option value="ULTRA-36">Mercedes-Benz app services &mdash; 3-year</option>
+                  <option value="FAMILY-PLUS-12">Mercedes-Benz app services &mdash; expired</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="newPlan">Renew as</label>
+                <select id="newPlan">
+                  <option value="PLUS-24">2-year renewal</option>
+                  <option value="ULTRA-36">3-year renewal</option>
+                  <option value="UNLIMITED-24">2-year renewal with Digital Extras</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="addon">Digital Extra</label>
+                <select id="addon">
+                  <option value="none">No Digital Extra</option>
+                  <option value="international">Online Music</option>
+                  <option value="hotspot">In-car WiFi</option>
+                  <option value="insurance">Dashcam</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="promoCode">Vehicle Identification Number</label>
+                <input type="text" id="promoCode" placeholder="VIN (optional)" autocomplete="off">
+              </div>
+              <button type="submit" class="button button_primary" id="submitBtn">Renew services</button>
+            </form>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="sticky-nav" aria-label="On this page">
+      <ul class="sticky-nav__list">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#connected-features">Connected Features</a></li>
+        <li><a href="#activation">Activation</a></li>
+        <li><a href="#additional-resources">Additional Resources</a></li>
+        <li><a href="#faqs">FAQs</a></li>
+      </ul>
+      <button type="button" class="sticky-nav__mobile">Contact Us</button>
+    </nav>
+
+    <section class="section" id="overview">
+      <div class="wrapper">
+        <div class="section-head intro-head"><h2 class="title">Introduction</h2></div>
+        <div class="section-head"><h2 class="title">Overview</h2></div>
+        <div class="tile-grid">
+          <div>
+            <img src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Ov1-xL.jpg" alt="" onerror="this.removeAttribute('src')">
+            <h3>Start your engine &mdash; anytime, anywhere.</h3>
+            <p>The Mercedes-Benz app lets you prepare for any trip using the Remote Engine Start feature. Plus, you can cool down or heat the cabin, so as soon as you step inside, you&rsquo;re comfortable and ready to drive.</p>
+          </div>
+          <div>
+            <img src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Ov2-xL.jpg" alt="" onerror="this.removeAttribute('src')">
+            <h3>Get vehicle upgrades via the Mercedes-Benz Store.</h3>
+            <p>The Mercedes-Benz Store enables you to purchase digital upgrades for your vehicle or renew Mercedes-Benz app services after the complimentary trial.</p>
+          </div>
+        </div>
+        <div class="media-text">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Climate-xL.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Enhance your atmosphere with Pre-Entry Climate Control.</h3><p>Set your preferred cabin temperature and activate heated or cooled seats with the touch of a button. Cold snap or heatwave? Establish your daily departure time so your vehicle warms or cools to the perfect temperature when you&rsquo;re ready to roll.</p></div>
+        </div>
+        <div class="media-text media-text--flip">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Charging-xL.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Check battery and charging status.</h3><p>Check your battery level and charging completion time right from your smartphone. Get real-time push notifications as your battery status changes, so you&rsquo;re never left guessing.</p></div>
+        </div>
+        <div class="media-text">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/ca/my27-content-request/App-RL-xL.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Remotely lock or unlock your vehicle.</h3><p>Wondering if you remembered to lock your doors? No need to worry, you can use the app to lock or unlock your vehicle with the tap of a button.</p></div>
+        </div>
+        <div class="media-text media-text--flip">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Location-xL.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Easily locate your vehicle.</h3><p>You can pinpoint your vehicle&rsquo;s location, whether you&rsquo;re in a crowded parking lot or across the globe. Activate the horn and lights feature to find your vehicle even faster.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="connected-features">
+      <div class="wrapper">
+        <div class="section-head"><h2 class="title">Connected Features</h2></div>
+        <div class="tabs" role="tablist">
+          <button class="on" type="button" role="tab" aria-selected="true">Mobile Features</button>
+          <button type="button" role="tab">In-App Features</button>
+          <button type="button" role="tab">In-Vehicle Features</button>
+          <button type="button" role="tab">EV Features</button>
+          <button type="button" role="tab">Digital Extras</button>
+        </div>
+        <div class="faq tab-acc"><ul>
+          <li><button type="button" id="mobileFeaturesToggle" aria-expanded="false" aria-controls="mobileFeaturesPanel">Mobile Features</button></li>
+          <li><button type="button">In-App Features</button></li>
+          <li><button type="button">In-Vehicle Features</button></li>
+          <li><button type="button">EV Features</button></li>
+          <li><button type="button">Digital Extras</button></li>
+        </ul></div>
+        <div class="tab-panel" id="mobileFeaturesPanel">
+        <div class="media-text media-text--small">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/mercedes-me-connect/OW_MBapp_Apple_Watch_L.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Apple Watch</h3><p>Now you can find your vehicle on the map, access vehicle information, climatize your vehicle and lock/unlock doors directly from the Apple Watch.</p></div>
+        </div>
+        <div class="media-text media-text--small media-text--flip">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/mercedes-me/OW_MMEConnect_LiveActivies_L.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>iOS Live Activities</h3><p>The Mercedes-Benz app now supports Live Activities. Monitor real-time information about your vehicle&rsquo;s charging status directly on your iPhone&rsquo;s Lock Screen or on iPhone 14 Pro&rsquo;s Dynamic Island. <sup>[7]</sup></p></div>
+        </div>
+        <div class="media-text media-text--small">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/mercedes-me-connect/OW_MB-App_Widget_L.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Widgets</h3><p>Keep tabs on your vehicle with our small or medium sized widgets. Simply tap the widget for a quick check or to take action. Available for iOS and Android.</p></div>
+        </div>
+        <div class="media-text media-text--small media-text--flip">
+          <div class="media-text__media"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/mercedes-me/OW-Mme-Apple-MediaRich-L.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Digital Vehicle Key</h3><p>Using a compatible iPhone/Android device or Apple Watch, Digital Vehicle Key allows you to lock, unlock and even drive your vehicle. <sup>[8]</sup></p></div>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="activation">
+      <div class="wrapper">
+        <div class="section-head"><h2 class="title">Activation</h2><p>Download on <a href="#">Apple</a> and <a href="#">Android</a>.</p></div>
+        <div class="media-text media-text--flip" style="margin-top:32px">
+          <div class="media-text__media" style="height:497px"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/my27-content-request/App-Act-xL.jpg" alt="" onerror="this.style.display='none'"></div>
+          <div class="media-text__copy"><h3>Pair your vehicle and activate services right from the app.</h3><p>The Mercedes-Benz app lets you pair your vehicle and activate services like Remote Engine Start, Remote Door Lock &amp; Unlock, Locate Vehicle and more, all on-the-go. Simply scan the QR code in the vehicle&rsquo;s multimedia system or enter your Vehicle Identification Number in the app to pair your vehicle. <sup>[11]</sup> <sup>[12]</sup> Then, touch one button to activate all of your services. Digital Extras must be activated within 1 year of initial registration or purchase to avoid automatic expiration. No refunds or credits will be provided for expired services. If you need assistance, call 1-800-367-6372 or visit your preferred Mercedes-Benz dealer.</p><p>Download today to take full advantage of your Mercedes-Benz Digital Extras.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="additional-resources">
+      <div class="wrapper">
+        <div class="section-head"><h2 class="title">Additional Resources</h2></div>
+        <div class="video-grid">
+          <div><div class="thumb"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/mercedes-me-connect/AdditionalResources_MBApp_New_L.jpg" alt="" onerror="this.style.display='none'"></div><h3>Introducing the New and Improved Mercedes-Benz App</h3></div>
+          <div><div class="thumb"><img src="https://www.mbusa.com/content/dam/mb-nafta/us/mercedes-me-connect/AdditionalResources_HowTo_v2_L.jpg" alt="" onerror="this.style.display='none'"></div><h3>Digital Vehicle Key</h3></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faqs">
+      <div class="wrapper">
+        <div class="section-head"><h2 class="title">Frequently Asked Questions</h2></div>
+        <div class="faq">
+          <h3>Frequently Asked Questions</h3>
+          <ul>
+            <li><button type="button">How do I get <em>the Mercedes-Benz app</em>?</button></li>
+            <li><button type="button">How do I activate my <em>Mercedes-Benz app</em> services?</button></li>
+            <li><button type="button">Do I need a credit card to active the <em>Mercedes-Benz app</em>?</button></li>
+            <li><button type="button">What happens at the end of the <em>Mercedes-Benz app</em> complimentary trial?</button></li>
+            <li><button type="button">How do I extend or renew <em>Mercedes-Benz app</em> services like Remote Engine Start?</button></li>
+            <li><button type="button">Is there an app where I can manage my Mercedes-Benz Financial Services (MBFS) account?</button></li>
+            <li><button type="button">I don't have an i-button in my vehicle, but I have a 'me' button. How does it work?</button></li>
+            <li><button type="button">How do I activate my in-car WiFi?</button></li>
+          </ul>
+        </div>
+        <div class="section-head intro-head"><h2 class="title">Contact Us</h2></div>
+        <div class="content-tiles">
+          <div><h4>Have a Question?</h4><p>View our Frequently Asked Questions, or contact the Customer Assistance Center at (800) 367-6372.</p><a href="#">Contact Us</a></div>
+          <div><h4>For Vans and Business Use</h4><p>Discover connected vehicle services for your Mercedes-Benz Van.</p><a href="#">Learn More</a></div>
+          <div><h4>Mercedes-Benz Finance App</h4><p>Access your Mercedes-Benz Financial Services account from anywhere.</p><a href="#">Explore MBFS</a></div>
+        </div>
+        <div class="quick-links">
+          <hr>
+          <ul>
+            <li><a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="#767676"><path d="M3.5 1.5h6l3 3v10h-9z"/><path d="M5.5 7.5h5M5.5 10h5"/></svg>Terms Of Service</a></li>
+            <li><a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="#767676"><circle cx="8" cy="5" r="3"/><path d="M2.5 15c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/></svg>Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <svg class="footer__mark" style="color:#fff" aria-hidden="true"><use href="#mb-star"/></svg>
+    <div class="footer__top">
+      <div class="footer__stay"><h2>Stay connected to all things Mercedes-Benz</h2><p>Receive the latest news, special offers and exclusives.</p></div>
+      <div class="footer__signup">
+        <div class="footer__email"><span>Email Address*</span><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M3 12h17M14 6l6 6-6 6"/></svg></div>
+        <div class="footer__social">
+          <svg viewBox="0 0 20 20" aria-label="Instagram"><path d="M6 1h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H6a5 5 0 0 1-5-5V6a5 5 0 0 1 5-5zm0 1.8A3.2 3.2 0 0 0 2.8 6v8A3.2 3.2 0 0 0 6 17.2h8a3.2 3.2 0 0 0 3.2-3.2V6A3.2 3.2 0 0 0 14 2.8zm4 3.2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm0 1.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM14.7 4.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+          <svg viewBox="0 0 20 20" aria-label="Facebook"><path d="M10 0a10 10 0 0 0-1.6 19.9V12.9H5.9V10h2.5V7.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V10h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 10 0z"/></svg>
+          <svg viewBox="0 0 20 20" aria-label="X"><path d="M15.2 1.5h2.9l-6.3 7.2 7.4 9.8h-5.8l-4.5-5.9-5.2 5.9H.8l6.7-7.7L.4 1.5h5.9l4.1 5.4zm-1 15.3h1.6L5.4 3.1H3.7z"/></svg>
+          <svg viewBox="0 0 20 20" aria-label="YouTube"><path d="M19.6 5.2a2.5 2.5 0 0 0-1.8-1.8C16.3 3 10 3 10 3s-6.3 0-7.8.4A2.5 2.5 0 0 0 .4 5.2C0 6.8 0 10 0 10s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C3.7 17 10 17 10 17s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM8 13V7l5.2 3z"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="footer__cols">
+      <div><h3>Vehicles</h3><ul><li>SUVs</li><li>Sedans &amp; Wagons</li><li>Coupes</li><li>Convertibles &amp; Roadsters</li><li>Electric Vehicles</li><li>All Vehicles</li><li>Future Vehicles</li><li>Certified Pre-Owned</li><li>Fleet Programs</li><li>Employer &amp; Member Programs</li></ul></div>
+      <div><h3>Shopping Tools</h3><ul><li>Build</li><li>Compare Vehicles</li><li>Find a Dealer</li><li>View Inventory</li><li>Shopping Assist</li><li>Special Offers</li><li>Financial Services</li><li>Request a Quote</li><li>Schedule a Test Drive</li><li>Apply for Financing</li><li>Brochures</li><li>Trade-In Value</li></ul></div>
+      <div><h3>Electric</h3><ul><li>Mercedes-Benz Electric</li><li>Explore the EV Lineup</li><li>Charging Your Mercedes- Benz EV</li><li>Electric FAQs</li><li>EV Charging Tools</li><li>All-Electric Special Offers</li></ul></div>
+      <div><h3>Owners Info</h3><ul><li>Owners Manuals</li><li>Owners Support</li><li>Maintenance Support</li><li>Service &amp; Warranty Manuals</li><li>Schedule Service</li><li>Accessories</li><li>Vehicle Information</li><li>Bluetec Update</li><li>Mercedes-Benz App</li><li>Mercedes-Benz Store</li><li>Mercedes-Benz Finance App</li></ul></div>
+      <div><h3>Discover Mercedes-Benz</h3><ul><li>About Us</li><li>Our Impact</li><li>Behind the Star</li><li>MANUFAKTUR</li><li>Events &amp; Partnerships</li><li>For Enthusiasts</li><li>Careers</li><li>Contact Us</li><li>Driver Assistance Features</li></ul></div>
+    </div>
+    <div class="footer__other">
+      <h3>Other Mercedes-Benz Sites</h3>
+      <div><span>Mercedes-Benz Vans</span><span class="footer__amg">////AMG</span><span>Mercedes-Benz Financial Services</span></div>
+    </div>
+    <div class="footer__legal">
+      <ul>
+        <li><svg style="color:#fff"><use href="#mb-star"/></svg></li>
+        <li>&copy;2026 Mercedes-Benz USA, LLC</li><li>Site Map</li><li>Privacy &amp; Legal Notices</li><li>California Legal Notice</li><li>Do Not Share or Sell My Personal Information</li><li>Disconnect Remote Access</li><li>Annual Report</li>
+      </ul>
+      <div class="footer__legal-right"><div><span>Interest-Based Ads</span><span>Accessibility</span></div><div>View Disclaimer &#8964;</div></div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    document.getElementById('upgradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const newPlan = document.getElementById('newPlan');
+      const planLabel = newPlan.options[newPlan.selectedIndex].text;
+      btn.disabled = true; btn.textContent = 'Processing...';
+      result.className = 'result-box';
+      try {
+        const res = await fetch('/api/telco/upgrade', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId: 'CUST-3001', currentPlanCode: document.getElementById('currentPlan').value, targetPlanCode: newPlan.value, billingDay: 15, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'result-box error';
+          result.innerHTML = `<div class="error-title">Renewal not completed</div><div>${data.errorClass}: ${data.error}</div>`;
+        } else {
+          result.className = 'result-box success';
+          result.innerHTML = `<div class="error-title">Services renewed</div><div>${planLabel} &mdash; $${data.monthlyTotal}/mo. Active on your vehicle now.</div>`;
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        result.innerHTML = `<div class="error-title">Network error</div><div>${err.message}</div>`;
+      } finally { btn.disabled = false; btn.textContent = 'Renew services'; }
+    });
+  </script>
+  <script>
+    document.getElementById('mobileFeaturesToggle').addEventListener('click', function () {
+      var open = document.getElementById('mobileFeaturesPanel').classList.toggle('open');
+      this.setAttribute('aria-expanded', String(open));
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

@@ -2,12 +2,13 @@ const crypto = require('crypto');
 const logger = require('../telemetry/logger');
 const { ownerRotation, postMessage, postThreadReply, lookupSlackUserByEmail } = require('./slack');
 const { buildTeamsAlertCard, isTeamsWebhookUrl, postTeamsCard } = require('./teams');
-const { createDevinSession } = require('./devin-api');
+const { createDevinSession, sendDevinSessionMessage } = require('./devin-api');
 const { declareDatadogIncident } = require('./datadog-incidents');
 const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { scheduleVulnerablePR } = require('./sonar-pr-trigger');
 const { getScenario, getOncallRunRef, setScopedScenario, clearScopedScenario, setScopedConfig, getScopedConfig, clearScopedConfig } = require('../incidentModes');
 const { COMPLIANCE_CONFIG: COMPLIANCE_DEFAULTS } = require('./oncall-verticals/banking');
+const { SERVICE: NAV_SERVICE, RELEASE: NAV_RELEASE, ROUTE: NAV_ROUTE } = require('./oncall-verticals/statestreet-mch');
 
 /**
  * On-Call demo service.
@@ -39,6 +40,35 @@ const { COMPLIANCE_CONFIG: COMPLIANCE_DEFAULTS } = require('./oncall-verticals/b
  */
 
 const REPO_URL = process.env.ONCALL_REPO_URL || 'https://github.com/COG-GTM/event-driven-devin';
+const GITHUB_REPO_NAME_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
+const GIT_BRANCH_RE = /^[A-Za-z0-9_][A-Za-z0-9._/-]{0,199}$/;
+
+/**
+ * Repository a skin's incident is investigated in, from the optional
+ * devinSession.repo: { name: 'owner/repo', branch } override. A malformed
+ * override is ignored, so the skin falls back to REPO_URL like every other.
+ */
+function skinRepo(skin) {
+  const repo = skin && isPlainObject(skin.devinSession) ? skin.devinSession.repo : null;
+  if (!isPlainObject(repo) || typeof repo.name !== 'string' || !GITHUB_REPO_NAME_RE.test(repo.name)) return null;
+  if (repo.name.split('/').some((part) => /^\.+$/.test(part))) return null;
+  let branch = null;
+  if (repo.branch !== undefined) {
+    if (typeof repo.branch !== 'string' || !GIT_BRANCH_RE.test(repo.branch)
+      || /\.\.|\/\/|\/$|\.lock$|\.$/.test(repo.branch)) return null;
+    branch = repo.branch;
+  }
+  return {
+    name: repo.name,
+    branch,
+    url: `https://github.com/${repo.name}${branch ? `/tree/${branch}` : ''}`,
+  };
+}
+
+function skinRepoUrl(skin) {
+  const repo = skinRepo(skin);
+  return repo ? repo.url : REPO_URL;
+}
 const DEMO_BASE_URL = () =>
   (process.env.ONCALL_DEMO_BASE_URL || `https://${process.env.DOMAIN_NAME || 'devindemos.com'}`).replace(/\/$/, '');
 
@@ -49,6 +79,228 @@ const DEMO_BASE_URL = () =>
  * repository itself.
  */
 const ALERT_SCENARIOS = {
+  cruiseplanner: {
+    vertical: 'cruiseplanner',
+    unlisted: true,
+    apiPath: '/api/8ec31d7a/checkout',
+    oncallApiPath: '/api/oncall/cruiseplanner/checkout',
+    owner: 'cruise-planner-oncall',
+    brand: 'Cruise Planner',
+    service: 'checkout-api',
+    endpoint: 'POST /api/oncall/cruiseplanner/checkout',
+    monitor: '5xx rate — Cruise Planner add-on checkout',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/cruiseplanner/checkout,http.status_code:500}.as_count() / sum:trace.express.request.hits{service:checkout-api,resource:POST /api/oncall/cruiseplanner/checkout}.as_count() * 100',
+    metricValue: 'HTTP 500 on affected add-on checkouts',
+    threshold: '> 5% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'cruise-planner-web',
+    symptom: 'Confirm Add-On returns HTTP 500 for some checkouts that apply Crown & Anchor pricing.',
+    impact: 'Affected guests cannot confirm their selected add-on. Their selection stays in the cart and no payment is taken.',
+    alertOnStatus: [500],
+  },
+  batchsettlement: {
+    vertical: 'batchsettlement', page: 'db10f6b2.html', unlisted: true, webhookOnly: true,
+    apiPath: '/api/batchsettlement/unused', oncallApiPath: '/api/oncall/batchsettlement/unused',
+    brand: 'Regions Bank', owner: 'Enterprise Batch Operations (batch-and-file-transfer-ops)',
+    service: 'axway-mft-gateway', endpoint: 'Axway inbound clearing / settlement route',
+    monitor: 'Axway MFT inbound settlement file not received by SLA, TLS handshake failure',
+    metricQuery: 'settlement.inbound.file_received{service:axway-mft-gateway}',
+    metricValue: '0 files received', threshold: '1 file by 02:15 America/Chicago',
+    baseline: '1 settlement file per overnight run', release: 'CHG0091842',
+    symptom: 'Inbound settlement file missing; TLS handshake failure.',
+    impact: 'SQL, mainframe settlement, GL and downstream distribution blocked.',
+  },
+  walmartorders: {
+    vertical: 'walmartorders', page: 'db261a21.html',
+    apiPath: '/api/db261a21/orders', oncallApiPath: '/api/oncall/walmartorders/orders',
+    owner: 'Walmart Cart & Checkout On-Call', brand: 'Walmart.com Cart',
+    service: 'walmart-cart-order-api', endpoint: 'POST /api/oncall/walmartorders/orders',
+    monitor: '5xx rate \u2014 Walmart.com cart Order now',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/walmartorders/orders,http.status_code:500}',
+    metricValue: '100% of Rollback cart orders returning 500', threshold: '> 1%', baseline: '<0.1% (7-day)',
+    release: 'cart-pricing@2026.11.4',
+    symptom: 'Place order from the cart fails immediately with HTTP 500 for carts containing Rollback items. Latency is normal. Onset coincides with the merchandising feed v3 promotion codes. Store pickup is a separate service.',
+    impact: 'Customers cannot place orders for Rollback items from the cart during the holiday event.', alertOnStatus: [500], unlisted: true,
+  },
+  logicbrokerrouting: {
+    vertical: 'logicbrokerrouting', page: '9b95c6e1.html',
+    apiPath: '/api/9b95c6e1/release', oncallApiPath: '/api/oncall/logicbroker/release',
+    owner: 'Logicbroker Order Routing On-Call', brand: 'Logicbroker',
+    service: 'lb-order-routing-api', endpoint: 'POST /api/oncall/logicbroker/release',
+    monitor: '5xx rate — supplier PO routing release',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/logicbroker/release,http.status_code:500}',
+    metricValue: '100% of supplier PO releases returning 500', threshold: '> 1%', baseline: '<0.1% (7-day)',
+    release: 'order-routing@2026.11.3',
+    symptom: 'Supplier PO release fails following the routing profile rollout.',
+    impact: 'Retailer POs remain pending and fulfillment SLA is at risk.', alertOnStatus: [500], unlisted: true,
+  },
+  cibctransfers: {
+    vertical: 'cibctransfers', page: '5abd65f5.html',
+    apiPath: '/api/5abd65f5/transfers', oncallApiPath: '/api/oncall/cibc/transfers',
+    owner: 'CIBC Digital Banking On-Call', brand: 'CIBC Online Banking',
+    service: 'cibc-account-transfers-api', endpoint: 'POST /api/oncall/cibc/transfers',
+    monitor: '5xx rate — CIBC Quick Transfer',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/cibc/transfers,http.status_code:500}',
+    metricValue: '100% of valid CAD transfers returning 500', threshold: '> 1%', baseline: '<0.1% (7-day)',
+    release: 'cibc-transfers@2026.11.3',
+    symptom: 'Quick Transfer confirmation fails immediately following the posting profile release.',
+    impact: 'Clients cannot transfer between deposit accounts.', alertOnStatus: [500], unlisted: true,
+  },
+  internetupgrades: {
+    vertical: 'internetupgrades',
+    page: 'cf420e9d.html',
+    apiPath: '/api/cf420e9d/plan-changes',
+    oncallApiPath: '/api/oncall/internetupgrades/orders',
+    owner: 'Broadband Plan Change On-Call',
+    brand: 'My Account (Internet plan change)',
+    service: 'broadband-plan-change-api',
+    endpoint: 'POST /api/oncall/internetupgrades/orders',
+    monitor: '5xx rate \u2014 My Account internet plan change',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/internetupgrades/orders,http.status_code:500}',
+    metricValue: '100% of internet plan changes returning 500',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'plan-change@2026.11.4',
+    symptom: 'Confirm upgrade in My Account fails immediately with HTTP 500 for every internet plan change. Latency is normal. Onset coincides with the offer catalog v2 cutover. Bill pay is a separate service.',
+    impact: 'Customers cannot upgrade or change their internet plan online and are calling care to change plans.',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  casedecisions: {
+    vertical: 'casedecisions',
+    page: '563b53f4.html',
+    apiPath: '/api/563b53f4/decisions',
+    oncallApiPath: '/api/oncall/casedecisions/decisions',
+    owner: 'Decision Engine On-Call',
+    brand: 'Claims workspace (coverage decisions)',
+    service: 'decision-engine-api',
+    endpoint: 'POST /api/oncall/casedecisions/decisions',
+    monitor: '5xx rate \u2014 Decision Engine: coverage decisions',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/casedecisions/decisions,http.status_code:500}',
+    metricValue: '50% of coverage decisions returning 500',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'decision-engine@2026.12.1',
+    symptom: 'Draft reservation in the claims workspace fails immediately with HTTP 500 for part of the open claims; the remaining claims draft normally. Latency is normal.',
+    impact: 'Affected claims get no coverage analysis or draft letter and fall back to fully manual drafting ahead of mediation deadlines.',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  wealthpayments: {
+    vertical: 'wealthpayments',
+    page: '25c7af28.html',
+    apiPath: '/api/25c7af28/payments',
+    oncallApiPath: '/api/oncall/wealthpayments/payments',
+    owner: 'Wealth Money Movement On-Call',
+    brand: 'Advisor Desk (Money Movement)',
+    service: 'wm-money-movement-api',
+    endpoint: 'POST /api/oncall/wealthpayments/payments',
+    monitor: '5xx rate — Advisor Desk instant payments',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/wealthpayments/payments,http.status_code:500}',
+    metricValue: '100% of FedNow submissions returning 500',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'wm-money-movement@2026.11.2',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  wealthorders: {
+    vertical: 'wealthorders',
+    page: '5922e7ff.html',
+    apiPath: '/api/5922e7ff/orders',
+    oncallApiPath: '/api/oncall/wealthorders/orders',
+    owner: 'Wealth Order Routing On-Call',
+    brand: 'Advisor Desk (Order entry)',
+    service: 'wm-order-routing-api',
+    endpoint: 'POST /api/oncall/wealthorders/orders',
+    monitor: '5xx rate \u2014 Advisor Desk equity order routing',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/wealthorders/orders,http.status_code:500}',
+    metricValue: '100% of advisor equity and ETF orders returning 500',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'wm-order-routing@2026.11.2',
+    symptom: 'Submit order on the Advisor Desk order ticket fails immediately with HTTP 500 for every equity and ETF order. Latency is normal. Onset coincides with the security master v2 cutover. Model rebalancing is a separate service.',
+    impact: 'Financial advisors cannot place client equity or ETF orders from the Advisor Desk; orders are being phoned through to the trading desk.',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  regions: {
+    vertical: 'regions',
+    page: '5e57909d.html',
+    apiPath: '/api/banking/transfer',
+    oncallApiPath: '/api/oncall/regions/transfers',
+    owner: 'Consumer Banking Platform On-Call',
+    brand: 'Regions Bank',
+    service: 'regions-cash-transfer-api',
+    endpoint: 'POST /api/oncall/regions/transfers',
+    monitor: 'p95 latency — Regions Bank consumer account transfer confirmation',
+    metricQuery: 'p95:trace.regions.cash_transfer.submit.duration{service:regions-cash-transfer-api}',
+    metricValue: '8.8s',
+    threshold: '> 1.5s',
+    baseline: '~280ms (7-day p95)',
+    release: 'consumer-banking@2026.11.1',
+    symptom: 'Account-balance checks delay individual transfer confirmations for about 9 seconds. Transfers still complete successfully; the bill-pay service is a separate incident.',
+    impact: 'Customers wait for account-transfer confirmations and may resubmit instructions.',
+    unlisted: true,
+  },
+  'statestreet-mch': {
+    vertical: 'statestreet-mch',
+    apiPath: NAV_ROUTE,
+    oncallApiPath: NAV_ROUTE,
+    owner: 'MCH NAV Operations',
+    brand: 'State Street',
+    service: NAV_SERVICE,
+    endpoint: `POST ${NAV_ROUTE}`,
+    monitor: '5xx rate — eHorizon NAV strike',
+    metricQuery: `100 * sum:demo.nav_strike.failure{service:${NAV_SERVICE}}.as_count() / sum:demo.nav_strike.completed{service:${NAV_SERVICE}}.as_count()`,
+    metricValue: '20% of NAV strikes returning HTTP 500',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: NAV_RELEASE,
+    symptom: 'NAV strike returns HTTP 500 for a subset of funds; other funds strike normally.',
+    impact: 'Affected funds have no struck NAV to release to the transfer agent before cutoff.',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  statestreet: {
+    vertical: 'statestreet',
+    page: '9440f502.html',
+    apiPath: '/api/banking/transfer',
+    oncallApiPath: '/api/oncall/statestreet/transfers',
+    owner: 'Client Cash Platform On-Call',
+    brand: 'State Street',
+    service: 'statestreet-cash-transfer-api',
+    endpoint: 'POST /api/oncall/statestreet/transfers',
+    monitor: 'p95 latency — State Street cash-position transfer confirmation',
+    metricQuery: 'p95:trace.statestreet.cash_transfer.submit.duration{service:statestreet-cash-transfer-api}',
+    metricValue: '8.8s',
+    threshold: '> 1.5s',
+    baseline: '~280ms (7-day p95)',
+    release: 'client-banking@2026.11.1',
+    symptom: 'Cash-position checks delay individual transfer confirmations for about 9 seconds. Transfers still complete successfully; the settlement-batch service is a separate incident.',
+    impact: 'Institutional clients wait for cash-transfer confirmations and may resubmit instructions.',
+    unlisted: true,
+  },
+  refillqueue: {
+    vertical: 'refillqueue',
+    page: '49315f87.html',
+    apiPath: '/api/pharmacy-refills',
+    oncallApiPath: '/api/oncall/refillqueue',
+    owner: 'Pharmacy Platform On-Call',
+    brand: 'Lumistry One',
+    service: 'lumistry-refills-api',
+    endpoint: 'POST /api/oncall/refillqueue/refresh',
+    monitor: 'p95 latency spike — Lumistry refill status refresh (504)',
+    metricQuery: 'p95:demo.refillqueue.refresh.latency{service:lumistry-refills-api,scope:batch}',
+    metricValue: '8.0s (504 on full-queue refreshes)',
+    threshold: '> 2s',
+    baseline: '~1.2s (7-day p95)',
+    release: 'pharmacy-dashboard@2026.11.1',
+    symptom: 'Refresh refill statuses hangs for about 8 seconds, then returns 504 for the eight-request queue. Single-refill status checks complete in about a second. Other dashboard panels remain available.',
+    impact: 'Pharmacy staff cannot refresh the pending refill queue. Saved requests remain available, but their last-checked statuses become stale and staff must check prescriptions individually.',
+    alertOnStatus: [504],
+    unlisted: true,
+  },
   banking: {
     vertical: 'banking',
     page: 'banking.html',
@@ -169,6 +421,29 @@ const ALERT_SCENARIOS = {
     // Climbing-latency scenario: repeat completions demonstrate the
     // per-request growth, so retries within the window join the same incident.
     retryWindow: true,
+  },
+  streamtv: {
+    vertical: 'streamtv',
+    apiPath: '/api/playback/start',
+    oncallApiPath: '/api/playback/start',
+    owner: 'Priya Natarajan (streamtv-home-oncall)',
+    brand: 'StreamTV (TV home screen)',
+    service: 'streamtv-home-api',
+    endpoint: 'GET /api/home/continue-watching',
+    monitor: '[P2] streamtv-home-api: p95 latency on GET /api/home/continue-watching > 2s (8.1s) for 5m – error rate 12% (504)',
+    metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:GET /api/home/continue-watching}',
+    metricValue: '8.1s p95 · 12% of requests 504',
+    threshold: '> 2s for 5m',
+    baseline: '~150ms (7-day p95, before streamtv-home-api@2026.11.3)',
+    release: 'streamtv-home-api@2026.11.3',
+    symptom: 'Every GET /api/home/continue-watching takes ~8s since streamtv-home-api@2026.11.3 and about one in eight requests hits the 8.5s gateway deadline and returns 504. GET /api/home/rows is unaffected; POST /api/playback/start degrades the same way only when started from a Continue Watching tile.',
+    impact: 'Continue Watching row failing to load on TV home screen. The row spins for ~8s and then shows "Something went wrong. Try again."; resuming a title from the row fails the same way.',
+    summary: 'Open the TV home screen. The Continue Watching row spins ~8s, then sometimes fails.',
+    triggerWhen: { row: 'continue-watching' },
+    retryWindow: true,
+    defaultAlertDestination: 'slack',
+    oncallOnly: true,
+    unlisted: true,
   },
   telco: {
     vertical: 'telco',
@@ -299,6 +574,27 @@ const ALERT_SCENARIOS = {
     // Branded page only: the storefront card is not offered on the generic hub.
     unlisted: true,
   },
+  mobilityplans: {
+    vertical: 'mobilityplans',
+    page: 'c32407c6.html',
+    apiPath: '/api/mobilityplans/purchase',
+    oncallApiPath: '/api/oncall/mobilityplans/purchase',
+    owner: 'Jordan Tremblay (mobility-selfserve-oncall)',
+    brand: 'Mobility Self-Serve (Plan Purchase)',
+    service: 'plans-api',
+    endpoint: 'POST /api/oncall/mobilityplans/purchase',
+    monitor: '5xx rate \u2014 POST /api/oncall/mobilityplans/purchase',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/mobilityplans/purchase,http.status_code:500}',
+    metricValue: '500 on ~60% of plan purchases',
+    threshold: '> 2% error rate',
+    baseline: '<0.2% (7-day)',
+    release: 'mobility-selfserve@3.9.0',
+    symptom: 'Buy this plan fails immediately with HTTP 500 (TypeError in plans-api) for some 5G+ plans. Latency is normal. Onset coincides with the mobility-selfserve 3.9.0 plan catalog release.',
+    impact: 'Subscribers cannot buy the most popular 5G+ plan online; every attempt errors at checkout.',
+    alertOnStatus: [500],
+    // Branded page only: the storefront card is not offered on the generic hub.
+    unlisted: true,
+  },
   grocery: {
     vertical: 'grocery',
     page: 'e2d82a44.html',
@@ -384,6 +680,68 @@ const ALERT_SCENARIOS = {
     // Branded page only: the storefront card is not offered on the generic hub.
     unlisted: true,
   },
+  wirelesscheckout: {
+    vertical: 'wirelesscheckout',
+    page: '4e150e99.html',
+    apiPath: '/api/4e150e99/checkout',
+    oncallApiPath: '/api/oncall/wirelesscheckout/checkout',
+    owner: 'Jordan Patel (wireless-checkout-oncall)',
+    brand: 'Wireless Storefront (Cart Checkout)',
+    service: 'order-api',
+    endpoint: 'POST /api/oncall/wirelesscheckout/checkout',
+    monitor: 'p95 latency — POST /api/oncall/wirelesscheckout/checkout',
+    metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/wirelesscheckout/checkout}',
+    metricValue: '8.0s (504 on ~100% of new-line orders)',
+    threshold: '> 2s',
+    baseline: '~400ms (7-day p95)',
+    release: 'wireless-checkout@5.4.0',
+    symptom: 'Device + plan orders hang ~8s on Place Order and then fail with 504 Gateway Timeout during line activation. Onset coincides with the wireless-checkout 5.4.0 activation release.',
+    impact: 'Customers cannot complete new-line orders; every order sits on "Processing your order" and then errors.',
+    // Branded page only: the storefront card is not offered on the generic hub.
+    unlisted: true,
+  },
+  brandstore: {
+    vertical: 'brandstore',
+    page: '2a7359ff.html',
+    apiPath: '/api/2a7359ff/checkout',
+    oncallApiPath: '/api/oncall/brandstore/checkout',
+    owner: 'Priya Natarajan (d2c-commerce-oncall)',
+    brand: 'Direct-to-Consumer Brand Store (Basket)',
+    service: 'basket-checkout-api',
+    endpoint: 'POST /api/oncall/brandstore/checkout',
+    monitor: 'p95 latency — POST /api/oncall/brandstore/checkout',
+    metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/brandstore/checkout}',
+    metricValue: '8.0s (504s on loyalty-redemption orders)',
+    threshold: '> 2s',
+    baseline: '~300ms (7-day p95)',
+    release: 'basket-web@4.18.0',
+    symptom: 'Basket checkouts that redeem loyalty points hang ~8s and then fail with 504 Gateway Timeout. Checkouts without a redemption are normal. Onset coincides with the basket-web 4.18.0 loyalty release.',
+    impact: 'Loyalty members redeeming their points cannot complete checkout; every redemption order sits on a spinner and then errors.',
+    triggerWhen: { redeemPointz: true },
+    // Branded page only: the storefront card is not offered on the generic hub.
+    unlisted: true,
+  },
+  homeimprovement: {
+    vertical: 'homeimprovement',
+    page: '856a4087.html',
+    apiPath: '/api/856a4087/checkout',
+    oncallApiPath: '/api/oncall/homeimprovement/checkout',
+    owner: 'Dana Whitfield (interconnected-retail-oncall)',
+    brand: 'Home Improvement Storefront (Cart)',
+    service: 'cart-checkout-api',
+    endpoint: 'POST /api/oncall/homeimprovement/checkout',
+    monitor: 'p95 latency — POST /api/oncall/homeimprovement/checkout',
+    metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/homeimprovement/checkout}',
+    metricValue: '8.0s (504s on in-store pickup orders)',
+    threshold: '> 2s',
+    baseline: '~400ms (7-day p95)',
+    release: 'cart-web@26.11.0',
+    symptom: 'In-store pickup checkouts hang ~8s and then fail with 504 Gateway Timeout. Delivery checkouts are normal. Onset coincides with the cart-web 26.11.0 pickup reservation release.',
+    impact: 'Customers choosing in-store pickup cannot complete checkout; every pickup order sits on a spinner and then errors.',
+    triggerWhen: { fulfillment: 'pickup' },
+    // Branded page only: the storefront card is not offered on the generic hub.
+    unlisted: true,
+  },
   cardpayment: {
     vertical: 'cardpayment',
     page: '8f167941.html',
@@ -402,6 +760,26 @@ const ALERT_SCENARIOS = {
     symptom: 'Credit card payments funded from checking fail immediately with HTTP 500. Payments funded from savings succeed.',
     impact: 'Customers cannot pay their credit card from checking, the default funding account; every attempt errors.',
     triggerWhen: { fromAccount: 'CHK-1634' },
+    alertOnStatus: [500],
+    // Branded page only: not offered on the generic hub.
+    unlisted: true,
+  },
+  ericadispute: {
+    vertical: 'ericadispute',
+    apiPath: '/api/e7fd3fee/erica/chat',
+    oncallApiPath: '/api/oncall/ericadispute/chat',
+    owner: 'Priya Raman (erica-disputes-oncall)',
+    brand: 'Online Banking (Erica card disputes)',
+    service: 'erica-svc',
+    endpoint: 'POST /api/oncall/ericadispute/chat',
+    monitor: 'Error rate \u2014 POST /api/oncall/ericadispute/chat',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/ericadispute/chat}.as_count() / sum:trace.express.request.hits{service:checkout-api,resource:POST /api/oncall/ericadispute/chat}.as_count() * 100',
+    metricValue: '100% of Mastercard dispute filings (HTTP 500)',
+    threshold: '> 2%',
+    baseline: '~0.1% (7-day)',
+    release: 'erica-svc@3.8.1',
+    symptom: 'Erica fails with HTTP 500 when a customer confirms Lock card and dispute charge on a Mastercard charge. Visa disputes file normally.',
+    impact: 'Mastercard holders cannot dispute an unrecognized charge in Erica; the card stays unlocked and the dispute is not filed.',
     alertOnStatus: [500],
     // Branded page only: not offered on the generic hub.
     unlisted: true,
@@ -465,6 +843,27 @@ const ALERT_SCENARIOS = {
     symptom: 'Confirm booking hangs about 9s, then returns 504; test-centre availability search answers in under 200ms. Onset coincides with the release.',
     impact: 'Candidates cannot book Certiport or Pearson VUE exams, seats are not reserved, and some retry or call the contact centre.',
     triggerWhen: { action: 'confirm-booking' },
+    unlisted: true,
+  },
+  assessmentscheduling: {
+    vertical: 'assessmentscheduling',
+    page: '11a84bb4.html',
+    apiPath: '/api/northwind-scheduling',
+    oncallApiPath: '/api/oncall/assessmentscheduling',
+    owner: 'Morgan Reyes (scheduling-service-oncall)',
+    brand: 'Assessment Network (Session scheduling)',
+    service: 'scheduling-service',
+    endpoint: 'PUT /api/v2/sessions/{sessionId}/capacity',
+    monitor: 'Capacity change rejections \u2014 scheduling-service PUT /api/v2/sessions/{sessionId}/capacity',
+    metricQuery: 'sum:scheduling_service.capacity_change.rejected{service:scheduling-service,error:capacity_below_accommodation_floor}.as_count()',
+    metricValue: '4.6% of capacity changes rejected with HTTP 409 CAPACITY_BELOW_ACCOMMODATION_FLOOR (legacyCode 50005), all of them reductions on sessions with accommodation seats',
+    threshold: '> 2% of capacity changes',
+    baseline: '~0.3% (7-day)',
+    release: 'scheduling-service@1.4.0',
+    symptom: 'Since the 1.4.0 release, many capacity reductions on sessions that have accommodation seats are rejected with HTTP 409 CAPACITY_BELOW_ACCOMMODATION_FLOOR, even though the new capacity still covers the accommodation seats. Example: BOS01 session #198 (MHL-PHT) 23 \u2192 9 is rejected with "New capacity 9 is below the accommodation floor 10"; the legacy portal accepts it. Increases, reductions on sessions without accommodation seats, searches and bookings are fine. The legacy portal capacity is not updated through the outbox.',
+    impact: 'Test centres cannot release seats in rooms that are out of service, so the legacy portal and partner channels keep selling seats that do not exist and candidates are turned away on exam day.',
+    triggerWhen: { action: 'change-capacity' },
+    alertOnStatus: [409],
     unlisted: true,
   },
   devicereports: {
@@ -720,6 +1119,26 @@ const ALERT_SCENARIOS = {
     triggerWhen: { insurer: 'bcbs-tx' },
     unlisted: true,
   },
+  patientscheduling: {
+    vertical: 'patientscheduling',
+    page: '56ddb972.html',
+    apiPath: '/api/patient-scheduling',
+    oncallApiPath: '/api/oncall/patientscheduling',
+    owner: 'Dana Whitfield (patient-access-oncall)',
+    brand: 'Online Booking (Patient Scheduling)',
+    service: 'scheduling-api',
+    endpoint: 'POST /api/oncall/patientscheduling/appointments',
+    monitor: '5xx rate \u2014 POST /api/oncall/patientscheduling/appointments',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/patientscheduling/appointments,http.status_code:500}',
+    metricValue: '500 on every Book appointment with Dr. Elena Ruiz',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'online-booking@4.6.0',
+    symptom: 'Book appointment fails immediately with HTTP 500 for Dr. Elena Ruiz while her open times still show in availability. Bookings with Dr. Marcus Hale and Jenna Brooks succeed. Latency is normal. Onset coincides with the online-booking@4.6.0 release.',
+    impact: 'Patients cannot book any of Dr. Ruiz\'s open times online; every Book appointment with her errors, and patients call the front desk or leave without booking.',
+    triggerWhen: { action: 'book-appointment', providerId: 'PRV-1042' },
+    unlisted: true,
+  },
   privatecloud: {
     vertical: 'privatecloud',
     page: '357c3b76.html',
@@ -738,6 +1157,46 @@ const ALERT_SCENARIOS = {
     symptom: 'Deploy fails immediately with HTTP 500 for the Dell Private Cloud — VMware vSphere 8 blueprint (2.1.0); no deployment is created and no endpoint is touched. The Red Hat OpenShift and Nutanix AHV blueprints deploy normally. Latency is normal. Onset coincides with the blueprint catalog refresh that shipped with 1.4.2.',
     impact: 'Operators cannot deploy the vSphere private cloud blueprint to any site; every Deploy on it errors at the Summary step and planned cluster rollouts are queued behind it.',
     triggerWhen: { blueprintId: 'dpc-vsphere' },
+    unlisted: true,
+  },
+  research: {
+    vertical: 'research',
+    apiPath: '/api/research/answers',
+    oncallApiPath: '/api/oncall/research/answers',
+    owner: 'Priya Raman (research-platform-oncall)',
+    brand: 'Research Assistant (Answers)',
+    service: 'research-api',
+    endpoint: 'POST /api/oncall/research/answers',
+    monitor: 'p95 latency \u2014 research answers (POST /api/oncall/research/answers)',
+    metricQuery: 'avg:trace.express.request.duration.by.resource_service.95p{service:checkout-api,resource:POST /api/oncall/research/answers}',
+    metricValue: '~8s p95 per answer',
+    threshold: '> 3s p95',
+    baseline: '~900ms p95 (7-day)',
+    release: 'research-api@2026.11.1',
+    symptom: 'Research answers sit on "Pulling documents..." for about 8 seconds before the answer appears. Every question is affected; answers and citations are correct once they arrive. Error rate is normal.',
+    impact: 'Every user waits about 8 seconds for each answer, and every follow-up question waits just as long.',
+    unlisted: true,
+  },
+  commodityprices: {
+    vertical: 'commodityprices',
+    page: '6747b2b6.html',
+    apiPath: '/api/6747b2b6/assessments',
+    oncallApiPath: '/api/oncall/commodityprices/assessments',
+    owner: 'Arjun Mehta (commodity-pricing-oncall)',
+    brand: 'Commodity Price Assessments',
+    service: 'commodity-prices-api',
+    endpoint: 'POST /api/oncall/commodityprices/assessments',
+    monitor: 'p95 latency \u2014 commodity price assessments (POST /api/oncall/commodityprices/assessments)',
+    metricQuery: 'avg:trace.express.request.duration.by.resource_service.95p{service:checkout-api,resource:POST /api/oncall/commodityprices/assessments}',
+    metricValue: '~6.5s p95 on the Crude Oil grid',
+    threshold: '> 2s p95',
+    baseline: '~280ms p95 (7-day)',
+    release: 'commodity-prices-api@2026.11.2',
+    symptom: 'Loading the Crude Oil benchmark grid sits on "Loading assessments..." for about 6.5 seconds before prices appear. Smaller sectors (LNG, Metals) load in 1.5\u20132s. Prices are correct once they arrive; error rate is normal.',
+    impact: 'Traders and analysts wait about 6.5 seconds every time they open or refresh the crude benchmark grid, the most-used view on the desk.',
+    triggerWhen: { sector: 'crude-oil' },
+    retryWindow: true,
+    defaultAlertDestination: 'teams',
     unlisted: true,
   },
   portfoliofilter: {
@@ -821,6 +1280,329 @@ const ALERT_SCENARIOS = {
     triggerWhen: { sku: 'J6060B' },
     unlisted: true,
   },
+  releasegate: {
+    vertical: 'releasegate',
+    page: '7b3e91c4.html',
+    apiPath: '/api/7b3e91c4/release-gate',
+    oncallApiPath: '/api/oncall/releasegate/evaluate',
+    owner: 'Priya Natarajan (test-data-platform-oncall)',
+    brand: 'BorgWarner Bench Results (Release Gate)',
+    service: 'release-gate-api',
+    endpoint: 'POST /api/oncall/releasegate/evaluate',
+    monitor: '5xx rate — POST /api/oncall/releasegate/evaluate',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/releasegate/evaluate,http.status_code:500}',
+    metricValue: '500 on Run release gate for INV800',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'bench-results-platform@2026.11.2',
+    symptom: 'Run release gate fails immediately with HTTP 500 for the INV800 program. Latency is normal. Onset coincides with the latest requirements import from the program baseline.',
+    impact: 'Test leads cannot get a GO/NO-GO for the INV800 release candidate; the release review is blocked.',
+    triggerWhen: { program: 'INV800' },
+    unlisted: true,
+  },
+  linecontrol: {
+    vertical: 'linecontrol',
+    page: 'cb88054b.html',
+    apiPath: '/api/cb88054b/changeover',
+    oncallApiPath: '/api/oncall/linecontrol/changeover',
+    owner: 'Dana Whitfield (mes-line-control-oncall)',
+    brand: 'LineWorks MES (Line 3 changeover)',
+    service: 'line-control-api',
+    endpoint: 'POST /api/oncall/linecontrol/changeover',
+    monitor: '5xx rate — POST /api/oncall/linecontrol/changeover',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/linecontrol/changeover,http.status_code:500}',
+    metricValue: '500 on Changeover & start for HX-450-G2 on Line 3',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'lineworks-mes@7.4.0',
+    symptom: 'Changeover & start on Final Assembly Line 3 fails immediately with HTTP 500 for model HX-450-G2 and the line drops to DOWN. Latency is normal. Onset coincides with the latest engineering change release to the line.',
+    impact: 'Final Assembly Line 3 is stopped: no HX-450 Gen 2 pumps are being built and the 14:00 customer shipment is at risk.',
+    triggerWhen: { model: 'HX-450-G2' },
+    unlisted: true,
+  },
+  softwarequote: {
+    vertical: 'softwarequote',
+    page: '36a6a616.html',
+    apiPath: '/api/36a6a616/quote',
+    oncallApiPath: '/api/oncall/softwarequote/quote',
+    owner: 'Priya Raman (commerce-portal-oncall)',
+    brand: 'Commerce Portal (Generate quote)',
+    service: 'commerce-quote-api',
+    endpoint: 'POST /api/oncall/softwarequote/quote',
+    monitor: '5xx rate \u2014 POST /api/oncall/softwarequote/quote',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/softwarequote/quote,http.status_code:500}',
+    metricValue: '500 on Generate quote for 3-year prepaid agreements',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'commerce-portal@2026.11.3',
+    symptom: 'Generate quote at checkout fails immediately with HTTP 500 when the agreement term is 3 years, prepaid. 1-year and 3-year annually billed quotes generate normally. Latency is normal. Onset coincides with the latest price master sync.',
+    impact: 'Customers and distributors cannot quote or order 3-year prepaid software subscriptions online; renewals are falling back to manual quotes from sales.',
+    triggerWhen: { agreementTerm: 'PREPAID_3Y' },
+    unlisted: true,
+  },
+  bookbuild: {
+    vertical: 'bookbuild',
+    page: '53e4e7e3.html',
+    apiPath: '/api/53e4e7e3/orders',
+    oncallApiPath: '/api/oncall/bookbuild/orders',
+    owner: 'Tom Whitlam (ecm-platform-oncall)',
+    brand: 'ECM Bookbuild (Order entry)',
+    service: 'ecm-bookbuild-api',
+    endpoint: 'POST /api/oncall/bookbuild/orders',
+    monitor: '5xx rate \u2014 POST /api/oncall/bookbuild/orders',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/bookbuild/orders,http.status_code:500}',
+    metricValue: '500 on order entry for Hong Kong investor accounts',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'ecm-bookbuild@2026.11.1',
+    symptom: 'Submit to book fails immediately with HTTP 500 for Hong Kong investor accounts. Orders from Australian, NZ, UK, Singapore and US accounts go into the book normally. Latency is normal. Onset coincides with the overnight client master sync.',
+    impact: 'Syndicate cannot enter demand from Hong Kong accounts into live books; orders are being held on the desk while the deal clock runs.',
+    triggerWhen: { investorId: 'LPC-HK-0193' },
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  shippingrates: {
+    vertical: 'shippingrates',
+    page: '1960590a.html',
+    apiPath: '/api/1960590a/rates',
+    oncallApiPath: '/api/oncall/shippingrates/rates',
+    owner: 'Marcus Bell (shipping-rates-oncall)',
+    brand: 'FedEx Shipping Rates (Show rates)',
+    service: 'rating-api',
+    endpoint: 'POST /api/oncall/shippingrates/rates',
+    monitor: '5xx rate — POST /api/oncall/shippingrates/rates',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/shippingrates/rates,http.status_code:500}',
+    metricValue: '500 on Show rates for US → Canada',
+    threshold: '> 2% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'rating-web@2026.11.1',
+    symptom: 'Show rates for US → Canada shipments fails immediately with HTTP 500. Domestic and Mexico quotes work and latency is normal. Onset coincides with the latest international zone table import.',
+    impact: "Customers can't quote or ship to Canada from fedex.com; Show rates errors on the rating page.",
+    triggerWhen: { destinationCountry: 'CA' },
+    unlisted: true,
+  },
+  loginterp: {
+    vertical: 'loginterp',
+    page: 'dbf60e89.html',
+    apiPath: '/api/dbf60e89/evaluate',
+    oncallApiPath: '/api/oncall/loginterp/evaluate',
+    owner: 'Ingrid Solberg (chartbook-oncall)',
+    brand: 'SLB Log Interpretation Charts (Openhole zone evaluation)',
+    service: 'chartbook-api',
+    endpoint: 'POST /api/oncall/loginterp/evaluate',
+    monitor: '5xx rate — POST /api/oncall/loginterp/evaluate',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/loginterp/evaluate,http.status_code:500}',
+    metricValue: '500 on Evaluate zone for metric (°C, m) inputs',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'chartbook-web@2026.12.2',
+    symptom: 'Evaluate zone on the SLB Log Interpretation Charts calculator fails immediately with HTTP 500 for every evaluation entered in metric units (°C, m), e.g. Brage A-14, Ness Fm (North Sea). The same zone entered in English units (°F, ft) returns Rw and Archie Sw normally and latency is normal. Onset coincides with the chartbook-sync@2026.12.02 chart constants import.',
+    impact: "Petrophysicists working in metric units (North Sea, Middle East, Asia) can't get Rw or water saturation from the interactive chartbook; the page shows \"We couldn't evaluate this zone.\"",
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  reportdraft: {
+    vertical: 'reportdraft',
+    page: 'bae8b200.html',
+    apiPath: '/api/bae8b200/drafts',
+    oncallApiPath: '/api/oncall/reportdraft/drafts',
+    owner: 'Priya Raman (rad2-reporting-oncall)',
+    brand: 'Harrison.Rad 2 (Draft report)',
+    service: 'rad2-report-api',
+    endpoint: 'POST /api/oncall/reportdraft/drafts',
+    monitor: '5xx rate — POST /api/oncall/reportdraft/drafts',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/reportdraft/drafts,http.status_code:500}',
+    metricValue: '500 on Draft report for CT Brain studies',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'rad2-web@2026.12.3',
+    symptom: 'Draft report in Harrison.Rad 2 fails immediately with HTTP 500 for CT Brain studies, e.g. RAD2-CTB-0412 (CT Brain non-contrast, Westmead Emergency); no report or linked images are returned. Chest X-ray studies draft normally and latency is normal. Onset coincides with the report-templates@2026.12.03 template sync.',
+    impact: "Radiologists can't draft CT Brain reports, including urgent emergency head CTs; the workspace shows \"We couldn't draft a report for this study.\"",
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  vehiclereserve: {
+    vertical: 'vehiclereserve',
+    page: 'ed6227fd.html',
+    apiPath: '/api/ed6227fd/reservations',
+    oncallApiPath: '/api/oncall/vehiclereserve/reservations',
+    owner: 'Marcus Bell (digital-retail-oncall)',
+    brand: 'Shop. Click. Drive. (Reserve this vehicle)',
+    service: 'reservations-api',
+    endpoint: 'POST /api/oncall/vehiclereserve/reservations',
+    monitor: '5xx rate \u2014 POST /api/oncall/vehiclereserve/reservations',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/vehiclereserve/reservations,http.status_code:500}',
+    metricValue: '500 on Reserve this vehicle for 2027 Silverado EV in California',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'shop-web@2026.12.9',
+    symptom: 'Reserve this vehicle fails immediately with HTTP 500 for 2027 Silverado EV units when the shopper ZIP is in California (e.g. 94103). The same truck reserves normally from a Michigan or Texas ZIP, and other vehicles (Equinox EV, Silverado HD) reserve normally in California. Latency is normal. Onset coincides with the incentive-feed@2026.12.09 publish.',
+    impact: "California shoppers can't hold a Silverado EV online with the $500 deposit; the page shows \"We couldn't reserve this vehicle. Your deposit was not charged.\" and the unit stays open to other buyers.",
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  upfsla: {
+    vertical: 'upfsla',
+    page: 'd3a6a6c8.html',
+    apiPath: '/api/d3a6a6c8/alarms',
+    oncallApiPath: '/api/oncall/upfsla/alarms',
+    owner: 'Mariana Treviño (core-5g-noc-oncall)',
+    brand: 'NOC Core Móvil 5G (User Plane)',
+    service: 'upf-telemetry',
+    endpoint: 'POST /api/oncall/upfsla/alarms',
+    monitor: 'SLA latencia user plane p95 \u2014 UPF (upf-user-plane-latency)',
+    metricQuery: 'max:upf.packet_latency.p95_ms{rule:upf-user-plane-latency} by {site}',
+    metricValue: '70.7 ms CDMX-01 \u00b7 24.8 ms GDL-01 \u00b7 19.6 ms MTY-01 (hora pico, tras CHG-20431)',
+    threshold: '> 10 ms durante 3 ventanas consecutivas',
+    baseline: '3.6\u20134.8 ms (p95 hora pico antes de ca0c0641)',
+    release: 'upf-datapath@ca0c0641',
+    symptom: 'Desde el build ca0c0641 la latencia p95 del user plane en hora pico rebasa el SLA de 10 ms en los tres sitios UPF; crece con las sesiones PDU activas (CDMX-01, 9,000 sesiones, es el peor). Sin pérdida de paquetes.',
+    impact: 'Los suscriptores 5G de CDMX, Guadalajara y Monterrey ven navegación lenta, llamadas VoNR entrecortadas y medidores IoT con timeouts en hora pico.',
+    triggerWhen: { event: 'alarm.raise' },
+    unlisted: true,
+  },
+  supportcase: {
+    vertical: 'supportcase',
+    page: 'f1a8d846.html',
+    apiPath: '/api/f1a8d846/cases',
+    oncallApiPath: '/api/oncall/supportcase/cases',
+    owner: 'Camille Roux (player-support-oncall)',
+    brand: 'Ubisoft Help (Contact us: open a case)',
+    service: 'help-case-api',
+    endpoint: 'POST /api/oncall/supportcase/cases',
+    monitor: '5xx rate \u2014 POST /api/oncall/supportcase/cases',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/supportcase/cases,http.status_code:500}',
+    metricValue: '500 on Submit request for Rayman Legends Retold purchase cases',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'help-contact@2026.12.4',
+    symptom: 'Submit request on the Ubisoft Help contact page fails immediately with HTTP 500 when a player opens a Rayman Legends Retold case under Purchases and Subscriptions (e.g. Missing content or bonus items on PlayStation 5); no case number is returned. Other Rayman Legends Retold categories and purchase cases for other games open normally and latency is normal. Onset coincides with the helpdesk-routing@2026.12.02 routing sync.',
+    impact: "Rayman Legends Retold players in launch week can't open a case about missing Deluxe Edition content, refunds or activation; the page shows \"We couldn't open your case right now.\"",
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  giftcheckout: {
+    vertical: 'giftcheckout',
+    page: 'ed35f4c2.html',
+    apiPath: '/api/ed35f4c2/checkout',
+    oncallApiPath: '/api/oncall/giftcheckout/checkout',
+    owner: 'Dana Whitfield (ecomm-checkout-oncall)',
+    brand: 'Marshalls.com (Best Gift Ideas: My Bag, Checkout)',
+    service: 'gift-checkout-api',
+    endpoint: 'POST /api/oncall/giftcheckout/checkout',
+    monitor: '5xx rate \u2014 POST /api/oncall/giftcheckout/checkout',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/giftcheckout/checkout,http.status_code:500}',
+    metricValue: '500 on Place Order for bags with gift sets',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'gift-catalog@2026.12.1',
+    symptom: 'Place Order fails immediately with HTTP 500 when the bag contains a bundled gift set (e.g. the MAX STUDIO 2pc Hockey Jersey Snuggletail Throw And Hockey Puck Friend Set); no order number is returned. Bags with only single items (e.g. the DISNEY Minnie Gingerbread House Cookie Jar) check out normally and latency is normal. Onset coincides with the gift-catalog@2026.12.1 holiday catalog publish.',
+    impact: "Holiday shoppers who add a gift set to their bag can't place their order; checkout shows \"Sorry, we couldn't place your order\" and the shopper is not charged.",
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  msicheckout: {
+    vertical: 'msicheckout',
+    page: '3508ed8d.html',
+    apiPath: '/api/6566fc71/checkout',
+    oncallApiPath: '/api/oncall/msicheckout/checkout',
+    owner: 'Mariana Ochoa (ecommerce-pagos-oncall)',
+    brand: 'Office Depot México (Finalizar compra: Pagar ahora)',
+    service: 'pagos-checkout-api',
+    endpoint: 'POST /api/oncall/msicheckout/checkout',
+    monitor: '5xx rate \u2014 POST /api/oncall/msicheckout/checkout',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/msicheckout/checkout,http.status_code:500}',
+    metricValue: '500 on Pagar ahora with 18 meses sin intereses',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'promo-catalog@2026.11.3',
+    symptom: 'Pagar ahora fails immediately with HTTP 500 when the customer pays with 18 meses sin intereses on a participating credit card; no order number is returned. Pago de contado and 3, 6, 9 and 12 MSI orders go through and latency is normal. Onset coincides with the promo-catalog@2026.11.3 Buen Fin publish ("Hasta 18 MSI").',
+    impact: 'Customers who choose 18 meses sin intereses cannot complete their purchase; checkout shows "No pudimos procesar tu pago" and the card is not charged.',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  ajutslloguer: {
+    vertical: 'ajutslloguer',
+    page: '9f9fbd68.html',
+    apiPath: '/gsitgf/AppJava/traint/enviar.do',
+    oncallApiPath: '/api/oncall/ajutslloguer/enviament',
+    owner: 'Jordi Vidal (tramits-habitatge-oncall)',
+    brand: 'Gencat demo (OVT: Ajuts al lloguer joves, Enviar a tramitar)',
+    service: 'habitatge-tramits',
+    endpoint: 'POST /api/oncall/ajutslloguer/enviament',
+    monitor: '5xx rate \u2014 POST /api/oncall/ajutslloguer/enviament',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/ajutslloguer/enviament,http.status_code:500}',
+    metricValue: '500 on Enviar a tramitar (HAB020SOL2)',
+    threshold: '> 1% errors',
+    baseline: '<0.1% (7 days)',
+    release: 'convocatoria-HAB020@2026.12 (opening day)',
+    symptom: 'Final step of the youth rent-aid application (adjuntar documentación y Enviar a tramitar) fails with HTTP 500 for part of the applicants on the first day of the application window; no registration receipt is returned. Other applicants register normally and latency is normal.',
+    impact: 'Affected applicants cannot submit the rent-aid request: the page shows "No se ha podido enviar la solicitud" and nothing is registered, on the first day of the window.',
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+  linepulse: {
+    vertical: 'linepulse',
+    page: 'a454f53d.html',
+    apiPath: '/api/a454f53d/pulse',
+    oncallApiPath: '/api/oncall/linepulse/pulse',
+    owner: 'Marcus Delgado (assembly-mes-oncall)',
+    brand: 'GE Aerospace Line Ops (LEAP final assembly, Pulse line)',
+    service: 'lineops-mes-api',
+    endpoint: 'POST /api/oncall/linepulse/pulse',
+    monitor: '5xx rate — POST /api/oncall/linepulse/pulse',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/linepulse/pulse,http.status_code:500}',
+    metricValue: '500 on Pulse line for the LEAP-1B line',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'lineops-web@2026.12.4',
+    symptom: 'Pulse line on the Line Ops board fails immediately with HTTP 500 for Line 2 (LEAP-1B, 737 MAX) at Lafayette final assembly, e.g. pulse 1483 with ESN 602-318 entering ST10; the line is held and no station programs are released. Line 1 (LEAP-1A) pulses normally and latency is normal. Onset coincides with the tooling-sync@2026.12.07 torque program import.',
+    impact: "LEAP-1B final assembly is down: engines can't move to the next station, so every missed pulse puts the line one engine (6 h takt) further behind its weekly ship plan; the board shows \"LINE DOWN\".",
+    alertOnStatus: [500],
+    defaultAlertDestination: 'teams',
+    unlisted: true,
+  },
+  aogrequest: {
+    vertical: 'aogrequest',
+    page: '82f029ca.html',
+    apiPath: '/api/82f029ca/aog-requests',
+    oncallApiPath: '/api/oncall/aogrequest/requests',
+    owner: 'Dana Whitfield (aog-intake-oncall)',
+    brand: 'Boeing Global Services AOG & Emergent Services (AOG request)',
+    service: 'aog-intake-api',
+    endpoint: 'POST /api/oncall/aogrequest/requests',
+    monitor: '5xx rate — POST /api/oncall/aogrequest/requests',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/aogrequest/requests,http.status_code:500}',
+    metricValue: "500 on AOG request submit for country Côte d'Ivoire",
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'aog-intake@2026.11.3',
+    symptom: "Submitting an AOG request for a grounded airplane fails immediately with HTTP 500 when the operator's country is Côte d'Ivoire. Requests from other countries (United States, Kenya, Singapore) are queued to their regional AOG desk and latency is normal. Onset coincides with the geo-ref@2026.11.04 country reference sync.",
+    impact: "Operators in Côte d'Ivoire can't raise an AOG request: the grounded airplane never reaches a Boeing AOG desk and the form shows \"We couldn't submit your AOG request.\"",
+    alertOnStatus: [500],
+    unlisted: true,
+  },  fieldticket: {
+    vertical: 'fieldticket',
+    page: 'd4323ff8.html',
+    apiPath: '/api/d4323ff8/field-tickets/approve',
+    oncallApiPath: '/api/oncall/fieldticket/approve',
+    owner: 'Travis Mendez (field-ticket-oncall)',
+    brand: 'myHalliburton Commerce Central (Field ticket approval)',
+    service: 'commerce-central-api',
+    endpoint: 'POST /api/oncall/fieldticket/approve',
+    monitor: '5xx rate — POST /api/oncall/fieldticket/approve',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/fieldticket/approve,http.status_code:500}',
+    metricValue: '500 on field ticket Approve for ZEUS electric frac tickets',
+    threshold: '> 1% error rate',
+    baseline: '<0.1% (7-day)',
+    release: 'commerce-central@2026.11.2',
+    symptom: 'Approving a field ticket in myHalliburton fails immediately with HTTP 500 for ZEUS electric fracturing tickets (e.g. FT-4471093, Ridgeback State 14-2H, Delaware Basin). Cementing, wireline and Baroid tickets approve normally and latency is normal. Onset coincides with the ft-sync@2026.11.10 field ticket sync.',
+    impact: "Operators can't approve ZEUS frac field tickets, so the ticket never posts to invoicing; the page shows \"We couldn't approve this field ticket.\"",
+    alertOnStatus: [500],
+    unlisted: true,
+  },
+
+
   f8555891: {
     vertical: 'f8555891',
     page: 'f8555891.html',
@@ -860,6 +1642,26 @@ const ALERT_SCENARIOS = {
     symptom: 'Start your switch on the homepage hero fails immediately with HTTP 500 for the iPhone 18 Pro switch promotion. Latency is normal. Onset coincides with the switch-offers@3.8.1 release.',
     impact: 'Customers switching from another carrier cannot get their switch offer online; every attempt shows an error and points them to the phone line instead.',
     demoPage: '/4d820a2b',
+    unlisted: true,
+  },
+  '55553439': {
+    vertical: '55553439',
+    page: '55553439.html',
+    apiPath: '/api/55553439/playback',
+    oncallApiPath: '/api/55553439/playback',
+    owner: 'Jordan Okafor (live-tv-playback-oncall)',
+    brand: 'Live TV (Web Player)',
+    service: 'customer-55553439-live-tv',
+    endpoint: 'POST /api/55553439/playback',
+    monitor: '5xx rate — Watch Live (POST /api/55553439/playback)',
+    metricQuery: 'sum(last_5m):sum:demo.live_tv.web.playback_start.failure{customer:55553439}.as_count() > 0',
+    metricValue: '100% of Watch Live starts failing on news channels (HTTP 500 PLAYBACK_START_FAILED)',
+    threshold: '> 0 failures / 5m',
+    baseline: '0 failures (30-day)',
+    release: 'live-tv-web@2026.11.3',
+    symptom: 'Watch Live fails immediately with HTTP 500 for every news channel (e.g. NBC News NOW). Entertainment channels such as Law & Order start normally. Onset coincides with the guide feed v3 lineup rollout.',
+    impact: 'Viewers on the web player cannot watch any live news channel; every attempt shows the "Something\'s not right" error.',
+    demoPage: '/55553439',
     unlisted: true,
   },
   '90ccfbb2': {
@@ -1033,7 +1835,8 @@ const SPLUNK_URL = () => process.env.ONCALL_SPLUNK_URL || `${DEMO_BASE_URL()}/on
 
 /**
  * Card, thread-reply and session-prompt copy. A skin opts into Spanish with
- * locale: 'es' or Japanese with locale: 'ja'; every other skin stays English.
+ * locale: 'es', Brazilian Portuguese with locale: 'pt' or Japanese with
+ * locale: 'ja'; every other skin stays English.
  */
 const ONCALL_STRINGS = {
   en: {
@@ -1106,6 +1909,41 @@ const ONCALL_STRINGS = {
       + `(2) en cuanto el PR con la corrección esté abierto, publica ${mention} + el link del PR + una línea sobre cómo lo verificaste. `,
     promptLanguage: '*Idioma:* responde en español — mensajes en el hilo de Slack, título y descripción del PR, y resumen final.',
   },
+  pt: {
+    triggered: 'Disparado',
+    service: 'Serviço',
+    endpoint: 'Endpoint',
+    metricValue: 'Valor da métrica',
+    threshold: 'Limite',
+    baseline: 'Linha de base',
+    release: 'Versão',
+    events: 'Eventos',
+    first: 'Primeiro',
+    last: 'Último',
+    owner: 'Responsável',
+    onCall: 'Plantão',
+    incidentRef: 'Ref. do incidente',
+    triggeredBy: 'Disparado por',
+    monitorQuery: 'Consulta do monitor',
+    affectedPage: 'Página afetada',
+    openAffectedPage: 'Abrir página afetada',
+    viewDatadog: 'Ver no Datadog',
+    submittedFrom: 'Enviado de',
+    investigatingText: (url) => `Devin está investigando: ${url}`,
+    investigatingBlock: (url) => `:mag: *Devin está investigando este alerta* — <${url}|Ver sessão>`,
+    sessionTitle: (monitor) => `[Plantão] ${monitor}`,
+    promptIntro: (service) => `Um monitor do Datadog está disparando em ${service}. Investigue e abra um PR com a correção.`,
+    monitor: 'Monitor',
+    query: 'Consulta',
+    symptom: 'Sintoma',
+    impact: 'Impacto',
+    metricLine: (s) => `${s.metricValue} (limite ${s.threshold}, linha de base ${s.baseline})`,
+    reproduce: (url, repo) => `Reproduza o sintoma de ${url} localmente e diagnostique a partir do repositório e da telemetria: ${repo}`,
+    notify: (mention) => 'Avisos de progresso para o plantão: responda duas vezes na thread do alerta no Slack acima — '
+      + `(1) assim que confirmar a causa raiz, publique ${mention} + a causa raiz em ≤3 linhas; `
+      + `(2) assim que o PR com a correção estiver aberto, publique ${mention} + o link do PR + uma linha sobre como verificou. `,
+    promptLanguage: '*Idioma:* responda em português do Brasil — mensagens na thread do Slack, título e descrição do PR e resumo final.',
+  },
   ja: {
     triggered: '発報',
     service: 'サービス',
@@ -1144,6 +1982,12 @@ const ONCALL_STRINGS = {
 };
 
 const TELEMETRY_BRAND_STRINGS = {
+  pagerduty: {
+    en: {
+      triggered: 'Triggered', viewDatadog: null, monitor: 'PagerDuty incident', query: 'Settlement signal',
+      promptIntro: (service) => `A PagerDuty incident is triggered on ${service}. Investigate it and open a PR with the fix.`,
+    },
+  },
   'splunk-dynatrace': {
     en: {
       triggered: 'OPEN Problem',
@@ -1237,6 +2081,39 @@ function mrkdwnSection(text) {
   return { type: 'section', text: { type: 'mrkdwn', text } };
 }
 
+// Slack rejects the whole message (invalid_blocks) if a section's text is over 3000 chars.
+const SLACK_SECTION_MAX = 3000;
+
+function splitForSection(text, max = SLACK_SECTION_MAX) {
+  const chunks = [];
+  let current = '';
+  const pushPiece = (piece, sep) => {
+    if (piece.length > max) {
+      if (current) { chunks.push(current); current = ''; }
+      if (sep === '\n\n') {
+        piece.split('\n').forEach((line) => pushPiece(line, '\n'));
+      } else {
+        for (let i = 0; i < piece.length; i += max) chunks.push(piece.slice(i, i + max));
+      }
+      return;
+    }
+    const joined = current ? `${current}${sep}${piece}` : piece;
+    if (joined.length > max) {
+      chunks.push(current);
+      current = piece;
+    } else {
+      current = joined;
+    }
+  };
+  text.split('\n\n').forEach((para) => pushPiece(para, '\n\n'));
+  if (current) chunks.push(current);
+  return chunks.filter((c) => c.trim());
+}
+
+function mrkdwnSections(text) {
+  return splitForSection(text).map(mrkdwnSection);
+}
+
 function datadogActions(t = ONCALL_STRINGS.en) {
   return {
     type: 'actions',
@@ -1268,7 +2145,7 @@ function contextBlock(service, triggeredBy, submittedFrom, t = ONCALL_STRINGS.en
  * the canonical signature to demonstrate duplicate grouping.
  */
 function demoPagePath(scenario, skin) {
-  if (skin) return `/oncall/c/${skin.slug}`;
+  if (skin && ((skin.page && skin.page.file) || scenario.page)) return `/oncall/c/${skin.slug}`;
   return scenario.demoPage || null;
 }
 
@@ -1310,15 +2187,63 @@ function resolveAlertCard(scenario, skin) {
  * Triage notes for responder-triaged skins (devinSession.promptAppendix without
  * auto): the channel responder only sees the card, so the notes ride on it.
  */
+const RESPONDER_BOT_ID_RE = /^bot-[0-9a-f]{32}$/;
+
+/**
+ * Bot a skin pages when its alert fires (devinSession.responderBot = { id, url, intro, orgId?, mode? }).
+ * mode 'channel' (or ONCALL_RESPONDER_BOT_MODE=channel) posts the card only and logs the page text.
+ * The Bot gets the investigation prompt, Slack thread included, as a message, in the
+ * Bot's own org (orgId, else DEVIN_ORG_ID), never the caller's. url is required: it is
+ * the incident link repeats join.
+ */
+function skinResponderBot(skin) {
+  const bot = skin && skin.devinSession && skin.devinSession.responderBot;
+  return isPlainObject(bot) && RESPONDER_BOT_ID_RE.test(bot.id || '') && typeof bot.url === 'string' && bot.url ? bot : null;
+}
+
 function responderNotes(skin) {
   const config = skin && skin.devinSession;
-  if (!config || config.auto || typeof config.promptAppendix !== 'string') return null;
+  if (!config || config.auto || skinResponderBot(skin) || typeof config.promptAppendix !== 'string') return null;
   return config.promptAppendix.trim() || null;
+}
+
+/**
+ * Triage notes for a Teams-only alert: no app-side session runs, so the Teams
+ * responder gets the skin's promptAppendix on the card whether or not it is auto.
+ */
+function teamsOnlyNotes(skin) {
+  const config = skin && skin.devinSession;
+  if (!config || typeof config.promptAppendix !== 'string') return null;
+  return config.promptAppendix.trim() || null;
+}
+
+function pagerdutyCardFields(skin, onCall) {
+  const incident = skin && skin.alertCard && skin.alertCard.pagerduty;
+  if (!skin || skin.telemetryBrand !== 'pagerduty' || !isPlainObject(incident)) return null;
+  return [
+    ['Service', incident.service],
+    ['Urgency', 'High'],
+    ['Escalation policy', incident.escalationPolicy],
+    ['Assigned to', onCall ? `on-call (${onCall})` : null],
+    ['Incident', `<${incident.incidentUrl}|#${incident.number}>`],
+  ].filter(([, value]) => value);
+}
+
+function alertOperationalFields(skin, card, t) {
+  if (!skin || !skin.showAlertOperationalContext) return [];
+  return [
+    ['Team', skin.alertCard && skin.alertCard.team],
+    [t.symptom, card.symptom],
+    [t.impact, card.impact],
+  ].filter(([, value]) => value);
 }
 
 function buildAlertMessage(scenario, { runRef, now, firstSeen, events, triggeredBy, onCall, skin }) {
 
   const card = resolveAlertCard(scenario, skin);
+  const pagerdutyFields = pagerdutyCardFields(skin, onCall);
+  if (pagerdutyFields) return [card.monitor, ...pagerdutyFields.map(([label, value]) => `*${label}:* ${value}`),
+    `Repo: ${skinRepoUrl(skin)}`].join('\n');
   const brand = skin ? skin.company : scenario.brand;
   const t = oncallStrings(skin, scenario);
   const lines = [
@@ -1330,13 +2255,14 @@ function buildAlertMessage(scenario, { runRef, now, firstSeen, events, triggered
     `*${t.metricValue}:* ${card.metricValue} | *${t.threshold}:* ${card.threshold} | *${t.baseline}:* ${card.baseline}`,
     `*${t.monitorQuery}:* \`${card.metricQuery}\``,
     onCall ? `*${t.onCall}:* ${onCall}` : `*${t.owner}:* ${ownerRotation(card.owner)}`,
+    ...alertOperationalFields(skin, card, t).map(([label, value]) => `*${label}:* ${value}`),
     runRef ? `*${t.incidentRef}:* ${runRef}` : null,
     triggeredBy ? `*${t.triggeredBy}:* ${triggeredBy}` : null,
     '',
     `Env: production | ${t.release}: ${card.release}`,
     `${t.events}: ${events} | ${t.first}: ${firstSeen.toISOString()} | ${t.last}: ${now.toISOString()}`,
     '',
-    `Repo: ${REPO_URL}`,
+    `Repo: ${skinRepoUrl(skin)}`,
   ];
 
   const notes = responderNotes(skin);
@@ -1353,6 +2279,16 @@ function buildAlertMessage(scenario, { runRef, now, firstSeen, events, triggered
 const SLACK_MEMBER_ID_RE = /^[A-Z0-9]{1,32}$/i;
 const SLACK_CHANNEL_ID_RE = /^[A-Z0-9]{1,32}$/i;
 const SLACK_TS_RE = /^\d{1,16}\.\d{1,9}$/;
+
+/**
+ * Fixed On-Call member for a skin: CUSTOMER_<SLUG>_SLACK_MEMBER_ID, else
+ * skin.onCallSlackMemberId. Only well-formed Slack member ids are used.
+ */
+function skinOnCallMemberId(skin) {
+  if (!skin || typeof skin.slug !== 'string') return null;
+  const candidates = [process.env[`CUSTOMER_${skin.slug.toUpperCase()}_SLACK_MEMBER_ID`], skin.onCallSlackMemberId];
+  return candidates.find((id) => typeof id === 'string' && SLACK_MEMBER_ID_RE.test(id)) || null;
+}
 
 function notifySlackMemberParagraph(memberId, channel, threadTs, t = ONCALL_STRINGS.en) {
   const mention = `<@${memberId}>`;
@@ -1381,7 +2317,7 @@ function buildOncallSessionPrompt(scenario, skin, runRef, { channel, threadTs, o
     `*${t.impact}:* ${card.impact}`,
     runRef ? `*${t.incidentRef}:* ${runRef}` : null,
     '',
-    t.reproduce(`${DEMO_BASE_URL()}/oncall/c/${skin.slug}`, REPO_URL),
+    t.reproduce(`${DEMO_BASE_URL()}/oncall/c/${skin.slug}`, skinRepoUrl(skin)),
   ].filter((l) => l !== null);
 
   if (t.promptTelemetry) {
@@ -1469,7 +2405,8 @@ async function triggerSkinDevinSession(
   { token, channel, threadTs, runRef, requester, onCallMemberId },
 ) {
   const config = skin.devinSession;
-  if (!config || !config.auto) return null;
+  const bot = skinResponderBot(skin);
+  if (!config || (!config.auto && !bot)) return null;
 
   const cap = canCreateSession();
   if (!cap.allowed) {
@@ -1479,12 +2416,34 @@ async function triggerSkinDevinSession(
 
   // Reserve before the async call so concurrent alerts cannot all pass the cap check.
   const release = reserveSession();
+  const repo = skinRepo(skin);
   let session = null;
+  const prompt = buildOncallSessionPrompt(scenario, skin, runRef, { channel, threadTs, onCallMemberId });
+  const identity = resolveSessionIdentity(requester, config);
+  const apiKey = config.apiKey || process.env.DEVIN_ONCALL_SERVICE_KEY;
+  // Card-only mode: the Bot is paged by hand (e.g. from a presenter's session) with the logged page text.
+  if (bot && (bot.mode === 'channel' || process.env.ONCALL_RESPONDER_BOT_MODE === 'channel')) {
+    release();
+    logger.info('On-Call skin responder Bot in channel mode — alert card posted, Bot not paged', {
+      skin: skin.slug, botId: bot.id, channel, threadTs, pageText: bot.intro ? `${bot.intro}\n\n${prompt}` : prompt,
+    });
+    return null;
+  }
+  if (bot) {
+    try {
+      const paged = await sendDevinSessionMessage(bot.id, bot.intro ? `${bot.intro}\n\n${prompt}` : prompt, { apiKey, orgId: bot.orgId });
+      if (paged) session = { sessionId: bot.id, url: bot.url, bot: true };
+    } catch (error) {
+      logger.error('On-Call skin responder Bot page failed', { skin: skin.slug, error: error.message });
+    }
+    if (!session) logger.warn('On-Call skin responder Bot page failed — starting a Devin session instead', { skin: skin.slug, botId: bot.id });
+  }
   try {
-    session = await createDevinSession(buildOncallSessionPrompt(scenario, skin, runRef, { channel, threadTs, onCallMemberId }), {
-      ...resolveSessionIdentity(requester, config),
-      apiKey: config.apiKey || process.env.DEVIN_ONCALL_SERVICE_KEY,
+    if (!session) session = await createDevinSession(prompt, {
+      ...identity,
+      apiKey,
       title: oncallStrings(skin, scenario).sessionTitle(resolveAlertCard(scenario, skin).monitor),
+      ...(repo ? { repos: [repo.name] } : {}),
     });
   } catch (error) {
     logger.error('On-Call skin Devin session failed', { skin: skin.slug, error: error.message });
@@ -1501,7 +2460,7 @@ async function triggerSkinDevinSession(
     sessionId: session.sessionId,
   });
 
-  if (!threadTs) return session;
+  if (!threadTs || !session.url) return session;
 
   try {
     const t = oncallStrings(skin, scenario);
@@ -1538,7 +2497,7 @@ function validEmail(email) {
  * Mirror of the Slack alert card for Teams. Delivery is best-effort: a failed
  * Teams post is logged and never blocks the Slack card.
  */
-async function postTeamsAlert(webhookUrl, scenario, skin, { card, brand, runRef, events, firstSeen, triggeredByEmail }) {
+async function postTeamsAlert(webhookUrl, scenario, skin, { card, brand, runRef, events, firstSeen, triggeredByEmail, notes }) {
   const demoPath = demoPagePath(scenario, skin);
   const t = oncallStrings(skin, scenario);
   const teamsCard = buildTeamsAlertCard({
@@ -1560,7 +2519,8 @@ async function postTeamsAlert(webhookUrl, scenario, skin, { card, brand, runRef,
     body: [
       `**${t.owner}:** ${ownerRotation(card.owner)}`,
       demoPath ? `**${t.affectedPage}:** ${DEMO_BASE_URL()}${demoPath}` : null,
-      `Repo: ${REPO_URL}`,
+      `Repo: ${skinRepoUrl(skin)}`,
+      ...(notes ? notes.split('\n').filter((line) => line.trim()) : []),
     ],
     actions: [
       t.viewDatadog ? { title: t.viewDatadog, url: DD_URL() } : null,
@@ -1621,7 +2581,6 @@ async function postOncallAlert(scenarioId, options = {}) {
   if (!scenario) {
     return { ok: false, error: `Unknown scenario: ${scenarioId}` };
   }
-
   const skin = options.skin || null;
   if (skin && skin.alertDestination === 'devin') return startDevinOnlyIncident(scenario, skin, options);
   const env = resolveOncallEnv();
@@ -1665,13 +2624,15 @@ async function postOncallAlert(scenarioId, options = {}) {
   const reservation = groupable && !repeat ? reserveSkinAlert(skin, runRef) : null;
   const triggeredBy = slackReady ? await resolveTriggeredBy(token, options.devinEmail) : null;
   // onCallIsTriggerer: the presenter who triggered the alert is paged as On-Call.
-  const onCallMemberId = skin && skin.devinSession && skin.devinSession.onCallIsTriggerer
+  const presenterMemberId = skin && skin.devinSession && skin.devinSession.onCallIsTriggerer
     ? slackMemberIdOf(triggeredBy)
     : null;
-  const onCall = onCallMemberId ? triggeredBy : null;
-  // When the presenter is paged as On-Call, a separate "Triggered by" would
-  // only repeat the same person.
-  const triggeredByLine = onCall ? null : triggeredBy;
+  const fixedMemberId = !presenterMemberId && slackReady ? skinOnCallMemberId(skin) : null;
+  const onCallMemberId = presenterMemberId || fixedMemberId;
+  const onCall = presenterMemberId ? triggeredBy : (fixedMemberId ? `<@${fixedMemberId}>` : null);
+  // When the On-Call member is also the presenter, a separate "Triggered by"
+  // would only repeat the same person.
+  const triggeredByLine = onCall && onCall === triggeredBy ? null : triggeredBy;
   const t = oncallStrings(skin, scenario);
   const now = new Date();
   const firstSeen = new Date(now.getTime() - (5 + Math.floor(Math.random() * 20)) * 60000);
@@ -1679,32 +2640,41 @@ async function postOncallAlert(scenarioId, options = {}) {
   const text = buildAlertMessage(scenario, { runRef, now, firstSeen, events, triggeredBy: triggeredByLine, onCall, skin });
   const card = resolveAlertCard(scenario, skin);
   const brand = skin ? skin.company : scenario.brand;
-  const blocks = [
+  // alertCard.compact keeps only the fields a reader acts on; the fallback text keeps every fact.
+  const compact = Boolean(skin && isPlainObject(skin.alertCard) && skin.alertCard.compact);
+  const pagerdutyFields = pagerdutyCardFields(skin, onCall);
+  const blocks = pagerdutyFields ? [
+    headerBlock(card.monitor),
+    ...fieldPairs(pagerdutyFields),
+    mrkdwnSection(`Repo: ${skinRepoUrl(skin)}`),
+  ] : [
     headerBlock(`:rotating_light: [${t.triggered}] ${card.monitor}`),
     ...fieldPairs([
       [t.service, `${card.service} (${brand})`],
       [t.endpoint, card.endpoint],
       [t.metricValue, card.metricValue],
       [t.threshold, card.threshold],
-      [t.baseline, card.baseline],
+      compact ? null : [t.baseline, card.baseline],
       [t.release, card.release],
-      [t.events, `${events} | ${t.first}: ${firstSeen.toISOString()}`],
+      compact ? null : [t.events, `${events} | ${t.first}: ${firstSeen.toISOString()}`],
       onCall ? [t.onCall, onCall] : [t.owner, ownerRotation(card.owner)],
       runRef ? [t.incidentRef, runRef] : null,
       triggeredByLine ? [t.triggeredBy, triggeredByLine] : null,
     ]),
-    mrkdwnSection(`*${t.monitorQuery}:*\n\`\`\`${card.metricQuery}\`\`\``),
+    ...(compact ? [] : [mrkdwnSection(`*${t.monitorQuery}:*\n\`\`\`${card.metricQuery}\`\`\``)]),
+    ...fieldPairs(alertOperationalFields(skin, card, t)),
     mrkdwnSection(
       (demoPageLine(scenario, skin) ? `${demoPageLine(scenario, skin)}\n` : '') +
-      `Repo: ${REPO_URL}`
+      `Repo: ${skinRepoUrl(skin)}`
     ),
-    ...(responderNotes(skin) ? [mrkdwnSection(responderNotes(skin))] : []),
-    ...(t.viewDatadog ? [datadogActions(t)] : []),
-    contextBlock(card.service, triggeredByLine, null, t),
+    ...(responderNotes(skin) ? mrkdwnSections(responderNotes(skin)) : []),
+    ...(t.viewDatadog && !compact ? [datadogActions(t)] : []),
+    ...(compact ? [] : [contextBlock(card.service, triggeredByLine, null, t)]),
   ];
   const teamsDelivery = teamsWebhookUrl
     ? postTeamsAlert(teamsWebhookUrl, scenario, skin, {
       card, brand, runRef, events, firstSeen, triggeredByEmail: validEmail(options.devinEmail),
+      notes: slackReady ? null : teamsOnlyNotes(skin),
     })
     : Promise.resolve(null);
   let ts = null;
@@ -1737,7 +2707,7 @@ async function postOncallAlert(scenarioId, options = {}) {
       runRef,
       service: card.service,
       triggeredBy: validEmail(options.devinEmail) || `oncall/c/${skin.slug}`,
-      repoUrl: REPO_URL,
+      repoUrl: skinRepoUrl(skin),
       severity: 'SEV-2',
     }).catch((error) => logger.warn('Failed to declare Datadog incident for On-Call skin', { skin: skin.slug, error: error.message }));
   }
@@ -2271,6 +3241,7 @@ function isPlainObject(value) {
 }
 
 module.exports = {
+  DEMO_BASE_URL,
   ALERT_SCENARIOS,
   postOncallAlert,
   postOncallBugReport,
@@ -2278,6 +3249,7 @@ module.exports = {
   postOncallInfraIncident,
   getInfraState,
   isPlainObject,
+  skinRepo,
   buildOncallSessionPrompt,
   setOncallConfigOverride,
   resetSkinAlertMemory,

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Checkout | Little Caesars Pizza</title>
+  <style>
+    :root { --orange: #FF6900; --orange-dark: #E05A00; --orange-tint: #FFF1E6; --black: #1A1A1A; --text: #222; --muted: #6B6B6B; --line: #E4E4E4; --bg: #F5F5F5; --green: #1E8E3E; --warn: #B3261E; --warntint: #FBEAE8; --font: "Helvetica Neue", Helvetica, Arial, sans-serif; --display: "Arial Black", "Helvetica Neue", Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--font); font-size: 16px; line-height: 1.45; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input, select { font: inherit; color: inherit; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 22px; border-radius: 6px; border: 2px solid var(--orange); background: var(--orange); color: #fff; font-weight: 800; font-size: 16px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; text-decoration: none; transition: background .15s ease; }
+    .btn:hover:not(:disabled) { background: var(--orange-dark); border-color: var(--orange-dark); }
+    .btn.outline { background: #fff; color: var(--orange); }
+    .btn.outline:hover:not(:disabled) { background: var(--orange-tint); }
+    .btn:disabled { opacity: .6; cursor: default; }
+
+    /* Header */
+    .utility { background: var(--black); color: #fff; font-size: 13px; }
+    .utility .wrap { display: flex; justify-content: space-between; align-items: center; height: 36px; gap: 16px; }
+    .utility b { color: var(--orange); }
+    header.global { background: var(--orange); color: #fff; }
+    header.global .wrap { display: flex; align-items: center; gap: 36px; height: 76px; }
+    .wordmark { font-family: var(--display); font-weight: 900; font-size: 26px; font-style: italic; letter-spacing: -.01em; color: #fff; text-decoration: none; text-transform: uppercase; white-space: nowrap; }
+    .gnav { display: flex; gap: 28px; }
+    .gnav a { text-decoration: none; font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+    .gnav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+    .hright { margin-left: auto; display: flex; align-items: center; gap: 18px; font-weight: 700; font-size: 15px; }
+    .hright a { text-decoration: none; }
+    .bag { display: inline-flex; align-items: center; gap: 6px; background: #fff; color: var(--orange); border-radius: 999px; padding: 6px 14px; font-weight: 800; }
+    .bag svg { width: 18px; height: 18px; }
+
+    /* Steps */
+    .steps { background: #fff; border-bottom: 1px solid var(--line); }
+    .steps .wrap { display: flex; gap: 28px; height: 52px; align-items: center; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .steps .on { color: var(--black); }
+    .steps .done { color: var(--orange); }
+
+    /* Layout */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; padding-top: 32px; padding-bottom: 64px; align-items: start; }
+    h1 { font-family: var(--display); font-size: 32px; line-height: 1.15; margin: 0 0 6px; font-weight: 900; text-transform: uppercase; color: var(--black); }
+    .lede { margin: 0 0 24px; color: var(--muted); }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-family: var(--display); font-size: 18px; text-transform: uppercase; margin: 0 0 16px; color: var(--black); display: flex; align-items: center; gap: 10px; }
+    .card h2 .n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 14px; }
+    .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .method { text-align: left; border: 2px solid var(--line); border-radius: 10px; background: #fff; padding: 16px; cursor: pointer; display: flex; gap: 14px; align-items: flex-start; min-height: 44px; }
+    .method svg { width: 40px; height: 40px; flex: none; color: var(--orange); }
+    .method .mt { font-weight: 800; font-size: 16px; text-transform: uppercase; color: var(--black); }
+    .method .md { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .method[aria-pressed="true"] { border-color: var(--orange); background: var(--orange-tint); }
+    .method:disabled { opacity: .45; cursor: default; }
+    label.fl { display: block; font-size: 14px; font-weight: 700; margin: 18px 0 6px; }
+    select.fs, input.fi { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid #BDBDBD; border-radius: 6px; background: #fff; font-size: 15px; }
+    select.fs { appearance: none; padding-right: 40px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center; }
+    select.fs:focus, input.fi:focus { outline: 2px solid var(--orange); outline-offset: 1px; }
+    .addr { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+    .ready { display: flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 14px; background: var(--bg); border-radius: 6px; padding: 10px 12px; }
+    .ready svg { width: 20px; height: 20px; color: var(--orange); flex: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    .grid2 label.fl { margin-top: 0; }
+    .paycard { display: flex; align-items: center; gap: 14px; border: 2px solid var(--orange); border-radius: 10px; padding: 14px 16px; background: var(--orange-tint); }
+    .paycard .cc { width: 44px; height: 30px; border-radius: 4px; background: var(--black); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; }
+    .paycard .pt { font-weight: 700; }
+    .paycard .ps { font-size: 13px; color: var(--muted); }
+    .addons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .addon { border: 1px solid var(--line); border-radius: 10px; padding: 12px; text-align: center; background: #fff; display: flex; flex-direction: column; align-items: center; }
+    .addon .art { width: 72px; height: 72px; }
+    .addon .an { font-weight: 800; font-size: 14px; line-height: 1.25; margin-top: 6px; }
+    .addon .ap { font-size: 13px; color: var(--muted); margin: 2px 0 10px; }
+    .addon .btn { min-height: 40px; padding: 6px 14px; font-size: 13px; width: 100%; }
+
+    /* Summary */
+    .panel { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); overflow: hidden; position: sticky; top: 16px; }
+    .panel-head { background: var(--black); color: #fff; padding: 18px 22px; }
+    .panel-head h2 { margin: 0; font-family: var(--display); font-size: 18px; text-transform: uppercase; }
+    .panel-head p { margin: 2px 0 0; font-size: 13px; color: rgba(255,255,255,.75); }
+    .block { padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .lines { list-style: none; margin: 0; padding: 0; }
+    .line { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); align-items: start; }
+    .line:first-child { border-top: 0; padding-top: 0; }
+    .line .mini { width: 52px; height: 52px; }
+    .line .ln { font-weight: 800; font-size: 15px; line-height: 1.25; }
+    .line .mods { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .line .price { font-weight: 700; font-size: 15px; text-align: right; }
+    .qtyrow { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+    .qbtn { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--orange); background: #fff; color: var(--orange); display: grid; place-items: center; cursor: pointer; font-size: 18px; font-weight: 800; line-height: 1; padding: 0; }
+    .qbtn:disabled { opacity: .4; cursor: default; }
+    .qn { min-width: 24px; text-align: center; font-weight: 700; font-size: 14px; }
+    .empty { color: var(--muted); font-size: 14px; margin: 0; }
+    .sumrow { display: flex; justify-content: space-between; font-size: 15px; margin-top: 6px; }
+    .sumrow.total { font-weight: 900; font-size: 20px; margin-top: 10px; color: var(--black); }
+    .place { padding: 18px 22px 22px; }
+    .place .btn { width: 100%; min-height: 54px; font-size: 18px; }
+    .status { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; min-height: 20px; }
+    .result-box { display: none; margin-top: 12px; border-radius: 6px; padding: 12px 14px; font-size: 14px; }
+    .result-box.notice { display: block; background: var(--warntint); color: var(--warn); }
+
+    /* Confirmation */
+    .confirm { display: none; padding: 48px 0 72px; }
+    .confirm.on { display: block; }
+    .ccard { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow: hidden; }
+    .chero { background: var(--orange); color: #fff; padding: 36px 36px 30px; text-align: center; }
+    .chero h1 { color: #fff; font-size: 30px; margin: 0; }
+    .chero p { margin: 8px 0 0; font-size: 17px; }
+    .chero .onum { display: inline-block; margin-top: 16px; background: rgba(0,0,0,.18); border-radius: 999px; padding: 8px 20px; font-weight: 800; letter-spacing: .04em; }
+    .portal-code { margin: 24px 36px 0; border: 2px dashed var(--orange); border-radius: 10px; padding: 16px; text-align: center; }
+    .portal-code .lbl { font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .06em; }
+    .portal-code .code { font-family: var(--display); font-size: 36px; letter-spacing: .2em; color: var(--black); }
+    .portal-code .hint { font-size: 13px; color: var(--muted); }
+    .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 32px; padding: 24px 36px; }
+    .cgrid h3 { margin: 0 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .cgrid .v { font-weight: 800; font-size: 17px; }
+    .cgrid .s { font-size: 14px; color: var(--muted); }
+    .citems { padding: 0 36px 8px; }
+    .citems h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .citems ul { list-style: none; margin: 0; padding: 0; }
+    .citems li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+    .citems li.tot { font-weight: 900; }
+    .cnote { padding: 18px 36px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .cnote p { margin: 0; color: var(--muted); }
+
+    /* Footer */
+    footer.global { background: var(--black); color: rgba(255,255,255,.8); padding: 40px 0 28px; font-size: 14px; }
+    .fcols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+    .fcols h4 { color: #fff; text-transform: uppercase; font-size: 14px; letter-spacing: .06em; margin: 0 0 10px; }
+    .fcols ul { list-style: none; margin: 0; padding: 0; }
+    .fcols li { margin: 6px 0; }
+    .fcols a { text-decoration: none; }
+    .fcols a:hover { color: var(--orange); }
+    .frule { border: 0; border-top: 1px solid rgba(255,255,255,.15); margin: 28px 0 16px; }
+    .copy, .demo-note { margin: 4px 0; font-size: 12px; color: rgba(255,255,255,.55); }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .panel { position: static; }
+      .gnav { display: none; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      header.global .wrap { height: 60px; gap: 12px; }
+      .wordmark { font-size: 19px; }
+      .hright .signin { display: none; }
+      .utility .loc { display: none; }
+      .steps .wrap { gap: 14px; font-size: 12px; overflow-x: auto; }
+      h1 { font-size: 26px; }
+      .methods, .grid2 { grid-template-columns: 1fr; }
+      .addons { grid-template-columns: 1fr 1fr; }
+      .card { padding: 18px; }
+      .cgrid { grid-template-columns: 1fr; padding: 20px; }
+      .citems, .cnote { padding-left: 20px; padding-right: 20px; }
+      .portal-code { margin: 20px 20px 0; }
+      .fcols { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility">
+    <div class="wrap"><span>Hot and ready for pickup. <b>Skip the line with Pizza Portal.</b></span><span class="loc">Order ahead &middot; Pickup only</span></div>
+  </div>
+  <header class="global">
+    <div class="wrap">
+      <a class="wordmark" href="#" aria-label="Home">Little Caesars</a>
+      <nav class="gnav" aria-label="Main"><a href="#">Menu</a><a href="#">Deals</a><a href="#">Pizza Portal</a><a href="#">Find a Store</a></nav>
+      <div class="hright">
+        <a class="signin" href="#">Hi, Jordan</a>
+        <a class="bag" href="#" aria-label="Cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="bagCount">0</span></a>
+      </div>
+    </div>
+  </header>
+  <nav class="steps" aria-label="Checkout steps">
+    <div class="wrap"><span class="done">1. Cart</span><span class="on" aria-current="step">2. Checkout</span><span>3. Pickup</span></div>
+  </nav>
+
+  <main>
+    <form id="transferForm" class="wrap layout" novalidate aria-labelledby="checkoutTitle">
+      <section>
+        <h1 id="checkoutTitle">Checkout</h1>
+        <p class="lede">Review your pickup details and place your order. Pay now, pick up hot.</p>
+
+        <div class="card">
+          <h2><span class="n">1</span>Pickup method</h2>
+          <div class="methods" role="group" aria-label="Pickup method">
+            <button type="button" class="method" data-mode="pizza-portal" aria-pressed="true">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="4" width="30" height="32" rx="3"/><rect x="10" y="9" width="20" height="10" rx="1.5"/><rect x="10" y="23" width="20" height="8" rx="1.5"/><circle cx="27" cy="27" r="1.4" fill="currentColor"/></svg>
+              <span><span class="mt">Pizza Portal</span><span class="md" style="display:block">Skip the line. Scan or enter your code at the heated pickup station.</span></span>
+            </button>
+            <button type="button" class="method" data-mode="in-store" aria-pressed="false">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 16l3-9h24l3 9"/><path d="M5 16h30v3a4 4 0 0 1-7.5 2 4 4 0 0 1-7.5 0 4 4 0 0 1-7.5 0A4 4 0 0 1 5 19z"/><path d="M8 23v12h24V23"/><path d="M17 35v-7h6v7"/></svg>
+              <span><span class="mt">In-Store Pickup</span><span class="md" style="display:block">Pick up at the counter. Tell the team your name.</span></span>
+            </button>
+          </div>
+          <input type="hidden" id="toAccount" name="toAccount" value="pizza-portal">
+
+          <label class="fl" for="fromAccount">Pickup store</label>
+          <select class="fs" id="fromAccount" name="fromAccount">
+            <option value="LC-04417" data-name="Maple &amp; 12 Mile" data-addr="2840 W Maple Rd, Royal Oak, MI 48067" data-portal="1" data-wait="10">Maple &amp; 12 Mile &middot; 0.8 mi</option>
+            <option value="LC-04452" data-name="Woodward Commons" data-addr="31150 Woodward Ave, Birmingham, MI 48009" data-portal="0" data-wait="15">Woodward Commons &middot; 1.6 mi</option>
+            <option value="LC-04488" data-name="Crooks Rd Plaza" data-addr="1975 Crooks Rd, Troy, MI 48084" data-portal="1" data-wait="12">Crooks Rd Plaza &middot; 3.1 mi</option>
+          </select>
+          <p class="addr" id="storeAddr">2840 W Maple Rd, Royal Oak, MI 48067</p>
+          <div class="ready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ready for pickup <b id="readyText">&mdash;</b></span></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="n">2</span>Contact info</h2>
+          <div class="grid2">
+            <div><label class="fl" for="cName">First name</label><input class="fi" id="cName" value="Jordan" autocomplete="off"></div>
+            <div><label class="fl" for="cPhone">Mobile number</label><input class="fi" id="cPhone" value="(555) 010-2468" autocomplete="off"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="n">3</span>Payment</h2>
+          <div class="paycard"><span class="cc">CARD</span><span><span class="pt" style="display:block">Credit card &middot;&middot;&middot;&middot; 1187</span><span class="ps">Expires 08/29 &middot; Billing ZIP 48067</span></span></div>
+        </div>
+
+        <div class="card">
+          <h2>Add to your order</h2>
+          <div class="addons" id="addonGrid"></div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-labelledby="summaryTitle">
+        <div class="panel-head">
+          <h2 id="summaryTitle">Order summary</h2>
+          <p id="summaryStore">Maple &amp; 12 Mile &middot; Pizza Portal</p>
+        </div>
+        <div class="block">
+          <ul class="lines" id="cartLines"></ul>
+          <p class="empty" id="cartEmpty" hidden>Your cart is empty. Add something hot and ready.</p>
+        </div>
+        <div class="block">
+          <div class="sumrow"><span>Subtotal</span><span id="sumSubtotal">$0.00</span></div>
+          <div class="sumrow"><span>Tax</span><span id="sumTax">$0.00</span></div>
+          <div class="sumrow total"><span>Total</span><span id="sumTotal">$0.00</span></div>
+          <input type="hidden" id="amount" name="amount" value="0">
+          <input type="hidden" id="accountTier" name="accountTier" value="standard">
+        </div>
+        <div class="place">
+          <button type="submit" class="btn" id="submitBtn">Place Order</button>
+          <p class="status" id="orderStatus" aria-live="polite">Paying with card &middot;&middot;&middot;&middot; 1187</p>
+          <div class="result-box" id="result" role="alert"></div>
+        </div>
+      </aside>
+    </form>
+
+    <section class="wrap confirm" id="confirmation" aria-labelledby="confirmTitle" tabindex="-1">
+      <div class="ccard">
+        <div class="chero">
+          <h1 id="confirmTitle">Thanks, Jordan! Your order is in.</h1>
+          <p id="confirmSub">We&rsquo;re getting it ready.</p>
+          <span class="onum">Order <span id="orderNumber">#&mdash;</span></span>
+        </div>
+        <div class="portal-code" id="portalBox">
+          <div class="lbl">Pizza Portal pickup code</div>
+          <div class="code" id="portalCode">&mdash;</div>
+          <div class="hint">Enter this code or scan the QR in your email at the Pizza Portal.</div>
+        </div>
+        <div class="cgrid">
+          <div><h3>Pickup store</h3><div class="v" id="cStore">&mdash;</div><div class="s" id="cAddr"></div></div>
+          <div><h3>Pickup</h3><div class="v" id="cMode">&mdash;</div><div class="s" id="cReady"></div></div>
+          <div><h3>Paid</h3><div class="v" id="cTotal">&mdash;</div><div class="s">Card &middot;&middot;&middot;&middot; 1187</div></div>
+          <div><h3>Contact</h3><div class="v">Jordan</div><div class="s">(555) 010-2468</div></div>
+        </div>
+        <div class="citems"><h3>Your items</h3><ul id="cItems"></ul></div>
+        <div class="cnote">
+          <p>We&rsquo;ll text you when it&rsquo;s ready.</p>
+          <button type="button" class="btn outline" id="newOrderBtn">Start a new order</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="global">
+    <div class="wrap">
+      <div class="fcols">
+        <div><h4>Menu</h4><ul><li><a href="#">Pizza</a></li><li><a href="#">Sides</a></li><li><a href="#">Wings</a></li><li><a href="#">Drinks</a></li></ul></div>
+        <div><h4>Order</h4><ul><li><a href="#">Pizza Portal</a></li><li><a href="#">Find a Store</a></li><li><a href="#">Gift Cards</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Careers</a></li><li><a href="#">Franchising</a></li></ul></div>
+        <div><h4>Help</h4><ul><li><a href="#">Contact Us</a></li><li><a href="#">Nutrition</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul></div>
+      </div>
+      <hr class="frule">
+      <p class="copy">&copy; <span id="year">2026</span> Online pickup ordering. Menu items, prices, stores and account are synthetic.</p>
+      <p class="demo-note">Demo, not affiliated with Little Caesar Enterprises.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+      const TAX = 0.06;
+      const IDLE = 'Place Order';
+      const IDLE_STATUS = 'Paying with card \u00b7\u00b7\u00b7\u00b7 1187';
+      const pizza = (top) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#E9A24C"/><circle cx="32" cy="32" r="23" fill="#F4C542"/>' + (top ? '<circle cx="23" cy="24" r="4.5" fill="#C0392B"/><circle cx="40" cy="22" r="4.5" fill="#C0392B"/><circle cx="33" cy="35" r="4.5" fill="#C0392B"/><circle cx="21" cy="40" r="4.5" fill="#C0392B"/><circle cx="43" cy="40" r="4.5" fill="#C0392B"/>' : '') + '</svg>';
+      const bread = (n) => '<svg viewBox="0 0 64 64" aria-hidden="true">' + Array.from({ length: n }, (_, i) => '<rect x="' + (10 + i * 9) + '" y="' + (14 + (i % 2) * 6) + '" width="7" height="34" rx="3.5" fill="#E2A858" stroke="#B97B33" stroke-width="1.2"/>').join('') + '</svg>';
+      const combo = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="7" height="32" rx="3.5" fill="#E2A858"/><rect x="17" y="18" width="7" height="32" rx="3.5" fill="#E2A858"/><rect x="26" y="14" width="7" height="32" rx="3.5" fill="#E2A858"/><ellipse cx="48" cy="44" rx="11" ry="5" fill="#9E2A1E"/><path d="M37 44v-10h22v10" fill="#C0392B"/><ellipse cx="48" cy="34" rx="11" ry="5" fill="#E04B35"/></svg>';
+      const wings = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="24" cy="30" rx="12" ry="8" fill="#B5522B" transform="rotate(-25 24 30)"/><ellipse cx="40" cy="36" rx="12" ry="8" fill="#C45F30" transform="rotate(20 40 36)"/><ellipse cx="30" cy="46" rx="11" ry="7" fill="#A8461F"/></svg>';
+      const cheese = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="16" width="48" height="32" rx="6" fill="#E9A24C"/><rect x="12" y="20" width="40" height="24" rx="4" fill="#F7D774"/><path d="M24 20v24M40 20v24M12 32h40" stroke="#E9A24C" stroke-width="1.6"/></svg>';
+      const MENU = [
+        { id: 'hnr-pep', name: 'Classic Pepperoni HOT-N-READY\u00ae', mods: 'Large \u00b7 Original round', price: 7.49, art: pizza(true) },
+        { id: 'crazy-bread', name: 'Crazy Bread\u00ae', mods: '8 pieces', price: 3.99, art: bread(4) },
+        { id: 'crazy-combo', name: 'Crazy Combo\u00ae', mods: 'Crazy Bread + Crazy Sauce\u00ae', price: 4.99, art: combo },
+        { id: 'emb-pep', name: 'ExtraMostBestest\u00ae Pepperoni', mods: 'Large \u00b7 Extra cheese & pepperoni', price: 8.99, art: pizza(true) },
+        { id: 'wings', name: 'Caesar Wings\u00ae', mods: '8 pieces \u00b7 Oven roasted', price: 8.99, art: wings },
+        { id: 'cheese-bread', name: 'Italian Cheese Bread', mods: '10 pieces', price: 5.99, art: cheese },
+        { id: 'hnr-cheese', name: 'Classic Cheese HOT-N-READY\u00ae', mods: 'Large \u00b7 Original round', price: 6.49, art: pizza(false) },
+      ];
+      const byId = Object.fromEntries(MENU.map((m) => [m.id, m]));
+      const ADDONS = ['emb-pep', 'wings', 'cheese-bread'];
+
+      let cart = [{ item: 'hnr-pep', qty: 2 }, { item: 'crazy-bread', qty: 1 }, { item: 'crazy-combo', qty: 1 }];
+      let pending = false; let slowNote = null;
+      const form = $('transferForm'); const button = $('submitBtn'); const result = $('result'); const status = $('orderStatus');
+      const store = $('fromAccount'); const mode = $('toAccount'); const amountInput = $('amount'); const accountTier = $('accountTier');
+      const methodBtns = Array.from(document.querySelectorAll('.method'));
+
+      function readyWindow() {
+        const wait = Number(store.options[store.selectedIndex].dataset.wait);
+        const now = Date.now();
+        return timeFmt.format(new Date(now + wait * 60000)) + '\u2013' + timeFmt.format(new Date(now + (wait + 5) * 60000));
+      }
+      function totals() {
+        const subtotal = Math.round(cart.reduce((a, l) => a + byId[l.item].price * l.qty, 0) * 100) / 100;
+        const tax = Math.round(subtotal * TAX * 100 + 1e-6) / 100;
+        const total = Math.round((subtotal + tax) * 100) / 100;
+        return { subtotal, tax, total, count: cart.reduce((a, l) => a + l.qty, 0) };
+      }
+      function modeLabel() { return mode.value === 'pizza-portal' ? 'Pizza Portal' : 'In-Store Pickup'; }
+      function renderCart() {
+        const ul = $('cartLines');
+        ul.innerHTML = '';
+        cart.forEach((line, i) => {
+          const m = byId[line.item];
+          const li = document.createElement('li');
+          li.className = 'line';
+          li.innerHTML = '<div class="mini">' + m.art + '</div>'
+            + '<div><div class="ln"></div><div class="mods"></div><div class="qtyrow"><button type="button" class="qbtn" data-line="' + i + '" data-d="-1" aria-label="Decrease quantity">&minus;</button><span class="qn">' + line.qty + '</span><button type="button" class="qbtn" data-line="' + i + '" data-d="1" aria-label="Increase quantity">+</button></div></div>'
+            + '<div class="price">' + money.format(m.price * line.qty) + '</div>';
+          li.querySelector('.ln').textContent = m.name;
+          li.querySelector('.mods').textContent = m.mods;
+          ul.appendChild(li);
+        });
+        $('cartEmpty').hidden = cart.length > 0;
+      }
+      function render() {
+        const opt = store.options[store.selectedIndex];
+        const portal = opt.dataset.portal === '1';
+        if (!portal && mode.value === 'pizza-portal') mode.value = 'in-store';
+        methodBtns.forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.dataset.mode === mode.value));
+          b.disabled = pending || (b.dataset.mode === 'pizza-portal' && !portal);
+        });
+        $('storeAddr').textContent = opt.dataset.addr + (portal ? ' \u00b7 Pizza Portal available' : ' \u00b7 No Pizza Portal at this store');
+        $('readyText').textContent = readyWindow();
+        $('summaryStore').textContent = opt.dataset.name + ' \u00b7 ' + modeLabel();
+        renderCart();
+        const t = totals();
+        amountInput.value = t.total.toFixed(2);
+        $('sumSubtotal').textContent = money.format(t.subtotal);
+        $('sumTax').textContent = money.format(t.tax);
+        $('sumTotal').textContent = money.format(t.total);
+        $('bagCount').textContent = String(t.count);
+        return t;
+      }
+      function clearResult() { result.className = 'result-box'; result.textContent = ''; }
+
+      ADDONS.forEach((id) => {
+        const m = byId[id];
+        const d = document.createElement('div');
+        d.className = 'addon';
+        d.innerHTML = '<div class="art">' + m.art + '</div><div class="an"></div><div class="ap">' + money.format(m.price) + '</div><button type="button" class="btn outline" data-add="' + id + '">Add</button>';
+        d.querySelector('.an').textContent = m.name;
+        $('addonGrid').appendChild(d);
+      });
+      $('addonGrid').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-add]');
+        if (!b || pending) return;
+        const ex = cart.find((l) => l.item === b.dataset.add);
+        if (ex) ex.qty = Math.min(ex.qty + 1, 20); else cart.push({ item: b.dataset.add, qty: 1 });
+        clearResult(); render();
+      });
+      $('cartLines').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-line]');
+        if (!b || pending) return;
+        const i = Number(b.dataset.line);
+        cart[i].qty += Number(b.dataset.d);
+        if (cart[i].qty <= 0) cart.splice(i, 1);
+        else cart[i].qty = Math.min(cart[i].qty, 20);
+        clearResult(); render();
+      });
+      methodBtns.forEach((b) => b.addEventListener('click', () => { if (pending) return; mode.value = b.dataset.mode; clearResult(); render(); }));
+      store.addEventListener('change', () => { clearResult(); render(); });
+      document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+      $('year').textContent = String(new Date().getFullYear());
+      render();
+
+      function showConfirmation(data, t, snapshot, portal) {
+        const opt = store.options[store.selectedIndex];
+        const digits = String(data.receipt.receiptId).replace(/\D/g, '');
+        $('orderNumber').textContent = '#' + digits.slice(-4);
+        $('portalCode').textContent = digits.slice(-10, -4) || '000000';
+        $('portalBox').hidden = !portal;
+        $('cStore').textContent = opt.dataset.name;
+        $('cAddr').textContent = opt.dataset.addr;
+        $('cMode').textContent = portal ? 'Pizza Portal' : 'In-Store Pickup';
+        $('cReady').textContent = 'Ready ' + readyWindow();
+        $('cTotal').textContent = money.format(t.total);
+        $('confirmSub').textContent = data.duplicate ? 'This order was already placed. We didn\u2019t charge you twice.' : 'We\u2019re getting it ready at ' + opt.dataset.name + '.';
+        const ul = $('cItems');
+        ul.innerHTML = '';
+        snapshot.forEach((line) => {
+          const li = document.createElement('li');
+          const left = document.createElement('span');
+          left.textContent = (line.qty > 1 ? line.qty + ' \u00d7 ' : '') + byId[line.item].name;
+          const right = document.createElement('span'); right.textContent = money.format(byId[line.item].price * line.qty);
+          li.append(left, right); ul.appendChild(li);
+        });
+        const tot = document.createElement('li'); tot.className = 'tot';
+        tot.innerHTML = '<span>Total (incl. tax)</span><span>' + money.format(t.total) + '</span>';
+        ul.appendChild(tot);
+        form.style.display = 'none';
+        $('confirmation').classList.add('on');
+        window.scrollTo(0, 0);
+        $('confirmation').focus({ preventScroll: true });
+      }
+      $('newOrderBtn').addEventListener('click', () => {
+        cart = [{ item: 'hnr-pep', qty: 1 }];
+        $('confirmation').classList.remove('on');
+        form.style.display = '';
+        status.textContent = IDLE_STATUS;
+        render();
+        window.scrollTo(0, 0);
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        const t = render();
+        if (!t.count) { result.className = 'result-box notice'; result.textContent = 'Add an item to your cart to place an order.'; return; }
+        const devin = { devinUserId: '', devinOrgId: '', devinEmail: '' };
+        try { devin.devinUserId = localStorage.getItem('devinUserId') || ''; devin.devinOrgId = localStorage.getItem('devinOrgId') || ''; devin.devinEmail = localStorage.getItem('devinEmail') || ''; } catch (_e) {}
+        const snapshot = cart.map((l) => Object.assign({}, l));
+        const portal = mode.value === 'pizza-portal';
+        const controls = [button, store, $('cName'), $('cPhone')].concat(Array.from(document.querySelectorAll('[data-add], #cartLines .qbtn')));
+        pending = true;
+        controls.forEach((el) => { el.disabled = true; });
+        methodBtns.forEach((b) => { b.disabled = true; });
+        button.textContent = 'Placing Order\u2026';
+        status.textContent = 'Sending your order to the store\u2026';
+        clearResult();
+        slowNote = setTimeout(() => { status.textContent = 'This is taking longer than usual. Please don\u2019t place your order again.'; }, 4000);
+        let response;
+        try {
+          response = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: store.value,
+              toAccount: mode.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: accountTier.value,
+              devinUserId: devin.devinUserId,
+              devinOrgId: devin.devinOrgId,
+              devinEmail: devin.devinEmail,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error('not placed');
+          if (!data || !data.receipt) throw new Error('unknown');
+          status.textContent = IDLE_STATUS;
+          showConfirmation(data, t, snapshot, portal);
+        } catch (_error) {
+          result.className = 'result-box notice';
+          result.textContent = response && !response.ok
+            ? 'We couldn\u2019t place your order. You weren\u2019t charged. Please try again.'
+            : 'We couldn\u2019t confirm your order. Check your email before trying again so it isn\u2019t placed twice.';
+          status.textContent = IDLE_STATUS;
+        } finally {
+          clearTimeout(slowNote); slowNote = null;
+          pending = false;
+          controls.forEach((el) => { el.disabled = false; });
+          button.textContent = IDLE;
+          render();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

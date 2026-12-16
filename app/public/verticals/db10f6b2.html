@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regions — Enterprise Batch Control</title>
+<style>
+:root{--accent:#356e20;--ink:#000;--green:#33ff33;--cyan:#00ffff;--red:#ff3333;--yellow:#ffff00;--blue:#5555ff}
+*{box-sizing:border-box}body{margin:0;background:#bdbdbd;color:#000;font:13px system-ui,sans-serif}
+header{background:#24521b;color:#fff;padding:10px 18px}h1{font-size:15px;font-weight:500;margin:0}
+.presenter-setup{position:fixed;top:45px;right:12px;z-index:100;background:#fff;color:#111;border:1px solid #555;padding:12px;width:min(340px,calc(100% - 24px));font:13px system-ui,sans-serif}.presenter-setup label{display:block;margin:8px 0}.presenter-setup input{display:block;box-sizing:border-box;width:100%;min-height:36px}.presenter-setup button{min-height:44px;margin-right:8px}
+main{padding:24px 12px;max-width:1080px;margin:auto}.emulator{border:2px solid;border-color:#fff #606060 #606060 #fff;background:#c0c0c0;padding:3px;min-width:0}
+.window-title{background:#24521b;color:#fff;font:12px/26px system-ui,sans-serif;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu-bar{padding:5px 8px;font:12px/20px system-ui,sans-serif;word-spacing:12px;border-bottom:1px solid #808080}
+.screen{background:#000;color:var(--green);padding:12px 16px 4px;font:18px/1.4 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-variant-ligatures:none;min-width:0}
+.screen-scroll{overflow-x:auto;min-width:0}.character-grid{width:80ch;min-width:80ch;margin:auto;white-space:normal}.line{min-height:1.4em;white-space:pre;margin:0;font:inherit}
+.ispf-menu,.label,.columns,.screen-title{color:var(--cyan)}.rule{color:var(--blue)}.screen-title{font-weight:400}
+.command-line{display:flex;align-items:baseline;height:1.4em;margin:0;white-space:pre}.command-line label{color:var(--cyan)}
+#command{width:30ch;padding:0;border:0;border-bottom:1px solid var(--green);border-radius:0;outline:0;color:var(--green);background:#000;caret-color:#fff;font:inherit;line-height:1.2}
+#command:focus{border-bottom-color:var(--cyan)}.messages{min-height:1.4em;color:var(--yellow)}.messages>span{display:block}.error{color:var(--red)}.hidden,[hidden]{display:none!important}
+.character-grid:has(#error:not(.hidden)) .screen-area{height:21em}.character-grid:has(#error:not(.hidden)) #default-log{height:4.2em}
+.screen-area{height:22.4em}.view{height:100%;width:80ch;overflow:auto;scrollbar-color:#5555ff #000;white-space:normal}
+.view:focus-visible,.screen-scroll:focus-visible{outline:1px solid var(--cyan);outline-offset:-1px}
+.job,.summary-job{white-space:pre}.status{color:#00ff00}.failed .status,.failed .job-name,.failed.signal,.failed.evidence{color:var(--red)}
+.hold .status,.hold.signal,.hold.evidence{color:var(--yellow)}.ready .status,.ready.signal,.ready.evidence{color:#fff}
+.source-id,.deps{color:var(--cyan)}.owner{color:var(--green)}.seq{color:var(--cyan)}
+a,.pr-badge{color:var(--cyan);text-decoration:underline}a:focus-visible,button:focus-visible{outline:1px solid var(--cyan);outline-offset:-1px}
+.log-heading{color:var(--cyan)}#default-log{height:5.6em;overflow:auto;white-space:pre;scrollbar-color:#5555ff #000}
+.incident,.note{margin:0;white-space:normal}.note-text{white-space:pre}.evidence{margin:0;font:inherit;white-space:pre}.signal{color:var(--green)}
+.pfkeys{display:flex;flex-wrap:wrap;max-width:80ch;margin:auto;align-items:start;min-height:2.8em;line-height:1.4}
+.pfkeys button{font:inherit;line-height:1.4;min-height:1.4em;padding:0 1ch 0 0;color:var(--cyan);background:#000;border:0;border-radius:0;cursor:pointer;white-space:pre;text-decoration:none}
+.pfkeys button:disabled{color:var(--blue);cursor:wait}.oia{color:var(--blue);border-top:1px solid var(--blue);white-space:pre;overflow:hidden;max-width:80ch;margin:auto}
+.scheduled .status{color:#00ff00}.empty{color:var(--green)}.screen small{font:inherit}.link-gap{white-space:pre}
+.incident-focus{background:#0000ff;color:#fff;outline:1px solid var(--cyan)}
+@media(max-width:900px){.screen{font-size:16px}}
+@media(max-width:650px){main{padding:8px 0}.emulator{border-left:0;border-right:0}.screen{padding:10px 8px 4px}.menu-bar{word-spacing:5px;font-size:11px}header{padding:10px 12px}h1{font-size:14px}.pfkeys{min-height:0}.pfkeys button{min-height:44px;display:flex;align-items:center}.pfkeys .primary-key{order:-1}.window-title{font-size:11px}.oia{font-size:12px}}
+</style>
+</head>
+<body>
+<header><h1>Regions — Enterprise Batch Control</h1></header>
+<aside id="pd-setup" class="presenter-setup" aria-label="Presenter setup" hidden>
+<strong>Presenter setup</strong>
+<p>Saved only in this browser. Reset the run before clearing configuration.</p>
+<form id="pd-setup-form" autocomplete="off">
+<label>MFT routing key<input id="pd-key-mft" type="password" autocomplete="off" spellcheck="false"></label>
+<label>SQL routing key<input id="pd-key-sql" type="password" autocomplete="off" spellcheck="false"></label>
+<label>Mainframe routing key<input id="pd-key-mf" type="password" autocomplete="off" spellcheck="false"></label>
+<button type="submit">Save</button><button id="pd-clear" type="button">Clear</button>
+</form><p id="pd-setup-status" role="status"></p>
+</aside>
+<main>
+<section class="emulator" aria-label="Regions TN3270 emulator session">
+<div class="window-title">Session A - [24 x 80]  RGP1.REGIONS.TN3270  Regions — Enterprise Batch Control</div>
+<div class="menu-bar" aria-label="Emulator menu, reference only">File Edit View Communication Actions Window Help</div>
+<div class="screen">
+<div id="screen-scroll" class="screen-scroll" tabindex="0" role="region" aria-label="Terminal screen, scroll horizontally for all 80 columns">
+<div class="character-grid">
+<div class="line ispf-menu">Menu  Utilities  Compilers  Options  Status  Help</div>
+<div class="line rule">--------------------------------------------------------------------------------</div>
+<div id="screen-title" class="line screen-title">SDSF STATUS DISPLAY ALL CLASSES                         RGP1  LINE 1-10 (10)</div>
+<form id="command-form" class="command-line" autocomplete="off"><label for="command">COMMAND INPUT ===&gt; </label><input id="command" name="command" aria-label="3270 command line" spellcheck="false" maxlength="80"><span class="label">  SCROLL ===&gt; CSR</span></form>
+<div class="messages"><span id="error" role="alert" class="error hidden"></span><span id="feedback" role="status">READY. ENTER COMMAND OR SELECT A PF KEY.  F1=HELP</span></div>
+<div class="screen-area">
+<section id="screen-default" data-screen="default" class="view" aria-label="Split SDSF status and SYSLOG">
+<div class="line columns">NP JOBNAME  JOBID    SLA   STATUS/RC   PRED/SUCC</div>
+<div id="default-jobs"></div>
+<div class="line log-heading">-------------------- SDSF SYSLOG / RGP1 (UTC) -----------------------------</div>
+<div id="default-log" tabindex="0" role="region" aria-label="SDSF system log"></div>
+</section>
+<section id="screen-st" data-screen="st" class="view" tabindex="0" aria-label="Full SDSF status and dependencies" hidden>
+<div class="line columns">NP JOBNAME  JOBID    OWNER                     SLA   STATUS/RC</div>
+<div id="jobs"></div>
+<div class="line label">SOURCE IDS / PRED / SUCC FROM ops/job-dependencies.yaml. SLA: AMERICA/CHICAGO.</div>
+</section>
+<section id="screen-mft" data-screen="mft" class="view" tabindex="0" aria-label="Axway SecureTransport transfer log" hidden>
+<div class="line label">Axway SecureTransport — Transfer Monitor</div>
+<div class="line">TRANSFER ID : ST-261115-0042</div>
+<div class="line">PARTNER     : FEDACH-CLEARING</div>
+<div class="line">DIRECTION   : INBOUND</div>
+<div class="line">FILE        : RG.SETTLE.D261115.INPUT</div>
+<div class="line">PROTOCOL    : SFTPS / TLS 1.0 / 3DES</div>
+<div class="line">HOST        : RGW-MFTSQL-07</div>
+<div class="line label">STATUS / TRANSFER LOG</div>
+<div id="mft-status" class="line signal">WAITING</div>
+<pre id="mft-detail" class="evidence">Awaiting inbound settlement file from FEDACH-CLEARING.</pre>
+</section>
+<section id="screen-sql" data-screen="sql" class="view" tabindex="0" aria-label="SQL Server Agent job history" hidden>
+<div class="line label">SQL Server Agent — Job History                         RGW-MFTSQL-07</div>
+<div class="line">JOB        STEP                           RUN STATUS</div>
+<div class="line">SQL_STAGE  01 / Stage clearing file        <span id="sql-stage-status" class="signal">WAITING</span></div>
+<div class="line">EDW_LOAD   02 / Load warehouse             <span id="edw-load-status" class="signal">WAITING</span></div>
+<div class="line label">SQL AGENT MESSAGES</div>
+<pre id="sql-detail" class="evidence">No execution history in this session. Awaiting upstream transfer.</pre>
+</section>
+<section id="screen-spool" data-screen="spool" class="view" tabindex="0" aria-label="SETLPOST JES2 spool" hidden>
+<div class="line label">JES2 Spool — SETLPOST                       JOB04205 / RGP1</div>
+<div id="jes-status" class="line signal">AWAITING INPUT</div>
+<div class="line label">JESMSGLG  JES2 JOB LOG</div>
+<pre id="jes-detail" class="evidence">JES2 HAS NO OUTPUT FOR SETLPOST.
+AWAITING RG.SETTLE.D261115.INPUT</pre>
+</section>
+<section id="screen-log" data-screen="log" class="view" tabindex="0" aria-label="SDSF SYSLOG" hidden>
+<div class="line label">SDSF SYSLOG  RGP1                                             UTC</div>
+<div id="syslog"></div>
+</section>
+<section id="screen-help" data-screen="help" class="view" tabindex="0" aria-label="Terminal help" hidden>
+<div class="line label">ISPF COMMAND / PF KEY HELP</div>
+<pre class="evidence">
+ =0 / SPLIT    SDSF status + SYSLOG
+ =1 / ST       Full SDSF status, owners and visible PRED/SUCC dependencies
+ =2 / MFT      Axway SecureTransport transfer log
+ =3 / SQL      SQL Server Agent job history
+ =4 / SPOOL    JES2 spool for SETLPOST
+ =5 / LOG      SDSF SYSLOG (PD is an alias)
+
+ SUBMIT SETTLE / S SETTLE / F5   Submit overnight settlement
+ RESET / F6                    Reset local state only
+ F3=Exit to split  F9=Swap screens  F7/F8=Up/Down  F10/F11=Left/Right
+
+ SYSTEM RGP1 / JES2. Menu bars are reference text.
+ CC 0000 indicates successful execution following job release.</pre>
+</section>
+</div>
+</div>
+</div>
+<nav class="pfkeys" aria-label="Terminal program function keys">
+<button type="button" data-pf="F1" aria-label="F1 Help">F1=Help</button><button type="button" data-pf="F3" aria-label="F3 Exit to split screen">F3=Exit</button><button type="button" id="fire" class="primary-key" aria-label="F5 Submit overnight settlement">F5=Submit</button><button type="button" id="reset" class="primary-key" aria-label="F6 Reset local state">F6=Reset</button><button type="button" data-pf="F7" aria-label="F7 Scroll up">F7=Up</button><button type="button" data-pf="F8" aria-label="F8 Scroll down">F8=Down</button><button type="button" data-pf="F9" aria-label="F9 Swap terminal screen">F9=Swap</button><button type="button" data-pf="F10" aria-label="F10 Scroll left">F10=Left</button><button type="button" data-pf="F11" aria-label="F11 Scroll right">F11=Right</button>
+</nav>
+<div class="oia" aria-label="Operator information area">4B MA  *  a  SYSTEM  03/024</div>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let serviceJobs={PU8BL8X:['MFT_INBOUND'],PQZQKW7:['SQL_STAGE','EDW_LOAD'],PN02JGH:['SETTLE_POST']};
+function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el}
+function time(value){return new Date(value).toLocaleString(undefined,{month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function jobState(job,incidents){
+ const notes=incidents.flatMap(i=>i.notes).sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
+ let directive=null;
+ for(const note of notes){
+  let holdSection=false;
+  for(const raw of note.content.split('\n')){
+   const line=raw.replace(/^\s*[-*]\s*/, '').trim().split(/\b(?:until|once|before)\b/i)[0];
+   const jobBullet=/^\s*[-*]\s*[A-Z][A-Z0-9_]*\s*:/.test(raw);
+   if(!jobBullet&&/^[A-Z][A-Z ]+:/.test(line))holdSection=/^HOLD\b/.test(line);
+   let listDirective=null;
+   let pendingJobs=[];
+   for(const clause of line.split(/(;|,|\s+and\s+)/i)){
+    if(clause===';'){listDirective=null;pendingJobs=[];continue}
+    const text=clause.trim();
+    if(!text||text===','||/^and$/i.test(text))continue;
+    const jobFirst=/^[A-Z_]+\s*[:—-]?\s+(?:RELEASED|COMPLETE)\b/.test(text);
+    let adjacent=null;
+    if(/^(?:RELEASED|COMPLETE)\b/i.test(text)||jobFirst)adjacent='ready';
+    else if(/\b(?:do not resubmit|not resubmit|hold|holds|held)\b/i.test(text))adjacent='hold';
+    const inherited=/^[A-Z_]+(?:\s*[:—-].*)?$/.test(text)?listDirective:null;
+    if(/^[A-Z_]+\s*[:—-]?\s+(?:RELEASED|COMPLETE|(?:on\s+)?HOLD)\b/.test(text)&&pendingJobs.includes(job.id))directive=adjacent;
+    if(new RegExp('\\b'+job.id+'\\b','i').test(text)){
+     const next=adjacent||inherited||(holdSection?'hold':null);
+     if(next)directive=next;
+    }
+    listDirective=adjacent||inherited;
+    pendingJobs=/^[A-Z_]+$/.test(text)?[...pendingJobs,text]:[];
+   }
+  }
+ }
+ if(directive==='ready')return ['ready','COMPLETE'];
+ if(directive==='hold')return ['hold','HOLD'];
+ if(incidents.some(i=>i.status==='triggered'&&(serviceJobs[i.service.id]||[]).includes(job.id)))return ['failed','FAILED'];
+ return ['scheduled','SCHEDULED'];
+}
+function fixPRs(incidents){
+ return [...new Set(incidents.flatMap(i=>i.notes).flatMap(n=>
+  n.content.match(/https?:\/\/[^\s<>"')]+\/pull\/\d+/gi)||[]))];
+}
+const legacyJobs={
+ MFT_INBOUND:['MFTINBND','JOB04201','RC 0008'],SQL_STAGE:['SQLSTAGE','JOB04202','RC 0012'],
+ EDW_LOAD:['EDWLOAD','JOB04203','RC 0012'],MF_EXTRACT:['MFEXTRCT','JOB04204','JCL ERROR'],
+ SETTLE_POST:['SETLPOST','JOB04205','ABEND S013'],GL_POST:['GLPOST','JOB04206','RC 0012'],
+ REG_REPORT:['REGRPT','JOB04207','RC 0012'],STATEMENTS:['STMTGEN','JOB04208','RC 0012'],
+ TREASURY:['TREASRY','JOB04209','RC 0012'],FRAUD_REFRESH:['FRDREFR','JOB04210','RC 0012']
+};
+function legacyJob(job,incidents){
+ const [state]=jobState(job,incidents),[name,jobId,failure]=legacyJobs[job.id]||[job.id,'--------','RC 0012'];
+ return {state,name,jobId,label:state==='failed'?failure:state==='hold'?'HELD':state==='ready'?'CC 0000':'AWAITING'};
+}
+function renderMonitors(incidents){
+ const state=id=>jobState({id},incidents)[0];
+ const mft=state('MFT_INBOUND'),sqlStage=state('SQL_STAGE'),edwLoad=state('EDW_LOAD'),jes=state('SETTLE_POST');
+ const sql=sqlStage==='failed'||edwLoad==='failed';
+ const label=state=>({scheduled:'WAITING',failed:'FAILED · 08001',hold:'HELD',ready:'COMPLETE'})[state];
+ for(const[id,text,failed]of[
+  ['mft-status',mft==='failed'?'FAILED':mft==='ready'?'TRANSFER COMPLETE':label(mft),mft==='failed'],
+  ['mft-detail',mft==='failed'?'FAILED — javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure':mft==='hold'?'TRANSFER HELD — DO NOT RESUBMIT':mft==='ready'?'TRANSFER COMPLETE — CC 0000':'Awaiting inbound settlement file from FEDACH-CLEARING.',mft==='failed'],
+  ['sql-stage-status',label(sqlStage),sqlStage==='failed'],
+  ['edw-load-status',label(edwLoad),edwLoad==='failed'],
+  ['sql-detail',sql?'Login timeout expired; SSL Provider: The client and server cannot communicate, because they do not possess a common algorithm. [SQLSTATE 08001]':sqlStage==='scheduled'&&edwLoad==='scheduled'?'No execution history in this session. Awaiting upstream transfer.':'SQL_STAGE '+label(sqlStage)+' / EDW_LOAD '+label(edwLoad),sql],
+  ['jes-status',jes==='failed'?'ABEND S013':jes==='hold'?'HELD':jes==='ready'?'COMPLETE · CC 0000':'AWAITING INPUT',jes==='failed'],
+  ['jes-detail',jes==='failed'?'IEF212I SETLPOST STEP010 INPUT - DATA SET NOT FOUND\nIEC130I INPUT DD STATEMENT MISSING\nIEF272I SETLPOST STEP010 - STEP WAS NOT EXECUTED.\n$HASP395 SETLPOST ENDED - ABEND=S013':jes==='hold'?'SETLPOST HELD — DO NOT RESUBMIT':jes==='ready'?'$HASP395 SETLPOST ENDED - RC=0000':'JES2 HAS NO OUTPUT FOR SETLPOST.\nAWAITING RG.SETTLE.D261115.INPUT',jes==='failed']
+ ]){const el=$(id);el.textContent=wrap(text);el.classList.toggle('failed',failed);const phase=id.startsWith('mft')?mft:id.startsWith('jes')?jes:id.startsWith('edw')?edwLoad:sqlStage;el.classList.toggle('hold',phase==='hold');el.classList.toggle('ready',phase==='ready')}
+}
+function field(value,width){return String(value).slice(0,width).padEnd(width)}
+function wrap(value){return String(value).split('\n').map(line=>(line.match(/.{1,80}/g)||['']).join('\n')).join('\n')}
+function clock(value){return new Date(value).toISOString().slice(11,19)}
+function stateWarning(warning){return !warning?'':/dispatch unavailable; start a new run to retry$/i.test(warning)?'IKJ56251I SETTLE NOT DISPATCHED - F6 RESET THEN F5 SUBMIT':'ISRZ002 STATE UPDATE INCOMPLETE'}
+const browserKeyStore='rgBatchPdRoutingKeys',browserSentStore='rgBatchPdSent';
+const browserServices={
+ mft:{source:'RGW-MFTSQL-07',component:'MFT',error:'javax.net.ssl.SSLHandshakeException: Received fatal alert: handshake_failure'},
+ sql:{source:'RGW-MFTSQL-07',component:'SQL',error:'SSL Provider: The client and server do not possess a common algorithm. [SQLSTATE 08001]'},
+ mf:{source:'RGP1',component:'MF',error:'IEF212I SETLPOST STEP010 INPUT - DATA SET NOT FOUND; ABEND=S013'}
+};
+let browserRunId=null,browserSimulated=false;
+const browserPending=new Map(),browserResetRuns=new Set();
+function readBrowserStore(key){try{const value=JSON.parse(localStorage.getItem(key)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{}}catch{return {}}}
+function writeBrowserStore(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{console.warn('Batch browser storage unavailable');return false}}
+function validateBrowserKeys(input){
+ if(!input||typeof input!=='object'||Array.isArray(input))throw Error('Invalid configuration');
+ const keys={};
+ for(const name of Object.keys(browserServices)){const value=String(input[name]||'').trim();if(value&&!/^[A-Za-z0-9]{32}$/.test(value))throw Error('Invalid configuration');if(value)keys[name]=value}
+ return keys;
+}
+function browserKeys(){try{return validateBrowserKeys(readBrowserStore(browserKeyStore))}catch{return {}}}
+function configureBrowserEvents(){
+ if(location.hash.startsWith('#pdkeys=')){
+  try{const encoded=location.hash.slice(8).replace(/-/g,'+').replace(/_/g,'/');writeBrowserStore(browserKeyStore,validateBrowserKeys(JSON.parse(atob(encoded.padEnd(Math.ceil(encoded.length/4)*4,'=')))))}
+  catch{console.warn('Batch browser configuration invalid')}
+  finally{history.replaceState(null,'',location.pathname+location.search)}
+ }
+ if(new URLSearchParams(location.search).get('pdsetup')!=='1')return;
+ $('pd-setup').hidden=false;
+ const keys=browserKeys();for(const name of Object.keys(browserServices))$('pd-key-'+name).value=keys[name]||'';
+ $('pd-setup-form').onsubmit=event=>{
+  event.preventDefault();
+  try{const values=Object.fromEntries(Object.keys(browserServices).map(name=>[name,$('pd-key-'+name).value]));$('pd-setup-status').textContent=writeBrowserStore(browserKeyStore,validateBrowserKeys(values))?'Saved locally.':'Unable to save locally.'}
+  catch{$('pd-setup-status').textContent='Enter a 32-character alphanumeric key for each configured service.'}
+ };
+ $('pd-clear').onclick=()=>{
+  try{localStorage.removeItem(browserKeyStore);localStorage.removeItem(browserSentStore);for(const name of Object.keys(browserServices))$('pd-key-'+name).value='';$('pd-setup-status').textContent='Local configuration cleared.'}
+  catch{$('pd-setup-status').textContent='Unable to clear local configuration.'}
+ };
+}
+function browserService(incident){
+ const id=incident.service?.id,jobs=serviceJobs[id]||[],name=incident.service?.name||'';
+ if(id==='PU8BL8X'||jobs.includes('MFT_INBOUND')||/axway|\bmft\b/i.test(name))return 'mft';
+ if(id==='PQZQKW7'||jobs.some(job=>['SQL_STAGE','EDW_LOAD'].includes(job))||/sql|edw/i.test(name))return 'sql';
+ if(id==='PN02JGH'||jobs.includes('SETTLE_POST')||/mainframe|zos/i.test(name))return 'mf';
+}
+async function postBrowserEvent(body){
+ if(!browserSimulated)return false;
+ try{const response=await fetch('https://events.pagerduty.com/v2/enqueue',{method:'POST',mode:'cors',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:globalThis.AbortSignal?.timeout?.(15000)});if(!response.ok)throw Error('Delivery failed');return true}
+ catch{console.warn('Batch event delivery failed');return false}
+}
+function triggerBrowserEvents(data){
+ browserSimulated=data.simulated===true;
+ browserRunId=data.run?.run_id||null;
+ if(!browserSimulated||!browserRunId||browserResetRuns.has(browserRunId))return;
+ const keys=browserKeys();if(!Object.keys(keys).length)return;
+ for(const incident of data.incidents){
+  const service=browserService(incident),key=keys[service];
+  if(!key||incident.status==='resolved')continue;
+  if(incident.custom_details?.run_id?incident.custom_details.run_id!==browserRunId:Date.parse(incident.created_at)<Date.parse(data.run.created_at))continue;
+  const dedup='rg-batch-'+browserRunId+'-'+service,records=readBrowserStore(browserSentStore);
+  if(records[dedup])continue;
+  records[dedup]={runId:browserRunId,service,routingKey:key};
+  if(!writeBrowserStore(browserSentStore,records))continue;
+  const info=browserServices[service],details=incident.custom_details||{};
+  const pending=postBrowserEvent({routing_key:key,event_action:'trigger',dedup_key:dedup,payload:{summary:incident.title,source:details.host||info.source,severity:'critical',component:info.component,group:'Enterprise Batch Operations',class:'overnight-settlement',custom_details:{...details,run_id:browserRunId,incident_id:incident.id,error_text:details.error_text||details.error||info.error}}}).then(success=>{if(!success){const latest=readBrowserStore(browserSentStore);delete latest[dedup];writeBrowserStore(browserSentStore,latest)}}).finally(()=>browserPending.delete(dedup));
+  browserPending.set(dedup,pending);
+ }
+}
+async function resolveBrowserEvents(runId){
+ if(runId)browserResetRuns.add(runId);
+ const records=Object.entries(readBrowserStore(browserSentStore)).filter(([,record])=>record?.runId);
+ for(const [,record] of records)browserResetRuns.add(record.runId);
+ await Promise.all(records.map(async([dedup,record])=>{
+  await browserPending.get(dedup);
+  if(!readBrowserStore(browserSentStore)[dedup])return;
+  if(await postBrowserEvent({routing_key:record.routingKey,event_action:'resolve',dedup_key:dedup})){
+   const latest=readBrowserStore(browserSentStore);delete latest[dedup];writeBrowserStore(browserSentStore,latest);
+  }
+ }));
+}
+function jobRow(job,index,incidents,compact){
+ const {state,name,jobId,label}=legacyJob(job,incidents),row=node('div',undefined,(compact?'summary-job ':'job ')+state);
+ row.dataset.jobId=job.id;
+ if(!compact){row.id='job-'+job.id;if(highlightedJobs.includes(job.id))row.className+=' incident-focus'}
+ row.append(node('span',field(String(index+1).padStart(2,'0'),3),'seq'),node('span',field(name,9),'job-name'),node('span',field(jobId,9)));
+ if(!compact)row.append(node('span',field(job.owner_team,26),'owner'));
+ row.append(node('span',field(job.sla.slice(0,5),6),'sla'),node('span',field(label,12),'status'));
+ if(compact){
+  const names=ids=>ids.map(id=>legacyJobs[id]?.[0]||id).join('+');
+  row.append(node('span',(names(job.upstream)||'CLEARING')+'/'+(names(job.downstream)||'DIST'),'deps'));
+ }else{
+  row.append(node('div',wrap('   '+job.id+'  PRED: '+(job.upstream.join(', ')||'CLEARING FILE')+'  SUCC: '+(job.downstream.join(', ')||'DISTRIBUTION')),'deps source-id'));
+ }
+ return row;
+}
+function jobEventTime(job,data){
+ const related=data.incidents.find(i=>(serviceJobs[i.service.id]||[]).includes(job.id));
+ let at=related?.created_at||data.run?.created_at||data.fetched_at;
+ let previous=jobState(job,data.incidents.map(i=>({...i,notes:[]})))[0];
+ const notes=data.incidents.flatMap(i=>i.notes).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+ for(const note of notes){
+  const phase=jobState(job,data.incidents.map(i=>({...i,notes:i.notes.filter(n=>n.created_at<=note.created_at)})))[0];
+  if(phase!==previous){at=note.created_at;previous=phase}
+ }
+ return at;
+}
+function systemLog(data){
+ const entries=[];
+ const emit=(at,text,state='')=>entries.push({at,text:clock(at)+' '+text,state});
+ if(data.run)emit(data.run.created_at,'$HASP100 SETTLE ON INTRDR');
+ for(const job of data.jobs){
+  const {state,name,jobId}=legacyJob(job,data.incidents),at=jobEventTime(job,data);
+  const message=text=>emit(at,text,state);
+  if(state==='hold'){
+   message('$HJ('+jobId+')');
+   message('$HASP890 JOB('+name+') STATUS=(HELD)');
+  }else if(state==='ready'){
+   message('$AJ('+jobId+')');
+   message('$HASP890 JOB('+name+') STATUS=(RELEASED)');
+   message('$HASP395 '+name+' ENDED - RC=0000');
+  }else if(state==='failed'){
+   if(job.id==='SETTLE_POST'){
+    message('IEF212I SETLPOST STEP010 INPUT - DATA SET NOT FOUND');
+    message('IEC130I INPUT DD STATEMENT MISSING');
+    message('IEF450I SETLPOST STEP010 - ABEND=S013');
+    message('$HASP395 SETLPOST ENDED - ABEND=S013');
+   }else{
+    const rc=job.id==='MFT_INBOUND'?'0008':'0012';
+    if(job.id==='MFT_INBOUND')message('AXW0008E MFTINBND AXWAY TRANSFER FAILED - TLS HANDSHAKE FAILURE');
+    message('IEF450I '+name+' STEP010 - COND CODE '+rc);
+    message('$HASP395 '+name+' ENDED - RC='+rc);
+   }
+  }
+ }
+ return entries.sort((a,b)=>a.at.localeCompare(b.at));
+}
+function render(data){
+ serviceJobs=data.service_jobs||serviceJobs;
+ currentIncidents=data.incidents;
+ triggerBrowserEvents(data);
+ $('fire').disabled=data.run?.status==='active';
+ $('jobs').replaceChildren(...data.jobs.map((job,index)=>jobRow(job,index,data.incidents,false)));
+ $('default-jobs').replaceChildren(...data.jobs.map((job,index)=>jobRow(job,index,data.incidents,true)));
+ renderMonitors(data.incidents);
+ const entries=systemLog(data);
+ for(const id of ['default-log','syslog']){
+  $(id).replaceChildren(...entries.map(entry=>node('div',wrap(entry.text),'line'+(entry.state==='failed'?' error':entry.state==='hold'?' hold signal':''))));
+  if(!entries.length)$(id).append(node('div','IEE000I RGP1 SYSTEM LOG - NO MESSAGES','line'));
+ }
+ revealIncident();
+}
+let activeScreen='default',incidentTarget='',pendingIncidentFocus=false,highlightedJobs=[],currentIncidents=[];
+const screenTitles={
+ default:'SDSF STATUS DISPLAY ALL CLASSES                         RGP1  LINE 1-10 (10)',
+ st:'SDSF STATUS DISPLAY ALL CLASSES / OWNERS / PRED-SUCC      RGP1  ST',
+ mft:'AXWAY SECURETRANSPORT TRANSFER LOG                      RGP1  MFT',
+ sql:'SQL SERVER AGENT JOB HISTORY                            RGP1  SQL',
+ spool:'JES2 JOB OUTPUT / SETLPOST                              RGP1  SPOOL',
+ log:'SDSF SYSLOG                                            RGP1  LOG',
+ help:'ISPF COMMAND / PF KEY HELP                              RGP1  HELP'
+};
+function switchScreen(screen){
+ for(const id of Object.keys(screenTitles))$('screen-'+id).hidden=id!==screen;
+ activeScreen=screen;
+ $('screen-title').textContent=screenTitles[screen];
+ if(screen==='st')revealIncident();
+}
+function revealIncident(){
+ if(!pendingIncidentFocus||activeScreen!=='st')return;
+ const incident=currentIncidents.find(i=>'incident-'+i.id===incidentTarget);
+ const ids=incident&&(serviceJobs[incident.service.id]||[]);
+ const rows=(ids||[]).map(id=>$('job-'+id)).filter(Boolean);
+ if(!rows.length)return;
+ highlightedJobs=ids;
+ for(const row of rows)row.classList.add('incident-focus');
+ rows[0].scrollIntoView({block:'nearest',inline:'nearest'});
+ pendingIncidentFocus=false;
+}
+function followIncidentHash(){
+ for(const id of highlightedJobs){const row=$('job-'+id);if(row)row.classList.remove('incident-focus')}
+ highlightedJobs=[];
+ incidentTarget=/^#incident-[A-Za-z0-9_-]+$/.test(location.hash)?location.hash.slice(1):'';
+ pendingIncidentFocus=!!incidentTarget;
+ if(incidentTarget)switchScreen('st');
+}
+function activatePF(key){
+ const actions={
+  F1:()=>switchScreen('help'),F3:()=>switchScreen('default'),
+  F5:()=>{if($('fire').disabled)$('feedback').textContent='IKJ56250I JOB SETTLE ALREADY ACTIVE';else $('fire').click()},
+  F6:()=>$('reset').click(),
+  F7:()=>$(activeScreen==='default'?'default-log':'screen-'+activeScreen).scrollBy({top:-180}),
+  F8:()=>$(activeScreen==='default'?'default-log':'screen-'+activeScreen).scrollBy({top:180}),
+  F9:()=>{const screens=['default','st','mft','sql','spool','log'];switchScreen(screens[(screens.indexOf(activeScreen)+1)%screens.length])},
+  F10:()=>$('screen-scroll').scrollBy({left:-240}),F11:()=>$('screen-scroll').scrollBy({left:240})
+ };
+ if(!actions[key])return false;
+ actions[key]();return true;
+}
+function handleTerminalKey(event){
+ if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||!/^F(?:1|3|5|6|7|8|9|10|11)$/.test(event.key))return;
+ event.preventDefault();activatePF(event.key);
+}
+function runCommand(value){
+ const command=value.trim().replace(/\s+/g,' ').toUpperCase();
+ const screens={'=0':'default',SPLIT:'default','=1':'st',ST:'st','=2':'mft',MFT:'mft','=3':'sql',SQL:'sql','=4':'spool',SPOOL:'spool','=5':'log',LOG:'log',PD:'log',HELP:'help'};
+ if(screens[command])switchScreen(screens[command]);
+ else if(command==='SUBMIT SETTLE'||command==='S SETTLE')activatePF('F5');
+ else if(command==='RESET')activatePF('F6');
+ else if(command)$('feedback').textContent='ISRZ002 COMMAND NOT ACTIVE';
+ $('command').value='';
+}
+async function poll(){
+ try{const r=await fetch('/api/oncall/batchsettlement/state');const data=await r.json();if(!r.ok)throw Error(data.error);render(data);$('error').textContent=stateWarning(data.warning);$('error').classList.toggle('hidden',!data.warning)}
+ catch(e){$('error').textContent='ISRZ002 STATE UPDATE UNAVAILABLE - DISPLAY MAY BE STALE';$('error').classList.remove('hidden')}
+}
+async function action(path){
+ const resetRun=path.endsWith('reset')?browserRunId:null;
+ try{const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({skin:'db10f6b2',devinUserId:localStorage.getItem('devinUserId')||'',devinOrgId:localStorage.getItem('devinOrgId')||'',devinEmail:localStorage.getItem('devinEmail')||''})});const data=await response.json();if(!response.ok)throw Error(response.status===409?'IKJ56250I JOB SETTLE ALREADY ACTIVE':'ISRZ002 COMMAND NOT ACTIVE');if(path.endsWith('reset'))void resolveBrowserEvents(resetRun);$('feedback').textContent=path.endsWith('reset')?'IKJ56250I LOCAL DISPLAY RESET':'IKJ56250I JOB SETTLE(JOB04200) SUBMITTED'+(data.dry_run?' / DRY RUN':'');await poll()}
+ catch(e){$('feedback').textContent=e.message==='IKJ56250I JOB SETTLE ALREADY ACTIVE'?e.message:'ISRZ002 COMMAND NOT ACTIVE'}
+}
+$('fire').onclick=()=>action('/api/oncall/batchsettlement/runs');$('reset').onclick=()=>action('/api/oncall/batchsettlement/reset');
+$('command-form').onsubmit=event=>{event.preventDefault();runCommand($('command').value)};
+for(const button of document.querySelectorAll('[data-pf]'))button.onclick=()=>activatePF(button.dataset.pf);
+document.addEventListener('keydown',handleTerminalKey);
+window.addEventListener('hashchange',followIncidentHash);
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pdkeys='))configureBrowserEvents()});
+configureBrowserEvents();
+followIncidentHash();
+poll();setInterval(poll,5000);
+</script>
+</body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explicador de decisiones de crédito para el gestor · BBVA Innovación</title>
+<style>
+:root{--ink:#070E46;--navy:#001391;--blue:#0C6DFF;--sky:#D5EDFB;--bg:#F7F8F8;--muted:#4A5070;--line:#E2E6EE;--ok:#0A7A55;--warn:#B25E00;--bad:#C0263A;--sans:"Helvetica Neue",Helvetica,Arial,sans-serif;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--sans)}
+.disc{background:var(--ink);color:#fff;font-size:11.5px;text-align:center;padding:6px 10px}
+header{margin:12px;background:#fff;border-radius:16px;box-shadow:0 -1px 10px rgba(7,14,70,.15);display:flex;align-items:center;gap:14px;padding:12px 18px}
+.wm{font:800 24px/1 var(--sans);letter-spacing:1.4px;color:var(--navy)}.hsub{font-size:14px;font-weight:500;color:var(--ink);flex:1}
+main{max-width:960px;margin:0 auto;padding:12px 16px 8px}
+.label{font-size:13px;font-weight:500;color:var(--muted);margin:12px 0 4px}
+h1{font:700 30px/1.15 var(--serif);color:var(--navy);margin:0 0 8px}h2{font:700 21px/1.2 var(--serif);color:var(--navy);margin:0 0 12px}
+.lead{margin:0 0 18px;color:var(--ink)}
+.card{background:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.btn{border:0;border-radius:8px;padding:12px 22px;font:500 15px/1 var(--sans);cursor:pointer}
+.btn.p{background:var(--blue);color:#fff}.btn.s{background:var(--bg);color:var(--navy)}.btn:disabled{opacity:.5;cursor:default}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:500;background:var(--sky);color:var(--navy)}
+.pill.ok{background:#DDF3EA;color:var(--ok)}.pill.warn{background:#FFF1DE;color:var(--warn)}.pill.bad{background:#FBE3E6;color:var(--bad)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}.muted{color:var(--muted);font-size:13px}.big{font:700 28px/1.1 var(--serif);color:var(--navy)}
+input[type=number],input[type=text],select{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.sw{position:relative;display:inline-block;vertical-align:middle;width:44px;height:26px;flex:none}.sw input{opacity:0;width:0;height:0}.sw span{position:absolute;inset:0;background:#C5CBD8;border-radius:26px;transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}.sw input:checked+span{background:var(--blue)}.sw input:checked+span::after{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90vw}
+footer{margin:16px 12px 12px;background:var(--navy);color:#fff;border-radius:16px;padding:18px 22px;font-size:13px}footer b{font:800 18px/1 var(--sans);letter-spacing:1.2px;margin-right:12px}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13.5px}.bar .n{width:170px;flex:none}.bar .t{flex:1;height:14px;background:var(--bg);border-radius:7px;position:relative}
+.bar .f{position:absolute;top:0;bottom:0;border-radius:7px}.bar .v{width:52px;text-align:right;font-weight:600}
+.fld{margin-bottom:10px}.fld label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="disc">NO ES UN SITIO REAL DE BBVA — demo interna, sin afiliación ni respaldo de BBVA. Datos ficticios.</div>
+<header><span class="wm">BBVA</span><span class="hsub">Riesgos · Préstamo personal</span></header>
+<main>
+<p class="label">Backlog: Riesgos · Admisión minorista</p>
+<h1>Explicador de decisiones de crédito para el gestor</h1>
+<p class="lead">Solicitud ficticia de préstamo personal. Mueve los datos y verás cómo cambia la decisión, qué factores pesan más y cómo explicarlo al cliente sin jerga.</p>
+<div class="grid">
+<section class="card"><h2>Solicitud · Javier Molina (ficticio)</h2>
+<div class="fld"><label>Ingresos netos mensuales (€)</label><input type="number" id="ing" value="2100"></div>
+<div class="fld"><label>Cuotas de otras deudas al mes (€)</label><input type="number" id="deu" value="450"></div>
+<div class="fld"><label>Importe solicitado (€)</label><input type="number" id="imp" value="18000"></div>
+<div class="fld"><label>Plazo: <b id="plv"></b> meses</label><input type="range" id="pla" min="12" max="96" step="12" value="60"></div>
+<div class="fld"><label>Antigüedad laboral: <b id="anv"></b> años</label><input type="range" id="ant" min="0" max="20" value="3"></div>
+<label class="muted"><span class="sw" style="display:inline-block;vertical-align:middle"><input type="checkbox" id="imp2"><span></span></span> Impago en los últimos 24 meses</label></section>
+<section class="card"><h2>Decisión</h2><p><span class="pill" id="dec"></span></p><p class="big" id="score"></p><p class="muted">puntuación sobre 1.000 · cuota estimada <b id="cuota"></b> · esfuerzo <b id="esf"></b></p>
+<div id="bars"></div></section>
+</div>
+<div class="grid">
+<section class="card"><h2>Para el gestor</h2><p id="gest"></p></section>
+<section class="card"><h2>Para explicar al cliente</h2><p id="cli"></p><p class="muted" id="cf"></p></section>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<footer><b>BBVA</b>Construido por Devin durante la reunión · datos ficticios</footer>
+<script>
+const eur = (n) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const $ = (s) => document.querySelector(s);
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const d = [...document.querySelectorAll('[data-dismiss]')].find((b) => b.offsetParent); if (d) d.click(); else if (window.parent !== window) window.parent.postMessage('bbva-ideas:escape', '*'); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-k],[data-a],[data-tp]')) { e.preventDefault(); const k = ['k', 'a', 'tp'].find((x) => x in e.target.dataset), v = e.target.dataset[k]; e.target.click(); const el = document.querySelector(`[data-${k}="${CSS.escape(v)}"]`); if (el) el.focus(); } });
+function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => { t.style.display = 'none'; }, 2600); }
+const v = (id) => +$('#' + id).value || 0;
+function cuota(P, n, tae = 0.079) { const r = tae / 12; return P * r / (1 - Math.pow(1 + r, -n)); }
+function evalua(imp) {
+  const q = cuota(imp, v('pla')); const esf = (q + v('deu')) / Math.max(v('ing'), 1);
+  const f = [
+    ['Esfuerzo de pago', Math.round(220 - esf * 520)],
+    ['Ingresos', Math.round(Math.min(v('ing'), 5000) / 5000 * 160 - 40)],
+    ['Antigüedad laboral', Math.round(Math.min(v('ant'), 10) * 12 - 20)],
+    ['Importe vs. ingresos anuales', Math.round(80 - imp / Math.max(v('ing') * 12, 1) * 120)],
+    ['Historial de pagos', $('#imp2').checked ? -260 : 90],
+  ];
+  return { q, esf, f, s: Math.max(0, Math.min(1000, 520 + f.reduce((a, x) => a + x[1], 0))) };
+}
+function render() {
+  $('#plv').textContent = v('pla'); $('#anv').textContent = v('ant');
+  const r = evalua(v('imp'));
+  const [txt, cls] = r.s >= 640 ? ['Aprobada', 'ok'] : r.s >= 520 ? ['Revisión manual', 'warn'] : ['Denegada', 'bad'];
+  $('#dec').textContent = txt; $('#dec').className = 'pill ' + cls; $('#score').textContent = r.s;
+  $('#cuota').textContent = eur(r.q); $('#esf').textContent = Math.round(r.esf * 100) + ' %';
+  const max = Math.max(...r.f.map((x) => Math.abs(x[1])), 1);
+  $('#bars').innerHTML = r.f.map(([n, x]) => `<div class="bar"><span class="n">${n}</span><span class="t"><span class="f" style="${x >= 0 ? 'left:50%' : `right:50%`};width:${Math.abs(x) / max * 50}%;background:${x >= 0 ? 'var(--blue)' : 'var(--bad)'}"></span></span><span class="v" style="color:${x >= 0 ? 'var(--navy)' : 'var(--bad)'}">${x > 0 ? '+' : ''}${x}</span></div>`).join('');
+  const sorted = [...r.f].sort((a, b) => a[1] - b[1]);
+  $('#gest').textContent = `${txt} con ${r.s} puntos. Lo que más resta: ${sorted[0][0].toLowerCase()} (${sorted[0][1]}). Lo que más suma: ${sorted[4][0].toLowerCase()} (+${sorted[4][1]}). Esfuerzo total ${Math.round(r.esf * 100)} % de los ingresos (umbral orientativo 40 %).`;
+  $('#cli').textContent = cls === 'ok' ? `Podemos concederte ${eur(v('imp'))} a ${v('pla')} meses. La cuota de ${eur(r.q)} encaja con tus ingresos.` : cls === 'warn' ? `Tu solicitud de ${eur(v('imp'))} a ${v('pla')} meses necesita una revisión adicional de un analista. Te daremos respuesta en 48 horas; puede que te pidamos algún documento.` : `Hoy no podemos concederte ${eur(v('imp'))} a ${v('pla')} meses, sobre todo por ${sorted[0][0].toLowerCase()}. No es una valoración sobre ti: es la relación entre la cuota y tus ingresos.`;
+  let lo = 0, hi = v('imp'), best = 0;
+  for (let i = 0; i < 25; i++) { const m = (lo + hi) / 2; if (evalua(m).s >= 640) { best = m; lo = m; } else hi = m; }
+  $('#cf').textContent = cls === 'ok' ? 'Sin cambios necesarios.' : best > 500 ? `¿Qué cambiaría la decisión? Con un importe de ${eur(Math.floor(best / 100) * 100)} la solicitud se aprobaría.` : 'Ni bajando el importe se aprobaría hoy: revisa primero las otras deudas o el historial.';
+}
+document.querySelectorAll('input').forEach((i) => i.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Checkout | Gap</title>
+  <style>
+    :root { --navy: #002664; --navy-deep: #001A46; --blue: #031BA1; --ink: #000; --text: #333; --muted: #666; --line: #CCC; --soft: #E5E5E5; --bg: #F7F7F7; --sale: #99040D; --ok: #1E6B34; --oktint: #EAF5EC; --warn: #99040D; --warntint: #FBEDEE; --accent: var(--navy); --font: "Gap Sans", "Helvetica Neue", Helvetica, Arial, Roboto, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--font); font-size: 14px; line-height: 1.43; color: var(--text); background: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    button, input, select { font-family: inherit; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .brands { background: #fff; border-bottom: 1px solid var(--soft); }
+    .brands .wrap { display: flex; align-items: center; gap: 4px; height: 36px; overflow-x: auto; }
+    .brands a { text-decoration: none; font-size: 12px; letter-spacing: .02em; color: #555; padding: 0 12px; height: 36px; display: inline-flex; align-items: center; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .brands a.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+    .promo { background: var(--navy); color: #fff; text-align: center; font-size: 13px; letter-spacing: .02em; padding: 10px 16px; }
+    .promo b { font-weight: 700; }
+    .promo a { margin-left: 8px; font-size: 12px; text-underline-offset: 2px; }
+
+    header.site { border-bottom: 1px solid var(--soft); background: #fff; }
+    header.site .wrap { display: flex; align-items: center; gap: 28px; height: 72px; }
+    .mark { flex: none; display: inline-grid; place-items: center; width: 52px; height: 52px; background: var(--navy); color: #fff; text-decoration: none; font-family: "Times New Roman", Georgia, serif; font-size: 22px; letter-spacing: .06em; transform-origin: center; }
+    .mark span { display: inline-block; transform: scaleY(1.35); font-weight: 400; }
+    nav.cats { display: flex; gap: 22px; flex: 1; min-width: 0; }
+    nav.cats a { text-decoration: none; color: var(--ink); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; padding: 12px 0; }
+    nav.cats a.sale { color: var(--sale); }
+    .tools { display: flex; align-items: center; gap: 18px; flex: none; }
+    .search { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--ink); height: 36px; width: 220px; }
+    .search input { border: 0; outline: 0; flex: 1; min-width: 0; font-size: 13px; background: transparent; color: var(--ink); height: 34px; }
+    .search svg, .tool svg { width: 20px; height: 20px; flex: none; }
+    .tool { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); font-size: 13px; min-height: 44px; position: relative; }
+    .tool .count { position: absolute; left: 13px; top: 6px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 10px; line-height: 16px; text-align: center; padding: 0 4px; }
+
+    main { background: var(--bg); padding: 28px 0 56px; }
+    .crumbs { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    h1 { margin: 0 0 20px; font-size: 26px; font-weight: 400; color: var(--ink); letter-spacing: .01em; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+    .card { background: #fff; border: 1px solid var(--soft); padding: 24px; margin-bottom: 16px; }
+    .card h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: .06em; display: flex; align-items: center; gap: 10px; }
+    .card h2 .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12px; letter-spacing: 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+    .card-head .meta { font-size: 13px; color: var(--muted); }
+
+    .item { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 18px; padding: 18px 0; border-top: 1px solid var(--soft); }
+    .item:first-of-type { border-top: 0; padding-top: 0; }
+    .thumb { width: 104px; height: 132px; background: #EFEDEA; display: grid; place-items: center; }
+    .thumb svg { width: 76px; height: 92px; }
+    .item h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .attrs { margin: 0; font-size: 13px; color: var(--muted); display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+    .attrs dt { color: var(--muted); }
+    .attrs dd { margin: 0; color: var(--text); }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); vertical-align: -1px; margin-right: 6px; }
+    .item-actions { display: flex; gap: 16px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+    .item-actions label { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+    .item-actions select { height: 44px; min-width: 64px; border: 1px solid var(--line); background: #fff; padding: 0 10px; font-size: 14px; color: var(--ink); }
+    .tlink { background: none; border: 0; padding: 0; font-size: 13px; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; min-height: 44px; }
+    .price { text-align: right; white-space: nowrap; }
+    .price .now { display: block; font-size: 15px; font-weight: 700; color: var(--sale); }
+    .price .was { display: block; font-size: 13px; color: var(--muted); text-decoration: line-through; }
+    .price .ext { display: block; margin-top: 8px; font-size: 13px; color: var(--ink); }
+    .ship-note { margin: 4px 0 0; font-size: 12px; color: var(--ok); }
+
+    .methods { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .method { position: relative; display: block; border: 1px solid var(--line); padding: 16px 16px 16px 48px; cursor: pointer; background: #fff; min-height: 76px; }
+    .method input { position: absolute; left: 16px; top: 18px; width: 18px; height: 18px; accent-color: var(--navy); margin: 0; }
+    .method b { display: block; color: var(--ink); font-size: 14px; }
+    .method span { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .method:has(input:checked) { border: 2px solid var(--ink); padding: 15px 15px 15px 47px; }
+    .method:has(input:checked) input { left: 15px; top: 17px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .field select, .field input[type="text"], .field input[type="email"] { height: 48px; border: 1px solid var(--line); background: #fff; padding: 0 12px; font-size: 14px; color: var(--ink); border-radius: 0; }
+    .field select:focus, .field input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+    .help { font-size: 12px; color: var(--muted); }
+    .pay-row { display: flex; align-items: center; gap: 14px; border: 2px solid var(--ink); padding: 14px 16px; min-height: 64px; }
+    .pay-row .cc { flex: none; width: 46px; height: 30px; border-radius: 4px; background: linear-gradient(135deg, #1A1F71, #3B4BB8); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; letter-spacing: .06em; }
+    .pay-row b { color: var(--ink); display: block; }
+    .pay-row span { color: var(--muted); font-size: 13px; }
+    .pay-row .chg { margin-left: auto; }
+    .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 13px; color: var(--text); min-height: 44px; }
+    .check input { width: 18px; height: 18px; accent-color: var(--navy); margin: 0; }
+    .promo-code { display: flex; gap: 8px; margin-top: 4px; }
+    .promo-code input { flex: 1; min-width: 0; }
+    .applied { margin-top: 8px; font-size: 13px; color: var(--ok); }
+
+    .summary { position: sticky; top: 16px; }
+    .summary dl { margin: 16px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 10px 12px; font-size: 14px; }
+    .summary dt { color: var(--text); }
+    .summary dd { margin: 0; text-align: right; color: var(--ink); }
+    .summary dd.save { color: var(--sale); }
+    .summary .total { font-size: 18px; font-weight: 700; color: var(--ink); border-top: 1px solid var(--soft); padding-top: 14px; margin-top: 4px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; border: 0; background: var(--accent); color: #fff; font: 700 15px var(--font); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; margin-top: 20px; }
+    .btn:hover { background: var(--navy-deep); }
+    .btn:disabled { cursor: progress; background: #4D6790; }
+    .btn .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: sp .8s linear infinite; display: none; }
+    .btn:disabled .spin { display: inline-block; }
+    @keyframes sp { to { transform: rotate(360deg); } }
+    .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+    .btn.ghost:hover { background: var(--bg); }
+    .small-btn { min-height: 48px; padding: 0 18px; border: 1px solid var(--ink); background: #fff; color: var(--ink); font: 700 12px var(--font); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .status { margin: 12px 0 0; font-size: 12px; color: var(--muted); text-align: center; min-height: 18px; }
+    .legal-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+    .result-box { display: none; margin-top: 14px; padding: 12px 14px; font-size: 13px; line-height: 19px; border-left: 4px solid; }
+    .result-box.success { display: block; background: var(--oktint); color: var(--ok); }
+    .result-box.notice { display: block; background: var(--warntint); color: var(--warn); }
+    .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 13px; }
+    .perks li { display: flex; gap: 10px; align-items: flex-start; }
+    .perks svg { width: 18px; height: 18px; flex: none; color: var(--navy); margin-top: 1px; }
+
+    #confirmation { display: none; }
+    body.placed #checkout { display: none; }
+    body.placed #confirmation { display: block; }
+    .confirm-hero { background: #fff; border: 1px solid var(--soft); padding: 36px 32px; text-align: center; margin-bottom: 16px; }
+    .confirm-hero .ok { width: 56px; height: 56px; border-radius: 50%; background: var(--navy); color: #fff; display: inline-grid; place-items: center; margin-bottom: 16px; }
+    .confirm-hero h1 { margin-bottom: 8px; }
+    .confirm-hero p { margin: 0 auto; max-width: 560px; font-size: 15px; color: var(--text); }
+    .confirm-hero .num { margin-top: 18px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+    .confirm-hero .num b { display: block; font-size: 22px; color: var(--ink); letter-spacing: .04em; margin-top: 4px; }
+    .confirm-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    .confirm-grid .card { margin-bottom: 0; }
+    .confirm-grid h2 { margin-bottom: 12px; font-size: 13px; }
+    .confirm-grid p { margin: 0; font-size: 14px; color: var(--ink); }
+    .confirm-grid p + p { margin-top: 4px; color: var(--text); }
+    .c-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+    .c-items li { display: flex; justify-content: space-between; gap: 12px; }
+    .confirm-actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+    .confirm-actions .btn { width: auto; padding: 0 32px; margin-top: 0; }
+
+    footer.site { background: #fff; border-top: 1px solid var(--soft); }
+    .signup { background: var(--navy); color: #fff; }
+    .signup .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 24px; padding-bottom: 24px; flex-wrap: wrap; }
+    .signup p { margin: 0; font-size: 18px; }
+    .signup p small { display: block; font-size: 13px; opacity: .85; margin-top: 2px; }
+    .signup form { display: flex; gap: 0; min-width: 0; flex: 0 1 420px; }
+    .signup input { flex: 1; min-width: 0; height: 48px; border: 1px solid #fff; background: transparent; color: #fff; padding: 0 14px; font-size: 14px; }
+    .signup input::placeholder { color: rgba(255,255,255,.8); }
+    .signup button { height: 48px; padding: 0 22px; border: 1px solid #fff; background: #fff; color: var(--navy); font: 700 12px var(--font); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+    .fcols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-top: 36px; padding-bottom: 28px; }
+    .fcols h4 { margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--ink); }
+    .fcols a { display: block; text-decoration: none; color: var(--text); font-size: 13px; padding: 4px 0; }
+    .fcols a:hover { text-decoration: underline; }
+    .fbottom { border-top: 1px solid var(--soft); }
+    .fbottom .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 20px; font-size: 12px; color: var(--muted); }
+    .fbottom .legal a { text-decoration: none; margin-right: 14px; }
+    .fbottom .demo-note { flex-basis: 100%; margin: 0; font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 1100px) { nav.cats { gap: 14px; } .search { width: 160px; } }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .summary { position: static; }
+      nav.cats { display: none; }
+      .confirm-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      header.site .wrap { gap: 12px; height: 64px; }
+      .mark { width: 44px; height: 44px; font-size: 18px; }
+      .search { display: none; }
+      .tools { margin-left: auto; }
+      .tool .lbl { display: none; }
+      .card { padding: 18px 16px; }
+      .item { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+      .thumb { width: 76px; height: 96px; }
+      .thumb svg { width: 56px; height: 68px; }
+      .price { grid-column: 2; text-align: left; }
+      .methods, .fields { grid-template-columns: 1fr; }
+      .fcols { grid-template-columns: 1fr 1fr; }
+      .confirm-hero { padding: 28px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="brands"><div class="wrap" role="navigation" aria-label="Brands">
+    <a href="#" class="on" aria-current="true">Gap</a><a href="#">Old Navy</a><a href="#">Banana Republic</a><a href="#">Athleta</a>
+  </div></div>
+  <div class="promo"><b>Extra 30% off</b> your order with code <b>COZYUP</b> &middot; Free shipping on orders $50+ <a href="#">Details</a></div>
+  <header class="site"><div class="wrap">
+    <a class="mark" href="#" aria-label="Gap home"><span>GAP</span></a>
+    <nav class="cats" aria-label="Shop">
+      <a href="#">New</a><a href="#">Women</a><a href="#">Men</a><a href="#">Girls</a><a href="#">Boys</a><a href="#">Toddler</a><a href="#">Baby</a><a href="#">Maternity</a><a href="#" class="sale">Sale</a>
+    </nav>
+    <div class="tools">
+      <label class="search"><span class="sr">Search</span><input type="search" placeholder="Search" aria-label="Search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg></label>
+      <a class="tool" href="#"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="6.5" r="3.5"/><path d="M3 18c.8-3.8 3.6-5.5 7-5.5s6.2 1.7 7 5.5"/></svg><span class="lbl">Sign In</span></a>
+      <a class="tool" href="#" id="bagLink" aria-label="Bag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 6.5h13l-1 11.5h-11z"/><path d="M7 8V5a3 3 0 016 0v3"/></svg><span class="count" id="bagCount" aria-hidden="true">3</span><span class="lbl">Bag</span></a>
+    </div>
+  </div></header>
+
+  <main>
+    <div class="wrap" id="checkout">
+      <div class="crumbs">Bag &rsaquo; <b>Checkout</b></div>
+      <h1>Checkout</h1>
+      <form id="transferForm" novalidate>
+        <div class="grid">
+          <div>
+            <section class="card" aria-labelledby="bagTitle">
+              <div class="card-head"><h2 id="bagTitle"><span class="n">1</span>Bag</h2><span class="meta" id="bagMeta"></span></div>
+
+              <div class="item" data-name="Icon Denim Jacket" data-price="68.60" data-was="98.00">
+                <div class="thumb" aria-hidden="true"><svg viewBox="0 0 76 92"><path d="M24 6l14 6 14-6 16 8 6 34-10 2-2-16v56H14V34l-2 16-10-2 6-34z" fill="#5C7EA6"/><path d="M38 12v74M24 6l14 14 14-14" stroke="#3E5F86" stroke-width="2" fill="none"/><rect x="20" y="40" width="12" height="9" fill="none" stroke="#3E5F86" stroke-width="2"/><rect x="44" y="40" width="12" height="9" fill="none" stroke="#3E5F86" stroke-width="2"/><g fill="#C9A35B"><circle cx="41" cy="30" r="1.6"/><circle cx="41" cy="46" r="1.6"/><circle cx="41" cy="62" r="1.6"/><circle cx="41" cy="78" r="1.6"/></g></svg></div>
+                <div>
+                  <h3>Icon Denim Jacket</h3>
+                  <dl class="attrs"><dt>Color</dt><dd><span class="swatch" style="background:#5C7EA6"></span>Medium Indigo Wash</dd><dt>Size</dt><dd>M</dd><dt>Item</dt><dd>#418302002</dd></dl>
+                  <p class="ship-note">In stock &middot; Ships in 1&ndash;2 business days</p>
+                  <div class="item-actions"><label>Qty <select class="qty"><option>1</option><option>2</option><option>3</option></select></label><button type="button" class="tlink">Save for later</button><button type="button" class="tlink">Remove</button></div>
+                </div>
+                <div class="price"><span class="now">$68.60</span><span class="was">$98.00</span><span class="ext" data-ext></span></div>
+              </div>
+
+              <div class="item" data-name="CashSoft Crewneck Sweater" data-price="41.97" data-was="59.95">
+                <div class="thumb" aria-hidden="true"><svg viewBox="0 0 76 92"><path d="M26 8c4 4 20 4 24 0l16 8 8 40-10 2-4-24v56H16V34l-4 24-10-2 8-40z" fill="#B9AA93"/><path d="M26 8c4 6 20 6 24 0" stroke="#968670" stroke-width="3" fill="none"/><path d="M16 82h44M10 54l-8 2M66 54l8 2" stroke="#968670" stroke-width="3"/><g stroke="#A89A84" stroke-width="1"><path d="M22 30v48M30 30v48M38 30v48M46 30v48M54 30v48"/></g></svg></div>
+                <div>
+                  <h3>CashSoft Crewneck Sweater</h3>
+                  <dl class="attrs"><dt>Color</dt><dd><span class="swatch" style="background:#B9AA93"></span>Oatmeal Heather</dd><dt>Size</dt><dd>S</dd><dt>Item</dt><dd>#702251011</dd></dl>
+                  <p class="ship-note">In stock &middot; Ships in 1&ndash;2 business days</p>
+                  <div class="item-actions"><label>Qty <select class="qty"><option>1</option><option>2</option><option>3</option></select></label><button type="button" class="tlink">Save for later</button><button type="button" class="tlink">Remove</button></div>
+                </div>
+                <div class="price"><span class="now">$41.97</span><span class="was">$59.95</span><span class="ext" data-ext></span></div>
+              </div>
+
+              <div class="item" data-name="Kids Original Straight Jeans" data-price="34.97" data-was="49.95">
+                <div class="thumb" aria-hidden="true"><svg viewBox="0 0 76 92"><path d="M16 6h44l4 82H44l-6-56-6 56H12z" fill="#2F4363"/><path d="M16 14h44M38 14v18" stroke="#1E2E48" stroke-width="2"/><path d="M20 18c2 6 8 8 12 8M56 18c-2 6-8 8-12 8" stroke="#C9A35B" stroke-width="1.5" fill="none"/></svg></div>
+                <div>
+                  <h3>Kids Original Straight Jeans</h3>
+                  <dl class="attrs"><dt>Color</dt><dd><span class="swatch" style="background:#2F4363"></span>Dark Rinse</dd><dt>Size</dt><dd>8 Slim</dd><dt>Item</dt><dd>#550918021</dd></dl>
+                  <p class="ship-note">In stock &middot; Ships in 1&ndash;2 business days</p>
+                  <div class="item-actions"><label>Qty <select class="qty"><option>1</option><option>2</option><option>3</option></select></label><button type="button" class="tlink">Save for later</button><button type="button" class="tlink">Remove</button></div>
+                </div>
+                <div class="price"><span class="now">$34.97</span><span class="was">$49.95</span><span class="ext" data-ext></span></div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="shipTitle">
+              <div class="card-head"><h2 id="shipTitle"><span class="n">2</span>Shipping &amp; Pickup</h2></div>
+              <div class="methods" role="radiogroup" aria-label="How would you like to get your order?">
+                <label class="method"><input type="radio" name="method" value="ship" checked><b>Ship to address</b><span>Free standard shipping on $50+</span></label>
+                <label class="method"><input type="radio" name="method" value="pickup"><b>Free pickup in store</b><span>Ready in 2 hours at select stores</span></label>
+              </div>
+              <input type="hidden" id="accountTier" value="standard">
+              <div class="fields">
+                <div class="field full">
+                  <label for="fromAccount" id="fromLabel">Ship to</label>
+                  <select id="fromAccount"></select>
+                  <div class="help" id="fromHelp"></div>
+                </div>
+                <div class="field full">
+                  <label for="toAccount" id="toLabel">Shipping speed</label>
+                  <select id="toAccount"></select>
+                  <div class="help" id="toHelp"></div>
+                </div>
+                <div class="field full">
+                  <label for="email">Email for order updates</label>
+                  <input type="email" id="email" value="jordan.avery@example.com" autocomplete="off">
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="payTitle">
+              <div class="card-head"><h2 id="payTitle"><span class="n">3</span>Payment</h2></div>
+              <div class="pay-row"><span class="cc" aria-hidden="true">VISA</span><div><b>Visa ending in 1881</b><span>Jordan Avery &middot; Expires 08/29</span></div><button type="button" class="tlink chg">Change</button></div>
+              <label class="check"><input type="checkbox" id="billingSame" checked> Billing address same as shipping</label>
+              <div class="field" style="margin-top:8px">
+                <label for="promoCode">Promo code or gift card</label>
+                <div class="promo-code"><input type="text" id="promoCode" value="COZYUP" autocomplete="off"><button type="button" class="small-btn" id="applyPromo">Apply</button></div>
+                <div class="applied" id="promoApplied">COZYUP applied: extra 30% off</div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="summary">
+            <section class="card" aria-labelledby="sumTitle">
+              <h2 id="sumTitle">Order Summary</h2>
+              <dl>
+                <dt id="sumItemsLabel">Subtotal</dt><dd id="sumSubtotal">&mdash;</dd>
+                <dt>Promo (COZYUP)</dt><dd class="save" id="sumPromo">&mdash;</dd>
+                <dt id="sumShipLabel">Shipping</dt><dd id="sumShip">&mdash;</dd>
+                <dt>Estimated tax</dt><dd id="sumTax">&mdash;</dd>
+                <dt class="total">Total</dt><dd class="total" id="sumAmount">&mdash;</dd>
+              </dl>
+              <input type="hidden" id="amount" value="0">
+              <button type="submit" class="btn" id="submitBtn"><span class="spin" aria-hidden="true"></span><span id="submitLabel">Place Order</span></button>
+              <p class="status" id="orderStatus" role="status" aria-live="polite"></p>
+              <div id="result" class="result-box" aria-live="polite"></div>
+              <p class="legal-note">By placing your order, you agree to the Terms of Use and Privacy Policy. Sample shopper, items and prices; no order is placed and no card is charged.</p>
+            </section>
+            <section class="card">
+              <ul class="perks">
+                <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h10v8H2zM12 9h3.5L18 12v2h-6"/><circle cx="5.5" cy="15" r="1.5"/><circle cx="14.5" cy="15" r="1.5"/></svg><span><b>Free shipping</b> on orders $50+</span></li>
+                <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10a6 6 0 1 1 2 4.5M4 15v-4h4"/></svg><span><b>Free returns</b> by mail or in store within 30 days</span></li>
+                <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 13.8l-4.6 2.5.9-5.2L2.5 7.5l5.2-.7z"/></svg><span>Earn <b id="rewardPts">0</b> rewards points with this order</span></li>
+              </ul>
+            </section>
+          </aside>
+        </div>
+      </form>
+    </div>
+
+    <div class="wrap" id="confirmation" aria-live="polite">
+      <section class="confirm-hero">
+        <div class="ok" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.5l4.5 4.5L20 8"/></svg></div>
+        <h1 id="confirmTitle" tabindex="-1">Thanks, Jordan! Your order is placed.</h1>
+        <p id="confirmLead"></p>
+        <div class="num">Order number<b id="confirmNumber"></b></div>
+      </section>
+      <div class="confirm-grid">
+        <section class="card"><h2 id="confirmShipTitle">Shipping to</h2><p id="confirmShipName"></p><p id="confirmShipAddr"></p><p id="confirmEta"></p></section>
+        <section class="card"><h2>Items</h2><ul class="c-items" id="confirmItems"></ul></section>
+        <section class="card"><h2>Payment</h2><p>Visa ending in 1881</p><p id="confirmTotal"></p><p id="confirmPlacedAt"></p></section>
+      </div>
+      <div class="confirm-actions"><button type="button" class="btn" id="continueBtn">Continue Shopping</button><button type="button" class="btn ghost" id="newOrderBtn">Back to Checkout</button></div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="signup"><div class="wrap">
+      <p>Get 25% off your next purchase<small>Sign up for emails about new arrivals, sales and more.</small></p>
+      <form onsubmit="return false"><label class="sr" for="signupEmail">Email address</label><input type="email" id="signupEmail" placeholder="Enter your email address"><button type="button">Sign Up</button></form>
+    </div></div>
+    <div class="wrap fcols">
+      <div><h4>Customer Support</h4><a href="#">Customer Service</a><a href="#">Track Your Order</a><a href="#">Returns &amp; Exchanges</a><a href="#">Shipping</a><a href="#">Size Charts</a></div>
+      <div><h4>Rewards</h4><a href="#">Gap Good Rewards</a><a href="#">Apply for a Card</a><a href="#">Pay Your Bill</a><a href="#">Gift Cards</a></div>
+      <div><h4>About Us</h4><a href="#">Our Values</a><a href="#">Sustainability</a><a href="#">Careers</a><a href="#">Press</a></div>
+      <div><h4>Find Us</h4><a href="#">Store Locator</a><a href="#">Gap Factory</a><a href="#">Gap App</a><a href="#">Contact Us</a></div>
+    </div>
+    <div class="fbottom"><div class="wrap">
+      <span>&copy; <span id="year">2026</span> Gap demo storefront</span>
+      <span class="legal"><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Accessibility</a><a href="#">Your Privacy Choices</a></span>
+      <p class="demo-note">Demo, not affiliated with Gap Inc. Sample shopper, products, item numbers and prices; no order is placed.</p>
+    </div></div>
+  </footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const form = $('transferForm'); const button = $('submitBtn'); const label = $('submitLabel');
+      const result = $('result'); const status = $('orderStatus');
+      const fromAccount = $('fromAccount'); const toAccount = $('toAccount'); const amountInput = $('amount');
+      const accountTier = $('accountTier'); const email = $('email');
+      const methods = Array.from(document.querySelectorAll('input[name="method"]'));
+      const items = Array.from(document.querySelectorAll('.item'));
+      const qtys = items.map((i) => i.querySelector('.qty'));
+      const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+      const dayFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      const PROMO = 0.30; const TAX = 0.08625; const FREE_SHIP_MIN = 50;
+      const ADDRESSES = [
+        { id: 'ADDR-HOME', name: 'Jordan Avery', line: '1420 Harbor View Ave, Apt 5B, San Francisco, CA 94111' },
+        { id: 'ADDR-WORK', name: 'Jordan Avery', line: '500 Market Commons, Floor 9, San Francisco, CA 94105' },
+      ];
+      const STORES = [
+        { id: 'STORE-0217', name: 'Gap Union Square', line: '890 Market St, San Francisco, CA 94102 \u00b7 0.6 mi' },
+        { id: 'STORE-0583', name: 'Gap Stonestown', line: '3251 20th Ave, San Francisco, CA 94132 \u00b7 5.8 mi' },
+      ];
+      const SPEEDS = [
+        { id: 'SHIP-STANDARD', name: 'Standard (5\u20137 business days)', fee: 7.00, days: 7 },
+        { id: 'SHIP-EXPRESS', name: 'Express (2\u20133 business days)', fee: 15.00, days: 3 },
+        { id: 'SHIP-PRIORITY', name: 'Priority (1 business day)', fee: 25.00, days: 1 },
+      ];
+      const PICKUP = [{ id: 'PICKUP-TODAY', name: 'Today, ready in 2 hours', fee: 0, days: 0 }];
+      let pending = false; let slowNote = null;
+      const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+      const isPickup = () => accountTier.value === 'premium';
+
+      function fill(select, list, describe) {
+        select.innerHTML = '';
+        list.forEach((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = describe(x); select.appendChild(o); });
+      }
+      function addBusinessDays(days) {
+        const d = new Date();
+        for (let n = 0; n < days;) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n += 1; }
+        return d;
+      }
+      function applyMethod() {
+        const pickup = methods.find((m) => m.checked).value === 'pickup';
+        accountTier.value = pickup ? 'premium' : 'standard';
+        set('fromLabel', pickup ? 'Pickup store' : 'Ship to');
+        set('toLabel', pickup ? 'Pickup time' : 'Shipping speed');
+        if (pickup) fill(fromAccount, STORES, (s) => s.name);
+        else fill(fromAccount, ADDRESSES, (a) => a.name + ', ' + a.line.split(',')[0]);
+        fill(toAccount, pickup ? PICKUP : SPEEDS, (s) => s.name);
+      }
+      function totals() {
+        let subtotal = 0; let count = 0;
+        items.forEach((item, i) => {
+          const q = Number(qtys[i].value);
+          const line = q * Number(item.dataset.price);
+          item.querySelector('[data-ext]').textContent = q > 1 ? q + ' \u00d7 ' + money.format(Number(item.dataset.price)) + ' = ' + money.format(line) : '';
+          subtotal += line; count += q;
+        });
+        const promo = Math.round(subtotal * PROMO * 100) / 100;
+        const speed = (isPickup() ? PICKUP : SPEEDS).find((s) => s.id === toAccount.value) || SPEEDS[0];
+        const ship = isPickup() ? 0 : (speed.id === 'SHIP-STANDARD' && subtotal - promo >= FREE_SHIP_MIN ? 0 : speed.fee);
+        const tax = Math.round((subtotal - promo) * TAX * 100) / 100;
+        const total = Math.round((subtotal - promo + ship + tax) * 100) / 100;
+        return { subtotal, promo, ship, tax, total, count, speed };
+      }
+      function render() {
+        const t = totals();
+        amountInput.value = t.total.toFixed(2);
+        const place = (isPickup() ? STORES : ADDRESSES).find((x) => x.id === fromAccount.value);
+        set('fromHelp', place ? place.line : '');
+        set('toHelp', isPickup() ? 'We\u2019ll email you when your order is ready. Bring a photo ID.' : 'Arrives by ' + dayFmt.format(addBusinessDays(t.speed.days)) + '.');
+        set('bagMeta', t.count + (t.count === 1 ? ' item' : ' items'));
+        set('bagCount', String(t.count));
+        $('bagLink').setAttribute('aria-label', 'Bag, ' + t.count + (t.count === 1 ? ' item' : ' items'));
+        set('sumItemsLabel', 'Subtotal (' + t.count + (t.count === 1 ? ' item)' : ' items)'));
+        set('sumSubtotal', money.format(t.subtotal));
+        set('sumPromo', '\u2212' + money.format(t.promo));
+        set('sumShipLabel', isPickup() ? 'Pickup' : 'Shipping');
+        set('sumShip', t.ship ? money.format(t.ship) : 'FREE');
+        set('sumTax', money.format(t.tax));
+        set('sumAmount', money.format(t.total));
+        set('rewardPts', String(Math.floor(t.total)));
+        return t;
+      }
+      function clearResult() { result.className = 'result-box'; result.textContent = ''; }
+      function notice(msg, focusEl) { result.className = 'result-box notice'; result.textContent = msg; if (focusEl) focusEl.focus(); }
+
+      document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+      methods.forEach((m) => m.addEventListener('change', () => { if (pending) return; applyMethod(); clearResult(); render(); }));
+      form.addEventListener('change', () => { if (!pending) { clearResult(); render(); } });
+      $('applyPromo').addEventListener('click', () => { set('promoApplied', 'COZYUP applied: extra 30% off'); });
+      set('year', String(new Date().getFullYear()));
+      applyMethod();
+      render();
+
+      function showConfirmation(data, t) {
+        const pickup = isPickup();
+        const place = (pickup ? STORES : ADDRESSES).find((x) => x.id === fromAccount.value);
+        const ref = 'GP' + String(data.receipt.receiptId).replace(/\D/g, '').slice(-9).padStart(9, '0');
+        set('confirmNumber', ref);
+        set('confirmLead', 'We sent a confirmation to ' + (email.value.trim() || 'your email') + '. ' + (pickup ? 'We\u2019ll email you again when your order is ready for pickup.' : 'You\u2019ll get tracking details as soon as your order ships.'));
+        set('confirmShipTitle', pickup ? 'Pickup at' : 'Shipping to');
+        set('confirmShipName', place.name);
+        set('confirmShipAddr', place.line);
+        set('confirmEta', pickup ? 'Ready today in about 2 hours' : t.speed.name.replace(/ \(.*$/, '') + ' \u00b7 Arrives by ' + dayFmt.format(addBusinessDays(t.speed.days)));
+        const list = $('confirmItems'); list.innerHTML = '';
+        items.forEach((item, i) => {
+          const li = document.createElement('li');
+          const a = document.createElement('span'); a.textContent = item.dataset.name + ' \u00d7 ' + qtys[i].value;
+          const b = document.createElement('span'); b.textContent = money.format(Number(qtys[i].value) * Number(item.dataset.price));
+          li.append(a, b); list.appendChild(li);
+        });
+        set('confirmTotal', 'Total charged ' + money.format(t.total));
+        set('confirmPlacedAt', 'Placed today at ' + timeFmt.format(new Date(data.receipt.timestamp)));
+        document.body.classList.add('placed');
+        window.scrollTo(0, 0);
+        $('confirmTitle').focus({ preventScroll: true });
+      }
+      $('newOrderBtn').addEventListener('click', () => { document.body.classList.remove('placed'); clearResult(); status.textContent = ''; window.scrollTo(0, 0); });
+      $('continueBtn').addEventListener('click', () => { document.body.classList.remove('placed'); clearResult(); status.textContent = ''; window.scrollTo(0, 0); });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        const t = render();
+        if (!t.count) { notice('Your bag is empty.'); return; }
+        if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) { notice('Enter a valid email for order updates.', email); return; }
+        const devin = { devinUserId: '', devinOrgId: '', devinEmail: '' };
+        try { devin.devinUserId = localStorage.getItem('devinUserId') || ''; devin.devinOrgId = localStorage.getItem('devinOrgId') || ''; devin.devinEmail = localStorage.getItem('devinEmail') || ''; } catch (_e) {}
+        const controls = [button, fromAccount, toAccount, email, $('applyPromo'), $('promoCode'), $('billingSame')].concat(qtys, methods);
+        pending = true;
+        controls.forEach((el) => { el.disabled = true; });
+        label.textContent = 'Placing Order\u2026';
+        status.textContent = 'Placing your order\u2026';
+        clearResult();
+        slowNote = setTimeout(() => { status.textContent = 'This is taking a little longer than usual. Please don\u2019t refresh or place your order again.'; }, 4000);
+        let response;
+        try {
+          response = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromAccount.value,
+              toAccount: toAccount.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: accountTier.value,
+              devinUserId: devin.devinUserId,
+              devinOrgId: devin.devinOrgId,
+              devinEmail: devin.devinEmail,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error('not placed');
+          if (!data || !data.receipt) throw new Error('unknown');
+          if (data.duplicate) {
+            result.className = 'result-box success';
+            result.textContent = 'This order was already placed at ' + timeFmt.format(new Date(data.receipt.timestamp)) + '. No second order was placed and your card was charged once.';
+            status.textContent = '';
+          } else {
+            status.textContent = '';
+            showConfirmation(data, t);
+          }
+        } catch (_error) {
+          result.className = 'result-box notice';
+          result.textContent = response && !response.ok
+            ? 'We couldn\u2019t place your order. You haven\u2019t been charged. Please try again.'
+            : 'We couldn\u2019t confirm your order. Check your email for a confirmation before placing it again.';
+          status.textContent = '';
+        } finally {
+          clearTimeout(slowNote); slowNote = null;
+          pending = false;
+          controls.forEach((el) => { el.disabled = false; });
+          label.textContent = 'Place Order';
+          render();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

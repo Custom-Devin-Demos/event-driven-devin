@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <title>Sysco Shop | Review Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --blue: #008CD2; --blue-nav: #007EBD; --blue-deep: #005C89; --navy: #1B4F72; --ink: #2A2F33; --muted: #5F676D; --line: #D6D9DB; --soft: #EEF0F1; --bg: #F5F6F7; --tint: #D9EEF9; --ok: #2E7D32; --oktint: #E8F5E9; --warn: #B3261E; --warntint: #FDECEA; --accent: var(--blue); --font: "myriad-pro", "Source Sans 3", "Myriad Pro", Arial, sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--font); font-size: 16px; line-height: 1.375; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 0 112px; }
+    .cutoff-banner { background: var(--tint); min-height: 40px; display: flex; align-items: center; justify-content: center; position: relative; padding: 0 56px; font-size: 14px; line-height: 16px; color: #000; text-align: center; }
+    .cutoff-banner b { font-weight: 600; }
+    .cutoff-banner .x { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: #000; }
+    .appbar { background: var(--blue); height: 64px; padding: 0 24px; display: flex; align-items: center; gap: 24px; color: #fff; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; flex: none; }
+    .brand .sy { font-weight: 700; font-size: 27px; line-height: 1; letter-spacing: -.045em; font-style: italic; transform: skewX(4deg); }
+    .brand .div { width: 1px; height: 20px; background: rgba(255,255,255,.7); }
+    .brand .sh { font-weight: 300; font-size: 25px; line-height: 1; letter-spacing: -.01em; }
+    .search { display: flex; align-items: stretch; height: 40px; width: 588px; max-width: 100%; }
+    .search .cat { display: inline-flex; align-items: center; gap: 10px; padding: 8px 20px; border: 0; border-radius: 24px 0 0 24px; background: var(--blue-deep); color: #fff; font: 400 14px/18px var(--font); cursor: pointer; }
+    .search .box { flex: 1; display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 0 24px 24px 0; padding: 0 16px; color: var(--ink); }
+    .search input { border: 0; outline: 0; flex: 1; min-width: 0; font: 400 14px var(--font); color: var(--ink); background: transparent; height: 38px; }
+    .search input::placeholder { color: #8A9196; }
+    .appbar .right { margin-left: auto; display: flex; align-items: stretch; height: 64px; margin-right: -24px; }
+    .appbar .tool { display: inline-flex; align-items: center; gap: 8px; padding: 0 24px; color: #fff; text-decoration: none; font-size: 14px; border-left: 1px solid rgba(255,255,255,.18); position: relative; }
+    .appbar .tool svg { width: 20px; height: 20px; }
+    .appbar .tool .count { position: absolute; top: 12px; left: 36px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #fff; color: var(--blue); font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; }
+    .appbar .help { width: 42px; height: 42px; border-radius: 21px; background: var(--blue-nav); display: grid; place-items: center; align-self: center; margin: 0 16px 0 20px; color: #fff; }
+    .nav2 { background: var(--blue-nav); height: 44px; padding: 0 24px; display: flex; align-items: stretch; gap: 8px; }
+    .nav2 a { color: #fff; text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+    .nav2 a:first-child { margin-left: -12px; }
+    .nav2 a.on { border-bottom-color: #fff; font-weight: 600; }
+    .nav2 svg { width: 10px; height: 10px; opacity: .8; }
+    .subhead { background: #fff; padding: 10px 24px 11px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 2px 4px rgba(0,0,0,.12); position: relative; font-size: 14px; line-height: 18px; }
+    .subhead .deliv { color: var(--muted); } .subhead .deliv b { color: var(--navy); font-weight: 600; }
+    .subhead .links { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+    .subhead .links a { color: var(--navy); font-weight: 600; text-decoration: none; }
+    .crumbs { padding: 28px 0 0; font-size: 14px; line-height: 18px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+    .crumbs a { color: var(--blue); text-decoration: none; } .crumbs a:hover { text-decoration: underline; }
+    .head { padding: 20px 0 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    h1 { font-size: 30px; line-height: 36px; font-weight: 700; margin: 0; }
+    .head p { margin: 6px 0 0; color: var(--muted); font-size: 16px; line-height: 22px; }
+    .head .tlink { font-size: 16px; }
+    .tlink { color: var(--blue); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+    .tlink:hover { text-decoration: underline; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 32px; align-items: start; padding-bottom: 80px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+    .card + .card { margin-top: 24px; }
+    .card-pad { padding: 24px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+    h2 { font-size: 20px; line-height: 26px; font-weight: 600; margin: 0; }
+    .card-head .meta { font-size: 14px; color: var(--muted); }
+    .cart { container-type: inline-size; }
+    .line-head, .line { display: grid; grid-template-columns: 64px minmax(0, 1fr) 104px 124px 88px 88px; gap: 12px; align-items: center; }
+    .line-head { font-size: 13px; line-height: 16px; font-weight: 600; color: var(--muted); padding: 12px 24px; background: var(--bg); border-bottom: 1px solid var(--line); text-transform: none; }
+    .line-head span:first-child { grid-column: 1 / 3; } .line-head .num { text-align: right; }
+    .line { padding: 16px 24px; border-bottom: 1px solid var(--soft); }
+    .line:last-child { border-bottom: 0; }
+    .thumb { width: 64px; height: 64px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; color: var(--blue); background: #fff; }
+    .thumb svg { width: 32px; height: 32px; }
+    .supc { display: block; font-size: 12px; line-height: 14px; color: #7A8287; }
+    .brandline { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 14px; line-height: 18px; }
+    .brandline .sb { color: var(--blue); font-weight: 700; font-style: italic; letter-spacing: -.03em; }
+    .item .name { display: block; font-weight: 600; font-size: 15px; line-height: 19px; margin-top: 2px; }
+    .item .pack { display: block; font-size: 13px; line-height: 18px; color: var(--muted); margin-top: 2px; }
+    .item .tag { display: inline-block; font-size: 12px; line-height: 16px; padding: 1px 8px; border-radius: 10px; background: var(--soft); color: var(--muted); margin-top: 6px; }
+    .unit { width: 100%; height: 44px; border: 1px solid #A9B0B5; border-radius: 4px; padding: 0 32px 0 12px; font: 400 14px var(--font); color: var(--ink); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%232A2F33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center / 14px; appearance: none; -webkit-appearance: none; }
+    .unit:disabled { background-color: var(--bg); color: var(--muted); }
+    .stepper { display: grid; grid-template-columns: 44px 1fr 44px; height: 46px; border: 1px solid #A9B0B5; border-radius: 22px; overflow: hidden; background: #fff; }
+    .stepper .step { border: 0; background: transparent; font: 400 20px/1 var(--font); color: var(--blue); cursor: pointer; padding: 0; }
+    .stepper .step:hover { background: var(--tint); } .stepper .step:disabled { color: var(--line); cursor: default; background: transparent; }
+    .stepper input { width: 100%; min-width: 0; height: 44px; border: 0; padding: 0; font: 600 16px var(--font); text-align: center; color: var(--ink); background: #fff; appearance: textfield; -moz-appearance: textfield; }
+    .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .num.ext { font-weight: 600; }
+    .num small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+    .cap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .lines-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 24px; border-top: 1px solid var(--line); background: var(--bg); border-radius: 0 0 8px 8px; font-size: 14px; color: var(--muted); }
+    .field { margin-bottom: 20px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-weight: 600; font-size: 14px; line-height: 18px; margin-bottom: 6px; }
+    .field label .opt { font-weight: 400; color: var(--muted); }
+    .field select, .field input { width: 100%; height: 48px; border: 1px solid #A9B0B5; border-radius: 4px; padding: 0 14px; font: 400 16px var(--font); color: var(--ink); background-color: #fff; }
+    .field select { appearance: none; -webkit-appearance: none; padding-right: 40px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%232A2F33' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
+    .field select:hover, .field input:hover { border-color: var(--ink); }
+    .field input[readonly] { background: var(--bg); border-color: var(--line); font-variant-numeric: tabular-nums; }
+    .help { font-size: 13px; line-height: 18px; color: var(--muted); margin-top: 6px; }
+    .cutoff { display: flex; gap: 10px; align-items: flex-start; background: var(--tint); border-radius: 4px; padding: 10px 12px; margin-top: 8px; font-size: 14px; line-height: 19px; color: var(--navy); }
+    .cutoff svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--blue); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .summary { position: sticky; top: 24px; }
+    .summary dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 0; font-size: 15px; }
+    .summary dt { color: var(--muted); } .summary dd { margin: 0; padding-left: 16px; text-align: right; font-weight: 600; }
+    .summary .total { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 6px; }
+    .summary dt.total { color: var(--ink); font-weight: 600; font-size: 18px; } .summary dd.total { font-size: 24px; line-height: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .fine { font-size: 12px; line-height: 16px; color: var(--muted); margin: 12px 0 0; }
+    .actions { display: grid; gap: 12px; margin-top: 20px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 16px; border-radius: 100px; border: 0; background: var(--blue); color: #fff; font: 600 18px/24px var(--font); cursor: pointer; text-decoration: none; }
+    .btn:hover { background: var(--blue-nav); }
+    .btn:disabled { opacity: .6; cursor: progress; }
+    .btn.ghost { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); font-size: 16px; }
+    .btn.ghost:hover { background: var(--tint); }
+    .btn:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, .step:focus-visible, button:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+    .status { font-size: 13px; line-height: 18px; color: var(--muted); margin: 12px 0 0; text-align: center; }
+    .result-box { display: none; margin-top: 16px; padding: 12px 14px 12px 16px; font-size: 14px; line-height: 20px; border-left: 4px solid; border-radius: 4px; }
+    .result-box.success { display: block; background: var(--oktint); color: var(--ok); }
+    .result-box.notice { display: block; background: var(--warntint); color: var(--warn); }
+    .recent { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 18px; }
+    .recent th, .recent td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--soft); }
+    .recent th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .recent td:first-child { font-weight: 600; white-space: nowrap; color: var(--blue); }
+    .recent td:last-child, .recent th:last-child { text-align: right; padding-right: 0; }
+    footer { border-top: 0; padding: 0 0 32px; }
+    footer .inner { border-top: 1px solid #E3E5E7; padding-top: 48px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+    footer h3 { font-size: 15px; line-height: 20px; font-weight: 600; margin: 0 0 12px; color: var(--ink); }
+    footer ul { list-style: none; margin: 0 0 28px; padding: 0; }
+    footer li a { color: var(--blue); text-decoration: none; font-size: 15px; line-height: 20px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 0 8px; margin: -6px 0 -2px; }
+    footer li a:hover { text-decoration: underline; }
+    footer .q { width: 16px; height: 16px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+    .social { display: flex; gap: 10px; margin-bottom: 28px; }
+    .social a { width: 46px; height: 46px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; text-decoration: none; }
+    .social svg { width: 22px; height: 22px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; background: #000; color: #fff; border-radius: 6px; border: 1px solid #A6A6A6; text-decoration: none; margin-bottom: 10px; }
+    .badge small { display: block; font-size: 9px; line-height: 10px; } .badge span { font-size: 16px; line-height: 17px; font-weight: 600; }
+    .badge svg { width: 18px; height: 18px; }
+    .bottom { border-top: 1px solid #E3E5E7; margin-top: 8px; padding-top: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .bottom .mk { color: var(--blue); font-weight: 700; font-style: italic; font-size: 30px; line-height: 1; letter-spacing: -.045em; display: block; margin-bottom: 14px; }
+    .bottom .copy { font-size: 12px; font-style: italic; color: var(--ink); }
+    .bottom .legal { font-size: 12px; color: var(--muted); }
+    .bottom .legal a { color: var(--blue); text-decoration: none; }
+    .demo-note { font-size: 12px; line-height: 16px; color: var(--muted); margin: 16px 0 0; }
+    @media (max-width: 1300px) { .wrap { padding: 0 48px; } main { grid-template-columns: minmax(0, 1fr) 340px; } }
+    @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } .summary { position: static; } .appbar .tool .lbl { display: none; } .search { width: auto; flex: 1; min-width: 0; } }
+    @media (max-width: 760px) {
+      .wrap { padding: 0 16px; } .cutoff-banner { padding: 6px 44px 6px 12px; font-size: 13px; }
+      .appbar { padding: 0 16px; gap: 12px; height: 56px; } .appbar .right { margin-right: -16px; height: 56px; } .appbar .tool { padding: 0 14px; } .appbar .tool.orders { display: none; } .appbar .help { margin: 0 12px 0 8px; width: 40px; height: 40px; }
+      .appbar .search { display: none; } .brand .sy { font-size: 22px; } .brand .sh { font-size: 20px; } .brand .div { height: 16px; }
+      .msearch { display: flex !important; background: var(--blue); padding: 0 16px 12px; } .msearch .search { width: 100%; height: 44px; } .msearch .search .cat { border-radius: 24px 0 0 24px; } .msearch .search input { height: 42px; }
+      .nav2 { padding: 0 16px; overflow-x: auto; } .nav2 a { white-space: nowrap; }
+      .subhead { padding: 10px 16px; flex-direction: column; align-items: flex-start; gap: 6px; } .subhead .links { display: none; }
+      .crumbs { padding-top: 16px; } .head { padding: 12px 0 20px; } h1 { font-size: 26px; line-height: 32px; }
+      main { gap: 16px; padding-bottom: 48px; } .card + .card { margin-top: 16px; } .card-pad { padding: 16px; } .card-head { padding: 14px 16px; }
+      .lines-foot { flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 16px; }
+      .row2 { grid-template-columns: 1fr; } .row2 .field { margin-bottom: 20px; } .row2:last-child .field:last-child { margin-bottom: 0; }
+      .recent th:nth-child(2), .recent td:nth-child(2) { display: none; }
+      footer .inner { grid-template-columns: 1fr 1fr; gap: 0 20px; padding-top: 32px; } footer li a { font-size: 14px; }
+      .bottom { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 359px) { footer .inner { grid-template-columns: 1fr; } }
+    .msearch { display: none; }
+    @container (max-width: 719px) {
+      .line-head { display: none; } .line { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 16px; align-items: start; }
+      .line .item { grid-column: 2 / -1; }
+      .line .unitcell, .line .each { grid-column: 1 / 3; } .line .qtycell, .line .ext { grid-column: 3 / 4; }
+      .line .each { text-align: left; } .line .ext { text-align: right; }
+      .cap { position: static; width: auto; height: auto; clip-path: none; display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted); }
+    }
+    @container (max-width: 399px) {
+      .line .unitcell, .line .qtycell { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cutoff-banner" id="cutoffBanner"><span id="bannerText">Order by <b>5:00 PM CT</b> the day before your delivery day.</span><button type="button" class="x" aria-label="Dismiss" id="bannerClose"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <nav class="appbar" aria-label="Sysco Shop">
+    <a class="brand" href="#" aria-label="Sysco Shop home"><span class="sy">Sysco</span><span class="div" aria-hidden="true"></span><span class="sh">Shop</span></a>
+    <div class="search" role="search">
+      <button type="button" class="cat">All <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <label class="box"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><input type="search" placeholder="Search Product Catalog" aria-label="Search Product Catalog"></label>
+    </div>
+    <div class="right">
+      <a class="tool" href="#"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 5h11M6 10h11M6 15h11"/><circle cx="2.8" cy="5" r=".9" fill="currentColor"/><circle cx="2.8" cy="10" r=".9" fill="currentColor"/><circle cx="2.8" cy="15" r=".9" fill="currentColor"/></svg><span class="lbl">Lists</span></a>
+      <a class="tool orders" href="#"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="2.5" width="13" height="15" rx="1.5"/><path d="M7 7h6M7 10.5h6M7 14h3.5" stroke-linecap="round"/></svg><span class="lbl">Orders</span></a>
+      <a class="tool" href="#" id="cartLink" aria-label="Cart"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 2.5h2.6l2.2 10h9.2l2-7.2H5"/><circle cx="7.5" cy="16.5" r="1.2"/><circle cx="14.5" cy="16.5" r="1.2"/></svg><span class="count" id="cartCount" aria-hidden="true">0</span><span class="lbl">Cart</span></a>
+      <a class="help" href="#" aria-label="Help"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M7.8 7.6a2.3 2.3 0 1 1 3.3 2.1c-.7.4-1.1.8-1.1 1.6v.4" stroke-linecap="round"/><circle cx="10" cy="14.2" r=".8" fill="currentColor" stroke="none"/></svg></a>
+    </div>
+  </nav>
+  <div class="msearch"><div class="search" role="search"><button type="button" class="cat">All</button><label class="box"><input type="search" placeholder="Search Product Catalog" aria-label="Search Product Catalog"></label></div></div>
+  <nav class="nav2" aria-label="Main">
+    <a href="#">Products <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="#">Lists</a>
+    <a href="#" class="on" aria-current="page">Orders</a>
+    <a href="#">Resources <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 3.5L5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </nav>
+  <div class="subhead">
+    <span class="deliv">Delivering to <b id="shipToHead">Cedar &amp; Salt Kitchen &middot; 206573</b></span>
+    <span class="links"><a href="#">Account</a><span aria-hidden="true">|</span><a href="#">Sign Out</a></span>
+  </div>
+
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Home</a><span aria-hidden="true">/</span><a href="#">Cart</a><span aria-hidden="true">/</span><span aria-current="page">Review Order</span></nav>
+    <section class="head">
+      <div>
+        <h1>Review Order</h1>
+        <p>Check cases and eaches, choose your delivery date and submit before the order cutoff.</p>
+      </div>
+      <a class="tlink" href="#">Continue Shopping <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </section>
+
+    <form id="transferForm" novalidate>
+    <main>
+      <div>
+        <section class="card cart" aria-labelledby="linesTitle">
+          <div class="card-head"><h2 id="linesTitle">Cart</h2><span class="meta" id="linesMeta"></span></div>
+          <div class="line-head" aria-hidden="true"><span>Product</span><span>Unit</span><span>Quantity</span><span class="num">Price</span><span class="num">Total</span></div>
+          <div class="lines" role="group" aria-label="Cart lines">
+            <div class="line" data-cs="96.40" data-ea="27.15" data-name="Chicken Breast Boneless Skinless Ifz 8 Oz">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 14c8 0 14 6 14 14 0 10-10 16-20 16-4 0-6 2-8 4l-6 6c-2 2-5 2-6 0s0-4 2-6l5-5c2-2 3-4 3-8 0-12 6-21 16-21z"/><path d="M14 50l-4 4M10 46l-2 2"/></svg></span>
+              <div class="item"><span class="supc">SUPC 4417382</span><span class="brandline"><span class="sb">Sysco</span><span>Classic</span></span><span class="name">Chicken Breast Boneless Skinless Ifz 8 Oz</span><span class="pack">Pack/Size 4/10 LB</span><span class="tag">Meat &amp; Seafood</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Chicken Breast"><option value="CS" selected>Case</option><option value="EA">Each</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Chicken Breast">&minus;</button><input type="number" class="qty" aria-label="Quantity, Chicken Breast" min="0" max="999" step="1" value="3"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Chicken Breast">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="78.25" data-ea="0.00" data-name="Beef Ground Bulk 80/20 Fresh">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 30c0-10 10-16 22-16s20 6 20 14-6 16-16 18-10 6-16 6-10-6-10-12z"/><circle cx="36" cy="30" r="5"/></svg></span>
+              <div class="item"><span class="supc">SUPC 5120967</span><span class="brandline"><span>Block &amp; Barrel</span></span><span class="name">Beef Ground Bulk 80/20 Fresh</span><span class="pack">Pack/Size 4/5 LB &middot; Case only</span><span class="tag">Meat &amp; Seafood</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Beef Ground" disabled title="Sold by the case only"><option value="CS" selected>Case</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Beef Ground">&minus;</button><input type="number" class="qty" aria-label="Quantity, Beef Ground" min="0" max="999" step="1" value="2"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Beef Ground">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="41.80" data-ea="4.15" data-name="Lettuce Romaine Hearts Fresh">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 54c-10-6-16-16-16-26 0-8 6-14 16-14s16 6 16 14c0 10-6 20-16 26z"/><path d="M32 54V22M32 30l-7-6M32 38l8-7"/></svg></span>
+              <div class="item"><span class="supc">SUPC 2068814</span><span class="brandline"><span class="sb">Sysco</span><span>Imperial</span></span><span class="name">Lettuce Romaine Hearts Fresh</span><span class="pack">Pack/Size 12/3 CT</span><span class="tag">Produce</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Lettuce Romaine"><option value="CS" selected>Case</option><option value="EA">Each</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Lettuce Romaine">&minus;</button><input type="number" class="qty" aria-label="Quantity, Lettuce Romaine" min="0" max="999" step="1" value="2"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Lettuce Romaine">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="46.90" data-ea="0.00" data-name="Egg Shell Large Grade AA Loose">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="34" rx="10" ry="13"/><ellipse cx="42" cy="34" rx="10" ry="13"/></svg></span>
+              <div class="item"><span class="supc">SUPC 3381205</span><span class="brandline"><span>Wholesome Farms</span></span><span class="name">Egg Shell Large Grade AA Loose</span><span class="pack">Pack/Size 15/12 CT &middot; Case only</span><span class="tag">Dairy &amp; Eggs</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Egg Shell" disabled title="Sold by the case only"><option value="CS" selected>Case</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Egg Shell">&minus;</button><input type="number" class="qty" aria-label="Quantity, Egg Shell" min="0" max="999" step="1" value="1"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Egg Shell">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="62.15" data-ea="16.95" data-name="Cheese Mozzarella Shredded Whole Milk">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 42l34-20 10 8v14H10z"/><path d="M10 42h44"/><circle cx="24" cy="48" r="2"/><circle cx="40" cy="36" r="2.5"/></svg></span>
+              <div class="item"><span class="supc">SUPC 6609142</span><span class="brandline"><span>Arrezzio</span></span><span class="name">Cheese Mozzarella Shredded Whole Milk</span><span class="pack">Pack/Size 4/5 LB</span><span class="tag">Dairy &amp; Eggs</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Cheese Mozzarella"><option value="CS" selected>Case</option><option value="EA">Each</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Cheese Mozzarella">&minus;</button><input type="number" class="qty" aria-label="Quantity, Cheese Mozzarella" min="0" max="999" step="1" value="2"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Cheese Mozzarella">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="38.70" data-ea="7.10" data-name="Potato Fry 3/8 Straight Cut Frozen">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 30h28l-4 24H22z"/><path d="M22 30l-2-16M28 30V12M34 30l1-17M40 30l3-14"/></svg></span>
+              <div class="item"><span class="supc">SUPC 1873360</span><span class="brandline"><span class="sb">Sysco</span><span>Classic</span></span><span class="name">Potato Fry 3/8 Straight Cut Frozen</span><span class="pack">Pack/Size 6/5 LB</span><span class="tag">Frozen Foods</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Potato Fry"><option value="CS" selected>Case</option><option value="EA">Each</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Potato Fry">&minus;</button><input type="number" class="qty" aria-label="Quantity, Potato Fry" min="0" max="999" step="1" value="4"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Potato Fry">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="44.95" data-ea="0.00" data-name="Oil Canola Clear Fry Zero Trans Fat">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 12h16v6l6 8v28H18V26l6-8z"/><path d="M24 18h16M18 36h28"/></svg></span>
+              <div class="item"><span class="supc">SUPC 7254018</span><span class="brandline"><span class="sb">Sysco</span><span>Classic</span></span><span class="name">Oil Canola Clear Fry Zero Trans Fat</span><span class="pack">Pack/Size 1/35 LB &middot; Case only</span><span class="tag">Canned &amp; Dry</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Oil Canola" disabled title="Sold by the case only"><option value="CS" selected>Case</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Oil Canola">&minus;</button><input type="number" class="qty" aria-label="Quantity, Oil Canola" min="0" max="999" step="1" value="1"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Oil Canola">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+            <div class="line" data-cs="58.30" data-ea="8.20" data-name="Napkin Dinner 2-Ply White 15x17">
+              <span class="thumb" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h36v28H14z"/><path d="M14 18l36 28M50 18L32 32"/></svg></span>
+              <div class="item"><span class="supc">SUPC 4802217</span><span class="brandline"><span class="sb">Sysco</span><span>Classic</span></span><span class="name">Napkin Dinner 2-Ply White 15x17</span><span class="pack">Pack/Size 8/375 CT</span><span class="tag">Disposables</span></div>
+              <div class="unitcell"><span class="cap">Unit</span><select class="unit" aria-label="Unit, Napkin Dinner"><option value="CS">Case</option><option value="EA" selected>Each</option></select></div>
+              <div class="qtycell"><span class="cap">Quantity</span><div class="stepper"><button type="button" class="step" data-step="-1" aria-label="Decrease quantity, Napkin Dinner">&minus;</button><input type="number" class="qty" aria-label="Quantity, Napkin Dinner" min="0" max="999" step="1" value="6"><button type="button" class="step" data-step="1" aria-label="Increase quantity, Napkin Dinner">+</button></div></div>
+              <div class="num each"><span class="cap">Price</span><span data-each></span></div>
+              <div class="num ext"><span class="cap">Total</span><span data-ext></span></div>
+            </div>
+          </div>
+          <div class="lines-foot"><span>Prices are estimates at your account pricing. Final pricing appears on your invoice.</span><a class="tlink" href="#">Add Products</a></div>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="delivTitle">
+          <h2 id="delivTitle">Delivery details</h2>
+          <p class="help" style="margin:4px 0 20px">Orders are delivered on your scheduled route days.</p>
+          <div class="row2">
+            <div class="field">
+              <label for="fromAccount">Ship-to account</label>
+              <select id="fromAccount">
+                <option value="ACT-206573" data-name="Cedar &amp; Salt Kitchen &middot; 206573" data-addr="1450 Sample Rd, Houston, TX 77077" selected>Cedar &amp; Salt Kitchen &middot; Westchase (206573)</option>
+                <option value="ACT-206588" data-name="Cedar &amp; Salt Kitchen &middot; 206588" data-addr="820 Example St, Houston, TX 77008">Cedar &amp; Salt Kitchen &middot; Heights (206588)</option>
+              </select>
+              <div class="help" id="fromHelp"></div>
+            </div>
+            <div class="field">
+              <label for="toAccount">Delivery date</label>
+              <select id="toAccount"></select>
+              <div class="cutoff" id="cutoffBox"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 5.5V10l3 2"/></svg><span id="cutoffText"></span></div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="poNumber">PO number <span class="opt">(optional)</span></label>
+              <input type="text" id="poNumber" maxlength="22" autocomplete="off" placeholder="Enter a purchase order number">
+              <div class="help">Printed on your invoice and delivery receipt.</div>
+            </div>
+            <div class="field">
+              <label for="accountTier">Order type</label>
+              <select id="accountTier">
+                <option value="standard" selected>Next delivery</option>
+                <option value="premium">Standing order</option>
+              </select>
+              <div class="help" id="tierHelp"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="summary">
+        <section class="card card-pad" aria-labelledby="sumTitle">
+          <h2 id="sumTitle" style="margin-bottom:16px">Order Summary</h2>
+          <dl>
+            <dt>Cases</dt><dd id="sumCases">&mdash;</dd>
+            <dt>Eaches</dt><dd id="sumEaches">&mdash;</dd>
+            <dt>Delivery</dt><dd id="sumDate">&mdash;</dd>
+            <dt>PO number</dt><dd id="sumPo">&mdash;</dd>
+            <dt class="total">Estimated total</dt><dd class="total" id="sumAmount">&mdash;</dd>
+          </dl>
+          <div class="field" style="margin:16px 0 0">
+            <label for="amount">Order total (USD)</label>
+            <input type="number" id="amount" readonly tabindex="-1" min="0" step="0.01" value="0">
+          </div>
+          <p class="fine">Catch-weight items are billed at actual weight. Taxes and fees are calculated on your invoice.</p>
+          <div class="actions">
+            <button type="submit" class="btn" id="submitBtn">Submit Order</button>
+            <button type="reset" class="btn ghost" id="cancelBtn">Reset Cart</button>
+          </div>
+          <p class="status" id="orderStatus">Sample account, products and prices. No order is placed.</p>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </section>
+        <section class="card card-pad" aria-labelledby="recentTitle">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 id="recentTitle">Recent Orders</h2><a class="tlink" href="#">View All</a></div>
+          <table class="recent">
+            <thead><tr><th>Order</th><th>Delivery</th><th>Total</th></tr></thead>
+            <tbody id="recentRows">
+              <tr><td>SO-7718204</td><td id="recent1"></td><td>$1,284.60</td></tr>
+              <tr><td>SO-7716951</td><td id="recent2"></td><td>$946.15</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </aside>
+    </main>
+    </form>
+  </div>
+
+  <footer><div class="wrap">
+    <div class="inner">
+      <div>
+        <h3>Customer Service</h3><ul><li><a href="#"><span class="q" aria-hidden="true">?</span>Get help or contact us</a></li></ul>
+        <h3>Sysco Shop</h3><ul><li><a href="#">Become a Customer</a></li><li><a href="#">Shop Now or Log In</a></li></ul>
+        <h3>About Us</h3><ul><li><a href="#">The Sysco Story</a></li><li><a href="#">Annual Report</a></li><li><a href="#">Corporate Social Responsibility</a></li><li><a href="#">News Room</a></li><li><a href="#">Careers</a></li><li><a href="#">Locations</a></li></ul>
+      </div>
+      <div>
+        <h3>Our Brands</h3><ul><li><a href="#">See All Brands</a></li><li><a href="#">Arrezzio</a></li><li><a href="#">Baker&rsquo;s Source</a></li><li><a href="#">Block &amp; Barrel</a></li><li><a href="#">Casa Solana</a></li><li><a href="#">Fire River Farms</a></li><li><a href="#">House Recipe</a></li><li><a href="#">Portico Seafood</a></li><li><a href="#">Sysco Imperial</a></li><li><a href="#">Wholesome Farms</a></li></ul>
+      </div>
+      <div>
+        <h3>Specialty Shops</h3><ul><li><a href="#">European Imports</a></li><li><a href="#">FreshPoint</a></li><li><a href="#">Guest Supply</a></li><li><a href="#">Specialty Meat &amp; Seafood</a></li></ul>
+        <h3>Resources</h3><ul><li><a href="#">Restaurants Rising</a></li><li><a href="#">Sysco Foodie</a></li><li><a href="#">Sysco Restaurant Solutions</a></li><li><a href="#">Sysco Services</a></li></ul>
+      </div>
+      <div>
+        <h3>Support</h3><ul><li><a href="#">Report an Ethics Concern</a></li><li><a href="#">Do Not Sell or Share My Personal Information</a></li></ul>
+        <h3>Follow Us</h3>
+        <div class="social">
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-2.8h-2.8V9.4c0-.8.3-1.4 1.4-1.4h1.5V5.5c-.3 0-1.2-.1-2.2-.1-2.2 0-3.6 1.3-3.6 3.7v2.1H8.2V14h2.4v7z"/></svg></a>
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".9" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="X"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="9.5" width="3" height="9.5"/><circle cx="6.5" cy="6.3" r="1.8"/><path d="M10.5 9.5h2.9v1.4c.5-.9 1.6-1.6 3.1-1.6 2.6 0 3.5 1.6 3.5 4.2V19h-3v-5c0-1.3-.3-2.2-1.6-2.2s-1.9 1-1.9 2.2v5h-3z"/></svg></a>
+        </div>
+        <h3>Download the App</h3>
+        <a class="badge" href="#"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="5" y="2" width="10" height="16" rx="2"/></svg><span><small>Download on the</small>App Store</span></a><br>
+        <a class="badge" href="#"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2.5l12 7.5-12 7.5z"/></svg><span><small>GET IT ON</small>Google Play</span></a>
+      </div>
+    </div>
+    <div class="bottom">
+      <div><span class="mk">Sysco</span><span class="copy">&copy; <span id="year">2026</span> All Rights Reserved. Sysco Corporation</span></div>
+      <div class="legal"><a href="#">Terms of Use</a> | <a href="#">Privacy Policy</a> | <a href="#">Cookie Policy</a> | <a href="#">System Usage Policy</a> | <a href="#">Cookie Preferences</a></div>
+    </div>
+    <p class="demo-note">Demo page with a fictional restaurant account, synthetic products, item numbers and prices. No order is placed.</p>
+  </div></footer>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const form = $('transferForm'); const button = $('submitBtn'); const cancelBtn = $('cancelBtn');
+      const result = $('result'); const status = $('orderStatus');
+      const fromAccount = $('fromAccount'); const toAccount = $('toAccount'); const amountInput = $('amount');
+      const accountTier = $('accountTier'); const poNumber = $('poNumber');
+      const lines = Array.from(document.querySelectorAll('.line'));
+      const qtyInputs = lines.map((l) => l.querySelector('.qty'));
+      const unitSelects = lines.map((l) => l.querySelector('.unit'));
+      const steppers = Array.from(document.querySelectorAll('.step'));
+      const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      const timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+      const dayFmt = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+      const longFmt = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+      const IDLE = 'Submit Order';
+      const IDLE_STATUS = 'Sample account, products and prices. No order is placed.';
+      const ROUTE_DAYS = [2, 4, 6];
+      const CUTOFF_HOUR = 17;
+      let pending = false; let slowNote = null;
+      const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+      const selected = (s) => s.options[s.selectedIndex];
+      const qtyOf = (input) => { const n = Math.floor(Number(input.value)); return Number.isFinite(n) && n > 0 ? Math.min(n, 999) : 0; };
+
+      // Route delivery dates in Central Time; each closes at 5:00 PM CT the day before.
+      const ct = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hourCycle: 'h23' })
+        .formatToParts(new Date()).forEach((p) => { ct[p.type] = Number(p.value); });
+      const today = Date.UTC(ct.year, ct.month - 1, ct.day);
+      const DAY = 86400000;
+      for (let i = 1, n = 0; n < 4 && i < 21; i += 1) {
+        const d = new Date(today + i * DAY);
+        if (!ROUTE_DAYS.includes(d.getUTCDay())) continue;
+        if (i === 1 && ct.hour >= CUTOFF_HOUR) continue;
+        const cutoff = new Date(d.getTime() - DAY);
+        const opt = document.createElement('option');
+        opt.value = 'DLV-' + d.toISOString().slice(0, 10).replace(/-/g, '');
+        opt.textContent = dayFmt.format(d) + (n === 0 ? ' (next delivery)' : '');
+        opt.dataset.label = dayFmt.format(d);
+        opt.dataset.long = longFmt.format(d);
+        opt.dataset.cutoff = (i === 1 ? 'today' : longFmt.format(cutoff).replace(/,.*$/, '') + ', ' + dayFmt.format(cutoff).replace(/^\w+, /, '')) + ' at 5:00 PM CT';
+        if (n === 0) opt.selected = true;
+        toAccount.appendChild(opt); n += 1;
+      }
+      const first = toAccount.options[0];
+      if (first) $('bannerText').innerHTML = 'Order cutoff for <b>' + first.dataset.long + '</b> delivery is <b>' + first.dataset.cutoff + '</b>.';
+      set('recent1', dayFmt.format(new Date(today - 2 * DAY)));
+      set('recent2', dayFmt.format(new Date(today - 4 * DAY)));
+      set('year', String(ct.year));
+      $('bannerClose').addEventListener('click', () => { $('cutoffBanner').style.display = 'none'; });
+
+      function totals() {
+        let total = 0; let cases = 0; let eaches = 0; let count = 0;
+        lines.forEach((line, i) => {
+          const qty = qtyOf(qtyInputs[i]);
+          const unit = unitSelects[i].value;
+          const price = Number(unit === 'EA' ? line.dataset.ea : line.dataset.cs);
+          line.querySelector('[data-each]').innerHTML = money.format(price) + '<small>per ' + (unit === 'EA' ? 'each' : 'case') + '</small>';
+          line.querySelector('[data-ext]').textContent = money.format(qty * price);
+          if (qty > 0) { count += 1; total += qty * price; if (unit === 'EA') eaches += qty; else cases += qty; }
+        });
+        return { total: Math.round(total * 100) / 100, cases, eaches, count };
+      }
+      function render() {
+        const t = totals();
+        amountInput.value = t.total.toFixed(2);
+        const date = selected(toAccount);
+        const ship = selected(fromAccount);
+        set('fromHelp', ship.dataset.addr);
+        set('shipToHead', ship.dataset.name);
+        set('cutoffText', date ? 'Order cutoff: ' + date.dataset.cutoff : 'No delivery dates available.');
+        set('tierHelp', accountTier.value === 'premium' ? 'Added to your recurring standing order.' : 'Delivered on the date you choose above.');
+        set('linesMeta', t.count + (t.count === 1 ? ' item' : ' items'));
+        set('sumCases', String(t.cases));
+        set('sumEaches', String(t.eaches));
+        set('sumDate', date ? date.dataset.label : '\u2014');
+        set('sumPo', poNumber.value.trim() || '\u2014');
+        set('cartCount', String(t.count));
+        $('cartLink').setAttribute('aria-label', 'Cart, ' + t.count + (t.count === 1 ? ' item' : ' items'));
+        set('sumAmount', t.count ? money.format(t.total) : '\u2014');
+        return t;
+      }
+      function clearResult() { result.className = 'result-box'; result.textContent = ''; }
+      function notice(msg, focusEl) { result.className = 'result-box notice'; result.textContent = msg; if (focusEl) focusEl.focus(); }
+      form.addEventListener('input', () => { if (!pending) { clearResult(); render(); } });
+      form.addEventListener('change', (e) => {
+        if (pending) return;
+        if (e.target.classList.contains('qty')) e.target.value = String(qtyOf(e.target));
+        clearResult(); render();
+      });
+      document.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+      steppers.forEach((b) => b.addEventListener('click', () => {
+        const input = b.parentElement.querySelector('.qty');
+        input.value = String(Math.max(0, Math.min(999, qtyOf(input) + Number(b.dataset.step))));
+        clearResult(); render();
+      }));
+      form.addEventListener('reset', (e) => {
+        if (pending) { e.preventDefault(); return; }
+        setTimeout(() => { clearResult(); status.textContent = IDLE_STATUS; render(); });
+      });
+      render();
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pending) return;
+        const t = render();
+        if (!t.count) { notice('Add a quantity to at least one item.', qtyInputs[0]); return; }
+        if (!toAccount.value) { notice('Choose a delivery date.', toAccount); return; }
+        const devin = { devinUserId: '', devinOrgId: '', devinEmail: '' };
+        try { devin.devinUserId = localStorage.getItem('devinUserId') || ''; devin.devinOrgId = localStorage.getItem('devinOrgId') || ''; devin.devinEmail = localStorage.getItem('devinEmail') || ''; } catch (_e) {}
+        const date = selected(toAccount);
+        const po = poNumber.value.trim();
+        const controls = [button, cancelBtn, fromAccount, toAccount, accountTier, poNumber].concat(qtyInputs, steppers, unitSelects.filter((s) => !s.hasAttribute('title')));
+        pending = true;
+        controls.forEach((el) => { el.disabled = true; });
+        button.textContent = 'Submitting Order\u2026';
+        status.textContent = 'Sending your order\u2026';
+        clearResult();
+        slowNote = setTimeout(() => { status.textContent = 'Submitting your order is taking longer than usual. Please do not submit again.'; }, 4000);
+        let response;
+        try {
+          response = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromAccount.value,
+              toAccount: toAccount.value,
+              amount: parseFloat(amountInput.value),
+              accountTier: accountTier.value,
+              devinUserId: devin.devinUserId,
+              devinOrgId: devin.devinOrgId,
+              devinEmail: devin.devinEmail,
+            }),
+          });
+          const data = await response.json().catch(() => null);
+          if (!response.ok) throw new Error('not placed');
+          if (!data || !data.receipt) throw new Error('unknown');
+          const ref = 'SO-' + String(data.receipt.receiptId).replace(/\D/g, '').slice(-7);
+          const at = timeFmt.format(new Date(data.receipt.timestamp));
+          const units = [t.cases ? t.cases + (t.cases === 1 ? ' case' : ' cases') : '', t.eaches ? t.eaches + (t.eaches === 1 ? ' each' : ' eaches') : ''].filter(Boolean).join(', ');
+          result.className = 'result-box success';
+          result.textContent = data.duplicate
+            ? 'This order was already submitted at ' + at + ' (order ' + ref + '). No second order was placed.'
+            : 'Order ' + ref + ' submitted at ' + at + '. ' + units + ', ' + money.format(t.total) + ' estimated, for delivery ' + date.dataset.long + (po ? ' on PO ' + po : '') + '.';
+          status.textContent = 'Added to Recent Orders.';
+          if (!data.duplicate) {
+            const row = document.createElement('tr');
+            [ref, date.dataset.label, money.format(t.total)].forEach((text) => { const td = document.createElement('td'); td.textContent = text; row.appendChild(td); });
+            $('recentRows').prepend(row);
+          }
+        } catch (_error) {
+          result.className = 'result-box notice';
+          result.textContent = response && !response.ok
+            ? 'We couldn\u2019t submit your order. Nothing was placed. Please try again before the order cutoff.'
+            : 'We couldn\u2019t confirm your order. Check Recent Orders before submitting again so it isn\u2019t placed twice.';
+          status.textContent = IDLE_STATUS;
+        } finally {
+          clearTimeout(slowNote); slowNote = null;
+          pending = false;
+          controls.forEach((el) => { el.disabled = false; });
+          button.textContent = IDLE;
+          render();
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

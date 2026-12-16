@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de seguro residencial em 3 toques · Ideia de Ney</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f4f5;color:#1d1d24;-webkit-font-smoothing:antialiased}
+header{background:linear-gradient(120deg,#CC092F,#E1173F);color:#fff;padding:22px 20px 64px}
+.b{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;opacity:.95}
+.hi{margin:22px 0 4px;font-size:15px;opacity:.9}h1{margin:0;font-size:27px;line-height:1.15;font-weight:800}
+main{max-width:560px;margin:-44px auto 0;padding:0 14px 28px;display:grid;gap:14px}
+.c{background:#fff;border-radius:20px;padding:18px;box-shadow:0 8px 24px rgba(80,10,30,.08)}
+h2{font-size:17px;margin:0 0 10px}.m{color:#6b6b78;font-size:14px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font:inherit;font-weight:700;background:linear-gradient(120deg,#CC092F,#E1173F);color:#fff;cursor:pointer;width:100%}
+.btn.g{background:#f6f1f3;color:#CC092F}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1ecee}.row:last-child{border:0}
+.pill{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;background:#f3eef0;color:#6b6b78;white-space:nowrap}
+.ok{background:#e6f5ec;color:#118a4e}.wa{background:#fff3df;color:#c77700}.rd{background:#fde8ec;color:#CC092F}
+.big{font-size:34px;font-weight:800;color:#CC092F;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#CC092F}select,input[type=text],input[type=number]{width:100%;padding:12px;border:1.5px solid #ece8ea;border-radius:12px;font:inherit}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k{background:#faf8f9;border-radius:14px;padding:12px}.k b{display:block;font-size:22px}
+.barw{height:10px;background:#f1ecee;border-radius:99px;overflow:hidden}.barw i{display:block;height:100%;background:linear-gradient(120deg,#CC092F,#E1173F);border-radius:99px;transition:width .4s}
+.chip{display:inline-block;border:1.5px solid #ece8ea;border-radius:999px;padding:8px 12px;margin:4px 4px 0 0;font-size:14px;cursor:pointer;background:#fff;font:inherit}.chip.on{border-color:#CC092F;background:#fde8ec;color:#CC092F;font-weight:700}
+footer{text-align:center;color:#6b6b78;font-size:12px;padding:6px 0 20px}</style>
+</head>
+<body>
+<header><div class="b"><svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true"><rect width="64" height="64" rx="16" fill="rgba(255,255,255,.18)"/><path d="M20 12h8v16.5a13 13 0 1 1-8 12V12zm13 21a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z" fill="#fff" fill-rule="evenodd"/></svg><span>Sua ideia, seu app</span></div><p class="hi">Ideia de Ney Dias</p><h1>Simulador de seguro residencial em 3 toques</h1></header>
+<main>
+<div class="c"><h2>1. Tipo de imóvel</h2><div id="tipo"><button class="chip on" data-v="1">Apartamento</button><button class="chip" data-v="1.25">Casa</button><button class="chip" data-v="1.4">Casa de praia</button></div>
+<h2 style="margin-top:16px">2. Valor do imóvel</h2><input type="range" id="val" min="200000" max="2000000" step="50000" value="600000"><div class="m" id="vt"></div>
+<h2 style="margin-top:16px">3. Coberturas extras</h2><div id="cob"><button class="chip" data-v="9">Danos elétricos</button><button class="chip" data-v="12">Roubo</button><button class="chip" data-v="6">Vidros</button><button class="chip" data-v="8">Assistência 24 h</button></div></div>
+<div class="c" style="text-align:center"><p class="m">Seu seguro por mês</p><div class="big" id="p"></div><button class="btn" id="c" style="margin-top:12px">Contratar agora</button><p class="m" id="ok"></p></div>
+</main>
+<footer>Construído pelo Devin durante a reunião · dados fictícios</footer>
+<script>
+const f=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});let tipo=1;const cob=new Set();
+function r(){const v=+document.getElementById('val').value;document.getElementById('vt').textContent=f(v);let p=v*0.00004*tipo;cob.forEach(x=>p+=+x);document.getElementById('p').textContent=f(p);}
+document.getElementById('tipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=+b.dataset.v;document.querySelectorAll('#tipo .chip').forEach(c=>c.classList.toggle('on',c===b));r();};
+document.getElementById('cob').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');b.classList.contains('on')?cob.add(b.dataset.v):cob.delete(b.dataset.v);r();};
+document.getElementById('val').oninput=r;document.getElementById('c').onclick=()=>{document.getElementById('ok').innerHTML='<span class="pill ok">✓ Proposta enviada</span> Apólice simulada nº 2026-'+Math.floor(1e5+Math.random()*9e5);};r();
+</script>
+</body>
+</html>

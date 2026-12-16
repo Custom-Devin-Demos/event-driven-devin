@@ -2,7 +2,7 @@
 
 jest.mock('axios');
 const axios = require('axios');
-const { postAlertToSlack } = require('../app/services/slack');
+const { postAlertToSlack, postPersonaMessage } = require('../app/services/slack');
 const { getCustomerConfig } = require('../config/customers');
 
 const ALERT = {
@@ -47,6 +47,22 @@ describe('per-customer Slack channel override', () => {
     expect(axios.post.mock.calls[0][1].channel).toBe('C0C1FP3FM5K');
   });
 
+  test('posts NEXEN Monitoring alerts to the fixed SEV-1 channel', async () => {
+    await postAlertToSlack({
+      ...ALERT,
+      service: 'customer-9bfabd45-web',
+      customer: '9bfabd45',
+      customerConfig: { slackChannelId: 'C0CJQDXKD9D' },
+      slackPoster: { username: 'NEXEN Monitoring', icon_emoji: ':satellite_antenna:' },
+    });
+
+    expect(axios.post.mock.calls[0][1]).toMatchObject({
+      channel: 'C0CJQDXKD9D',
+      username: 'NEXEN Monitoring',
+      icon_emoji: ':satellite_antenna:',
+    });
+  });
+
   test('falls back to SLACK_CHANNEL_ID when no override is set', async () => {
     await postAlertToSlack({ ...ALERT, customerConfig: { slackChannelId: '' } });
 
@@ -57,6 +73,45 @@ describe('per-customer Slack channel override', () => {
     await postAlertToSlack({ ...ALERT });
 
     expect(axios.post.mock.calls[0][1].channel).toBe('C_GLOBAL');
+  });
+
+  test('uses the alert poster in the chat.postMessage body when provided', async () => {
+    await postAlertToSlack({
+      ...ALERT,
+      slackPoster: { username: 'NEXEN Monitoring', icon_emoji: ':satellite_antenna:' },
+    });
+
+    expect(axios.post.mock.calls[0][1]).toMatchObject({
+      username: 'NEXEN Monitoring',
+      icon_emoji: ':satellite_antenna:',
+    });
+  });
+
+  test('posts persona replies with the supplied thread timestamp', async () => {
+    await postPersonaMessage(
+      'xoxb-test',
+      'C0CJQDXKD9D',
+      'persona reply',
+      'Maya Okafor',
+      'https://example.test/maya.png',
+      '1712345678.000100',
+    );
+
+    expect(axios.post.mock.calls[0][1]).toMatchObject({
+      channel: 'C0CJQDXKD9D',
+      text: 'persona reply',
+      thread_ts: '1712345678.000100',
+      username: 'Maya Okafor',
+    });
+  });
+
+  test('does not add poster fields when no alert poster is provided', async () => {
+    await postAlertToSlack({ ...ALERT });
+
+    const body = axios.post.mock.calls[0][1];
+    expect(body).not.toHaveProperty('username');
+    expect(body).not.toHaveProperty('icon_url');
+    expect(body).not.toHaveProperty('icon_emoji');
   });
 
   test('getCustomerConfig resolves the Tekion channel from the customer entry', () => {

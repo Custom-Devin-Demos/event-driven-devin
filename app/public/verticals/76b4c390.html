@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BMW ConnectedDrive | BMW.de</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #262626;
+      --nav-link: #666666;
+      --rule: #bbbbbb;
+      --field-border: #8e8e8e;
+      --alert-bg: #e5efff;
+      --alert-border: #33536c;
+      --flag-bg: #4d4d4d;
+      --footer-bg: #f6f6f6;
+      --footer-rule: #e6e6e6;
+      --primary: #1c69d4;
+      --primary-hover: #0653b6;
+      --font: 'BMWTypeNext Pro', 'bmwTypeNextWeb', 'Albert Sans', Arial, sans-serif;
+      --pad-x: 24px;
+    }
+    @media (min-width: 768px) { :root { --pad-x: 48px; } }
+    @media (min-width: 1280px) { :root { --pad-x: 96px; } }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); font-size: 14px; line-height: 22px; font-weight: 300; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+    @media (min-width: 768px) { body { font-size: 15px; line-height: 24px; } }
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    .wrap { padding: 0 var(--pad-x); max-width: 1760px; margin: 0 auto; }
+
+    /* Global navigation */
+    .gnav { background: #fff; }
+    .gnav .wrap { display: flex; align-items: center; height: 68px; position: relative; }
+    .gnav .wrap::after { content: ''; position: absolute; left: var(--pad-x); right: var(--pad-x); bottom: -1px; height: 1px; background: var(--rule); display: none; }
+    .gnav-logo { display: block; width: 36px; height: 36px; flex: none; }
+    .gnav-logo svg { width: 100%; height: 100%; display: block; }
+    .gnav-links { display: none; margin-left: 12px; }
+    .gnav-links a, .gnav-links button { display: flex; align-items: center; gap: 6px; height: 84px; padding: 0 12px; font: 500 15px/24px var(--font); color: var(--nav-link); background: none; border: 0; cursor: pointer; }
+    .gnav-links svg { width: 16px; height: 16px; }
+    .gnav-icons { margin-left: auto; display: flex; }
+    .gnav-icons a, .gnav-icons button { width: 48px; height: 68px; display: flex; align-items: center; justify-content: center; color: var(--nav-link); background: none; border: 0; cursor: pointer; }
+    .gnav-icons .menu { width: 52px; }
+    .gnav-icons svg { width: 20px; height: 20px; }
+    .gnav-icons .loc { display: none; }
+    @media (min-width: 1024px) {
+      .gnav .wrap { height: 84px; }
+      .gnav .wrap::after { display: block; }
+      .gnav-logo { width: 52px; height: 52px; }
+      .gnav-links { display: flex; }
+      .gnav-icons a, .gnav-icons button { height: 84px; }
+      .gnav-icons .menu { display: none; }
+      .gnav-icons .loc { display: flex; }
+    }
+    .gnav + .alert-sec { padding-top: 1px; }
+
+    /* Informative alert (holds the upgrade form) */
+    .alert { background: var(--alert-bg); border: 1px solid var(--alert-border); padding: 16px 24px; }
+    .alert-head { display: flex; gap: 8px; align-items: flex-start; }
+    .alert-head svg { flex: none; width: 38px; height: 24px; margin-top: 8px; }
+    .alert-head p { font-size: 14px; line-height: 22px; }
+    @media (min-width: 768px) { .alert-head p { font-size: 15px; line-height: 24px; } .alert-head svg { margin-top: 8px; } }
+    #upgradeForm { margin-top: 14px; display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { #upgradeForm { padding-left: 28px; grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 1280px) { #upgradeForm { grid-template-columns: 1.15fr 1.15fr 0.9fr 0.9fr auto; align-items: end; } }
+    .field label { display: block; font-size: 14px; line-height: 22px; margin-bottom: 4px; }
+    .field select, .field input { width: 100%; height: 52px; padding: 0 20px; border: 1px solid var(--field-border); border-radius: 3px; background: #fff; font: 400 15px/24px var(--font); color: #000; appearance: none; -webkit-appearance: none; }
+    .field select { padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23262626' stroke-width='1.5'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
+    .field input::placeholder { color: #666; }
+    .field select:focus, .field input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+    .btn-primary { height: 52px; padding: 0 24px; border: 0; border-radius: 3px; background: var(--primary); color: #fff; font: 500 15px/24px var(--font); cursor: pointer; white-space: nowrap; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: .6; cursor: progress; }
+    @media (min-width: 768px) and (max-width: 1279px) { .btn-primary { grid-column: 1 / -1; justify-self: start; } }
+    #result { display: none; margin-top: 12px; padding: 12px 16px; border-left: 4px solid; background: #fff; font-size: 15px; line-height: 24px; }
+    @media (min-width: 768px) { #result { margin-left: 28px; } }
+    #result.success { display: block; border-color: #3c8a2e; }
+    #result.error { display: block; border-color: #d20000; }
+    #result b { font-weight: 500; }
+
+    /* Page header + search */
+    .page-head { display: flex; flex-direction: column-reverse; gap: 24px; padding-top: 20px; }
+    .page-head h1 { font-size: 33px; line-height: 46px; font-weight: 300; letter-spacing: -0.7px; }
+    .search { display: flex; gap: 8px; }
+    .search .box { flex: 1; height: 52px; border: 1px solid var(--field-border); border-radius: 3px; padding: 13px 20px; display: flex; align-items: center; }
+    .search input { border: 0; outline: 0; width: 100%; font: 400 14px/22px var(--font); color: #000; background: transparent; }
+    .search button { width: 52px; height: 52px; flex: none; border: 1px solid var(--ink); border-radius: 3px; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .search button svg { width: 20px; height: 20px; }
+    @media (min-width: 768px) {
+      .page-head { flex-direction: row; justify-content: space-between; align-items: center; padding-top: 40px; }
+      .page-head h1 { font-size: 43px; line-height: 60px; letter-spacing: -0.4px; }
+      .search .box { width: 287px; flex: none; }
+      .search input { font-size: 15px; line-height: 24px; }
+    }
+    @media (min-width: 1280px) { .search .box { width: 313px; } }
+    @media (min-width: 1024px) and (max-width: 1439px) { .search .box { width: 287px; } }
+
+    /* Product grid */
+    .grid { display: grid; grid-template-columns: 1fr; column-gap: 24px; padding-top: 20px; }
+    @media (min-width: 768px) { .grid { grid-template-columns: repeat(2, 1fr); padding-top: 40px; } }
+    @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    .card { position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 48px; }
+    @media (min-width: 768px) { .card { margin-bottom: 32px; } }
+    .card .media { position: relative; aspect-ratio: 290 / 362; overflow: hidden; background: #e6e6e6; }
+    .card .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .flag { position: absolute; left: 0; top: 8px; z-index: 2; background: var(--flag-bg); color: #fff; font-size: 12px; line-height: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 6px; }
+    .flag svg { width: 14px; height: 14px; }
+    .card h3 { font-size: 19px; line-height: 28px; font-weight: 300; margin-top: 17px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+    .card .price { font-size: 16px; line-height: 24px; margin-top: 4px; }
+    .card .info { margin-top: 6px; width: 16px; height: 16px; color: #666; }
+    @media (min-width: 768px) {
+      .card h3 { font-size: 20px; line-height: 30px; margin-top: 16px; }
+      .card .price { font-size: 18px; line-height: 28px; margin-top: 6px; }
+    }
+    .promo { grid-row: span 4; position: relative; border-radius: 4px; overflow: hidden; background: #1a1a1a; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; min-height: 427px; margin-bottom: 48px; }
+    @media (min-width: 768px) { .promo { margin-bottom: 32px; } }
+    .promo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .promo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.75) 100%); }
+    .promo > *:not(img) { position: relative; z-index: 1; }
+    .promo h3 { font-size: 19px; line-height: 28px; font-weight: 300; }
+    .promo p { margin-top: 8px; font-size: 14px; line-height: 22px; }
+    .promo .btn-outline { margin-top: 24px; height: 36px; border: 1px solid #fff; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-weight: 500; position: relative; }
+    .promo .btn-outline::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; bottom: -4px; }
+    @media (min-width: 768px) { .promo h3 { font-size: 20px; line-height: 30px; } .promo p { font-size: 15px; line-height: 24px; } }
+
+    /* Shop footer: payment methods */
+    .shop-foot { padding: 40px var(--pad-x); max-width: 1760px; margin: 0 auto; display: flex; justify-content: center; }
+    .pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+    .pay img { height: 32px; width: auto; display: block; }
+    @media (min-width: 768px) { .shop-foot { justify-content: flex-end; padding-top: 80px; } }
+
+    /* Global footer */
+    .gfoot { background: var(--footer-bg); margin-top: 40px; }
+    .ai-band { border-bottom: 1px solid var(--footer-rule); }
+    .ai-band .wrap { display: flex; gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+    .ai-band img { width: 40px; height: 40px; flex: none; }
+    .ai-band strong { display: block; font-weight: 700; }
+    @media (min-width: 768px) { .ai-band .wrap { gap: 44px; padding-left: calc(var(--pad-x) + 20px); } }
+    .fcols { display: grid; grid-template-columns: 1fr; padding-top: 0; padding-bottom: 24px; }
+    @media (min-width: 768px) { .fcols { grid-template-columns: repeat(3, 1fr); column-gap: 24px; padding-top: 32px; padding-bottom: 32px; } }
+    .fcol details > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; height: 76px; font-size: 19px; line-height: 28px; cursor: pointer; }
+    .fcol details > summary::-webkit-details-marker { display: none; }
+    .fcol details > summary svg { width: 20px; height: 20px; }
+    .fcol details[open] > summary svg { transform: rotate(180deg); }
+    .fcol ul { padding: 0 16px 16px; }
+    .fcol li { margin-bottom: 16px; }
+    @media (min-width: 768px) {
+      .fcol details > summary { height: auto; font-size: 23px; line-height: 36px; cursor: default; pointer-events: none; margin-bottom: 32px; }
+      .fcol details > summary svg { display: none; }
+      .fcol ul { padding: 0 0 80px; }
+      .fcol li { margin-bottom: 12px; }
+      .fcol details:last-child ul { padding-bottom: 0; }
+    }
+    .social { display: flex; gap: 12px; justify-content: center; padding-bottom: 32px; }
+    .social img { width: 30px; height: 30px; display: block; }
+    @media (min-width: 768px) { .social { justify-content: flex-end; padding-right: 36px; padding-top: 8px; padding-bottom: 36px; } }
+    .legal { border-top: 1px solid var(--footer-rule); }
+    .legal ul { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 32px; row-gap: 12px; padding-top: 12px; padding-bottom: 20px; }
+    @media (min-width: 768px) { .legal ul { justify-content: flex-start; } }
+  </style>
+</head>
+<body>
+  <header class="gnav">
+    <div class="wrap">
+      <a class="gnav-logo" href="#" aria-label="Startseite">
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <circle cx="26" cy="26" r="25.25" fill="#fff" stroke="#6f6f6f" stroke-width="1.5"/>
+          <circle cx="26" cy="26" r="19.5" fill="#fff" stroke="#6f6f6f" stroke-width="1"/>
+          <path d="M26 26V7.2A18.8 18.8 0 0 1 44.8 26z" fill="#0066b1"/>
+          <path d="M26 26v18.8A18.8 18.8 0 0 1 7.2 26z" fill="#0066b1"/>
+          <circle cx="26" cy="26" r="18.8" fill="none" stroke="#fff" stroke-width=".6"/>
+          <path d="M17 13.6l1.6-1.1 2.6 3.6-.9-4.5 1.6-.6 1.4 5.3-1.4.5-2.5-3.4.7 4.2-1.5.6z M23.4 10.6l1.8-.2.9 4.4 1-4.5 1.8.2-.1 5.5-1.3-.1.2-4.2-1 4.1h-1.1l-1.2-4.1.2 4.2-1.3.1z M30.5 10.9l1.7.6-.6 4.6 2.2-3.9 1.6.9-2.9 4.6-1.3-.7 1.9-3.4-2.9 2.9-.6-.3z" fill="#4d4d4d"/>
+        </svg>
+      </a>
+      <nav class="gnav-links" aria-label="Hauptnavigation">
+        <a href="#">Modelle</a>
+        <button type="button">Kaufen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg></button>
+        <button type="button">E-Mobilität <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg></button>
+        <button type="button">Kunden <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg></button>
+        <button type="button">Marke <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg></button>
+        <button type="button">AI Assistant <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg></button>
+      </nav>
+      <div class="gnav-icons">
+        <button type="button" aria-label="Anmelden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4.2 4.3-6.3 8-6.3s6.8 2.1 8 6.3"/></svg></button>
+        <a href="#" aria-label="Warenkorb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3h3l2.4 12.2h11.2L21 7H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg></a>
+        <a href="#" aria-label="Wunschliste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 20s-7.5-4.6-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg></a>
+        <a href="#" class="loc" aria-label="BMW Partner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-6.5-6.3-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.7 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></svg></a>
+        <button type="button" class="menu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="wrap alert-sec">
+    <div class="alert">
+      <div class="alert-head">
+        <svg viewBox="0 0 38 24" aria-hidden="true"><text x="0" y="17" font-family="Albert Sans, Arial" font-style="italic" font-size="9" fill="#5a6b7a">my</text><circle cx="27" cy="12" r="10" fill="#fff" stroke="#6f6f6f" stroke-width="1"/><path d="M27 12V4.6a7.4 7.4 0 0 1 7.4 7.4z M27 12v7.4a7.4 7.4 0 0 1-7.4-7.4z" fill="#0066b1"/></svg>
+        <p>Buchen Sie digitale Upgrades für Ihr Fahrzeug direkt im ConnectedDrive Store. Wählen Sie Ihre aktuelle Ausstattung und das gewünschte Upgrade – die Freischaltung erfolgt Over-the-Air.</p>
+      </div>
+      <form id="upgradeForm">
+        <div class="field">
+          <label for="currentPlan">Aktuelle Ausstattung</label>
+          <select id="currentPlan">
+            <option value="BASIC-12">BMW Remote Services</option>
+            <option value="PLUS-24">Real Time Traffic Information</option>
+            <option value="ULTRA-36">Apple CarPlay Vorbereitung</option>
+            <option value="FAMILY-PLUS-12">BMW Drive Recorder</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newPlan">Upgrade</label>
+          <select id="newPlan">
+            <option value="PLUS-24">Driving Assistant Plus</option>
+            <option value="ULTRA-36">Parking Assistant Professional</option>
+            <option value="UNLIMITED-24">Adaptives M Fahrwerk</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="addon">Laufzeit</label>
+          <select id="addon">
+            <option value="none">1 Jahr</option>
+            <option value="international">3 Jahre</option>
+            <option value="hotspot">Unbegrenzt</option>
+            <option value="insurance">1 Monat (Test)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="promoCode">Gutscheincode</label>
+          <input type="text" id="promoCode" placeholder="Optional" autocomplete="off">
+        </div>
+        <button type="submit" class="btn-primary" id="submitBtn">Upgrade buchen</button>
+      </form>
+      <div id="result" role="status"></div>
+    </div>
+  </section>
+
+  <header class="wrap page-head">
+    <h1>BMW ConnectedDrive.</h1>
+    <div class="search" role="search">
+      <div class="box"><input type="search" placeholder="Produkte suchen" aria-label="Produkte suchen"></div>
+      <button type="button" aria-label="Suchen"><svg viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <div class="grid" id="grid">
+      <a class="promo" href="#">
+        <img src="https://www.bmw.de/de/shop/ls/assets-find/images/banner-logged-out.png" alt="" onerror="this.remove()">
+        <h3>Digitale Pakete.</h3>
+        <p>Loggen Sie sich ein und entdecken Sie attraktive Preise für Pakete, die zu Ihrem Fahrzeug passen.</p>
+        <span class="btn-outline">Anmelden</span>
+      </a>
+    </div>
+  </section>
+
+  <footer class="shop-foot">
+    <section class="pay" aria-label="Zahlungsmethoden">
+      <img src="https://www.bmw.de/de/shop/ls/assets-find/_next/static/media/american-new.c7a88f2f.svg" alt="Akzeptierte Zahlungsmethode: American Express" onerror="this.remove()">
+      <img src="https://www.bmw.de/de/shop/ls/assets-find/_next/static/media/visa-new.287fd5ff.svg" alt="Akzeptierte Zahlungsmethode: Visa" onerror="this.remove()">
+      <img src="https://www.bmw.de/de/shop/ls/assets-find/_next/static/media/master-new.3aa38f2d.svg" alt="Akzeptierte Zahlungsmethode: Mastercard" onerror="this.remove()">
+      <img src="https://www.bmw.de/de/shop/ls/assets-find/_next/static/media/paypal-new.275fa57d.svg" alt="Akzeptierte Zahlungsmethode: PayPal" onerror="this.remove()">
+      <img src="https://www.bmw.de/de/shop/ls/assets-find/_next/static/media/apple-pay.c15c1565.svg" alt="Akzeptierte Zahlungsmethode: Apple Pay" onerror="this.remove()">
+    </section>
+  </footer>
+
+  <footer class="gfoot">
+    <div class="ai-band">
+      <div class="wrap">
+        <img src="https://bmw.scene7.com/skins/BMW/AI-label" alt="" onerror="this.style.visibility='hidden'">
+        <p><strong>KI-generierte Inhalte</strong>Dieses Symbol weist darauf hin, dass die zugehörigen Inhalte mithilfe von künstlicher Intelligenz (KI) erstellt, generiert, verbessert oder bearbeitet wurden.</p>
+      </div>
+    </div>
+    <div class="wrap fcols" id="fcols"></div>
+    <div class="wrap social">
+      <a href="#" aria-label="BMW YouTube"><img src="https://www.bmw.de/content/dam/bmw/common/footer/social/youtube-default@2x.png.asset.1584959824298.png" alt="BMW YouTube" onerror="this.remove()"></a>
+      <a href="#" aria-label="BMW Facebook"><img src="https://www.bmw.de/content/dam/bmw/common/footer/social/facebook-default@2x.png.asset.1584959819909.png" alt="BMW Facebook" onerror="this.remove()"></a>
+      <a href="#" aria-label="BMW Instagram"><img src="https://www.bmw.de/content/dam/bmw/common/footer/social/instagram-default@2x.png.asset.1584959820390.png" alt="BMW Instagram" onerror="this.remove()"></a>
+    </div>
+    <div class="legal">
+      <ul class="wrap">
+        <li>Copyright © BMW AG 2026</li>
+        <li><a href="#">Barrierefreiheit</a></li><li><a href="#">Impressum</a></li><li><a href="#">Datenschutzrichtlinien</a></li><li><a href="#">Rechtlicher Hinweis</a></li><li><a href="#">Cookies</a></li><li><a href="#">Gesetz über digitale Dienste</a></li>
+        <li><a href="#">Betrugserkennung &amp; Sicherheit</a></li><li><a href="#">Produktsicherheitsverordnung</a></li><li><a href="#">EU-Batterieverordnung</a></li><li><a href="#">Vertrag widerrufen</a></li><li><a href="#">Sitemap</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var IMG = 'https://www.bmw.de/de/shop/ls/images/connected-drive/base/v4/';
+      var products = [
+        ['Parking Assistant Professional', 'ParkingAssistant_Prof_SFA/images/20250120131005-ParkingAssistant_Prof_SFA_ID1tn_a967c9fcb4a367bc981b0962f2b0558c.jpg', 'Kostenlos testen'],
+        ['Driving Assistant Plus', 'DrivingAssistant_Plus_SFA/images/20250603082930-Thumbnail-DrivingAssistant_Plus_SFA_ID1tn_e5638d53d0efad708ac5ab1aef01671e.jpg', 'star:Unsere Empfehlung'],
+        ['Adaptives M Fahrwerk', 'VDC_Offer/images/20250403094753-AdaptiveMSuspension16x9_5a37d1197543c30e301cd1a84576a171.jpg', 'Kostenlos testen'],
+        ['BMW Drive Recorder', 'Base_Drive_Recorder/images/20250120114335-Base_Drive_Recorder_ID1tn_60116cd3644e5f25b64815b8ed6c3644.jpg', 'Kostenlos testen'],
+        ['Fernlichtassistent', 'FLA_Offer/images/20250120120853-FLA_Offer_ID1tn_de37c27d61cb6fb96846e67ed58ccc3b.jpg', 'Kostenlos testen'],
+        ['BMW Remote Services', 'Base_RemoteOffer/images/20250120134837-Base_RemoteOffer_ID1tn_fb270126606756cac6559e800b3ed02c.jpg', 'tag:Kostenlos'],
+        ['Aktive Geschwindigkeitsregelung mit Stop&Go-Funktion', 'ACC_Offer/images/20250328093559-ACC16x9_2bfe58ef662619b0a079f16750d6e466.jpg', ''],
+        ['Apple CarPlay Vorbereitung', 'Base_CarPlay/images/20250120121742-Base_CarPlay_ID1tn_4002e04af7f72636a579ffedcae898c3.jpg', ''],
+        ['BMW IconicSounds Sport', 'ISS_Offer/images/20250403114640-IconicSoundsSport16x9_1b839374244545a5724bcee8a1073619.jpg', ''],
+        ['BMW Service Inclusive', 'Service_Inclusive/images/20250404091309-Service_Inclusive_1560x880_no_Playbutton_78b6426457c46239c35a42802ee61ef0.png', ''],
+        ['Real Time Traffic Information', 'Base_RTTIOffer/images/20250120111838-Base_RTTIOffer_ID1tn_9bb8ad992d288d92de92a2683b8e3095.jpg', ''],
+        ['Traffic Camera Information', 'Base_Safetycam/images/20250120130012-Base_Safetycam_ID1tn_fe62f89318bfbf55d32cc2bc06a3617b.jpg', ''],
+        ['Welcome Light Inszenierung', 'Welcome_Light_SFA/images/20250121112102-Welcome_Light_SFAtn_b4d3d1351e9745cbcc45c86981dc6928.PNG', ''],
+      ];
+      var icons = {
+        star: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+        tag: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+      };
+      var info = '<svg class="info" viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4.5M8 4.6v.8"/></svg>';
+      var grid = document.getElementById('grid');
+      products.forEach(function (p) {
+        var flag = '';
+        if (p[2]) {
+          var parts = p[2].split(':');
+          flag = parts.length > 1 ? '<div class="flag">' + icons[parts[0]] + parts[1] + '</div>' : '<div class="flag">' + p[2] + '</div>';
+        }
+        var a = document.createElement('a');
+        a.className = 'card';
+        a.href = '#';
+        a.innerHTML = '<div class="media">' + flag + '<img src="' + IMG + p[1] + '" alt="" loading="lazy" onerror="this.remove()"></div>' +
+          '<h3>' + p[0].replace('&', '&amp;') + '</h3><span class="price">Melden Sie sich an, um Preise zu sehen.</span>' + info;
+        grid.appendChild(a);
+      });
+
+      var cols = [
+        [['Kontakt', ['Hilfe & Kontakt', 'Häufige Fragen (FAQ)', 'BMW Partner finden', 'Unfall- und Pannenhilfe', 'Angebot anfordern']],
+         ['BMW erleben', ['BMW Karriere', 'BMW.com', 'BMW Group']]],
+        [['Service- & Dienstleistungen', ['Termin vereinbaren', 'My BMW App', 'ConnectedDrive Services', 'Gewährleistung und Garantien', 'BMW Drivers Guide App', 'Remote Software Upgrades', 'BMW Recycling: Rücknahme von Altfahrzeugen']],
+         ['Auswählen & Kaufen', ['Konfigurator', 'Neuwagensuche', 'Gebrauchtwagensuche', 'BMW Online Stores', 'Original BMW Zubehör', 'Mein BMW Financial Services', 'Finanzierung und Leasing', 'Wunschliste', 'ConnectedDrive Store', 'Leasingbeispiele für Gewerbekunden', 'Leasingbeispiele für Privatkunden', 'Fahrzeuge vergleichen', 'BMW Lifestyle Store', 'Inzahlungnahme', 'Probefahrt vereinbaren']]],
+        [['Modelle', ['BMW X Modelle', 'BMW 7er', 'BMW 5er', 'BMW 4er', 'BMW 3er', 'BMW 2er', 'BMW 1er', 'BMW M Modelle', 'BMW Limousinen', 'BMW Concept Cars', 'BMW Exklusive Automobile', 'BMW Behörden- und Sonderschutzfahrzeuge']],
+         ['BMW Elektrofahrzeuge', ['BMW Elektroautos', 'Öffentliches Laden', 'Zuhause Laden', 'Reichweite von Elektroautos', 'Kosten eines Elektroautos', 'BMW Plug-in-Hybrid']]],
+      ];
+      var chevron = '<svg viewBox="0 0 24 24" fill="none" stroke="#262626" stroke-width="1.5"><path d="M5 9l7 7 7-7"/></svg>';
+      var desktop = window.matchMedia('(min-width: 768px)');
+      var fcols = document.getElementById('fcols');
+      fcols.innerHTML = cols.map(function (col) {
+        return '<div class="fcol">' + col.map(function (g) {
+          return '<details><summary>' + g[0].replace('&', '&amp;') + chevron + '</summary><ul>' +
+            g[1].map(function (l) { return '<li><a href="#">' + l.replace('&', '&amp;') + '</a></li>'; }).join('') + '</ul></details>';
+        }).join('') + '</div>';
+      }).join('');
+      function syncFooter() { fcols.querySelectorAll('details').forEach(function (d) { d.open = desktop.matches; }); }
+      syncFooter();
+      desktop.addEventListener('change', syncFooter);
+    })();
+  </script>
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    document.getElementById('upgradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const newPlan = document.getElementById('newPlan');
+      const upgradeName = newPlan.options[newPlan.selectedIndex].text;
+      btn.disabled = true; btn.textContent = 'Wird gebucht …';
+      result.className = '';
+      try {
+        const res = await fetch('/api/telco/upgrade', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId: 'CUST-3001', currentPlanCode: document.getElementById('currentPlan').value, targetPlanCode: newPlan.value, billingDay: 15, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'error';
+          result.innerHTML = '<b>Buchung fehlgeschlagen.</b> Bitte versuchen Sie es später erneut.';
+        } else {
+          result.className = 'success';
+          result.innerHTML = '<b>Upgrade gebucht.</b> ' + upgradeName + ' wird beim nächsten Fahrzeugstart freigeschaltet. Buchungsnummer: ' + String(data.upgradeId || '').slice(0, 8).toUpperCase();
+        }
+      } catch (err) {
+        result.className = 'error';
+        result.innerHTML = '<b>Verbindungsfehler.</b> Bitte prüfen Sie Ihre Internetverbindung.';
+      } finally { btn.disabled = false; btn.textContent = 'Upgrade buchen'; }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EV Battery Program | Altana</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="/verticals/6f1c41ee/favicon-32x32.png">
+  <link rel="icon" type="image/x-icon" href="/verticals/6f1c41ee/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/verticals/6f1c41ee/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #18181b; --muted: #71717a; --faint: #a1a1aa; --line: #e4e4e7; --soft: #f4f4f5;
+      --side: #1b1b1d; --side-hover: #2a2a2d; --side-active: #3a3a3e;
+      --navy: #263f8f; --teal: #2f7d74; --teal-bg: #dcecea; --amber: #b7862a; --amber-bg: #fbf1dc;
+      --amber-ink: #9a6b12; --violet: #8b6ce0; --blue: #3b82f6; --red: #c2410c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: "Inter", -apple-system, "Segoe UI", sans-serif; font-size: 13px; color: var(--ink); background: var(--side); -webkit-font-smoothing: antialiased; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .side { width: 224px; flex: none; color: #e4e4e7; display: flex; flex-direction: column; padding: 18px 10px 14px; position: sticky; top: 0; height: 100vh; }
+    .side-top { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 22px 8px; }
+    .side-top img { height: 18px; display: block; }
+    .side-top .brand-fallback { display: none; font-weight: 700; font-size: 17px; color: #fff; letter-spacing: -.3px; }
+    .icon-btn { background: none; border: 0; color: #a1a1aa; cursor: pointer; padding: 2px; display: grid; place-items: center; }
+    .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 2px; border-radius: 6px; color: #e4e4e7; text-decoration: none; font-weight: 500; font-size: 13.5px; }
+    .nav a:hover { background: var(--side-hover); }
+    .nav a.active { background: var(--side-active); color: #fff; }
+    .nav svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; flex: none; opacity: .9; }
+    .side-foot { margin-top: auto; }
+    .org { background: #2a2a2d; border-radius: 6px; padding: 8px 10px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+    .me { display: flex; align-items: center; gap: 9px; padding: 0 6px; font-size: 12.5px; }
+    .avatar { width: 22px; height: 22px; border-radius: 50%; background: #fff; color: var(--navy); font-size: 9.5px; font-weight: 700; display: grid; place-items: center; }
+
+    /* Main panel */
+    .main { flex: 1; min-width: 0; background: #fff; margin: 8px 8px 8px 0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .head { display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 26px 0; }
+    .title-row { display: flex; align-items: center; gap: 16px; }
+    .back { color: var(--muted); background: none; border: 0; cursor: pointer; font-size: 16px; }
+    h1 { font-size: 21px; font-weight: 600; letter-spacing: -.2px; }
+    .sub { color: var(--muted); font-size: 12px; margin: 6px 0 0 36px; }
+    .actions { display: flex; align-items: center; gap: 22px; color: #52525b; font-size: 12.5px; }
+    .actions .ghost { background: none; border: 0; cursor: pointer; display: flex; align-items: center; gap: 6px; color: #52525b; }
+    .actions svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+    .share-btn { background: var(--navy); color: #fff; border: 0; border-radius: 4px; padding: 7px 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .share-btn:hover { background: #1f357a; }
+    .share-btn .pill { background: rgba(255,255,255,.22); padding: 1px 7px; border-radius: 10px; font-size: 10.5px; font-weight: 600; }
+    .tabs { display: flex; gap: 26px; padding: 0 26px; margin-top: 24px; border-bottom: 1px solid var(--line); }
+    .tabs a { padding: 0 0 11px; color: #52525b; text-decoration: none; font-size: 13px; position: relative; white-space: nowrap; }
+    .tabs a.active { color: var(--ink); font-weight: 500; }
+    .tabs a.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); }
+    .tabs .count { background: var(--soft); color: var(--muted); font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 6px; }
+    .tabs .gap { margin-left: 8px; }
+    .content { padding: 20px 26px 90px; overflow: auto; }
+
+    /* Banner */
+    .banner { display: none; align-items: flex-start; gap: 10px; border: 1px solid #b8d8d3; background: #eef7f5; color: #1e5b53; border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; }
+    .banner.show { display: flex; }
+    .banner strong { display: block; margin-bottom: 2px; color: #174a43; }
+    .banner .x { margin-left: auto; background: none; border: 0; color: #1e5b53; cursor: pointer; font-size: 16px; }
+
+    /* Cards */
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .card { border: 1px solid var(--line); border-radius: 6px; padding: 16px 16px 14px; min-height: 152px; }
+    .card.focus { border: 1.5px solid var(--ink); }
+    .card-label { display: flex; align-items: center; gap: 7px; color: #52525b; font-size: 10.5px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+    .card-label svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .pct { font-size: 30px; font-weight: 500; margin: 8px 0 8px; letter-spacing: -.5px; }
+    .pct small { font-size: 11px; color: var(--muted); margin-left: 3px; font-weight: 500; }
+    .figs { display: flex; justify-content: space-between; align-items: flex-end; }
+    .figs b { font-size: 14px; font-weight: 600; }
+    .figs .of { color: var(--faint); font-size: 14px; }
+    .figs .cap { display: block; font-size: 9.5px; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
+    .figs .r { text-align: right; }
+    .bar { height: 4px; background: var(--soft); border-radius: 3px; margin-top: 20px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 3px; transition: width .6s ease; }
+    .legend { display: flex; gap: 14px; margin-top: 16px; font-size: 11px; color: #52525b; }
+    .legend span::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--c); }
+    .legend b { font-weight: 600; color: var(--ink); }
+
+    /* Toolbar + table */
+    .toolbar { display: flex; gap: 8px; margin: 20px 0 14px; }
+    .search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 5px; padding: 7px 10px; width: 222px; color: var(--faint); }
+    .search input { border: 0; outline: 0; width: 100%; font-size: 12.5px; color: var(--ink); }
+    .search svg, .filters svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .filters { border: 1px solid var(--line); border-radius: 5px; padding: 7px 11px; background: #fff; color: #52525b; display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+    .sel-note { margin-left: auto; align-self: center; color: var(--muted); font-size: 12px; }
+    .table-scroll { overflow-x: auto; }
+    .table-scroll table { min-width: 930px; }
+    table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+    thead th { background: #fafafa; text-align: left; font-size: 9.5px; font-weight: 600; color: #71717a; letter-spacing: .6px; text-transform: uppercase; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody td { padding: 13px 12px; border-bottom: 1px solid #f0f0f1; vertical-align: middle; font-size: 12px; color: #3f3f46; }
+    tbody tr:hover { background: #fcfcfd; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .cb { width: 14px; height: 14px; accent-color: var(--navy); cursor: pointer; }
+    .ready { color: var(--amber); font-weight: 500; white-space: nowrap; }
+    .ready.full { color: var(--teal); }
+    .ready::before { content: "●"; font-size: 8px; margin-right: 5px; vertical-align: 1px; }
+    .pname { font-size: 13px; color: var(--ink); font-weight: 500; }
+    .pdesc { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+    .psku { color: #a1a1aa; font-size: 9.5px; margin-top: 3px; letter-spacing: .3px; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+    .badge svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .badge.ready-b { background: var(--teal-bg); color: #24544e; }
+    .badge.review-b { background: var(--amber-bg); color: var(--amber-ink); }
+    .hs-code { display: block; font-size: 11px; color: #52525b; margin-top: 5px; letter-spacing: .5px; padding-left: 4px; }
+    .origin { display: inline-flex; align-items: center; gap: 8px; }
+    .origin img { width: 15px; height: 10px; border-radius: 1px; object-fit: cover; }
+    .num { color: #71717a; }
+    .val { color: var(--ink); }
+
+    /* Ask AI */
+    .ask { position: fixed; right: 22px; bottom: 22px; background: linear-gradient(90deg, #2f3fa8, #6b4fd8); color: #fff; border: 0; border-radius: 22px; padding: 10px 16px 10px 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 20px rgba(47,63,168,.35); cursor: pointer; }
+    .ask .dot { width: 20px; height: 20px; background: #fff; border-radius: 50%; display: grid; place-items: center; }
+
+    /* Modal */
+    .overlay { position: fixed; inset: 0; background: rgba(9,9,11,.45); display: none; align-items: center; justify-content: center; z-index: 20; }
+    .overlay.show { display: flex; }
+    .modal { width: 520px; max-width: calc(100vw - 40px); max-height: calc(100vh - 60px); overflow: auto; background: #fff; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .m-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 22px 0; }
+    .m-head h2 { font-size: 16px; font-weight: 600; }
+    .m-head p { color: var(--muted); font-size: 12.5px; margin-top: 5px; line-height: 1.5; }
+    .m-body { padding: 18px 22px; }
+    label { display: block; font-size: 11px; font-weight: 600; color: #52525b; letter-spacing: .4px; text-transform: uppercase; margin-bottom: 6px; }
+    select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; font-size: 13px; background: #fff; outline: 0; }
+    select:focus, textarea:focus { border-color: var(--navy); }
+    textarea { resize: vertical; min-height: 64px; }
+    .field { margin-bottom: 14px; }
+    .scope { display: flex; justify-content: space-between; background: #fafafa; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; font-size: 12.5px; }
+    .scope b { font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 11px; border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px; color: #52525b; }
+    .chip::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--blue); }
+    .chip.regulator::before { background: var(--violet); }
+    .m-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px 18px; border-top: 1px solid var(--line); }
+    .btn { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 8px 14px; font-weight: 500; cursor: pointer; }
+    .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+    .btn:disabled { opacity: .65; cursor: progress; }
+    .loading { display: none; align-items: center; gap: 12px; background: #f5f7fd; border: 1px solid #d9e0f5; border-radius: 6px; padding: 12px; color: #2b3f80; font-size: 12.5px; line-height: 1.45; }
+    .loading.show { display: flex; }
+    .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c8d1ef; border-top-color: var(--navy); animation: spin .8s linear infinite; flex: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .results { display: none; margin-top: 4px; }
+    .results.show { display: block; }
+    .results table { margin-top: 10px; }
+    .results td, .results th { padding: 8px 10px; }
+    .r-sum { display: flex; gap: 18px; font-size: 12px; color: #52525b; }
+    .r-sum b { color: var(--ink); font-weight: 600; }
+    .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); opacity: 0; pointer-events: none; transition: .25s; background: #18181b; color: #fff; padding: 12px 16px; border-radius: 8px; font-size: 12.5px; z-index: 30; max-width: 460px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .toast.show { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+    .toast strong { display: block; color: #fca5a5; margin-bottom: 2px; }
+    @media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, 1fr); } .tabs { overflow-x: auto; } }
+    @media (max-width: 760px) {
+      .side { display: none; }
+      .main { margin-left: 0; }
+      .head { flex-wrap: wrap; gap: 14px; padding: 18px 16px 0; }
+      .actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="side-top">
+        <img src="/verticals/6f1c41ee/altana-logo-white.svg" alt="Altana" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <span class="brand-fallback">Altana</span>
+        <button class="icon-btn" aria-label="Collapse sidebar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      </div>
+      <nav class="nav">
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+        <a href="#" class="active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Workspaces</a>
+        <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h4"/></svg>Passports</a>
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Catalog</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h5l5-6M12 12l5 6"/></svg>Value Chains</a>
+        <a href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search</a>
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Requests</a>
+        <a href="#"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>Dashboards</a>
+      </nav>
+      <div class="side-foot">
+        <div class="org" id="org-name">Vantage Trade Co.</div>
+        <div class="me"><span class="avatar">DO</span><span id="user-name">Dana Ortiz</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="head">
+        <div>
+          <div class="title-row"><button class="back" aria-label="Back">&#8592;</button><h1 id="ws-name">EV Battery Program</h1></div>
+          <p class="sub" id="ws-sub">1,800 products · 245 suppliers · Updated 2 hours ago</p>
+        </div>
+        <div class="actions">
+          <button class="ghost"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export</button>
+          <button class="ghost"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+          <button class="ghost"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6M17 14v6M14 17h6"/></svg>Invite</button>
+          <button class="share-btn" id="open-share" disabled><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share <span class="pill" id="share-count">1,290</span></button>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <a href="#" class="active">Trade Readiness</a>
+        <a href="#">Requests<span class="count">8</span></a>
+        <a href="#">Passports</a>
+        <a href="#" class="gap">HS Classification</a>
+        <a href="#">Country of Origin</a>
+        <a href="#">Free Trade Agreement</a>
+        <a href="#">PGA</a>
+        <a href="#">Section 232</a>
+        <a href="#">Post Entry Audit</a>
+      </nav>
+
+      <div class="content">
+        <div class="banner" id="banner" role="status">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+          <div><strong id="banner-title">Product Passports shared</strong><span id="banner-copy"></span></div>
+          <button class="x" aria-label="Dismiss" onclick="document.getElementById('banner').classList.remove('show')">&times;</button>
+        </div>
+
+        <section class="cards">
+          <div class="card">
+            <div class="card-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Trade ready</div>
+            <div class="pct" id="ready-pct">72<small>%</small></div>
+            <div class="figs"><div><b id="ready-val">$46.8M</b> <span class="of">/ $58M</span><span class="cap">Value</span></div><div class="r"><b id="ready-n">1,290</b> <span class="of">/ 1,800</span><span class="cap">Ready</span></div></div>
+            <div class="bar"><i style="width:72%;background:var(--teal)"></i></div>
+          </div>
+          <div class="card focus">
+            <div class="card-label"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Needs review</div>
+            <div class="pct">22<small>%</small></div>
+            <div class="figs"><div><b>$8.4M</b> <span class="of">/ $58M</span><span class="cap">Value</span></div><div class="r"><b>396</b> <span class="of">/ 1,800</span><span class="cap">Review</span></div></div>
+            <div class="bar"><i style="width:22%;background:var(--amber)"></i></div>
+          </div>
+          <div class="card">
+            <div class="card-label"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Pending</div>
+            <div class="pct">6<small>%</small></div>
+            <div class="figs"><div><b>$2.8M</b> <span class="of">/ $58M</span><span class="cap">Value</span></div><div class="r"><b>114</b> <span class="of">/ 1,800</span><span class="cap">Pending</span></div></div>
+            <div class="bar"><i style="width:6%;background:#52525b"></i></div>
+          </div>
+          <div class="card" id="shared-card">
+            <div class="card-label"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Shared</div>
+            <div class="pct" id="shared-pct">0<small>%</small></div>
+            <div class="figs"><div><b id="shared-val">$0</b> <span class="of">/ $58M</span><span class="cap">Value</span></div><div class="r"><b id="shared-n">0</b> <span class="of">/ 1,800</span><span class="cap">Shared</span></div></div>
+            <div class="legend"><span style="--c:var(--blue)"><b id="shared-brokers">0</b> Brokers</span><span style="--c:var(--violet)"><b id="shared-regs">0</b> Regulators</span></div>
+          </div>
+        </section>
+
+        <div class="toolbar">
+          <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="search" placeholder="Search products, HS, SKU..."></div>
+          <button class="filters"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filters</button>
+          <span class="sel-note" id="sel-note"></span>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:34px"><input type="checkbox" class="cb" id="check-all" aria-label="Select all"></th><th>Ready</th><th>Product</th><th>HS Classification</th><th>Country of Origin</th><th>FTA</th><th>PGA</th><th>Section 232</th><th>Reqs</th><th>Pass</th><th>Value</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <button class="ask"><span class="dot"><svg viewBox="0 0 61 60" width="11" height="11"><path d="M0.858125 31.1797H0.828125V59.9996H29.648V59.9696C14.0181 59.3696 1.45812 46.8096 0.858125 31.1797Z" fill="#2f3fa8"></path><path d="M29.648 0.0299999V0H0.828125V28.8199H0.858125C1.45812 13.19 14.0181 0.629998 29.648 0.0299999Z" fill="#2f3fa8"></path><path d="M30.8281 0V15H45.8281V44.9999H30.8281V59.9998C47.3981 59.9998 60.828 46.5699 60.828 29.9999C60.828 13.43 47.3981 0 30.8281 0Z" fill="#2f3fa8"></path><path d="M30.8281 15H15.8281V44.9999H30.8281V15Z" fill="#2f3fa8"></path></svg></span>Ask Altana AI</button>
+
+  <div class="overlay" id="overlay">
+    <div class="modal" role="dialog" aria-labelledby="share-title">
+      <div class="m-head">
+        <div>
+          <h2 id="share-title">Share Product Passports</h2>
+          <p>Send verified passports to logistics providers and regulators so they can pre-validate shipments before goods reach the border.</p>
+        </div>
+        <button class="icon-btn" id="close-share" aria-label="Close" style="color:#71717a;font-size:20px">&times;</button>
+      </div>
+      <form class="m-body" id="share-form">
+        <div class="scope"><span>Passports to share</span><b id="scope-copy">1,290 trade-ready products</b></div>
+        <div class="field">
+          <label for="audience">Share with</label>
+          <select id="audience"></select>
+        </div>
+        <div class="field">
+          <label>Recipients</label>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="field">
+          <label for="note">Note (optional)</label>
+          <textarea id="note" maxlength="280" placeholder="Add context for your brokers and regulators..."></textarea>
+        </div>
+        <div class="loading" id="loading"><span class="spin"></span><span>Pre-validating passports with network partners…<br><span style="color:#5b6aa6">Each partner confirms origin, HS classification and supplier attestations.</span></span></div>
+        <div class="results" id="results">
+          <div class="r-sum" id="r-sum"></div>
+          <table><thead><tr><th>Partner</th><th>Type</th><th>Status</th><th>Accepted</th><th>Flagged</th></tr></thead><tbody id="r-rows"></tbody></table>
+        </div>
+      </form>
+      <div class="m-foot">
+        <button class="btn" type="button" id="cancel-share">Cancel</button>
+        <button class="btn primary" type="submit" form="share-form" id="share-submit">Share passports</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert"><strong>Couldn't share passports</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    var state = { workspace: null, products: [], partners: [], audiences: [], selected: [] };
+    var CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
+    var WARN = '<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17v.5"/></svg>';
+    var $ = function (id) { return document.getElementById(id); };
+
+    function fmtMoney(v) {
+      if (v >= 1e6) return '$' + (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (v >= 1e3) return '$' + Math.round(v / 1e3) + 'K';
+      return '$' + v;
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function badge(status) { return status === 'ready' ? '<span class="badge ready-b">' + CHECK + 'Ready</span>' : '<span class="badge review-b">' + WARN + 'Review</span>'; }
+
+    function renderRows() {
+      var q = $('search').value.trim().toLowerCase();
+      $('rows').innerHTML = state.products.filter(function (p) {
+        return !q || (p.name + ' ' + p.sku + ' ' + p.hs + ' ' + p.description).toLowerCase().indexOf(q) !== -1;
+      }).map(function (p) {
+        var ready = [p.hsStatus, p.originStatus, p.fta, p.pga, p.section232].filter(function (s) { return s === 'ready'; }).length;
+        return '<tr>'
+          + '<td><input type="checkbox" class="cb row-cb" data-sku="' + esc(p.sku) + '"' + (state.selected.indexOf(p.sku) !== -1 ? ' checked' : '') + ' aria-label="Select ' + esc(p.name) + '"></td>'
+          + '<td><span class="ready' + (ready === 5 ? ' full' : '') + '">' + ready + '/5</span></td>'
+          + '<td><div class="pname">' + esc(p.name) + '</div><div class="pdesc">' + esc(p.description) + '</div><div class="psku mono">' + esc(p.sku) + '</div></td>'
+          + '<td>' + badge(p.hsStatus) + '<span class="hs-code mono">' + esc(p.hs) + '</span></td>'
+          + '<td><span class="origin">' + badge(p.originStatus) + '<span><img src="https://flagcdn.com/w40/' + esc(p.origin.toLowerCase()) + '.png" alt="" onerror="this.style.display=\'none\'"> ' + esc(p.origin) + '</span></span></td>'
+          + '<td>' + badge(p.fta) + '</td><td>' + badge(p.pga) + '</td><td>' + badge(p.section232) + '</td>'
+          + '<td class="num">' + p.requests + '</td><td class="num">' + p.passports + '</td><td class="val">' + fmtMoney(p.value) + '</td>'
+          + '</tr>';
+      }).join('');
+      syncCheckAll();
+    }
+
+    function syncCheckAll() {
+      var visible = $('rows').querySelectorAll('.row-cb');
+      $('check-all').checked = visible.length > 0 && Array.from(visible).every(function (cb) { return cb.checked; });
+    }
+
+    function updateSelection() {
+      var n = state.selected.length;
+      var total = state.workspace ? state.workspace.summary.tradeReady.count : 1290;
+      $('sel-note').textContent = n ? n + ' selected' : '';
+      $('share-count').textContent = (n || total).toLocaleString();
+      $('scope-copy').textContent = n ? n + ' selected product' + (n === 1 ? '' : 's') : total.toLocaleString() + ' trade-ready products';
+    }
+
+    function renderChips() {
+      var aud = state.audiences.find(function (a) { return a.key === $('audience').value; });
+      var codes = aud && aud.key === 'all' ? state.partners.map(function (p) { return p.code; }) : null;
+      var list = state.partners.filter(function (p) {
+        if (codes) return true;
+        return aud && p.name === aud.label;
+      });
+      $('chips').innerHTML = list.map(function (p) { return '<span class="chip ' + p.type + '">' + esc(p.name) + '</span>'; }).join('');
+    }
+
+    fetch('/api/6f1c41ee/workspace').then(function (r) { return r.json(); }).then(function (data) {
+      if (!data.workspace || !Array.isArray(data.products) || !Array.isArray(data.partners) || !Array.isArray(data.audiences)) {
+        throw new Error('Workspace could not be loaded.');
+      }
+      state.workspace = data.workspace;
+      state.products = data.products;
+      state.partners = data.partners;
+      state.audiences = data.audiences;
+      $('open-share').disabled = false;
+      var ws = data.workspace;
+      $('ws-name').textContent = ws.name;
+      $('ws-sub').textContent = ws.products.toLocaleString() + ' products · ' + ws.suppliers + ' suppliers · Updated ' + ws.updated;
+      $('org-name').textContent = ws.company;
+      $('user-name').textContent = ws.user;
+      $('audience').innerHTML = data.audiences.map(function (a) { return '<option value="' + esc(a.key) + '">' + esc(a.label) + '</option>'; }).join('');
+      renderRows();
+      renderChips();
+      updateSelection();
+    }).catch(function () { showToast('Workspace could not be loaded. Refresh to try again.'); });
+
+    $('search').addEventListener('input', renderRows);
+    $('rows').addEventListener('change', function (e) {
+      if (!e.target.classList.contains('row-cb')) return;
+      var sku = e.target.getAttribute('data-sku');
+      state.selected = e.target.checked ? state.selected.concat(sku) : state.selected.filter(function (s) { return s !== sku; });
+      syncCheckAll();
+      updateSelection();
+    });
+    $('check-all').addEventListener('change', function (e) {
+      var visibleSkus = Array.from($('rows').querySelectorAll('.row-cb')).map(function (checkbox) {
+        return checkbox.getAttribute('data-sku');
+      });
+      if (e.target.checked) {
+        visibleSkus.forEach(function (sku) {
+          if (state.selected.indexOf(sku) === -1) state.selected.push(sku);
+        });
+      } else {
+        state.selected = state.selected.filter(function (sku) { return visibleSkus.indexOf(sku) === -1; });
+      }
+      renderRows();
+      updateSelection();
+    });
+    $('audience').addEventListener('change', renderChips);
+
+    function openShare() {
+      if (!state.workspace) return;
+      $('results').classList.remove('show');
+      $('overlay').classList.add('show');
+    }
+    function closeShare() { if (!$('share-submit').disabled) $('overlay').classList.remove('show'); }
+    $('open-share').addEventListener('click', openShare);
+    $('close-share').addEventListener('click', closeShare);
+    $('cancel-share').addEventListener('click', closeShare);
+    $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeShare(); });
+
+    var toastTimer;
+    function showToast(message) {
+      $('toast-copy').textContent = message;
+      $('toast').classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { $('toast').classList.remove('show'); }, 6000);
+    }
+
+    function renderResult(data) {
+      var ws = state.workspace;
+      var shared = data.passportsShared;
+      var value = data.scope === 'selected'
+        ? state.products.filter(function (p) { return state.selected.indexOf(p.sku) !== -1; }).reduce(function (s, p) { return s + p.value; }, 0)
+        : ws.summary.tradeReady.value;
+      $('shared-pct').innerHTML = Math.round((shared / ws.products) * 100) + '<small>%</small>';
+      $('shared-val').textContent = fmtMoney(value);
+      $('shared-n').textContent = shared.toLocaleString();
+      $('shared-brokers').textContent = data.totals.brokers;
+      $('shared-regs').textContent = data.totals.regulators;
+      $('r-sum').innerHTML = '<span><b>' + shared.toLocaleString() + '</b> passports</span><span><b>' + data.partnersValidated + '</b> partner' + (data.partnersValidated === 1 ? '' : 's') + '</span><span><b>' + data.totals.accepted.toLocaleString() + '</b> accepted</span><span><b>' + data.totals.flagged + '</b> flagged</span>';
+      $('r-rows').innerHTML = data.partnerResults.map(function (r) {
+        return '<tr><td>' + esc(r.name) + '</td><td style="text-transform:capitalize">' + esc(r.type) + '</td><td>' + (r.status === 'pre-validated' ? '<span class="badge ready-b">' + CHECK + 'Pre-validated</span>' : '<span class="badge ready-b">' + CHECK + 'Received</span>') + '</td><td>' + r.accepted.toLocaleString() + '</td><td>' + r.flagged + '</td></tr>';
+      }).join('');
+      $('results').classList.add('show');
+      $('banner-title').textContent = 'Product Passports shared';
+      $('banner-copy').textContent = shared.toLocaleString() + ' passports shared with ' + data.audience.label + ' · ' + data.totals.flagged + ' flagged for follow-up · Share ' + data.shareId;
+      $('banner').classList.add('show');
+    }
+
+    $('share-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = $('share-submit');
+      btn.disabled = true;
+      btn.textContent = 'Sharing…';
+      $('results').classList.remove('show');
+      $('loading').classList.add('show');
+      $('toast').classList.remove('show');
+
+      identityReady.then(function () {
+        var body = {
+          audience: $('audience').value,
+          note: $('note').value,
+          devinUserId: localStorage.getItem('devinUserId') || '',
+          devinOrgId: localStorage.getItem('devinOrgId') || '',
+          devinEmail: localStorage.getItem('devinEmail') || '',
+        };
+        if (state.selected.length) body.skus = state.selected.slice();
+        return fetch('/api/6f1c41ee/passport-share', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      }).then(function (response) {
+        return response.json().then(function (data) {
+          if (!response.ok || !data.success) throw new Error(data.error || 'Something went wrong. Try again.');
+          renderResult(data);
+        });
+      }).catch(function (error) {
+        showToast(error.message || 'Something went wrong. Try again.');
+      }).finally(function () {
+        $('loading').classList.remove('show');
+        btn.disabled = false;
+        btn.textContent = 'Share passports';
+      });
+    });
+  </script>
+</body>
+</html>

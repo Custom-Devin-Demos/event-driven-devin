@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The trusted AI knowledge company | Pinecone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="https://www.pinecone.io/images/brand/pinecone-icon-black-on-white-512.png">
+  <style>
+    @font-face {
+      font-family: 'gtPlanar';
+      src: url('https://www.pinecone.io/_next/static/immutable/media/GT_Planar_VCTR_VF-s.p.3xpp7eb0f6ohc.woff2') format('woff2');
+      font-weight: 100 900;
+      font-display: swap;
+    }
+    :root {
+      --bg: #fbfbfc;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --soft: #78716c;
+      --line: #e7e5e4;
+      --blue: #002bff;
+      --sans: 'gtPlanar', 'Inter Tight', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; font-size: 15px; }
+    a { color: inherit; text-decoration: none; }
+    .view { display: none; }
+    .view.on { display: block; }
+    .frame { max-width: 1120px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    .pad { padding-left: 32px; padding-right: 32px; }
+    .rule { border-top: 1px solid var(--line); }
+
+    .announce { background: var(--blue); color: #fff; font-size: 13px; height: 32px; display: flex; align-items: center; }
+    .announce .frame { border: 0; display: flex; justify-content: space-between; width: 100%; padding: 0 32px; }
+    .announce u { text-underline-offset: 2px; }
+
+    header.site { position: sticky; top: 0; z-index: 30; background: rgba(251,251,252,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+    header.site .frame { height: 72px; display: flex; align-items: center; padding: 0 32px; gap: 40px; }
+    .logo { display: inline-flex; width: 112px; color: var(--ink); }
+    .logo svg { width: 100%; height: auto; }
+    .nav { display: flex; gap: 34px; font-size: 15px; }
+    .nav a:hover { color: var(--blue); }
+    .hright { margin-left: auto; display: flex; align-items: stretch; height: 40px; border: 1px solid var(--line); background: #fff; }
+    .hright > * { display: flex; align-items: center; padding: 0 12px; border-right: 1px solid var(--line); font-size: 15px; }
+    .hright > *:last-child { border-right: 0; }
+    .hright .icon svg { width: 16px; height: 16px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; font-family: var(--sans); font-size: 15px; padding: 10px 20px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; border-radius: 0; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.dark { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+    .btn:hover { filter: brightness(.96); }
+    .hright .btn.blue { padding: 0 16px; height: 100%; margin: -1px -1px -1px 0; }
+
+    .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); font-weight: 500; }
+    .eyebrow.grey { color: var(--soft); }
+    h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.02em; }
+    h1 { font-size: 44px; line-height: 1.1; }
+    h2 { font-size: 34px; line-height: 1.15; }
+    p.lede { color: var(--muted); font-size: 16px; line-height: 1.6; }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 24px 32px 48px; }
+    .hero::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 46%; background-image: radial-gradient(circle, var(--blue) 1.1px, transparent 1.4px); background-size: 7px 7px; -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 35%, #000 100%); mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 35%, #000 100%); opacity: .8; pointer-events: none; }
+    .hero > * { position: relative; z-index: 1; }
+    .switch { display: flex; justify-content: center; margin-bottom: 56px; }
+    .switch div { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); background: #fff; padding: 4px; font-size: 13px; }
+    .switch span { padding: 6px 12px; }
+    .switch .lab { color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+    .switch .on { background: var(--blue); color: #fff; }
+    .hero h1 { margin: 24px 0 28px; }
+    .hero h1 em { font-style: normal; color: var(--blue); }
+    .hero p.lede { max-width: 440px; margin: 0 0 32px; }
+    .ctas { display: flex; gap: 16px; }
+    .bracket { position: relative; padding: 4px; }
+    .bracket::before, .bracket::after { content: ''; position: absolute; width: 7px; height: 7px; border: 1px solid var(--blue); }
+    .bracket::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .bracket::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+    .bracket.grey::before, .bracket.grey::after { border-color: #a8a29e; }
+
+    .logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .logos div { height: 60px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; letter-spacing: -.02em; color: #111; }
+    .logos .ms { font-weight: 600; }
+    .logos .ms::before { content: ''; width: 15px; height: 15px; margin-right: 6px; background: conic-gradient(#111 0 25%, #111 0 50%, #111 0 75%, #111 0); background: linear-gradient(#111,#111) 0 0/7px 7px no-repeat, linear-gradient(#111,#111) 8px 0/7px 7px no-repeat, linear-gradient(#111,#111) 0 8px/7px 7px no-repeat, linear-gradient(#111,#111) 8px 8px/7px 7px no-repeat; }
+    .logos .serif { font-family: Georgia, serif; font-weight: 400; letter-spacing: .04em; }
+    .logos .fox { font-weight: 900; font-size: 22px; font-style: italic; }
+
+    section.block { padding: 72px 32px; }
+    .shead { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 32px; }
+    .shead p { margin: 12px 0 0; }
+    .link { font-size: 14px; border-bottom: 1px solid var(--ink); padding-bottom: 2px; white-space: nowrap; }
+    .link::after { content: ' \2197'; }
+
+    .code { border: 1px solid var(--line); background: #fff; }
+    .tabs { display: flex; border-bottom: 1px solid var(--line); font-size: 12px; font-family: var(--mono); }
+    .tabs span { padding: 10px 14px; color: var(--soft); }
+    .tabs span.on { color: var(--ink); background: var(--bg); border-right: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .tabs span:first-child.on { border-left: 0; }
+    pre { margin: 0; padding: 20px 24px; font-family: var(--mono); font-size: 13px; line-height: 1.9; color: var(--ink); overflow-x: auto; }
+    pre i { color: #a8a29e; font-style: normal; display: inline-block; width: 26px; }
+    pre .c { color: var(--soft); }
+
+    .stats { border: 1px solid var(--line); }
+    .stat { display: grid; grid-template-columns: minmax(0, 1fr) 200px; border-bottom: 1px solid var(--line); }
+    .stat:last-child { border-bottom: 0; }
+    .stat .txt { padding: 28px; border-right: 1px solid var(--line); }
+    .stat .tag { display: inline-block; font-family: var(--mono); font-size: 12px; color: var(--blue); border: 1px solid #c7d0ff; background: #f0f3ff; padding: 3px 8px; margin-bottom: 14px; }
+    .stat h3 { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+    .stat p { margin: 0; color: var(--soft); font-size: 13px; line-height: 1.5; }
+    .stat .num { padding: 28px; text-align: right; display: flex; flex-direction: column; justify-content: center; }
+    .stat .num b { font-size: 40px; font-weight: 600; color: var(--blue); letter-spacing: -.03em; }
+    .stat .num small { font-size: 11px; color: var(--soft); }
+
+    .cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); background: #fff; }
+    .cols3 > div { padding: 28px; border-right: 1px solid var(--line); }
+    .cols3 > div:last-child { border-right: 0; }
+    .cols3 .k { font-family: var(--mono); font-size: 11px; color: var(--soft); letter-spacing: .08em; }
+    .cols3 .big { font-size: 26px; color: var(--blue); font-weight: 600; margin: 14px 0 2px; letter-spacing: -.02em; }
+    .cols3 h3 { font-size: 17px; margin: 22px 0 8px; }
+    .cols3 p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 6px 0 0; }
+    .ico { width: 34px; height: 34px; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; background: var(--bg); }
+    .ico svg { width: 16px; height: 16px; }
+
+    .cta { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) 228px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .cta > div { padding: 28px 22px; border-right: 1px solid var(--line); display: flex; align-items: center; }
+    .cta > div:last-child { border-right: 0; flex-direction: column; justify-content: center; gap: 12px; }
+    .cta h2 { font-size: 28px; }
+    .cta p { color: var(--muted); font-size: 16px; line-height: 1.55; margin: 0; }
+    .cta .btn { width: 180px; }
+
+    footer.site { padding: 56px 32px 0; }
+    .ftop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 52px; }
+    .social { display: flex; border: 1px solid var(--line); }
+    .social span { width: 22px; height: 22px; border-right: 1px solid var(--line); font-size: 10px; display: flex; align-items: center; justify-content: center; color: var(--soft); }
+    .social span:last-child { border-right: 0; }
+    .fcols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-bottom: 32px; }
+    .fcols h4 { margin: 0 0 22px; font-weight: 400; color: #a8a29e; font-size: 13px; }
+    .fcols a { display: block; font-size: 13px; margin-bottom: 16px; }
+    .fbottom { display: flex; justify-content: space-between; border-top: 1px solid var(--line); margin: 0 -32px; padding: 14px 32px; color: #a8a29e; font-size: 11px; }
+    .demo-note { text-align: center; color: #a8a29e; font-size: 11px; padding: 10px; }
+
+    /* Contact */
+    .contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; padding: 64px 32px 32px; }
+    .contact h1 { margin: 26px 0 32px; }
+    .contact p.lede { font-size: 15px; max-width: 430px; margin: 0 0 22px; }
+    .contact p.lede a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+    .formcard { border: 1px solid var(--line); padding: 22px; background: var(--bg); position: relative; }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+    .fld { margin-bottom: 14px; }
+    .grid2 .fld { margin-bottom: 0; }
+    .grid2 + .grid2, .grid2 + .fld, .fld + .grid2 { margin-top: 14px; }
+    .fld label { display: block; font-size: 11px; color: var(--soft); margin-bottom: 4px; }
+    .fld input, .fld select, .fld textarea { width: 100%; font-family: var(--sans); font-size: 14px; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 0; padding: 10px 9px; outline: none; }
+    .fld select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2357534e' stroke-width='1.2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 32px; }
+    .fld input:focus, .fld select:focus, .fld textarea:focus { border-color: var(--blue); }
+    .fld textarea { height: 92px; resize: vertical; }
+    .hint { font-size: 10px; color: var(--blue); text-align: right; margin-top: 4px; line-height: 1.4; }
+    .hint a { text-decoration: underline; }
+    .submitrow { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+    .submitrow .btn { padding: 8px 14px; font-size: 14px; background: #fff; }
+    .submitrow .btn[disabled] { opacity: .75; cursor: progress; }
+    .spinner { width: 14px; height: 14px; border: 2px solid #c7d0ff; border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; margin-right: 8px; display: none; }
+    .submitrow .btn[disabled] .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .working { font-size: 12px; color: var(--soft); display: none; }
+    .working.on { display: block; }
+    .legal { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 16px 0 0; }
+    .legal u { text-underline-offset: 2px; }
+    .success:not(.on) { display: none; }
+    .success { min-height: 262px; padding-top: 52px; text-align: center; color: #1f7a2e; font-size: 17px; }
+    .helpful { padding: 56px 32px 0; }
+    .helpful h2 { font-size: 26px; margin-bottom: 32px; }
+    .hl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -32px; background: #fff; }
+    .hl a { padding: 22px 22px 26px; border-right: 1px solid var(--line); min-height: 124px; }
+    .hl a:last-child { border-right: 0; }
+    .hl b { display: block; margin-top: 18px; font-size: 16px; line-height: 1.3; }
+    .spacer { height: 64px; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 60; max-width: 360px; background: #fff; border: 1px solid #fca5a5; border-left: 4px solid #dc2626; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.08); font-size: 13px; transform: translateY(140%); opacity: 0; visibility: hidden; transition: transform .25s, opacity .25s, visibility .25s; }
+    .toast.show { transform: none; opacity: 1; visibility: visible; }
+    .toast strong { display: block; margin-bottom: 4px; color: #b91c1c; }
+
+    @media (max-width: 1280px) {
+      .nav { gap: 22px; }
+      header.site .frame { gap: 28px; }
+      .contact { gap: 40px; }
+      .cta { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 210px; }
+      .stat { grid-template-columns: minmax(0, 1fr) 170px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="announce"><div class="frame"><span>Introducing pg_pinecone: Open-Source Search for Your Postgres Data - <u>Read the announcement</u></span><span>Dismiss &#10005;</span></div></div>
+  <header class="site">
+    <div class="frame">
+      <a class="logo" href="/pinecone" data-home aria-label="Pinecone"><svg enable-background="new 0 0 1077 220" viewBox="0 0 1077 220" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="m246.4 51.4h55.2c39.9 0 50.1 23.5 50.1 42.6s-10.3 42.6-50.1 42.6h-34.1v67.2h-21.1zm21.2 67.2h27.9c16.8 0 33.5-3.8 33.5-24.5s-16.8-24.5-33.5-24.5h-27.9z"></path><path d="m379.4 50.7c8 0 14.5 6.3 14.6 14 .1 7.8-6.2 14.2-14.2 14.4s-14.6-5.9-14.9-13.7c-.1-3.9 1.4-7.6 4.1-10.4 2.6-2.7 6.4-4.3 10.4-4.3zm-9.8 51.1h19.6v102.1h-19.6z"></path><path d="m412 101.8h19.9v15.8h.5c6.9-12 20.3-19.2 34.4-18.3 20.3 0 37.8 11.9 37.8 39v65.7h-19.6v-60.2c0-19.2-11.3-26.3-23.9-26.3-16.5 0-29.1 10.3-29.1 34v52.5h-20z"></path><path d="m540.9 160c0 17.8 17 29.5 35.3 29.5 11.5-.3 22.2-6 28.7-15.2l15.1 11.2c-11 14.1-28.4 22-46.5 21.1-33.2 0-53.8-23.2-53.8-53.6-.6-14.2 4.9-28 15.1-38.1s24.2-15.7 38.8-15.5c36.9 0 51 27.5 51 53.8v6.9h-83.7zm62.8-15.5c-.5-17-10.2-29.5-30.2-29.5-17.1-.1-31.4 12.8-32.5 29.5z"></path><path d="m714.6 129c-6.5-7.5-16-11.7-26.1-11.4-21.6 0-32.7 17-32.7 36.2-.5 9.1 2.8 17.9 9.2 24.5s15.3 10.3 24.6 10.2c9.8.3 19.2-3.9 25.4-11.4l14.1 13.6c-10.3 10.6-24.8 16.3-39.7 15.7-14.7.7-29-4.6-39.4-14.8-10.4-10.1-16-24.1-15.3-38.4-.7-14.4 4.9-28.4 15.3-38.6s24.7-15.7 39.5-15.2c15.1-.4 29.7 5.5 40.2 16.1z"></path><path d="m787.9 99.2c30.2.5 54.4 24.7 54.1 54.2s-25 53.2-55.3 53c-30.2-.2-54.7-24.1-54.7-53.6 0-14.4 5.9-28.1 16.4-38.2 10.6-10.1 24.8-15.6 39.5-15.4zm0 89.2c21.1 0 34.4-14.7 34.4-35.6 0-20.8-13.3-35.5-34.4-35.5s-34.5 14.7-34.5 35.5 13.3 35.6 34.5 35.6z"></path><path d="m859.7 101.8h19.9v15.8c6.9-12.1 20.4-19.2 34.5-18.3 20.3 0 37.8 11.9 37.8 39v65.7h-19.9v-60.2c0-19.2-11.3-26.3-23.8-26.3-16.6 0-29.1 10.3-29.1 34v52.5h-19.3v-102.2z"></path><path d="m988.8 160c0 17.8 17 29.5 35.3 29.5 11.5-.4 22.2-6 28.7-15.2l15.1 11.2c-11 14-28.3 21.8-46.4 20.8-33.1 0-53.8-23.2-53.8-53.6-.6-14.2 4.9-28.1 15.1-38.2 10.2-10.2 24.3-15.7 38.9-15.4 36.9 0 51 27.5 51 53.8v6.9zm62.7-15.6c-.5-17-10.1-29.5-30.2-29.5-17.1-.1-31.4 12.8-32.5 29.5z"></path><path clip-rule="evenodd" d="m127 6.4c-2.1-2.5-5.6-3.1-8.4-1.5l-2.6 1.4-28.3 16.1 6.6 11.6 18.4-10.5-4.5 24.6 13.1 2.4 4.6-24.7 13.6 16.2 10.2-8.6-20.6-24.6h-.1zm-39.7 207.5c6.8 0 12.3-5.4 12.3-12s-5.5-12-12.3-12-12.3 5.4-12.3 12c-.1 6.6 5.5 12 12.3 12zm16.5-65.9-4.4 24.7-13.2-2.4 4.4-24.6-18.4 10.6-6.7-11.6 28.1-16.1 2.6-1.5c2.8-1.6 6.3-1 8.4 1.5l2 2.4 20.9 24.5-10.2 8.7zm10.7-59-4.4 24.7-13.2-2.4 4.4-24.5-18.3 10.5-6.6-11.6 28-16v-.2h.2l2.6-1.5c2.8-1.6 6.3-1 8.4 1.5l2 2.3 20.8 24.6-10.2 8.7zm-86.3 97.6h-.1l-2.7-.8c-2.9-.8-4.8-3.6-4.6-6.6l2.4-33.4 12.7.9-1.5 20.3 19.7-13.4 7.1 10.5-19.3 13.1 19.7 5.7-3.5 12.2zm130.7 13.8-.9 2.9c-.9 2.8-3.5 4.7-6.5 4.5l-2.8-.2-.2.1-.1-.1-31-2.1.8-12.7 20.6 1.4-13.5-18.9 10.3-7.4 13.8 19.4 6-19.6 12.1 3.7zm36.4-68.8 1.5 2.7c1.5 2.7.9 6.1-1.5 8.1l-2.2 1.9v.1h-.1l-24.1 20.4-8.4-9.9 15.8-13.4-23.7-4.2 2.3-12.8 23.9 4.2-10-18 11.3-6.3zm-24.5-55.8-21.4 11.5-6.2-11.4 21.1-11.3-19.3-7.9 4.9-12 29.4 11.9.1-.1.1.2 2.7 1.1c2.9 1.2 4.5 4.2 4 7.2l-.5 3-5.5 30.5-12.8-2.3zm-143.6 26.8 23.8 4-2.2 12.8-24-4.1 10.2 18-11.3 6.4-15.4-27.1-1.5-2.6c-1.5-2.7-.9-6.1 1.4-8.1l2.2-1.9v-.1h.1l23.8-20.5 8.5 9.9zm35.9-55.4 15.8 17.6-9.7 8.7-16.2-18-3.7 20.5-12.8-2.3 5.6-30.4.6-3.1c.5-3 3.1-5.2 6.1-5.3l2.8-.1.1-.1.1.1 31.8-1.3.5 13z" fill-rule="evenodd"></path></g></svg></a>
+      <nav class="nav"><a href="#">Products</a><a href="#">Enterprise</a><a href="#">Customers</a><a href="#">Resources</a><a href="#">Pricing</a></nav>
+      <div class="hright">
+        <span class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg></span>
+        <span class="icon"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3"/></svg></span>
+        <a href="/pinecone/contact" data-demo>Contact</a>
+        <a href="#">Log in</a>
+        <a class="btn blue" href="#">Start for free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="view" id="view-home">
+    <div class="frame">
+      <div class="hero">
+        <div class="switch"><div><span class="lab">Select experience:</span><span class="on">Builder</span><span>Business Leader</span></div></div>
+        <div class="eyebrow">Build knowledgeable AI</div>
+        <h1>Give agents <em>knowledge</em></h1>
+        <p class="lede">The trusted AI knowledge platform where fast, accurate retrieval doesn't get more expensive as it scales.</p>
+        <div class="ctas">
+          <span class="bracket"><a class="btn blue" href="#">Start building</a></span>
+          <span class="bracket grey"><a class="btn" href="/pinecone/contact?contact_form_inquiry_type=Sales" data-demo>Get a demo</a></span>
+        </div>
+      </div>
+      <div class="logos">
+        <div class="serif">L'ORÉAL</div><div class="ms">Microsoft</div><div>mercado libre</div><div>OpenAI</div><div>&#10047; cohere</div><div class="fox">FOX</div>
+      </div>
+
+      <section class="block">
+        <div class="shead">
+          <div><h2>One API key. Every way you build.</h2><p class="lede">Install the plugin in your agent, or call the API directly. Search, upsert, and rerank from the same index.</p></div>
+          <a class="link" href="#">View docs</a>
+        </div>
+        <div class="code">
+          <div class="tabs"><span class="on">Claude Code</span><span>Cursor</span><span>Copilot</span><span>Codex</span><span>Gemini</span><span>CLI</span><span>MCP</span><span>API</span></div>
+          <pre><i>1</i><span class="c"># access to official Anthropic marketplace is required</span>
+<i>2</i>claude plugin install pinecone
+<i>3</i>
+<i>4</i><span class="c"># then, inside Claude Code</span>
+<i>5</i>/pinecone:quickstart</pre>
+        </div>
+      </section>
+
+      <section class="block rule">
+        <div class="eyebrow grey">Pinecone Nexus</div>
+        <div class="shead" style="margin-top:14px">
+          <div><h2>The knowledge engine for agents</h2><p class="lede">Compiles enterprise data into governed knowledge once, then serves it through a single query.</p></div>
+          <a class="btn" href="#">Explore Nexus &rarr;</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="txt"><span class="tag">{lower cost}</span><h3>Knowledge compiled once costs less every time it is served.</h3><p>Across patent search, M&amp;A due diligence, and revenue intelligence, Nexus used 85–97% fewer tokens per query than agentic RAG.</p></div><div class="num"><small>up to</small><b>97%</b><small>fewer tokens per query than agentic RAG</small></div></div>
+          <div class="stat"><div class="txt"><span class="tag">{faster}</span><h3>A single query returns the answer, no retrieval loop required.</h3><p>In separate benchmark testing, a single query replaced the multi-step retrieval loop and delivered 30x faster time-to-completion than agentic RAG.</p></div><div class="num"><b>30x</b><small>faster time-to-completion than agentic RAG</small></div></div>
+          <div class="stat"><div class="txt"><span class="tag">{more accurate}</span><h3>Accuracy improved across all three benchmark domains.</h3><p>Scored by an LLM judge against human-labeled answers, Nexus was 14–94% more accurate than agentic RAG.</p></div><div class="num"><small>up to</small><b>94%</b><small>more accurate than agentic RAG</small></div></div>
+        </div>
+      </section>
+
+      <section class="block rule">
+        <div class="eyebrow grey">Architecture</div>
+        <div class="shead" style="margin-top:14px">
+          <div><h2>How Pinecone works</h2><p class="lede">Pinecone is a fully managed vector database built for AI. Writes are instantly searchable, indexing is automatic, and queries stay fast at any scale.</p></div>
+          <a class="btn" href="#">Read the whitepaper</a>
+        </div>
+        <div class="cols3">
+          <div><div class="k">01 · WRITE</div><div class="big">&lt;100ms</div><div class="k">acknowledgment</div><p>Acknowledged in under 100ms, searchable within seconds.</p></div>
+          <div><div class="k">02 · INDEX</div><div class="big">Automatic</div><div class="k">no tuning required</div><p>Algorithms selected per data size, upgraded in the background automatically.</p></div>
+          <div><div class="k">03 · QUERY</div><div class="big">Consistent</div><div class="k">at any scale</div><p>All data searched in parallel. Speed holds steady regardless of scale.</p></div>
+        </div>
+      </section>
+
+      <section class="block rule">
+        <div class="eyebrow grey">Enterprise</div>
+        <div class="shead" style="margin-top:14px">
+          <div><h2>Knowledge your organization can trust</h2><p class="lede">Governed access, certified compliance, and guaranteed reliability, so the knowledge layer under your agents holds up under scrutiny, not just load.</p></div>
+          <a class="btn" href="#">Explore Enterprise</a>
+        </div>
+        <div class="cols3">
+          <div><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 016 0v2"/></svg></div><h3>Governed</h3><p>Encryption at rest and in transit, SSO, RBAC, CMEK, private networking.</p></div>
+          <div><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.5l5.5 2v4.2c0 3.2-2.4 5.6-5.5 6.8-3.1-1.2-5.5-3.6-5.5-6.8V3.5z"/><path d="M5.5 8l1.8 1.8L10.8 6.3"/></svg></div><h3>Compliant</h3><p>SOC 2 Type II, HIPAA, GDPR, and ISO 27001 certified.</p></div>
+          <div><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/></svg></div><h3>Reliable</h3><p>Uptime SLAs, support SLAs, and dedicated customer success built in.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <main class="view" id="view-contact">
+    <div class="frame">
+      <div class="contact">
+        <div>
+          <div class="eyebrow">Contact</div>
+          <h1>Contact our team</h1>
+          <p class="lede">We’d love to hear from you. Send us your questions about Pinecone and we’ll schedule a time to learn and share more with you.</p>
+          <p class="lede">Looking for Pinecone Nexus? <a href="#">Request a trial here</a>.</p>
+        </div>
+        <div class="formcard">
+          <form id="contact-form" novalidate>
+            <div class="grid2">
+              <div class="fld"><label for="firstName">First name*</label><input id="firstName" value="Jordan" autocomplete="off"></div>
+              <div class="fld"><label for="lastName">Last name*</label><input id="lastName" value="Rivera" autocomplete="off"></div>
+            </div>
+            <div class="grid2">
+              <div class="fld"><label for="email">Your Business Email*</label><input id="email" type="email" value="jordan.rivera@northwind-labs.example" autocomplete="off"></div>
+              <div class="fld"><label for="jobTitle">Job Title*</label><input id="jobTitle" value="Head of AI Platform" autocomplete="off"></div>
+            </div>
+            <div class="grid2">
+              <div class="fld"><label for="companyName">Company name*</label><input id="companyName" value="Northwind Labs" autocomplete="off"></div>
+              <div class="fld"><label for="phone">Phone number</label><input id="phone" type="tel" value="+1 (415) 555-0142" autocomplete="off"></div>
+            </div>
+            <div class="fld" style="margin-top:14px"><label for="inquiryType">Reason for contacting us*</label><select id="inquiryType"><option value="sales">Sales</option></select>
+              <div class="hint">Account or billing issues? Submit a request <a href="#">here</a>. For technical support, use the console <a href="#">help center</a>.</div></div>
+            <div class="grid2">
+              <div class="fld"><label for="vectorCount">Vector Count</label><select id="vectorCount"></select></div>
+              <div class="fld"><label for="queriesPerSecond">Queries Per Second</label><select id="queriesPerSecond"></select></div>
+            </div>
+            <div class="grid2">
+              <div class="fld"><label for="applicationType">Application Type</label><select id="applicationType"></select></div>
+              <div></div>
+            </div>
+            <div class="fld" style="margin-top:14px"><label for="message">Message</label><textarea id="message">We're moving our customer-support RAG assistant to production (~250M embeddings, 1536 dims) and want to talk through serverless vs. dedicated read nodes and regional deployment.</textarea></div>
+            <div class="submitrow">
+              <button class="btn" type="submit" id="submit"><span class="spinner"></span><span id="submit-label">Submit</span></button>
+              <span class="working" id="working">Sizing your deployment…</span>
+            </div>
+            <p class="legal">By submitting you agree to our <u>privacy policy</u> and to receive information from Pinecone related to our products. You can unsubscribe at any time.</p>
+          </form>
+          <div class="success" id="success" role="status">Submission successful!</div>
+        </div>
+      </div>
+      <div class="helpful">
+        <h2>Helpful Links</h2>
+        <div class="hl">
+          <a href="#"><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6"/><path d="M5.5 8l1.8 1.8L10.8 6.3"/></svg></div><b>Get Started with Pinecone</b></a>
+          <a href="#"><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3" width="11" height="10"/><path d="M5 6h6M5 8.5h6M5 11h3"/></svg></div><b>Press and General Inquiries</b></a>
+          <a href="#"><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3" width="9" height="6"/><path d="M5 11.5h8.5V6"/></svg></div><b>Support Center</b></a>
+          <a href="#"><div class="ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="2" width="10" height="12"/><path d="M5.5 5h5M5.5 7.5h5M5.5 10h5"/></svg></div><b>Docs</b></a>
+        </div>
+      </div>
+      <div class="spacer"></div>
+    </div>
+  </main>
+
+  <div class="frame">
+    <div class="cta">
+      <div><h2>Start building knowledgeable AI today</h2></div>
+      <div><p>Create your first index for free, then pay as you go when you're ready to scale.</p></div>
+      <div><a class="btn dark" href="#">Start building</a><a class="btn" href="/pinecone/contact?contact_form_inquiry_type=Sales" data-demo>Get a demo</a></div>
+    </div>
+    <footer class="site">
+      <div class="ftop"><span class="logo"><svg enable-background="new 0 0 1077 220" viewBox="0 0 1077 220" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="m246.4 51.4h55.2c39.9 0 50.1 23.5 50.1 42.6s-10.3 42.6-50.1 42.6h-34.1v67.2h-21.1zm21.2 67.2h27.9c16.8 0 33.5-3.8 33.5-24.5s-16.8-24.5-33.5-24.5h-27.9z"></path><path d="m379.4 50.7c8 0 14.5 6.3 14.6 14 .1 7.8-6.2 14.2-14.2 14.4s-14.6-5.9-14.9-13.7c-.1-3.9 1.4-7.6 4.1-10.4 2.6-2.7 6.4-4.3 10.4-4.3zm-9.8 51.1h19.6v102.1h-19.6z"></path><path d="m412 101.8h19.9v15.8h.5c6.9-12 20.3-19.2 34.4-18.3 20.3 0 37.8 11.9 37.8 39v65.7h-19.6v-60.2c0-19.2-11.3-26.3-23.9-26.3-16.5 0-29.1 10.3-29.1 34v52.5h-20z"></path><path d="m540.9 160c0 17.8 17 29.5 35.3 29.5 11.5-.3 22.2-6 28.7-15.2l15.1 11.2c-11 14.1-28.4 22-46.5 21.1-33.2 0-53.8-23.2-53.8-53.6-.6-14.2 4.9-28 15.1-38.1s24.2-15.7 38.8-15.5c36.9 0 51 27.5 51 53.8v6.9h-83.7zm62.8-15.5c-.5-17-10.2-29.5-30.2-29.5-17.1-.1-31.4 12.8-32.5 29.5z"></path><path d="m714.6 129c-6.5-7.5-16-11.7-26.1-11.4-21.6 0-32.7 17-32.7 36.2-.5 9.1 2.8 17.9 9.2 24.5s15.3 10.3 24.6 10.2c9.8.3 19.2-3.9 25.4-11.4l14.1 13.6c-10.3 10.6-24.8 16.3-39.7 15.7-14.7.7-29-4.6-39.4-14.8-10.4-10.1-16-24.1-15.3-38.4-.7-14.4 4.9-28.4 15.3-38.6s24.7-15.7 39.5-15.2c15.1-.4 29.7 5.5 40.2 16.1z"></path><path d="m787.9 99.2c30.2.5 54.4 24.7 54.1 54.2s-25 53.2-55.3 53c-30.2-.2-54.7-24.1-54.7-53.6 0-14.4 5.9-28.1 16.4-38.2 10.6-10.1 24.8-15.6 39.5-15.4zm0 89.2c21.1 0 34.4-14.7 34.4-35.6 0-20.8-13.3-35.5-34.4-35.5s-34.5 14.7-34.5 35.5 13.3 35.6 34.5 35.6z"></path><path d="m859.7 101.8h19.9v15.8c6.9-12.1 20.4-19.2 34.5-18.3 20.3 0 37.8 11.9 37.8 39v65.7h-19.9v-60.2c0-19.2-11.3-26.3-23.8-26.3-16.6 0-29.1 10.3-29.1 34v52.5h-19.3v-102.2z"></path><path d="m988.8 160c0 17.8 17 29.5 35.3 29.5 11.5-.4 22.2-6 28.7-15.2l15.1 11.2c-11 14-28.3 21.8-46.4 20.8-33.1 0-53.8-23.2-53.8-53.6-.6-14.2 4.9-28.1 15.1-38.2 10.2-10.2 24.3-15.7 38.9-15.4 36.9 0 51 27.5 51 53.8v6.9zm62.7-15.6c-.5-17-10.1-29.5-30.2-29.5-17.1-.1-31.4 12.8-32.5 29.5z"></path><path clip-rule="evenodd" d="m127 6.4c-2.1-2.5-5.6-3.1-8.4-1.5l-2.6 1.4-28.3 16.1 6.6 11.6 18.4-10.5-4.5 24.6 13.1 2.4 4.6-24.7 13.6 16.2 10.2-8.6-20.6-24.6h-.1zm-39.7 207.5c6.8 0 12.3-5.4 12.3-12s-5.5-12-12.3-12-12.3 5.4-12.3 12c-.1 6.6 5.5 12 12.3 12zm16.5-65.9-4.4 24.7-13.2-2.4 4.4-24.6-18.4 10.6-6.7-11.6 28.1-16.1 2.6-1.5c2.8-1.6 6.3-1 8.4 1.5l2 2.4 20.9 24.5-10.2 8.7zm10.7-59-4.4 24.7-13.2-2.4 4.4-24.5-18.3 10.5-6.6-11.6 28-16v-.2h.2l2.6-1.5c2.8-1.6 6.3-1 8.4 1.5l2 2.3 20.8 24.6-10.2 8.7zm-86.3 97.6h-.1l-2.7-.8c-2.9-.8-4.8-3.6-4.6-6.6l2.4-33.4 12.7.9-1.5 20.3 19.7-13.4 7.1 10.5-19.3 13.1 19.7 5.7-3.5 12.2zm130.7 13.8-.9 2.9c-.9 2.8-3.5 4.7-6.5 4.5l-2.8-.2-.2.1-.1-.1-31-2.1.8-12.7 20.6 1.4-13.5-18.9 10.3-7.4 13.8 19.4 6-19.6 12.1 3.7zm36.4-68.8 1.5 2.7c1.5 2.7.9 6.1-1.5 8.1l-2.2 1.9v.1h-.1l-24.1 20.4-8.4-9.9 15.8-13.4-23.7-4.2 2.3-12.8 23.9 4.2-10-18 11.3-6.3zm-24.5-55.8-21.4 11.5-6.2-11.4 21.1-11.3-19.3-7.9 4.9-12 29.4 11.9.1-.1.1.2 2.7 1.1c2.9 1.2 4.5 4.2 4 7.2l-.5 3-5.5 30.5-12.8-2.3zm-143.6 26.8 23.8 4-2.2 12.8-24-4.1 10.2 18-11.3 6.4-15.4-27.1-1.5-2.6c-1.5-2.7-.9-6.1 1.4-8.1l2.2-1.9v-.1h.1l23.8-20.5 8.5 9.9zm35.9-55.4 15.8 17.6-9.7 8.7-16.2-18-3.7 20.5-12.8-2.3 5.6-30.4.6-3.1c.5-3 3.1-5.2 6.1-5.3l2.8-.1.1-.1.1.1 31.8-1.3.5 13z" fill-rule="evenodd"></path></g></svg></span><div class="social"><span>X</span><span>in</span><span>&#9654;</span><span>gh</span><span>dc</span><span>&#9993;</span></div></div>
+      <div class="fcols">
+        <div><h4>Products</h4><a>Vector Database</a><a>Dedicated Read Nodes</a><a>Assistant</a><a>Documentation</a><a>Pricing</a><a>Security</a><a>Integrations</a></div>
+        <div><h4>Resources</h4><a>Community Forum</a><a>Learning Center</a><a>Pinecone Answers</a><a>Blog</a><a>Customer Case Studies</a><a>Status</a><a>What is a Vector DB?</a><a>What is RAG?</a></div>
+        <div><h4>Company</h4><a>About</a><a>Partners</a><a>Careers</a><a>Newsroom</a><a>Brand</a><a href="/pinecone/contact" data-demo>Contact</a></div>
+        <div><h4>Legal</h4><a>Customer Terms</a><a>Website Terms</a><a>Privacy</a><a>Cookies</a><a>Cookie Preferences</a></div>
+      </div>
+      <div class="fbottom"><span>&copy; Pinecone Systems, Inc. | San Francisco, CA</span><span>Pinecone is a registered trademark of Pinecone Systems, Inc.</span></div>
+    </footer>
+  </div>
+  <div class="demo-note">Demo recreation for illustration only — not affiliated with or operated by Pinecone Systems, Inc.</div>
+
+  <div class="toast" id="toast" role="alert"><strong>We couldn't submit your request</strong><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/f308f1c7';
+    var isContact = /\/contact\/?$/i.test(location.pathname) || location.hash === '#contact';
+    document.getElementById(isContact ? 'view-contact' : 'view-home').classList.add('on');
+    if (isContact) document.title = 'Contact | Pinecone';
+    if (!/^\/pinecone(\/|$)/i.test(location.pathname)) {
+      document.querySelectorAll('[data-demo]').forEach(function (a) { a.setAttribute('href', '#contact'); });
+      document.querySelectorAll('[data-home]').forEach(function (a) { a.setAttribute('href', location.pathname); });
+      window.addEventListener('hashchange', function () { location.reload(); });
+    }
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    function fillSelect(id, options, selected, placeholder) {
+      var select = document.getElementById(id);
+      select.innerHTML = '';
+      if (placeholder) {
+        var ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = placeholder;
+        select.appendChild(ph);
+      }
+      options.forEach(function (o) {
+        var opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = o.label;
+        opt.selected = o.id === selected;
+        select.appendChild(opt);
+      });
+    }
+
+    var form = document.getElementById('contact-form');
+    var submit = document.getElementById('submit');
+    var success = document.getElementById('success');
+    var working = document.getElementById('working');
+    var cfg = null;
+
+    function prefill() {
+      var params = new URLSearchParams(location.search);
+      var wanted = (params.get('contact_form_inquiry_type') || '').toLowerCase().replace(/[^a-z]+/g, '-');
+      var inquiry = cfg.inquiryTypes.some(function (o) { return o.id === wanted; }) ? wanted : (cfg.defaultInquiryType || 'sales');
+      fillSelect('inquiryType', cfg.inquiryTypes, inquiry);
+      fillSelect('vectorCount', cfg.vectorCounts, '100-999m', 'Vector Count');
+      fillSelect('queriesPerSecond', cfg.queriesPerSecond, '100-1000', 'Queries Per Second');
+      fillSelect('applicationType', cfg.applicationTypes, 'rag', 'Application Type');
+    }
+
+    function value(id) { return document.getElementById(id).value; }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!cfg) {
+        showToast('The form is still loading. Please try again in a moment.');
+        return;
+      }
+      submit.disabled = true;
+      working.classList.add('on');
+      document.getElementById('submit-label').textContent = 'Submitting…';
+      identityReady.then(function () {
+        return fetch(API + '/contact-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: value('firstName'),
+            lastName: value('lastName'),
+            email: value('email'),
+            jobTitle: value('jobTitle'),
+            companyName: value('companyName'),
+            phone: value('phone'),
+            inquiryType: value('inquiryType'),
+            vectorCount: value('vectorCount'),
+            queriesPerSecond: value('queriesPerSecond'),
+            applicationType: value('applicationType'),
+            message: value('message'),
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
+          window.__pineconeContactRequest = res.data;
+          form.style.display = 'none';
+          success.classList.add('on');
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          submit.disabled = false;
+          working.classList.remove('on');
+          document.getElementById('submit-label').textContent = 'Submit';
+        });
+    });
+
+    if (isContact) {
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (c) { cfg = c; prefill(); })
+        .catch(function () { showToast('Network error. Please try again.'); });
+    }
+  </script>
+</body>
+</html>

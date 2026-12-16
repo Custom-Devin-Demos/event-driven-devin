@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File a Claim | Resilience</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,300;0,400;0,600;0,700;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #CFF1B2;
+      --ink: #161413;
+      --surface: #FFFFFF;
+      --chrome-bg: #161413;
+      --chrome-text: #EFFBE5;
+      --char: #302D2C;
+      --olive: #475740;
+      --green: #3F7A1F;
+      --line: #DEDBD8;
+      --muted: #5E5955;
+      --page: #F6F5F3;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); font: 300 17px/1.45 Archivo, Arial, sans-serif; letter-spacing: .3px; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; letter-spacing: inherit; }
+    .promo { background: var(--olive); color: #fff; text-align: center; font-size: 15px; font-weight: 400; padding: 12px 16px; }
+    .promo b { font-weight: 700; margin-left: 14px; white-space: nowrap; }
+    header { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .util { max-width: 1240px; margin: auto; padding: 8px 28px 0; display: flex; justify-content: flex-end; gap: 30px; font-size: 14px; }
+    .util a { min-height: 44px; display: inline-flex; align-items: center; }
+    .util a[aria-current] { font-weight: 600; border-bottom: 2px solid var(--char); }
+    .bar { max-width: 1240px; margin: auto; padding: 0 28px 14px; min-height: 76px; display: flex; align-items: center; gap: 40px; }
+    .mark { display: inline-flex; align-items: center; min-height: 44px; font-size: 38px; font-weight: 600; color: var(--char); letter-spacing: -1.5px; line-height: 1; }
+    .bar nav { display: flex; gap: 34px; font-size: 18px; font-weight: 400; }
+    .bar nav a { min-height: 44px; display: inline-flex; align-items: center; }
+    .bar .btn-out { margin-left: auto; min-height: 56px; display: inline-flex; align-items: center; padding: 0 30px; border-radius: 4px; background: var(--accent); color: var(--char); font-weight: 700; font-size: 17px; }
+    .hero { background: var(--chrome-bg); color: var(--chrome-text); background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 88px 88px; }
+    .hero-in { max-width: 1240px; margin: auto; padding: 48px 28px 56px; }
+    .hero small { font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    .hero h1 { margin: 10px 0 12px; font-size: clamp(34px, 5vw, 60px); font-weight: 700; line-height: 1.06; letter-spacing: -.5px; }
+    .hero h1 i { font-style: italic; }
+    .hero p { margin: 0; max-width: 700px; color: #fff; }
+    main { max-width: 1240px; margin: auto; padding: 36px 28px 72px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
+    .client { background: var(--char); color: #fff; border-radius: 8px; padding: 24px; }
+    .client h2 { margin: 0 0 2px; font-size: 22px; font-weight: 600; color: var(--chrome-text); }
+    .client .id { margin: 0 0 14px; color: #C9C5C1; font-size: 14px; }
+    .client dl { margin: 0; font-size: 15px; }
+    .client dt { color: #C9C5C1; margin-top: 12px; font-size: 13px; }
+    .client dd { margin: 0; font-weight: 600; }
+    .client .hot { margin: 20px 0 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.18); font-size: 14px; }
+    .client .hot b { display: block; font-size: 18px; font-weight: 700; color: var(--accent); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 30px; }
+    .panel h2 { margin: 0 0 4px; font-size: 30px; line-height: 1.15; color: var(--char); font-weight: 600; }
+    .panel > p { margin: 0 0 24px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+    .field { margin-bottom: 18px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 15px; }
+    .field select, .field input, .field textarea { width: 100%; min-height: 50px; padding: 10px 12px; border: 1px solid #A39D98; border-radius: 4px; background: var(--surface); color: var(--ink); font-size: 16px; font-weight: 400; }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .field select:focus, .field input:focus, .field textarea:focus, button:focus-visible, a:focus-visible { outline: 3px solid #8FCB5F; outline-offset: 2px; border-color: var(--char); }
+    .hint { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .hint.err { color: #B42318; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 4px; }
+    .btn { min-height: 56px; padding: 0 32px; border: 0; border-radius: 5px; background: var(--accent); color: var(--ink); font-weight: 700; font-size: 17px; cursor: pointer; }
+    .btn:hover { background: #BDE898; }
+    .btn:disabled { opacity: .7; cursor: wait; }
+    .stopwatch { display: none; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+    .stopwatch.on { display: flex; }
+    .stopwatch .sw-label { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .stopwatch .sw-value { font-size: 24px; font-weight: 700; color: var(--char); }
+    .stopwatch.done .sw-value { color: var(--green); }
+    .result-box { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 6px; background: #EFFBE5; border-left: 4px solid var(--green); font-weight: 400; }
+    .result-box.success, .result-box.error { display: block; }
+    .result-box.error { background: #FDEEEC; border-left-color: #B42318; }
+    footer { background: var(--char); color: #fff; }
+    .foot { max-width: 1240px; margin: auto; padding: 34px 28px 44px; }
+    .foot strong { display: block; font-size: 26px; font-weight: 600; color: var(--chrome-text); margin-bottom: 10px; }
+    .foot div { display: flex; flex-wrap: wrap; gap: 0 26px; font-size: 14px; }
+    .foot a { min-height: 44px; display: inline-flex; align-items: center; }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } .bar nav { display: none; } }
+    @media (max-width: 600px) {
+      .util, .bar, .hero-in, main, .foot { padding-left: 16px; padding-right: 16px; }
+      .util { gap: 20px; }
+      .mark { font-size: 30px; }
+      .bar { gap: 12px; }
+      .bar .btn-out { padding: 0 16px; min-height: 48px; font-size: 15px; }
+      .grid { grid-template-columns: 1fr; }
+      .panel { padding: 22px 16px; }
+      .panel h2 { font-size: 26px; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo">NEW: 2026 Midyear Cyber Risk Report Shows the Impact of Cyber Resilience <b>Download now &rarr;</b></div>
+  <header>
+    <div class="util">
+      <a href="#claim">Login</a>
+      <a href="#claim" aria-current="page">File a Claim</a>
+    </div>
+    <div class="bar">
+      <a class="mark" href="#claim" aria-label="Resilience home">resilience</a>
+      <nav aria-label="Main">
+        <a href="#claim">Why Resilience</a>
+        <a href="#claim">Products</a>
+        <a href="#claim">Solutions</a>
+        <a href="#claim">Brokers</a>
+        <a href="#claim">Resources</a>
+        <a href="#claim">Company</a>
+      </nav>
+      <a class="btn-out" href="#claim">Request a Demo</a>
+    </div>
+  </header>
+  <section class="hero"><div class="hero-in">
+    <small>Claims &amp; Incident Response</small>
+    <h1>File a <i>claim</i></h1>
+    <p>Report a cyber incident under your Resilience policy. Our in-house claims team is available 24/7 to get you back to business.</p>
+  </div></section>
+  <main id="claim">
+    <aside class="client" aria-labelledby="clientName">
+      <h2 id="clientName">Halvorsen Freight Systems</h2>
+      <p class="id">Insured ID RS-208417 &bull; Fictional policyholder</p>
+      <dl>
+        <dt>Policy period</dt><dd>Mar 1, 2026 &ndash; Mar 1, 2027</dd>
+        <dt>Aggregate limit</dt><dd>$10,000,000</dd>
+        <dt>Retention</dt><dd>$250,000</dd>
+        <dt>Broker</dt><dd>Northgate Risk Partners</dd>
+      </dl>
+      <p class="hot">For emergencies, call our team direct, 24/7<b>Claims hotline</b></p>
+    </aside>
+    <section class="panel" aria-labelledby="claimTitle">
+      <h2 id="claimTitle">Notice of claim</h2>
+      <p>Tell us what happened. A claims manager reviews every notice and coordinates incident response.</p>
+      <form id="claimForm" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="policyId">Policy</label>
+            <select id="policyId">
+              <option value="POL-5003">Cyber Insurance &middot; primary</option>
+              <option value="POL-5002">Cyber Insurance &middot; excess layer</option>
+              <option value="POL-5001">Technology E&amp;O</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="claimType">Claim type</label>
+            <select id="claimType">
+              <option value="medical">First-party loss</option>
+              <option value="liability">Third-party liability</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="amount">Estimated loss (USD)</label>
+            <input id="amount" type="number" inputmode="decimal" min="1" step="0.01" value="485000.00">
+            <p class="hint" id="amountHint">Your best estimate of financial loss to date.</p>
+          </div>
+          <div class="field">
+            <label for="svc">Incident type</label>
+            <select id="svc">
+              <option>Ransomware</option>
+              <option>Business email compromise</option>
+              <option>Data breach</option>
+              <option>Vendor outage</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="description">What happened</label>
+            <textarea id="description">Ransomware encrypted dispatch and billing servers on Dec 5. Systems are isolated and backups are being validated.</textarea>
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn" id="submitBtn">Submit Claim</button>
+          <div class="stopwatch" id="timer" role="timer" aria-live="off"><span class="sw-label">Submitting</span><span class="sw-value" id="timerValue">0.0s</span></div>
+        </div>
+        <div id="result" class="result-box" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+  <footer><div class="foot">
+    <strong>Your risk is our risk.</strong>
+    <div>
+      <a href="https://cyberresilience.com/privacy-policy/">Privacy Policy</a>
+      <a href="https://cyberresilience.com/file-a-claim/">File a Claim</a>
+      <a href="https://cyberresilience.com/contact-us/">Contact Us</a>
+    </div>
+  </div></footer>
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var form = document.getElementById('claimForm');
+      var amount = document.getElementById('amount');
+      var hint = document.getElementById('amountHint');
+      var hintText = hint.textContent;
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      var timer = document.getElementById('timer');
+      var timerValue = document.getElementById('timerValue');
+      var label = btn.textContent;
+      var pending = false;
+      var handle = null;
+      var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      function clearStale(e) { if (pending || (e && e.target.id === 'svc')) return; result.className = 'result-box'; result.textContent = ''; clearInterval(handle); timer.className = 'stopwatch'; timerValue.textContent = '0.0s'; hint.className = 'hint'; hint.textContent = hintText; }
+      form.addEventListener('input', clearStale);
+      form.addEventListener('change', clearStale);
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (pending) return;
+        var a = parseFloat(amount.value);
+        if (!Number.isFinite(a) || a < 1) { hint.className = 'hint err'; hint.textContent = 'Enter an estimated loss of at least $1.00.'; amount.focus(); return; }
+        pending = true;
+        btn.disabled = true;
+        btn.textContent = 'Submitting…';
+        result.className = 'result-box';
+        result.textContent = '';
+        var started = performance.now();
+        timer.className = 'stopwatch on';
+        handle = setInterval(function () { timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/insurance/claim', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              policyId: document.getElementById('policyId').value,
+              claimType: document.getElementById('claimType').value,
+              amount: parseFloat(document.getElementById('amount').value),
+              description: document.getElementById('description').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || '',
+            }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (!res.ok || !data || !data.success) throw new Error('claim failed');
+          result.className = 'result-box success';
+          result.textContent = 'Notice of claim ' + String(data.claimId).slice(0, 8).toUpperCase() + ' for ' + usd.format(data.claimAmount) + ' was received. A claims manager will contact you shortly.';
+        } catch (_) {
+          result.className = 'result-box error';
+          result.textContent = 'We couldn\u2019t submit this claim right now. Please try again in a few minutes.';
+        } finally {
+          clearInterval(handle);
+          handle = null;
+          timerValue.textContent = ((performance.now() - started) / 1000).toFixed(1) + 's';
+          timer.className = 'stopwatch on done';
+          pending = false;
+          btn.disabled = false;
+          btn.textContent = label;
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

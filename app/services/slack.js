@@ -34,10 +34,15 @@ function onCallText(slackMemberId, unassignedText = ONCALL_UNASSIGNED_TEXT) {
  * Post a message to a Slack channel.
  * Returns the message timestamp (ts) for threading replies.
  */
-async function postMessage(token, channel, text, blocks) {
+async function postMessage(token, channel, text, blocks, poster) {
   const body = { channel, text };
   if (blocks) {
     body.blocks = blocks;
+  }
+  if (poster) {
+    if (poster.username) body.username = poster.username;
+    if (poster.icon_url) body.icon_url = poster.icon_url;
+    else if (poster.icon_emoji) body.icon_emoji = poster.icon_emoji;
   }
 
   const response = await axios.post(`${SLACK_API_BASE}/chat.postMessage`, body, {
@@ -207,8 +212,49 @@ function buildAlertBlocks(alertData, options = {}) {
     });
   }
 
+  if (alertData.quantumMetric) {
+    const qm = alertData.quantumMetric;
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `:chart_with_downwards_trend: *Experience signal — Quantum Metric*\n${qm.event} · segment \`${qm.segment}\``,
+      },
+      fields: [
+        { type: 'mrkdwn', text: `*Sessions affected:*\n${qm.affectedSessions} (${qm.window})` },
+        { type: 'mrkdwn', text: `*Rage clicks:*\n${qm.rageClicks} on "${qm.rageClickTarget}"` },
+        { type: 'mrkdwn', text: `*Conversion:*\n${qm.conversionDrop}` },
+        { type: 'mrkdwn', text: `*Revenue at risk:*\n${qm.revenueAtRisk}` },
+      ],
+    });
+  }
+
+  if (alertData.newRelic) {
+    const nr = alertData.newRelic;
+    blocks.push({
+      type: 'section',
+      text: {
+        type: 'mrkdwn',
+        text: `:rotating_light: *APM signal — New Relic*\n${nr.condition} · policy \`${nr.policy}\``,
+      },
+      fields: [
+        { type: 'mrkdwn', text: `*App:*\n${nr.appName}` },
+        { type: 'mrkdwn', text: `*Error rate:*\n${nr.errorRate} (${nr.throughput})` },
+        { type: 'mrkdwn', text: `*Apdex:*\n${nr.apdex}` },
+        { type: 'mrkdwn', text: `*Transactions affected:*\n${nr.affectedTransactions}` },
+      ],
+    });
+  }
+
   // Action buttons
   const actions = [];
+  if (alertData.qmAlert?.dashboardUrl) {
+    actions.push({
+      type: 'button',
+      text: { type: 'plain_text', text: 'View friction dashboard' },
+      url: alertData.qmAlert.dashboardUrl,
+    });
+  }
   if (alertData.issueUrl) {
     actions.push({
       type: 'button',
@@ -216,11 +262,27 @@ function buildAlertBlocks(alertData, options = {}) {
       url: alertData.issueUrl,
     });
   }
-  actions.push({
-    type: 'button',
-    text: { type: 'plain_text', text: `:bar_chart: ${t.viewDatadog}`, emoji: true },
-    url: alertData.datadogUrl || process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com',
-  });
+  if (!alertData.omitDatadogLink) {
+    actions.push({
+      type: 'button',
+      text: { type: 'plain_text', text: `:bar_chart: ${t.viewDatadog}`, emoji: true },
+      url: alertData.datadogUrl || process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com',
+    });
+  }
+  if (alertData.quantumMetric && alertData.quantumMetric.replayUrl) {
+    actions.push({
+      type: 'button',
+      text: { type: 'plain_text', text: alertData.quantumMetric.linkLabel || ':movie_camera: View session replay in Quantum Metric', emoji: true },
+      url: alertData.quantumMetric.replayUrl,
+    });
+  }
+  if (alertData.newRelic && alertData.newRelic.incidentUrl) {
+    actions.push({
+      type: 'button',
+      text: { type: 'plain_text', text: ':rotating_light: View incident in New Relic', emoji: true },
+      url: alertData.newRelic.incidentUrl,
+    });
+  }
   if (actions.length > 0) {
     blocks.push({ type: 'actions', elements: actions });
   }
@@ -263,13 +325,13 @@ function buildAlertText(alertData) {
  */
 const pendingOnCallLookups = new WeakMap();
 
-async function resolveOnCallMember(alertData) {
+async function resolveOnCallMember(alertData, token = process.env.SLACK_BOT_TOKEN) {
   if (alertData.slackMemberId) return alertData.slackMemberId;
 
   if (alertData.devinEmail) {
     let lookup = pendingOnCallLookups.get(alertData);
     if (!lookup) {
-      lookup = lookupSlackUserByEmail(process.env.SLACK_BOT_TOKEN, alertData.devinEmail);
+      lookup = lookupSlackUserByEmail(token, alertData.devinEmail);
       pendingOnCallLookups.set(alertData, lookup);
     }
     const memberId = await lookup;
@@ -297,9 +359,9 @@ async function resolveOnCallMember(alertData) {
  * Post the initial alert to Slack and return the thread timestamp.
  * If alertData.devinEmail is set, resolves the email to a Slack member ID
  * and @mentions the user in the alert so they get a notification.
+ * An optional token overrides SLACK_BOT_TOKEN for the post and member lookup.
  */
-async function postAlertToSlack(alertData) {
-  const token = process.env.SLACK_BOT_TOKEN;
+async function postAlertToSlack(alertData, token = process.env.SLACK_BOT_TOKEN) {
   const channel = (alertData.customerConfig && alertData.customerConfig.slackChannelId)
     || process.env.SLACK_CHANNEL_ID;
 
@@ -309,11 +371,11 @@ async function postAlertToSlack(alertData) {
   }
 
   try {
-    await resolveOnCallMember(alertData);
+    await resolveOnCallMember(alertData, token);
 
     const text = buildAlertText(alertData);
     const blocks = buildAlertBlocks(alertData);
-    const threadTs = await postMessage(token, channel, text, blocks);
+    const threadTs = await postMessage(token, channel, text, blocks, alertData.slackPoster);
 
     logger.info('Alert posted to Slack', { channel, threadTs });
     return threadTs;
@@ -594,6 +656,33 @@ async function findChannelByNameFragment(token, fragment) {
 }
 
 /**
+ * Find a public channel by its exact name (e.g. 'dell-com-feedback'), so a
+ * similarly named channel listed first is never mistaken for it.
+ */
+async function findChannelByName(token, name) {
+  let cursor;
+  do {
+    const response = await axios.get(`${SLACK_API_BASE}/conversations.list`, {
+      headers: { Authorization: `Bearer ${token}` },
+      params: {
+        types: 'public_channel',
+        exclude_archived: true,
+        limit: 200,
+        ...(cursor ? { cursor } : {}),
+      },
+      timeout: 10000,
+    });
+    if (!response.data.ok) {
+      throw new Error(`Slack API error: ${response.data.error}`);
+    }
+    const match = (response.data.channels || []).find((c) => c.name === name);
+    if (match) return { id: match.id, name: match.name };
+    cursor = response.data.response_metadata && response.data.response_metadata.next_cursor;
+  } while (cursor);
+  return null;
+}
+
+/**
  * Join a public channel. Requires the `channels:join` scope.
  */
 async function joinChannel(token, channelId) {
@@ -652,13 +741,37 @@ async function inviteToChannel(token, channelId, userIds) {
  * an emoji shortcode (`:wrench:`) or an image URL, which Slack fetches and
  * renders like a real profile picture.
  */
-async function postPersonaMessage(token, channel, text, username, icon) {
+async function postPersonaMessage(token, channel, text, username, icon, threadTs) {
   const image = /^https?:\/\//.test(icon || '');
   const response = await axios.post(`${SLACK_API_BASE}/chat.postMessage`, {
     channel,
     text,
     username,
+    ...(threadTs ? { thread_ts: threadTs } : {}),
     ...(image ? { icon_url: icon } : { icon_emoji: icon }),
+    ...(threadTs ? { thread_ts: threadTs } : {}),
+  }, {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    timeout: 10000,
+  });
+  if (!response.data.ok) {
+    throw new Error(`Slack API error: ${response.data.error}`);
+  }
+  return response.data.ts;
+}
+
+/**
+ * Post as a real Slack member with that member's user token (`xoxp-`, user
+ * scope `chat:write`). The message carries the member's own name and photo.
+ */
+async function postUserMessage(token, channel, text, threadTs) {
+  const response = await axios.post(`${SLACK_API_BASE}/chat.postMessage`, {
+    channel,
+    text,
+    ...(threadTs ? { thread_ts: threadTs } : {}),
   }, {
     headers: {
       'Authorization': `Bearer ${token}`,
@@ -738,6 +851,38 @@ async function getChannelHistory(token, channelId, options = {}) {
 }
 
 /**
+ * Display name of a workspace member. Requires `users:read`.
+ */
+async function getUserDisplayName(token, userId) {
+  const response = await axios.get(`${SLACK_API_BASE}/users.info`, {
+    headers: { Authorization: `Bearer ${token}` },
+    params: { user: userId },
+    timeout: 10000,
+  });
+  if (!response.data.ok) {
+    throw new Error(`Slack API error: ${response.data.error}`);
+  }
+  const user = response.data.user || {};
+  const profile = user.profile || {};
+  return profile.real_name || profile.display_name || user.real_name || user.name || userId;
+}
+
+/**
+ * Read a thread (parent first, then replies). Requires `channels:history`.
+ */
+async function getThreadReplies(token, channelId, threadTs, options = {}) {
+  const response = await axios.get(`${SLACK_API_BASE}/conversations.replies`, {
+    headers: { Authorization: `Bearer ${token}` },
+    params: { channel: channelId, ts: threadTs, limit: options.limit || 200 },
+    timeout: 10000,
+  });
+  if (!response.data.ok) {
+    throw new Error(`Slack API error: ${response.data.error}`);
+  }
+  return response.data.messages || [];
+}
+
+/**
  * Delete a Slack message. Used to clean up the @Devin trigger message
  * after Devin has acknowledged it (slack trigger mode only).
  */
@@ -762,12 +907,15 @@ module.exports = {
   ONCALL_UNASSIGNED_TEXT,
   ownerRotation,
   buildAlertBlocks,
+  buildAlertText,
   onCallText,
   resolveOnCallMember,
   postMessage,
   findChannelByNameFragment,
+  findChannelByName,
   joinChannel,
   postPersonaMessage,
+  postUserMessage,
   postAlertToSlack,
   postBugReportToTriage,
   postDevinSessionLink,
@@ -779,4 +927,7 @@ module.exports = {
   createChannel,
   archiveChannel,
   getChannelHistory,
+  getUserDisplayName,
+  getThreadReplies,
+  deleteMessage,
 };

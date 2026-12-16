@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kai Autonomous Defense Platform | End-to-End Agentic Risk Reduction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy: #080943; --body: #3b3d63; --muted: #84878b; --rule: #e9eaf0; --cyan: #00bfff; --teal: #0aa5c9; --grad-btn: linear-gradient(109.34deg, #8af0e6 10%, #00bfff 53%, #027fa8 90%); --grad-border: linear-gradient(90deg, #83e5d3 10%, #54d3f5 40%, #b9a8f6 100%); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Wix Madefor Display", Figtree, sans-serif; font-size: 14px; line-height: 20px; color: var(--body); background: #fff; -webkit-font-smoothing: antialiased; }
+    button, select, input { font: inherit; }
+    a { text-decoration: none; color: inherit; }
+    .app { display: flex; min-height: 100vh; }
+    .side { width: 240px; flex: 0 0 240px; border-right: 1px solid var(--rule); padding: 32px 24px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+    .side .logo { display: flex; align-items: center; height: 38px; }
+    .side .logo svg { width: 96px; height: 38px; }
+    .side nav { margin-top: 160px; display: flex; flex-direction: column; gap: 4px; }
+    .nv { display: flex; align-items: center; gap: 12px; height: 40px; color: var(--body); font-size: 14px; }
+    .nv svg { width: 18px; height: 18px; } .nv .chev { width: 14px; margin-left: auto; color: var(--muted); }
+    .nv.on { color: var(--teal); }
+    .subnv { padding-left: 30px; display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+    .subnv a { font-size: 13px; color: var(--muted); height: 26px; display: flex; align-items: center; gap: 8px; }
+    .subnv a::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #c9ccd3; }
+    .subnv a.on { color: var(--navy); } .subnv a.on::before { background: var(--teal); }
+    .side .bottom { margin-top: auto; border-bottom: 1px solid var(--rule); padding-bottom: 16px; }
+    main { flex: 1; min-width: 0; padding: 40px 56px 64px; }
+    .crumb { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 36px; }
+    h1 { font-size: 44px; line-height: 52px; font-weight: 400; color: var(--navy); letter-spacing: -0.5px; }
+    .head .meta { margin-top: 8px; color: var(--body); }
+    .kpis { display: flex; gap: 0; }
+    .kpi { padding: 0 20px; text-align: right; border-left: 1px solid var(--rule); } .kpi:first-child { border-left: 0; }
+    .kpi b { display: block; font-size: 28px; line-height: 34px; font-weight: 400; color: var(--navy); }
+    .kpi span { font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 40px; }
+    .card { border: 1px solid transparent; border-radius: 12px; background: linear-gradient(#fff,#fff) padding-box, var(--grad-border) border-box; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .card span { color: var(--body); } .card b { font-size: 18px; color: var(--navy); font-weight: 500; }
+    .tbl-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 48px; }
+    h2 { font-size: 28px; line-height: 34px; font-weight: 400; color: var(--navy); }
+    .tbl-head .count { font-size: 16px; color: var(--body); margin-top: 6px; }
+    .search { height: 34px; border: 1px solid var(--rule); border-radius: 17px; padding: 0 16px; width: 220px; color: var(--muted); display: flex; align-items: center; }
+    .tbl-wrap { margin-top: 20px; border: 1px solid var(--rule); border-radius: 10px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    th { text-align: left; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); font-weight: 500; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: #fafbfc; }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--rule); color: var(--navy); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .host { font-weight: 500; } .sub { font-size: 12px; color: var(--muted); } .fnd { max-width: 340px; color: var(--body); }
+    .risk { display: inline-flex; height: 24px; align-items: center; padding: 0 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+    .r-critical { background: #fde8ef; color: #c2185b; } .r-high { background: #fff1e0; color: #b45309; } .r-medium { background: #eef4ff; color: #3056d3; }
+    .reach.yes { color: #c2185b; } .reach.no { color: var(--muted); }
+    .st { color: var(--body); white-space: nowrap; } .st.done { color: #0f8a5f; } .st.fail { color: #c2185b; }
+    .rem-btn { height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid transparent; background: linear-gradient(#fff,#fff) padding-box, var(--grad-btn) border-box; color: var(--navy); font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .rem-btn:disabled { opacity: 0.5; cursor: default; }
+    .overlay { position: fixed; inset: 0; background: rgba(214, 217, 230, 0.72); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .overlay.open { display: flex; }
+    .modal { position: relative; background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(8,9,67,0.18); width: 100%; max-width: 760px; padding: 40px 32px 28px; max-height: calc(100vh - 32px); overflow-y: auto; }
+    .modal h3 { text-align: center; font-size: 30px; line-height: 36px; font-weight: 400; color: var(--navy); max-width: 440px; margin: 0 auto; }
+    .modal .target { text-align: center; margin-top: 10px; color: var(--muted); font-size: 13px; }
+    .x { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .x span { width: 28px; height: 28px; border: 1px solid var(--rule); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; }
+    .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+    .opt { position: relative; border: 1px solid var(--rule); border-radius: 10px; background: #fff; padding: 28px 12px 18px; text-align: center; cursor: pointer; min-height: 140px; }
+    .opt svg { width: 22px; height: 22px; color: var(--navy); }
+    .opt b { display: block; margin-top: 14px; font-size: 15px; color: var(--navy); font-weight: 500; }
+    .opt small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--muted); }
+    .opt.sel { border-color: transparent; background: linear-gradient(#fff,#fff) padding-box, var(--grad-btn) border-box; box-shadow: 0 4px 16px rgba(0,191,255,0.15); }
+    .opt .rec { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); background: #2446b8; color: #fff; font-size: 9px; letter-spacing: 0.8px; font-weight: 600; padding: 2px 10px; border-radius: 9px; }
+    .kw { color: #3fbfd6; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .actions { text-align: center; margin-top: 24px; }
+    #submitBtn { height: 44px; min-width: 120px; padding: 0 28px; border-radius: 22px; border: 1px solid transparent; background: linear-gradient(#fff,#fff) padding-box, var(--grad-btn) border-box; color: var(--navy); font-weight: 500; cursor: pointer; }
+    #submitBtn:disabled { opacity: 0.6; cursor: default; }
+    .result-box { display: none; margin-top: 18px; border-radius: 10px; padding: 14px 16px; font-size: 13px; }
+    .result-box.success { display: block; background: #ecfaf4; color: #0b5e41; } .result-box.error { display: block; background: #fdecf1; color: #8f1239; }
+    .result-title { font-weight: 600; margin-bottom: 2px; }
+    .topbar { display: none; }
+    .topbar .x { position: static; }
+    @media (max-width: 991px) { .side { display: none; } main { padding: 24px 20px 48px; } .topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 20px; border-bottom: 1px solid var(--rule); } .topbar svg { width: 84px; height: 34px; } .cards { grid-template-columns: repeat(2, 1fr); } .head { flex-direction: column; align-items: flex-start; } .kpi { text-align: left; } .kpi:first-child { padding-left: 0; } }
+    @media (max-width: 600px) { h1 { font-size: 32px; line-height: 40px; } .cards { grid-template-columns: 1fr; gap: 10px; } .opts { grid-template-columns: 1fr 1fr; } .modal { padding: 36px 16px 20px; } .modal h3 { font-size: 22px; line-height: 28px; padding: 0 28px; } .search { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><svg viewBox="0 0 96 38" fill="none" aria-hidden="true">
+            <defs><linearGradient id="kmark2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8af0e6"/><stop offset=".5" stop-color="#00bfff"/><stop offset="1" stop-color="#027fa8"/></linearGradient></defs>
+            <g stroke="url(#kmark2)" stroke-width="3.2" fill="none" stroke-linecap="round">
+              <ellipse cx="19" cy="20" rx="15" ry="7.5" transform="rotate(-30 19 20)"/>
+              <ellipse cx="19" cy="20" rx="15" ry="7.5" transform="rotate(30 19 20)"/>
+              <circle cx="19" cy="20" r="4.2"/>
+            </g>
+            <text x="44" y="30" font-family="Roboto, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.5" fill="#080943">Kai</text>
+          </svg><button type="button" class="x" aria-label="Menu"><span>&#9776;</span></button></header>
+  <div class="app">
+    <aside class="side">
+      <a href="#" class="logo"><svg viewBox="0 0 96 38" fill="none" aria-hidden="true">
+            <defs><linearGradient id="kmark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8af0e6"/><stop offset=".5" stop-color="#00bfff"/><stop offset="1" stop-color="#027fa8"/></linearGradient></defs>
+            <g stroke="url(#kmark)" stroke-width="3.2" fill="none" stroke-linecap="round">
+              <ellipse cx="19" cy="20" rx="15" ry="7.5" transform="rotate(-30 19 20)"/>
+              <ellipse cx="19" cy="20" rx="15" ry="7.5" transform="rotate(30 19 20)"/>
+              <circle cx="19" cy="20" r="4.2"/>
+            </g>
+            <text x="44" y="30" font-family="Roboto, sans-serif" font-size="26" font-weight="600" letter-spacing="-0.5" fill="#080943">Kai</text>
+          </svg></a>
+      <nav>
+        <a href="#" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Overview<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="#" class="nv on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>Exposures<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+        <div class="subnv"><a href="#">Applications</a><a href="#" class="on">Enterprise</a><a href="#">Automations</a></div>
+        <a href="#" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/></svg>Detection<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="#" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"/></svg>Review<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="#" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Assets<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+      </nav>
+      <div class="bottom">
+        <a href="#" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/></svg>Integrations<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+        <a href="#" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>Org<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9l6 6 6-6"/></svg></a>
+      </div>
+    </aside>
+    <main>
+      <div class="crumb"><span>&larr;</span> Exposures &bull; Enterprise</div>
+      <div class="head">
+        <div><h1>Enterprise exposures</h1><div class="meta">Reachable, exploitable findings across your enterprise estate</div></div>
+        <div class="kpis"><div class="kpi"><b>15k</b><span>Real exposures</span></div><div class="kpi"><b>1,284</b><span>Reachable</span></div><div class="kpi"><b>4min</b><span>Mean time to action</span></div></div>
+      </div>
+      <div class="cards">
+        <div class="card"><span>Kai Auto-Remediation</span><b>32K</b></div>
+        <div class="card"><span>Kai Assisted</span><b>6K</b></div>
+        <div class="card"><span>Kai PRs Created</span><b>6K</b></div>
+        <div class="card"><span>Kai Watch Rules Created</span><b>18K</b></div>
+      </div>
+      <div class="tbl-head">
+        <div><h2>Findings</h2><div class="count"><b>5</b> open exposures need action</div></div>
+        <div class="search">Search findings</div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Asset</th><th>Finding</th><th>Risk</th><th>Findings</th><th>Reachable</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+          <tbody id="rows">
+<tr data-host="dfwweb01p" data-product="enterprise_suite" data-region="us-east" data-findings="5">
+<td><div class="host">dfwweb01p</div><div class="sub">Dallas - Data Center 1 (Primary)</div></td><td class="fnd">Microsoft .NET 8.0.31 — remote code execution, exploit available</td>
+<td><span class="risk r-critical">Critical</span></td><td>5</td>
+<td><span class="reach yes">Reachable</span></td><td>Kevin Brooks</td>
+<td class="st">Open</td><td><button type="button" class="rem-btn" data-i="0">Remediate</button></td></tr>
+<tr data-host="sea-api-07" data-product="devops_platform" data-region="us-west" data-findings="36">
+<td><div class="host">sea-api-07</div><div class="sub">Seattle - AWS us-west-2</div></td><td class="fnd">OpenSSL 3.0.13 — 36 findings, 3 exploited in the wild</td>
+<td><span class="risk r-critical">Critical</span></td><td>36</td>
+<td><span class="reach yes">Reachable</span></td><td>Priya Nair</td>
+<td class="st">Open</td><td><button type="button" class="rem-btn" data-i="1">Remediate</button></td></tr>
+<tr data-host="fra-sql-02" data-product="analytics_cloud" data-region="eu-west" data-findings="5">
+<td><div class="host">fra-sql-02</div><div class="sub">Frankfurt - Data Center 3</div></td><td class="fnd">Microsoft SQL Server CU 16.0.42 — privilege escalation</td>
+<td><span class="risk r-high">High</span></td><td>5</td>
+<td><span class="reach yes">Reachable</span></td><td>Lukas Meyer</td>
+<td class="st">Open</td><td><button type="button" class="rem-btn" data-i="2">Remediate</button></td></tr>
+<tr data-host="sgp-vpn-01" data-product="security_gateway" data-region="ap-south" data-findings="3">
+<td><div class="host">sgp-vpn-01</div><div class="sub">Singapore - Edge</div></td><td class="fnd">Fortinet FortiOS 7.2.4 — SSL-VPN heap overflow</td>
+<td><span class="risk r-high">High</span></td><td>3</td>
+<td><span class="reach no">Not reachable</span></td><td>Wei Tan</td>
+<td class="st">Open</td><td><button type="button" class="rem-btn" data-i="3">Remediate</button></td></tr>
+<tr data-host="chi-web-11" data-product="enterprise_suite" data-region="us-east" data-findings="8">
+<td><div class="host">chi-web-11</div><div class="sub">Chicago - Data Center 2</div></td><td class="fnd">Apache Tomcat 9.0.80 — request smuggling</td>
+<td><span class="risk r-medium">Medium</span></td><td>8</td>
+<td><span class="reach no">Not reachable</span></td><td>Maria Lopez</td>
+<td class="st">Open</td><td><button type="button" class="rem-btn" data-i="4">Remediate</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div class="overlay" id="remModal" role="dialog" aria-modal="true" aria-labelledby="remTitle">
+    <form id="provisionForm" class="modal" autocomplete="off">
+      <button type="button" class="x" id="closeModal" aria-label="Close"><span>&times;</span></button>
+      <h3 id="remTitle">How should Kai remediate this exposure finding?</h3>
+      <div class="target" id="remTarget"></div>
+      <div class="opts" id="opts">
+        <button type="button" class="opt" data-tier="starter" data-label="Kai Watch deployed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 004 0"/></svg><b>Deploy <span class="kw">Kai Watch</span></b><small>Be alerted when a detection of an exposure occurs</small></button>
+        <button type="button" class="opt" data-tier="business" data-label="Patch scheduled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9h16M8 3v4M16 3v4"/><path d="M9 14l2 2 4-4"/></svg><b>Schedule a Patch</b><small>Patch during your next maintenance window</small></button>
+        <button type="button" class="opt" data-tier="business" data-label="Task assigned"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M8 12h8M8 12l2-2M8 12l2 2"/></svg><b>Assign as a Task</b><small>Assign remediation of these findings to your team</small></button>
+        <button type="button" class="opt sel" data-tier="enterprise" data-label="Patch prepared"><span class="rec">RECOMMENDED</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg><b>Prepare to Patch</b><small>Push patches to your remediation tools</small></button>
+      </div>
+      <div class="sr" inert aria-hidden="true">
+        <label for="product">Exposure</label>
+        <select id="product"><option value="enterprise_suite">Enterprise</option><option value="devops_platform">Cloud</option><option value="analytics_cloud">Data</option><option value="security_gateway">Edge</option></select>
+        <label for="seats">Findings</label><input type="number" id="seats" value="5" min="1">
+        <label for="planTier">Remediation</label>
+        <select id="planTier"><option value="enterprise">Prepare to Patch</option><option value="business">Schedule or assign</option><option value="starter">Deploy Kai Watch</option></select>
+        <label for="region">Site</label>
+        <select id="region"><option value="us-east">US East</option><option value="us-west">US West</option><option value="eu-west">EU</option><option value="ap-south">APAC</option></select>
+      </div>
+      <div class="actions"><button type="submit" id="submitBtn">Continue</button></div>
+      <div id="result" class="result-box"></div>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      const modal = document.getElementById('remModal');
+      const rows = Array.from(document.querySelectorAll('#rows tr'));
+      const opts = Array.from(document.querySelectorAll('.opt'));
+      const app = document.querySelector('.app');
+      const topbar = document.querySelector('.topbar');
+      let current = null;
+      let choice = opts[3];
+      let busy = false;
+      let opener = null;
+      function setInert(on) { app.inert = on; topbar.inert = on; const rib = document.getElementById('oncall-ribbon'); if (rib) rib.inert = on; }
+      function closeModal() {
+        modal.classList.remove('open'); setInert(false);
+        if (!opener) return;
+        if (!opener.disabled) { opener.focus(); return; }
+        const row = opener.closest('tr'); row.tabIndex = -1; row.focus();
+      }
+      function pick(o) { opts.forEach(function (x) { x.classList.toggle('sel', x === o); }); choice = o; document.getElementById('planTier').value = o.dataset.tier; }
+      opts.forEach(function (o) { o.addEventListener('click', function () { pick(o); }); });
+      document.querySelectorAll('.rem-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (busy) return;
+          opener = b;
+          current = rows[+b.dataset.i];
+          document.getElementById('product').value = current.dataset.product;
+          document.getElementById('region').value = current.dataset.region;
+          document.getElementById('seats').value = current.dataset.findings;
+          document.getElementById('remTarget').textContent = current.dataset.host + ' \u00b7 ' + current.dataset.findings + ' findings';
+          const r = document.getElementById('result'); r.className = 'result-box'; r.innerHTML = '';
+          pick(opts[3]);
+          document.getElementById('submitBtn').disabled = false;
+          modal.classList.add('open');
+          setInert(true);
+          opts[3].focus();
+        });
+      });
+      document.getElementById('closeModal').addEventListener('click', closeModal);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeModal(); });
+
+      document.getElementById('provisionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        const result = document.getElementById('result');
+        const row = current;
+        const action = choice.dataset.label;
+        const boundary = choice.querySelector('b').textContent;
+        const seats = parseInt(document.getElementById('seats').value, 10) || 1;
+        const host = row ? row.dataset.host : 'asset';
+        let done = false;
+        busy = true;
+        btn.disabled = true; btn.textContent = 'Working...';
+        result.className = 'result-box'; result.innerHTML = '';
+        if (row) row.querySelector('.st').textContent = 'In progress';
+        try {
+          const res = await fetch('/api/licenses/provision', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orgName: document.getElementById('product').value, planName: document.getElementById('planTier').value, seats: seats, billingCycle: 'annual', devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+          });
+          const data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            result.className = 'result-box error';
+            result.innerHTML = '<div class="result-title">Kai could not complete this action</div><div>Try again in a few minutes, or contact your Kai account team.</div>';
+            if (row) { const st = row.querySelector('.st'); st.textContent = 'Failed'; st.className = 'st fail'; }
+          } else {
+            result.className = 'result-box success';
+            const overLimit = data.withinLimit === false;
+            result.innerHTML = '<div class="result-title">' + action + '</div><div>' + seats + ' findings on ' + host + ' are being handled by Kai.</div>' +
+              (overLimit ? '<div>This is above the finding limit for ' + boundary + '. Contact your Kai account team to change it.</div>' : '');
+            if (row) { const st = row.querySelector('.st'); st.textContent = overLimit ? action + ' (over limit)' : action; st.className = 'st done'; if (!overLimit) row.querySelector('.rem-btn').disabled = true; }
+            done = true;
+          }
+        } catch (err) {
+          result.className = 'result-box error';
+          result.innerHTML = '<div class="result-title">Network error</div><div>The request did not complete. Try again.</div>';
+          if (row) row.querySelector('.st').textContent = 'Open';
+        } finally {
+          busy = false;
+          btn.disabled = done; btn.textContent = 'Continue';
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Meu Cyrela · réplica de demonstração</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #0b0b0b; --gold: #a3843f; --gold2: #c9ad6a; --paper: #f6f4ef; --line: #e6e1d6; --mut: #7d776b; --ok: #2f7d4f; --late: #b3261e; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #050505; color: var(--ink); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .stage { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; background: radial-gradient(circle at 50% 0, #1d1a14, #050505 70%); }
+  .stage-label { color: #cfc6b2; font-size: 13px; text-align: center; }
+  .stage-label small { display: block; color: #7d776b; font-size: 11px; margin-top: 3px; }
+  .phone { width: 390px; height: 844px; border-radius: 54px; background: #000; padding: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 2px #2a2620; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 120px; height: 34px; border-radius: 20px; background: #000; z-index: 30; }
+  body.embed { background: var(--paper); }
+  body.embed .stage { padding: 0; background: none; display: block; }
+  body.embed .stage-label, body.embed .notch { display: none; }
+  body.embed .phone { width: 100%; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; }
+  body.embed .screen { border-radius: 0; }
+  @media (max-width: 480px) { body:not(.embed) .stage { padding: 0; } body:not(.embed) .stage-label, body:not(.embed) .notch { display: none; } body:not(.embed) .phone { width: 100%; height: 100vh; border-radius: 0; padding: 0; } body:not(.embed) .screen { border-radius: 0; } }
+
+  .top { background: var(--ink); color: #fff; padding: 54px 20px 18px; }
+  body.embed .top { padding-top: 20px; }
+  .brand { font-size: 11px; letter-spacing: 4px; color: var(--gold2); font-weight: 600; }
+  .top h1 { font-size: 22px; font-weight: 600; margin-top: 10px; }
+  .top p { color: #b9b2a3; font-size: 13px; margin-top: 2px; }
+  .back { color: var(--gold2); font-size: 14px; margin-bottom: 8px; display: inline-block; }
+  .body { flex: 1; overflow-y: auto; padding: 16px 16px 24px; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; border: 1px solid var(--line); margin-bottom: 14px; }
+  .hero { background: var(--ink); color: #fff; border: 0; position: relative; overflow: hidden; }
+  .hero .tag { font-size: 11px; color: var(--gold2); letter-spacing: 1.5px; text-transform: uppercase; }
+  .hero h2 { font-size: 18px; margin-top: 6px; font-weight: 600; }
+  .hero .addr { color: #b9b2a3; font-size: 12px; margin-top: 2px; }
+  .ring { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+  .pct { font-size: 36px; font-weight: 300; color: var(--gold2); }
+  .bar { height: 6px; border-radius: 3px; background: #2a2620; overflow: hidden; flex: 1; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .light .bar { background: #eee9de; }
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; min-height: 86px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile b { font-size: 14px; font-weight: 600; }
+  .tile span { font-size: 22px; color: var(--gold); }
+  .tile small { color: var(--mut); font-size: 11px; }
+  .sec { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 10px; }
+  .sec h3 { font-size: 15px; font-weight: 600; }
+  .sec button { color: var(--gold); font-size: 13px; font-weight: 600; }
+  .stage-row { margin-bottom: 12px; }
+  .stage-row div:first-child { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .stage-row em { font-style: normal; color: var(--mut); }
+  .thumbs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .ph { aspect-ratio: 4/3; border-radius: 10px; position: relative; overflow: hidden; }
+  .ph small { position: absolute; left: 8px; bottom: 6px; color: #fff; font-size: 10px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+  .gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .folder { font-size: 13px; font-weight: 600; margin: 14px 2px 8px; }
+  .boleto { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .boleto:last-child { border-bottom: 0; }
+  .boleto b { font-size: 14px; font-weight: 600; display: block; }
+  .boleto small { color: var(--mut); font-size: 12px; }
+  .boleto .amt { text-align: right; }
+  .boleto .amt b { font-size: 15px; }
+  .pill { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 999px; margin-top: 4px; }
+  .pill.open { background: #f3ecd9; color: #7a6127; }
+  .pill.late { background: #fbe5e3; color: var(--late); }
+  .pill.paid { background: #e3f1e8; color: var(--ok); }
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; font-size: 15px; text-align: center; margin-top: 10px; }
+  .btn.gold { background: var(--gold); }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  .mini { padding: 8px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; margin-top: 6px; }
+  .code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; background: var(--paper); border-radius: 10px; padding: 12px; word-break: break-all; margin-top: 10px; }
+  .barcode { height: 54px; margin-top: 12px; background: repeating-linear-gradient(90deg, #000 0 2px, #fff 2px 3px, #000 3px 4px, #fff 4px 7px, #000 7px 10px, #fff 10px 11px); border-radius: 4px; }
+  .qr { width: 160px; height: 160px; margin: 14px auto 0; background: conic-gradient(#000 0 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0/20px 20px; border: 8px solid #fff; outline: 1px solid var(--line); }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; }
+  .kv span { color: var(--mut); }
+  .nav { display: flex; justify-content: space-around; background: #fff; border-top: 1px solid var(--line); padding: 8px 0 26px; }
+  body.embed .nav { padding-bottom: 10px; }
+  .nav button { font-size: 11px; color: var(--mut); display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 64px; }
+  .nav button i { font-style: normal; font-size: 18px; }
+  .nav button.on { color: var(--gold); font-weight: 600; }
+  .toast { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; z-index: 40; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .anr { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .anr div { background: #fff; border-radius: 16px; width: 280px; padding: 20px; text-align: center; }
+  .anr b { display: block; font-size: 16px; margin-bottom: 6px; }
+  .anr p { font-size: 13px; color: var(--mut); }
+  .foot { text-align: center; color: var(--mut); font-size: 10px; margin-top: 10px; }
+  .list-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .list-row:last-child { border-bottom: 0; }
+  .list-row small { color: var(--mut); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone"><div class="screen" id="screen"><div class="notch"></div><div id="app" style="display:flex;flex-direction:column;height:100%"></div><div class="toast" id="toast"></div></div></div>
+  <div class="stage-label">Meu Cyrela · réplica fictícia para demonstração<small>Não é o app oficial nem o código da Cyrela. Cliente, empreendimento e valores são inventados.</small></div>
+</div>
+<script>
+/*
+ * Meu Cyrela lookalike (iPhone frame). Fictional customer and data only.
+ * Screens: inicio, obra, galeria, pagamentos, boleto, assistencia, perfil.
+ * ?embed=1 renders the bare app (no frame); ?screen=<name> opens a screen.
+ */
+const CUSTOMER = { firstName: 'Rosemeire', fullName: 'Rosemeire S. (cliente fictícia)', unit: 'Torre B · Apto 1204' };
+
+const ENTERPRISE = {
+  name: 'Residencial Aurora Vila Mariana',
+  address: 'Rua Exemplo, 100 · São Paulo, SP',
+  progress: 58,
+  delivery: 'Previsão de entrega: dez/2027',
+  stages: [
+    { name: 'Fundação', pct: 100 },
+    { name: 'Estrutura', pct: 92 },
+    { name: 'Alvenaria', pct: 64 },
+    { name: 'Instalações', pct: 41 },
+    { name: 'Acabamento', pct: 12 },
+  ],
+};
+
+const MONTHS = ['dez/2025', 'jan/2026', 'fev/2026', 'mar/2026', 'abr/2026', 'mai/2026', 'jun/2026', 'jul/2026', 'ago/2026', 'set/2026', 'out/2026', 'nov/2026'];
+const PHOTOS_PER_FOLDER = 40;
+const FULL_RES_DECODE_MS = 18;
+const ANR_THRESHOLD_MS = 5000;
+
+const GALLERY = MONTHS.slice().reverse().map((month, f) => ({
+  month,
+  photos: Array.from({ length: PHOTOS_PER_FOLDER }, (_, i) => ({
+    id: `${f}-${i}`,
+    caption: `${month} · foto ${i + 1}`,
+    hue: (f * 23 + i * 7) % 40 + 20,
+    fullRes: { width: 4032, height: 3024 },
+  })),
+}));
+
+const BOLETOS = [
+  { id: 'b07', label: 'Parcela mensal 07/36', due: '10/10/2026', amount: 2148.37, status: 'late' },
+  { id: 'b08', label: 'Parcela mensal 08/36', due: '10/11/2026', amount: 2148.37, status: 'late' },
+  { id: 'b09', label: 'Parcela mensal 09/36', due: '10/12/2026', amount: 2156.90, status: 'open' },
+  { id: 'b10', label: 'Parcela mensal 10/36', due: '10/01/2027', amount: 2156.90, status: 'open' },
+  { id: 'b11', label: 'Parcela mensal 11/36', due: '10/02/2027', amount: 2156.90, status: 'open' },
+  { id: 'b12', label: 'Parcela mensal 12/36', due: '10/03/2027', amount: 2165.44, status: 'open' },
+  { id: 'b06', label: 'Parcela mensal 06/36', due: '10/09/2026', amount: 2148.37, status: 'paid' },
+];
+
+const STATUS_LABEL = { open: 'Em aberto', late: 'Vencido', paid: 'Pago' };
+
+const STATE = { screen: 'inicio', boletoId: null, gallery: null };
+
+const money = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const $app = document.getElementById('app');
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+function photoTile(p) {
+  return `<div class="ph" style="background:linear-gradient(135deg,hsl(${p.hue},18%,62%),hsl(${p.hue + 10},22%,34%))"><small>${p.caption}</small></div>`;
+}
+
+// Decodes the original camera file so the thumbnail is sharp.
+function decodeFullRes(photo) {
+  const end = performance.now() + FULL_RES_DECODE_MS;
+  let px = 0;
+  while (performance.now() < end) px += photo.fullRes.width;
+  return { ...photo, decoded: px > 0 };
+}
+
+function loadGalleryFolders() {
+  return GALLERY.map((folder) => ({ month: folder.month, photos: folder.photos.map(decodeFullRes) }));
+}
+
+const SCREENS = {
+  inicio() {
+    const open = BOLETOS.filter((b) => b.status !== 'paid');
+    return `
+      <div class="top"><div class="brand">MEU CYRELA</div><h1>Olá, ${CUSTOMER.firstName}</h1><p>${CUSTOMER.unit}</p></div>
+      <div class="body">
+        <div class="card hero" data-testid="enterprise-card">
+          <div class="tag">Minha obra</div>
+          <h2>${ENTERPRISE.name}</h2>
+          <div class="addr">${ENTERPRISE.address}</div>
+          <div class="ring"><div class="pct">${ENTERPRISE.progress}%</div><div style="flex:1"><div class="bar"><i style="width:${ENTERPRISE.progress}%"></i></div><div class="addr" style="margin-top:6px">${ENTERPRISE.delivery}</div></div></div>
+        </div>
+        <div class="grid4">
+          <button class="tile" data-go="obra"><span>▦</span><div><b>Evolução da obra</b><br><small>Fotos e etapas</small></div></button>
+          <button class="tile" data-go="pagamentos"><span>▤</span><div><b>Pagamentos</b><br><small>${open.length} boletos em aberto</small></div></button>
+          <button class="tile" data-go="assistencia"><span>✎</span><div><b>Assistência técnica</b><br><small>Abrir solicitação</small></div></button>
+          <button class="tile" data-go="perfil"><span>☰</span><div><b>Documentos</b><br><small>Contrato e extratos</small></div></button>
+        </div>
+        <div class="sec"><h3>Últimas fotos da obra</h3><button data-go="obra">Ver obra</button></div>
+        <div class="thumbs">${GALLERY[0].photos.slice(0, 2).map(photoTile).join('')}</div>
+        <div class="foot">Réplica fictícia · dados inventados</div>
+      </div>`;
+  },
+  obra() {
+    return `
+      <div class="top"><div class="brand">MEU CYRELA</div><h1>Evolução da obra</h1><p>${ENTERPRISE.name}</p></div>
+      <div class="body">
+        <div class="card light">
+          ${ENTERPRISE.stages.map((s) => `<div class="stage-row"><div><span>${s.name}</span><em>${s.pct}%</em></div><div class="bar"><i style="width:${s.pct}%"></i></div></div>`).join('')}
+        </div>
+        <div class="sec"><h3>Galeria de fotos</h3><button data-action="gallery-all" data-testid="gallery-all">Ver tudo</button></div>
+        <div class="thumbs" data-testid="gallery-preview">${GALLERY[0].photos.slice(0, 4).map(photoTile).join('')}</div>
+        <button class="btn ghost" data-action="gallery-all">Ver todas as pastas</button>
+      </div>`;
+  },
+  galeria() {
+    const folders = STATE.gallery || [];
+    return `
+      <div class="top"><button class="back" data-go="obra">‹ Evolução da obra</button><h1>Galeria</h1><p>${folders.length} pastas · ${folders.reduce((n, f) => n + f.photos.length, 0)} fotos</p></div>
+      <div class="body" data-testid="gallery-full">
+        ${folders.map((f) => `<div class="folder">${f.month}</div><div class="gal">${f.photos.map(photoTile).join('')}</div>`).join('')}
+      </div>`;
+  },
+  pagamentos() {
+    const open = BOLETOS.filter((b) => b.status !== 'paid');
+    const total = open.reduce((s, b) => s + b.amount, 0);
+    return `
+      <div class="top"><div class="brand">MEU CYRELA</div><h1>Pagamentos</h1><p>${open.length} boletos em aberto · ${money(total)}</p></div>
+      <div class="body">
+        <div class="card" data-testid="boleto-list">
+          ${BOLETOS.map((b) => `
+            <div class="boleto" data-testid="boleto-${b.id}">
+              <div><b>${b.label}</b><small>Vencimento ${b.due}</small><br><span class="pill ${b.status}">${STATUS_LABEL[b.status]}</span></div>
+              <div class="amt"><b>${money(b.amount)}</b>${b.status === 'paid' ? '' : `<br><button class="mini" data-action="open-boleto" data-id="${b.id}">Pagar</button>`}</div>
+            </div>`).join('')}
+        </div>
+        <button class="btn ghost" data-action="anticipate">Antecipar parcelas</button>
+      </div>`;
+  },
+  boleto() {
+    const b = BOLETOS.find((x) => x.id === STATE.boletoId);
+    const line = `34191.79001 01043.510047 91020.150008 ${b.id.slice(1)} ${String(Math.round(b.amount * 100)).padStart(10, '0')}`;
+    return `
+      <div class="top"><button class="back" data-go="pagamentos">‹ Pagamentos</button><h1>${b.label}</h1><p>Vencimento ${b.due}</p></div>
+      <div class="body">
+        <div class="card" data-testid="boleto-detail">
+          <div class="kv"><span>Valor</span><b>${money(b.amount)}</b></div>
+          <div class="kv"><span>Beneficiário</span><b>Incorporadora (fictícia)</b></div>
+          <div class="kv"><span>Situação</span><b>${STATUS_LABEL[b.status]}</b></div>
+          <div class="barcode"></div>
+          <div class="code" data-testid="boleto-line">${line}</div>
+          <button class="btn" data-action="copy-line" data-line="${line}">Copiar código de barras</button>
+          <button class="btn gold" data-action="show-pix">Pagar com Pix</button>
+          <div id="pix"></div>
+        </div>
+      </div>`;
+  },
+  assistencia() {
+    return `
+      <div class="top"><div class="brand">MEU CYRELA</div><h1>Assistência técnica</h1><p>Disponível após a entrega das chaves</p></div>
+      <div class="body"><div class="card">
+        <div class="list-row"><span>Hidráulica</span><small>›</small></div>
+        <div class="list-row"><span>Elétrica</span><small>›</small></div>
+        <div class="list-row"><span>Esquadrias</span><small>›</small></div>
+        <div class="list-row"><span>Revestimentos</span><small>›</small></div>
+      </div></div>`;
+  },
+  perfil() {
+    return `
+      <div class="top"><div class="brand">MEU CYRELA</div><h1>${CUSTOMER.fullName}</h1><p>${CUSTOMER.unit}</p></div>
+      <div class="body"><div class="card">
+        <div class="list-row"><span>Contrato de compra e venda</span><small>PDF</small></div>
+        <div class="list-row"><span>Extrato financeiro</span><small>PDF</small></div>
+        <div class="list-row"><span>Informe de rendimentos 2025</span><small>PDF</small></div>
+        <div class="list-row"><span>Manual do proprietário</span><small>em breve</small></div>
+      </div></div>`;
+  },
+};
+
+const NAV = [['inicio', '⌂', 'Início'], ['obra', '▦', 'Obra'], ['pagamentos', '▤', 'Pagamentos'], ['perfil', '☺', 'Perfil']];
+const NAV_OF = { galeria: 'obra', boleto: 'pagamentos', assistencia: 'inicio' };
+
+function render() {
+  const active = NAV_OF[STATE.screen] || STATE.screen;
+  $app.innerHTML = `${SCREENS[STATE.screen]()}<nav class="nav">${NAV.map(([k, i, l]) => `<button data-go="${k}" class="${k === active ? 'on' : ''}"><i>${i}</i>${l}</button>`).join('')}</nav>`;
+}
+
+function go(screen) {
+  STATE.screen = screen;
+  render();
+}
+
+function openGallery() {
+  const started = performance.now();
+  STATE.gallery = loadGalleryFolders();
+  go('galeria');
+  if (performance.now() - started > ANR_THRESHOLD_MS) showNotResponding();
+}
+
+function showNotResponding() {
+  const el = document.createElement('div');
+  el.className = 'anr';
+  el.dataset.testid = 'app-not-responding';
+  el.innerHTML = '<div><b>Meu Cyrela não está respondendo</b><p>O app travou ao abrir a galeria.</p><button class="btn" data-action="force-close">Fechar app</button></div>';
+  document.getElementById('screen').appendChild(el);
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-go],[data-action]');
+  if (!el) return;
+  if (el.dataset.go) return go(el.dataset.go);
+  switch (el.dataset.action) {
+    case 'gallery-all': openGallery(); break;
+    case 'force-close': document.querySelector('.anr').remove(); STATE.gallery = null; go('inicio'); break;
+    case 'open-boleto': STATE.boletoId = el.dataset.id; go('boleto'); break;
+    case 'copy-line': (navigator.clipboard ? navigator.clipboard.writeText(el.dataset.line) : Promise.reject()).then(() => toast('Código copiado'), () => toast('Código: ' + el.dataset.line.slice(0, 16) + '…')); break;
+    case 'show-pix': document.getElementById('pix').innerHTML = '<div class="qr"></div><div class="foot">Pix de demonstração · não gera cobrança</div>'; break;
+    case 'anticipate': toast('Simulação de antecipação em breve'); break;
+  }
+});
+
+const params = new URLSearchParams(location.search);
+if (params.get('embed') === '1') document.body.classList.add('embed');
+if (SCREENS[params.get('screen')] && params.get('screen') !== 'boleto' && params.get('screen') !== 'galeria') STATE.screen = params.get('screen');
+render();
+</script>
+</body>
+</html>
