@@ -460,7 +460,10 @@
         var savings = 0;
         if (state.promo) {
           var eligible = state.cart.filter(function (l) { return state.promo.brands.indexOf(product(l.sku).brand) !== -1; });
-          if (state.promo.code === 'WINTERMIX') savings = eligible.reduce(function (s, l) { return s + l.cases; }, 0) * 1.5;
+          var eligibleCases = eligible.reduce(function (s, l) { return s + l.cases; }, 0);
+          var allBrands = state.promo.brands.every(function (b) { return eligible.some(function (l) { return product(l.sku).brand === b; }); });
+          if (eligibleCases < (PROMO_MIN_CASES[state.promo.code] || 0)) savings = 0;
+          else if (state.promo.code === 'WINTERMIX') savings = allBrands ? eligibleCases * 1.5 : 0;
           else savings = eligible.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0) * 0.05;
         }
         return { subtotal: subtotal, cases: cases, savings: Math.round(savings * 100) / 100 };
@@ -516,6 +519,7 @@
       });
 
       var PROMO_BRANDS = { WINTERMIX: ['pepsi', 'gatorade', 'lipton'], GATORADE5: ['gatorade'] };
+      var PROMO_MIN_CASES = { WINTERMIX: 10, GATORADE5: 5 };
       function applyPromo(code) {
         code = String(code || '').trim().toUpperCase();
         var offer = state.catalog.promotions.find(function (o) { return o.code === code; });
