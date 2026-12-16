@@ -19,6 +19,7 @@ const ACCOUNT = {
   address: '2140 W Lakeview Ave, Chicago, IL 60618',
   paymentTerms: 'Invoice — Net 30',
   deliveryDays: ['Tuesday', 'Friday'],
+  deliveryRoute: 'CHI-N-417',
 };
 
 const CATEGORIES = [
@@ -30,29 +31,9 @@ const CATEGORIES = [
   { id: 'supplies', name: 'Supplies' },
 ];
 
-/**
- * Brand family -> funding owner for promotional allowances. Partnership
- * brands are funded through the joint venture, not PepsiCo Beverages.
- */
-const BRAND_OWNERS = {
-  pepsi: 'pepsico-bev-na',
-  'mountain-dew': 'pepsico-bev-na',
-  mug: 'pepsico-bev-na',
-  gatorade: 'pepsico-bev-na',
-  propel: 'pepsico-bev-na',
-  rockstar: 'pepsico-bev-na',
-  tropicana: 'tropicana-brands-group',
-  naked: 'tropicana-brands-group',
-  lipton: 'pepsi-lipton',
-  'pure-leaf': 'pepsi-lipton',
-  starbucks: 'nacp',
-  celsius: 'celsius-holdings',
-};
-
-/** Share of a bundle allowance each funding owner carries, in basis points. */
-const BUNDLE_FUNDING = {
-  'pepsico-bev-na': { shareBps: 7000, fundCode: 'PBNA-TPM-4410' },
-  'pepsi-lipton-partnership': { shareBps: 3000, fundCode: 'PLP-TPM-2207' },
+/** DSD delivery routes: depot and order cutoff for each outlet's route. */
+const DELIVERY_ROUTES = {
+  'CHI-N-0417': { depot: 'Chicago North DC', cutoff: '14:00 CT' },
 };
 
 /** Case prices are illustrative; SKUs, pack sizes and case quantities follow the public catalog. */
@@ -86,15 +67,6 @@ const PRODUCTS = [
 const PRODUCTS_BY_SKU = new Map(PRODUCTS.map((p) => [p.sku, p]));
 
 const PROMOTIONS = {
-  WINTERMIX: {
-    code: 'WINTERMIX',
-    type: 'multi-brand-bundle',
-    name: 'Winter Mix & Match Bundle',
-    description: 'Save $1.50 per case when your order mixes Pepsi, Gatorade and Lipton, 10+ eligible cases.',
-    eligibleBrands: ['pepsi', 'gatorade', 'lipton'],
-    minCases: 10,
-    perCaseAllowance: 1.5,
-  },
   GATORADE5: {
     code: 'GATORADE5',
     type: 'single-brand',
@@ -144,32 +116,14 @@ function buildLines(items) {
   });
 }
 
-/**
- * Price the promotion against the cart. Bundle allowances are split across
- * the funding owners of the brands in the bundle so each owner's trade fund
- * is charged its share.
- */
 function applyPromotion(promo, lines) {
   const eligible = lines.filter((l) => promo.eligibleBrands.includes(l.brand));
   const eligibleCases = eligible.reduce((sum, l) => sum + l.cases, 0);
   if (eligibleCases < promo.minCases) {
     throw invalidOrder(`${promo.name} needs ${promo.minCases}+ eligible cases; your cart has ${eligibleCases}.`);
   }
-  if (promo.type === 'single-brand') {
-    const eligibleTotal = eligible.reduce((sum, l) => sum + l.lineTotal, 0);
-    return { code: promo.code, name: promo.name, savings: roundCurrency((eligibleTotal * promo.percentOff) / 100), funding: [] };
-  }
-  const brandsInCart = new Set(eligible.map((l) => l.brand));
-  const missing = promo.eligibleBrands.filter((b) => !brandsInCart.has(b));
-  if (missing.length) throw invalidOrder(`${promo.name} needs at least one case from each brand: Pepsi, Gatorade and Lipton.`);
-
-  const savings = roundCurrency(eligibleCases * promo.perCaseAllowance);
-  const owners = [...new Set(promo.eligibleBrands.map((b) => BRAND_OWNERS[b]))];
-  const funding = owners.map((owner) => {
-    const { shareBps, fundCode } = BUNDLE_FUNDING[owner];
-    return { owner, fundCode, amount: roundCurrency((savings * shareBps) / 10000) };
-  });
-  return { code: promo.code, name: promo.name, savings, funding };
+  const eligibleTotal = eligible.reduce((sum, l) => sum + l.lineTotal, 0);
+  return { code: promo.code, name: promo.name, savings: roundCurrency((eligibleTotal * promo.percentOff) / 100) };
 }
 
 function deliveryDateOrDefault(requested) {
@@ -209,6 +163,7 @@ async function submitOrder({ items, promoCode, deliveryDate, poNumber } = {}) {
     if (code && !promo) throw invalidOrder(`Promo code ${code} is not valid for your account.`);
     await delay(SUBMIT_LATENCY_MS);
     const promotion = promo ? applyPromotion(promo, lines) : null;
+    const { depot, cutoff } = DELIVERY_ROUTES[ACCOUNT.deliveryRoute];
     const subtotal = roundCurrency(lines.reduce((sum, l) => sum + l.lineTotal, 0));
     const savings = promotion ? promotion.savings : 0;
     const total = roundCurrency(subtotal - savings);
@@ -225,6 +180,7 @@ async function submitOrder({ items, promoCode, deliveryDate, poNumber } = {}) {
       account: { number: ACCOUNT.number, outlet: ACCOUNT.outlet },
       poNumber: typeof poNumber === 'string' ? poNumber.slice(0, 40) : '',
       deliveryDate: deliveryDateOrDefault(deliveryDate),
+      delivery: { route: ACCOUNT.deliveryRoute, depot, cutoff },
       lines: lines.map(({ sku, name, cases, casePrice, lineTotal }) => ({ sku, name, cases, casePrice, lineTotal })),
       promotion,
       subtotal,

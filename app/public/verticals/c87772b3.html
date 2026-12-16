@@ -236,8 +236,8 @@
     <div class="promo-strip">
       <div class="wrap">
         <span class="promo-tag">Promotion</span>
-        <span><b>Winter Mix &amp; Match Bundle:</b> mix Pepsi, Gatorade &amp; Lipton and save $1.50 per case on 10+ cases.</span>
-        <span>Use code <code>WINTERMIX</code> in your cart.</span>
+        <span><b>Gatorade Hydration Deal:</b> 5% off Gatorade 20oz and 28oz bottles on 5+ cases.</span>
+        <span>Use code <code>GATORADE5</code> in your cart.</span>
       </div>
     </div>
     <div class="subnav">
@@ -461,10 +461,9 @@
         if (state.promo) {
           var eligible = state.cart.filter(function (l) { return state.promo.brands.indexOf(product(l.sku).brand) !== -1; });
           var eligibleCases = eligible.reduce(function (s, l) { return s + l.cases; }, 0);
-          var allBrands = state.promo.brands.every(function (b) { return eligible.some(function (l) { return product(l.sku).brand === b; }); });
-          if (eligibleCases < (PROMO_MIN_CASES[state.promo.code] || 0)) savings = 0;
-          else if (state.promo.code === 'WINTERMIX') savings = allBrands ? eligibleCases * 1.5 : 0;
-          else savings = eligible.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0) * 0.05;
+          if (eligibleCases >= (PROMO_MIN_CASES[state.promo.code] || 0)) {
+            savings = eligible.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0) * 0.05;
+          }
         }
         return { subtotal: subtotal, cases: cases, savings: Math.round(savings * 100) / 100 };
       }
@@ -518,8 +517,8 @@
         renderCart();
       });
 
-      var PROMO_BRANDS = { WINTERMIX: ['pepsi', 'gatorade', 'lipton'], GATORADE5: ['gatorade'] };
-      var PROMO_MIN_CASES = { WINTERMIX: 10, GATORADE5: 5 };
+      var PROMO_BRANDS = { GATORADE5: ['gatorade'] };
+      var PROMO_MIN_CASES = { GATORADE5: 5 };
       function applyPromo(code) {
         code = String(code || '').trim().toUpperCase();
         var offer = state.catalog.promotions.find(function (o) { return o.code === code; });
