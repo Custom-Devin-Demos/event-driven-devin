@@ -3,6 +3,8 @@ jest.mock('../app/telemetry/sentry', () => ({
   initSentry: jest.fn(),
 }));
 
+const fs = require('fs');
+const path = require('path');
 const { checkoutOrder } = require('../app/services/oncall-verticals/clickcollect');
 const { ALERT_SCENARIOS } = require('../app/services/oncall');
 const { getOncallSkin } = require('../config/oncall-skins');
@@ -25,6 +27,14 @@ describe('Coppel click & collect on-call checkout', () => {
     expect(result).toMatchObject({ success: true, delivery: 'domicilio', holds: [], currency: 'MXN' });
     expect(result.total).toBe(6499);
     expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  test('the cart page\'s default lines are in the catalog and check out for home delivery', async () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'public', 'verticals', 'coppel.html'), 'utf8');
+    const items = [...html.matchAll(/\{ sku: '([A-Z0-9-]+)'/g)].map((m) => ({ sku: m[1], qty: 1 }));
+    expect(items).toHaveLength(3);
+    const result = await checkoutOrder({ items, delivery: 'domicilio' });
+    expect(result).toMatchObject({ success: true, subtotal: 23497, discount: 5500, total: 17997 });
   });
 
   test('accepts any quantity the cart page can build', async () => {
