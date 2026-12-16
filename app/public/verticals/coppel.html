@@ -214,7 +214,7 @@
       .store.show { flex-wrap: wrap; }
       .store select { width: 100%; }
       .foot-inner { grid-template-columns: 1fr 1fr; }
-      .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+      .toast { left: 16px; right: 16px; top: 16px; bottom: auto; max-width: none; transform: translateY(-180%); }
     }
     @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } .toast { transition: none; } }
   </style>
@@ -440,6 +440,7 @@
         document.querySelectorAll('.delivery-opt').forEach(function (o) { o.classList.remove('selected'); });
         el.classList.add('selected');
         delivery = el.dataset.delivery;
+        $('checkoutAlert').classList.remove('show');
         render();
       });
     });
@@ -491,7 +492,7 @@
         if (!res.ok) {
           showFailure('No pudimos continuar con tu compra', (data.error || 'Intenta de nuevo en unos minutos.') + ' (Error ' + res.status + ')');
         } else {
-          $('orderId').textContent = '#' + String(data.orderId).slice(0, 12).toUpperCase();
+          $('orderId').textContent = '#' + data.orderId;
           $('orderDelivery').textContent = data.store ? data.store.name : 'A domicilio';
           $('orderTotal').textContent = fmt(data.total);
           $('orderModal').classList.add('show');
