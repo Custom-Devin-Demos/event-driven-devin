@@ -129,7 +129,8 @@ async function setLinearLabel(identifier, { add, presenter }) {
   const has = issue.labels.nodes.some((l) => l.id === label.id);
   if (has !== !!add) {
     const mutation = add ? 'issueAddLabel' : 'issueRemoveLabel';
-    await linearQuery(`mutation($id: String!, $labelId: String!) { ${mutation}(id: $id, labelId: $labelId) { success } }`, { id: issue.id, labelId: label.id });
+    const result = await linearQuery(`mutation($id: String!, $labelId: String!) { ${mutation}(id: $id, labelId: $labelId) { success } }`, { id: issue.id, labelId: label.id });
+    if (!result[mutation].success) throw httpError('Linear no ha aplicado el cambio.', 502, 'LINEAR_NOT_APPLIED');
   }
   clearCache();
   return { identifier, label: LINEAR_LABEL, applied: !!add, changed: has !== !!add };
@@ -141,7 +142,8 @@ async function setLinearState(identifier, { stateId, presenter }) {
   const { states } = await listLinear();
   const state = states.find((s) => s.id === stateId);
   if (!state) throw httpError('Estado no válido.', 400, 'INVALID_STATE');
-  await linearQuery('mutation($id: String!, $stateId: String!) { issueUpdate(id: $id, input: { stateId: $stateId }) { success } }', { id: issue.id, stateId });
+  const result = await linearQuery('mutation($id: String!, $stateId: String!) { issueUpdate(id: $id, input: { stateId: $stateId }) { success } }', { id: issue.id, stateId });
+  if (!result.issueUpdate.success) throw httpError('Linear no ha aplicado el cambio.', 502, 'LINEAR_NOT_APPLIED');
   clearCache();
   return { identifier, state: state.name };
 }
