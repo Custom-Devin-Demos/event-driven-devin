@@ -266,7 +266,7 @@ describe('on-call hub routes', () => {
     if (legacy.status === 200) expect(await legacy.text()).not.toContain('/api/oncall/sportinggoods/checkout');
   });
 
-  test('the Coppel skin reroutes checkout in Spanish with the ribbon docked left, while /coppel stays unshimmed', async () => {
+  test('the Coppel skin reroutes checkout in Spanish with the ribbon docked left, on /coppel and /coppel-oncall', async () => {
     const [skinned, friendly, legacy, other] = await Promise.all([
       fetch(`${baseUrl}/oncall/c/04eac4a1`),
       fetch(`${baseUrl}/coppel-oncall`),
@@ -285,7 +285,8 @@ describe('on-call hub routes', () => {
     const otherHtml = await other.text();
     expect(otherHtml).toMatch(/id="oncall-ribbon" style="[^"]*bottom:16px;right:16px;/);
     expect(otherHtml).not.toContain('body:has(');
-    if (legacy.status === 200) expect(await legacy.text()).not.toContain('oncall-ribbon');
+    expect(legacy.status).toBe(200);
+    expect(await legacy.text()).toEqual(html);
   });
 
   test('the Banamex skin serves its native page in Spanish, reroutes transfers and pages the presenter as On Call, while /banamex stays unshimmed', async () => {

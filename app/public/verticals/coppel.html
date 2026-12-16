@@ -6,235 +6,384 @@
   <title>Mi carrito | Coppel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --coppel-blue: #2626d6;
-      --coppel-blue-dark: #1c1cb0;
-      --coppel-yellow: #f5c518;
-      --coppel-red: #e4002b;
-      --coppel-green: #1f8a3b;
-      --coppel-text: #1a2340;
-      --coppel-muted: #6b7280;
-      --coppel-border: #d7dbe8;
-      --coppel-bg: #f3f4f8;
+      --blue: #1c42e8;
+      --blue-dark: #1535c0;
+      --navy: #081754;
+      --yellow: #ffd100;
+      --green: #0a8f3c;
+      --red: #d7102c;
+      --text: #081754;
+      --body: #3b4257;
+      --muted: #6b7388;
+      --line: #dfe4ef;
+      --soft: #f4f6fb;
+      --tint: #f0f4ff;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Nunito Sans', 'Helvetica Neue', Arial, sans-serif;
-      color: var(--coppel-text);
-      background: #ffffff;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--coppel-blue); text-decoration: none; }
+    body { font-family: 'Poppins', 'Helvetica Neue', Arial, sans-serif; color: var(--body); background: #fff; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    a { color: var(--blue); text-decoration: none; }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-    /* ── Top bar ── */
-    header.nav {
-      background: var(--coppel-blue);
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 32px; height: 68px;
-    }
-    .brand {
-      color: #fff; font-weight: 900; font-size: 30px;
-      display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px;
-    }
-    .brand .dots { display: inline-flex; gap: 5px; margin-right: 4px; }
-    .brand .dots span { width: 11px; height: 11px; border-radius: 50%; background: var(--coppel-yellow); }
-    .brand .dots span:last-child { background: #fff; }
-    .cart-btn {
-      width: 56px; height: 56px; border-radius: 8px; background: var(--coppel-yellow);
-      display: flex; align-items: center; justify-content: center; font-size: 26px;
-    }
+    /* header */
+    .nav { background: var(--blue); color: #fff; }
+    .nav-inner { display: flex; align-items: stretch; gap: 20px; min-height: 68px; padding-left: 28px; }
+    .logo { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; font-size: 29px; letter-spacing: -1px; align-self: center; }
+    .logo svg { width: 40px; height: 15px; }
+    .search { flex: 1 1 auto; align-self: center; display: flex; max-width: 560px; height: 40px; background: #fff; border-radius: 8px; overflow: hidden; }
+    .search input { flex: 1; min-width: 0; border: 0; padding: 0 14px; font: inherit; color: var(--text); outline: none; }
+    .search button { width: 46px; border: 0; background: var(--yellow); cursor: pointer; display: grid; place-items: center; }
+    .nav-links { margin-left: auto; display: flex; align-items: center; gap: 26px; font-weight: 500; font-size: 13px; }
+    .nav-links a { color: #fff; display: flex; align-items: center; gap: 8px; }
+    .nav-links small { display: block; font-weight: 400; opacity: .85; font-size: 11px; }
+    .cart-btn { position: relative; width: 68px; background: var(--yellow); display: grid; place-items: center; flex: none; }
+    .cart-btn b { position: absolute; top: 12px; right: 12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; display: grid; place-items: center; }
 
-    /* ── Layout ── */
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 80px; }
-    h1.page-title { font-size: 30px; font-weight: 900; margin-bottom: 22px; }
-    .cart-grid { display: grid; grid-template-columns: 1fr 380px; gap: 28px; align-items: start; }
-    @media (max-width: 960px) { .cart-grid { grid-template-columns: 1fr; } }
+    /* stepper */
+    .steps { border-bottom: 1px solid var(--line); }
+    .steps ol { max-width: 1200px; margin: 0 auto; padding: 14px 24px; list-style: none; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+    .steps li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .steps li + li::before { content: ''; width: 36px; height: 1px; background: var(--line); margin-right: 2px; }
+    .steps i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #b9c1d6; font-style: normal; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+    .steps .on { color: var(--text); font-weight: 600; }
+    .steps .on i { background: var(--blue); border-color: var(--blue); color: #fff; }
 
-    /* ── Tabs ── */
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 2px solid var(--coppel-border); margin-bottom: 18px; }
-    .tab { text-align: center; padding: 14px 0; font-weight: 700; font-size: 16px; color: var(--coppel-muted); cursor: pointer; }
-    .tab.active { color: var(--coppel-blue); border-bottom: 3px solid var(--coppel-blue); margin-bottom: -2px; }
+    /* layout */
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 24px 56px; }
+    .title-row { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+    h1 { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -.4px; }
+    .title-row span { color: var(--muted); }
+    .cart-grid { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 28px; align-items: start; }
+    .cart-grid > * { min-width: 0; }
 
-    /* ── Info banner ── */
-    .info-banner {
-      display: flex; align-items: center; gap: 12px;
-      border: 1.5px solid var(--coppel-blue); border-radius: 10px;
-      padding: 16px 18px; margin-bottom: 20px; font-weight: 600; font-size: 15px;
-    }
-    .info-icon {
-      flex: 0 0 24px; width: 24px; height: 24px; border-radius: 50%;
-      background: var(--coppel-blue); color: #fff; font-weight: 900; font-size: 14px;
-      display: flex; align-items: center; justify-content: center;
-    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+    .tab { text-align: center; padding: 12px 0; font-weight: 500; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+    .tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
 
-    /* ── Cart item ── */
-    .cart-item { border: 1px solid var(--coppel-border); border-radius: 12px; padding: 20px; }
-    .cart-item-top { display: grid; grid-template-columns: 130px 1fr auto auto; gap: 20px; align-items: start; }
-    @media (max-width: 640px) { .cart-item-top { grid-template-columns: 1fr; } }
-    .thumb {
-      width: 130px; height: 130px; border: 1px solid var(--coppel-border); border-radius: 10px;
-      object-fit: contain; background: #fff; padding: 8px;
-    }
-    .item-name { font-size: 17px; font-weight: 700; line-height: 1.35; margin-bottom: 12px; }
-    .seller-chip {
-      display: inline-flex; align-items: center; gap: 6px; background: #fdf1c4;
-      border-radius: 6px; padding: 6px 12px; font-size: 13px; font-weight: 700;
-    }
-    .seller-chip .dots { display: inline-flex; gap: 3px; }
-    .seller-chip .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--coppel-blue); }
-    .qty-label { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
-    .qty-box { display: inline-flex; border: 1.5px solid var(--coppel-border); border-radius: 10px; overflow: hidden; }
-    .qty-box button {
-      width: 46px; height: 46px; border: none; background: #fff; font-size: 22px;
-      color: var(--coppel-blue); cursor: pointer;
-    }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+    .cart-item { padding: 20px; }
+    .item { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 20px; }
+    .thumb { width: 132px; height: 132px; border-radius: 12px; overflow: hidden; }
+    .thumb svg { width: 100%; height: 100%; display: block; }
+    .item-name { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.35; }
+    .sku { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .rating { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .rating span { color: #f5a400; letter-spacing: 1px; font-size: 13px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chips span { background: var(--soft); border-radius: 6px; padding: 3px 8px; font-size: 12px; color: var(--body); }
+    .seller { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .seller b { color: var(--text); font-weight: 600; }
+    .price-col { text-align: right; white-space: nowrap; }
+    .off { display: inline-block; background: #fde8eb; color: var(--red); font-weight: 600; font-size: 12px; border-radius: 6px; padding: 2px 8px; }
+    .price-now { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: -.5px; margin-top: 4px; }
+    .price-was { color: var(--muted); text-decoration: line-through; font-size: 13px; }
+    .credit { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .credit b { color: var(--blue); font-weight: 600; }
+    .item-foot { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .qty-box { display: inline-flex; align-items: center; border: 1px solid #c3cbe0; border-radius: 999px; overflow: hidden; height: 40px; }
+    .qty-box button { width: 40px; height: 40px; border: 0; background: #fff; font-size: 20px; color: var(--blue); cursor: pointer; }
     .qty-box button:disabled { color: #c4c8d4; cursor: not-allowed; }
-    .qty-box input {
-      width: 56px; text-align: center; border: none; border-left: 1.5px solid var(--coppel-border);
-      border-right: 1.5px solid var(--coppel-border); font-family: inherit; font-size: 16px; font-weight: 700;
-    }
-    .stock { font-size: 14px; color: var(--coppel-muted); margin-top: 8px; }
-    .price-col { text-align: right; }
-    .price-label { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-    .price-now { font-size: 26px; font-weight: 900; color: var(--coppel-red); }
-    .price-was { font-size: 15px; color: var(--coppel-muted); text-decoration: line-through; margin-top: 2px; }
-    .item-actions { display: flex; gap: 26px; margin-top: 18px; }
-    .item-actions a { font-weight: 700; font-size: 15px; }
+    .qty-box input { width: 36px; text-align: center; border: 0; font: inherit; font-weight: 600; color: var(--text); background: transparent; }
+    .item-foot a { font-weight: 500; font-size: 13px; }
+    .stock { margin-left: auto; color: var(--green); font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .stock::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
 
-    /* ── Delivery options ── */
-    .delivery-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
-    @media (max-width: 640px) { .delivery-row { grid-template-columns: 1fr; } }
-    .delivery-opt { border: 1.5px solid var(--coppel-border); border-radius: 12px; padding: 16px 18px; cursor: pointer; }
-    .delivery-opt.selected { border-color: var(--coppel-blue); box-shadow: 0 0 0 1px var(--coppel-blue) inset; }
-    .delivery-opt .d-title { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
-    .delivery-opt .d-eta { color: var(--coppel-green); font-weight: 700; font-size: 14px; margin-top: 8px; }
-    .delivery-opt .d-note { color: var(--coppel-muted); font-size: 13px; margin-top: 2px; }
+    /* delivery */
+    h2.sec { font-size: 15px; font-weight: 600; color: var(--text); margin: 20px 0 10px; }
+    .delivery-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .delivery-opt { position: relative; text-align: left; border: 1.5px solid var(--line); border-radius: 12px; padding: 14px 14px 14px 46px; cursor: pointer; background: #fff; transition: border-color .12s, background .12s; }
+    .delivery-opt::before { content: ''; position: absolute; left: 16px; top: 16px; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #aab3cb; background: #fff; }
+    .delivery-opt.selected { border-color: var(--blue); background: var(--tint); }
+    .delivery-opt.selected::before { border-color: var(--blue); box-shadow: inset 0 0 0 4px #fff; background: var(--blue); }
+    .d-title { font-weight: 600; color: var(--text); font-size: 14px; }
+    .d-eta { color: var(--green); font-weight: 500; font-size: 13px; margin-top: 2px; }
+    .d-note { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .store { display: none; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; gap: 14px; align-items: center; }
+    .store.show { display: flex; }
+    .store-pin { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--tint); display: grid; place-items: center; }
+    .store-info { flex: 1; min-width: 0; }
+    .store-info b { color: var(--text); font-weight: 600; display: block; }
+    .store-info span { font-size: 12px; color: var(--muted); }
+    .store select { font: inherit; font-size: 13px; color: var(--text); border: 1px solid #c3cbe0; border-radius: 8px; padding: 8px 10px; background: #fff; max-width: 100%; }
 
-    /* ── Summary ── */
-    .summary { border: 1px solid var(--coppel-border); border-radius: 12px; padding: 24px; position: sticky; top: 24px; }
-    .summary h2 { font-size: 22px; font-weight: 900; margin-bottom: 18px; }
-    .sum-line { display: flex; justify-content: space-between; font-size: 16px; margin-bottom: 14px; }
-    .sum-line .green { color: var(--coppel-green); font-weight: 800; }
-    .sum-total { background: var(--coppel-bg); border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; font-weight: 900; font-size: 17px; }
-    .btn-continue {
-      width: 100%; background: var(--coppel-blue); color: #fff; border: none;
-      padding: 16px; border-radius: 10px; font-family: inherit; font-size: 17px;
-      font-weight: 900; cursor: pointer; margin-top: 18px; transition: background .12s;
-    }
-    .btn-continue:hover { background: var(--coppel-blue-dark); }
-    .btn-continue:disabled { opacity: .6; cursor: not-allowed; }
-    .ship-banner {
-      display: flex; align-items: center; gap: 10px; border: 1.5px solid var(--coppel-blue);
-      border-radius: 10px; padding: 12px 14px; margin-top: 18px; font-size: 14px; font-weight: 700;
-    }
+    .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .perk { display: flex; gap: 10px; align-items: center; background: var(--soft); border-radius: 12px; padding: 12px 14px; font-size: 12px; }
+    .perk b { display: block; color: var(--text); font-weight: 600; font-size: 13px; }
+    .perk svg { flex: none; }
 
-    /* ── Toast ── */
-    .toast {
-      position: fixed; right: 24px; bottom: 24px; z-index: 999;
-      max-width: 400px; background: #fff; border-left: 5px solid var(--coppel-red);
-      box-shadow: 0 12px 40px rgba(0,0,0,.22); border-radius: 10px;
-      padding: 16px 18px; transform: translateY(160%); transition: transform .35s ease;
-    }
-    .toast.show { transform: translateY(0); }
-    .toast.success { border-left-color: var(--coppel-green); }
-    .toast-title { font-weight: 900; font-size: 15px; margin-bottom: 4px; }
-    .toast-detail { font-size: 13px; color: #444; line-height: 1.4; }
+    /* summary */
+    .summary { padding: 22px; position: sticky; top: 20px; }
+    .summary h2 { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+    .sum-line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .sum-line .neg { color: var(--red); font-weight: 500; }
+    .sum-line .free { color: var(--green); font-weight: 600; }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; color: var(--text); font-weight: 600; }
+    .sum-total small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+    .sum-total strong { font-size: 24px; letter-spacing: -.5px; }
+    .save { margin-top: 10px; background: #e8f7ee; color: var(--green); border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 500; }
+    .credit-box { margin-top: 12px; border: 1px dashed #b9c6f5; background: var(--tint); border-radius: 10px; padding: 10px 12px; font-size: 12px; }
+    .credit-box b { color: var(--text); font-weight: 600; font-size: 13px; }
+    .btn-continue { width: 100%; min-height: 50px; margin-top: 16px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background .12s; }
+    .btn-continue:hover { background: var(--blue-dark); }
+    .btn-continue:disabled { background: #8c9fee; cursor: progress; }
+    .spin { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.4); border-top-color: #fff; animation: spin .8s linear infinite; }
+    .btn-continue.busy .spin { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .alert { display: none; margin-top: 14px; border: 1px solid #f3b9c1; background: #fdf0f2; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #8f0d20; }
+    .alert.show { display: block; }
+    .alert b { display: block; font-weight: 600; }
+    .secure { margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .pay { margin-top: 12px; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .pay span { border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-size: 11px; font-weight: 600; color: var(--text); }
 
-    footer.site { background: var(--coppel-blue); color: #dbe0ff; padding: 34px 24px; text-align: center; font-size: 13px; margin-top: 40px; }
-    footer.site .brand { justify-content: center; margin-bottom: 12px; }
-    footer.site a { color: #fff; margin: 0 10px; opacity: .9; }
+    /* recommendations */
+    .recs { margin-top: 44px; }
+    .recs h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+    .rec-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .rec { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .rec-img { aspect-ratio: 1.25; border-radius: 10px; overflow: hidden; background: var(--soft); margin-bottom: 10px; }
+    .rec-img svg { width: 100%; height: 100%; display: block; }
+    .tag { display: inline-block; background: #fde8eb; color: var(--red); font-size: 11px; font-weight: 600; border-radius: 6px; padding: 2px 8px; }
+    .rec h3 { font-size: 13px; font-weight: 500; color: var(--text); margin: 8px 0 6px; min-height: 38px; }
+    .rec-price { font-size: 17px; font-weight: 700; color: var(--text); }
+    .rec-price s { font-size: 12px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+    .rec-ship { font-size: 12px; color: var(--green); font-weight: 500; margin-top: 2px; }
+
+    /* confirmation */
+    .modal { position: fixed; inset: 0; z-index: 900; background: rgba(8,23,84,.45); display: none; place-items: center; padding: 16px; }
+    .modal.show { display: grid; }
+    .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 18px; padding: 28px; text-align: center; }
+    .check { width: 60px; height: 60px; margin: 0 auto 14px; border-radius: 50%; background: #e8f7ee; display: grid; place-items: center; }
+    .modal-card h2 { font-size: 21px; font-weight: 600; color: var(--text); }
+    .modal-card p { margin-top: 6px; }
+    .receipt { margin: 18px 0; background: var(--soft); border-radius: 12px; padding: 14px 16px; text-align: left; }
+    .receipt div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+    .receipt b { color: var(--text); font-weight: 600; text-align: right; }
+
+    /* toast */
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 999; max-width: 400px; background: #fff; border-left: 5px solid var(--red); box-shadow: 0 12px 40px rgba(8,23,84,.22); border-radius: 12px; padding: 14px 18px; transform: translateY(180%); visibility: hidden; transition: transform .35s ease, visibility 0s .35s; }
+    .toast.show { transform: translateY(0); visibility: visible; transition: transform .35s ease; }
+    .toast.success { border-left-color: var(--green); }
+    .toast-title { font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .toast-detail { font-size: 13px; }
+
+    /* footer */
+    footer.site { background: var(--navy); color: #c9d1ee; margin-top: 24px; }
+    .foot-inner { max-width: 1200px; margin: 0 auto; padding: 36px 24px 28px; display: grid; grid-template-columns: 1.3fr repeat(3, 1fr); gap: 28px; font-size: 13px; }
+    .foot-inner h4 { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+    .foot-inner a { display: block; color: #c9d1ee; padding: 3px 0; }
+    .foot-inner .logo { font-size: 24px; margin-bottom: 10px; }
+    .legal { border-top: 1px solid rgba(255,255,255,.14); text-align: center; padding: 14px 24px; font-size: 12px; opacity: .8; }
+
+    @media (max-width: 960px) {
+      .cart-grid { grid-template-columns: minmax(0, 1fr); }
+      .summary { position: static; }
+      .nav-links { display: none; }
+      .cart-btn { margin-left: auto; }
+      .rec-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .nav-inner { flex-wrap: wrap; padding-left: 16px; gap: 0 12px; min-height: 56px; }
+      .logo { font-size: 24px; }
+      .cart-btn { width: 56px; height: 56px; }
+      .search { order: 3; flex: 1 0 100%; max-width: none; margin: 0 16px 12px 0; }
+      .steps ol { padding: 12px 16px; overflow: hidden; }
+      .steps li + li::before { width: 12px; }
+      .steps li:not(.on) span { display: none; }
+      .wrap { padding: 20px 16px 40px; }
+      h1 { font-size: 22px; }
+      .item { grid-template-columns: 88px minmax(0, 1fr); gap: 14px; }
+      .thumb { width: 88px; height: 88px; }
+      .price-col { grid-column: 1 / -1; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+      .price-now { margin-top: 0; }
+      .credit { flex-basis: 100%; margin-top: 0; }
+      .stock { margin-left: 0; }
+      .delivery-row, .perks { grid-template-columns: 1fr; }
+      .store.show { flex-wrap: wrap; }
+      .store select { width: 100%; }
+      .foot-inner { grid-template-columns: 1fr 1fr; }
+      .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } .toast { transition: none; } }
   </style>
 </head>
 <body>
   <header class="nav">
-    <a class="brand" href="#"><span class="dots"><span></span><span></span><span></span></span>Coppel</a>
-    <div class="cart-btn">🛒</div>
+    <div class="nav-inner">
+      <a href="#" class="logo-link" style="display:flex"><span class="logo" aria-label="Coppel"><svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#ffd100"/><circle cx="24" cy="8" r="6" fill="#ffd100"/><circle cx="38" cy="8" r="5" fill="#ffd100"/></svg>Coppel</span></a>
+      <form class="search" role="search" onsubmit="return false">
+        <label class="sr" for="q">Buscar productos</label>
+        <input id="q" type="search" placeholder="Busca tus productos" autocomplete="off">
+        <button type="submit" aria-label="Buscar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#081754" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg></button>
+      </form>
+      <nav class="nav-links" aria-label="Cuenta">
+        <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Entregar en<small>Culiacán, Sin. 80000</small></span></a>
+        <a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Hola, Mariana<small>Mi cuenta</small></span></a>
+      </nav>
+      <a href="#" class="cart-btn" aria-label="Mi carrito">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#081754" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.300a1 1 0 0 0 1-.8L20.500 7H6"/><circle cx="9.500" cy="20" r="1.3"/><circle cx="17.500" cy="20" r="1.3"/></svg>
+        <b id="cartBadge">1</b>
+      </a>
+    </div>
   </header>
 
-  <div class="wrap">
-    <h1 class="page-title">Mi carrito</h1>
+  <nav class="steps" aria-label="Pasos de la compra">
+    <ol>
+      <li class="on"><i>1</i><span>Carrito</span></li>
+      <li><i>2</i><span>Entrega</span></li>
+      <li><i>3</i><span>Pago</span></li>
+      <li><i>4</i><span>Confirmación</span></li>
+    </ol>
+  </nav>
+
+  <main class="wrap">
+    <div class="title-row"><h1 class="page-title">Mi carrito</h1><span><span id="titleCount">1</span> producto(s)</span></div>
     <div class="cart-grid">
-      <!-- Left: items -->
       <div>
         <div class="tabs">
           <div class="tab active">Agregados (<span id="addedCount">1</span>)</div>
           <div class="tab">Guardados (0)</div>
         </div>
 
-        <div class="info-banner">
-          <span class="info-icon">i</span>
-          <span>La fecha de entrega puede variar</span>
-        </div>
-
-        <form class="cart-item" id="cartForm">
-          <div class="cart-item-top">
-            <img class="thumb"
-                 src="https://coppel.scene7.com/is/image/CoppelWeb/00000000000000000000"
-                 onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&q=80';"
-                 alt="Samsung Galaxy A54 5G 128GB Negro">
+        <form class="card cart-item" id="cartForm">
+          <div class="item">
+            <div class="thumb"><svg viewBox="0 0 120 120" role="img" aria-label="Samsung Galaxy A54 5G"><rect width="120" height="120" rx="12" fill="#f4f6fb"/><rect x="41" y="14" width="38" height="92" rx="8" fill="#1d2233"/><rect x="44" y="17" width="32" height="86" rx="6" fill="#2c3350"/><circle cx="52" cy="27" r="4.2" fill="#0d101a" stroke="#4a5378" stroke-width="1.2"/><circle cx="52" cy="39" r="4.2" fill="#0d101a" stroke="#4a5378" stroke-width="1.2"/><circle cx="52" cy="51" r="4.2" fill="#0d101a" stroke="#4a5378" stroke-width="1.2"/><circle cx="62" cy="27" r="1.6" fill="#e9ecf5"/></svg></div>
             <div>
               <div class="item-name">Samsung Galaxy A54 5G 128GB Negro</div>
-              <div class="seller-chip"><span class="dots"><span></span><span></span></span> Vendido por <strong>Coppel</strong></div>
-            </div>
-            <div>
-              <div class="qty-label">Cantidad:</div>
-              <div class="qty-box">
-                <button type="button" id="qtyMinus">−</button>
-                <input type="text" id="qty" value="1" readonly>
-                <button type="button" id="qtyPlus">+</button>
-              </div>
-              <div class="stock">Disponible</div>
+              <div class="sku">SKU TEL-SAMS-A54</div>
+              <div class="rating"><span aria-hidden="true">★★★★★</span>4.7 (1,284 opiniones)</div>
+              <div class="chips"><span>128 GB</span><span>8 GB RAM</span><span>Pantalla 6.4"</span><span>Desbloqueado</span></div>
+              <div class="seller">Vendido y enviado por <b>Coppel</b></div>
             </div>
             <div class="price-col">
-              <div class="price-label">Precio:</div>
+              <span class="off">-28%</span>
               <div class="price-now" id="itemPrice">$6,499</div>
               <div class="price-was" id="itemWas">$8,999</div>
+              <div class="credit">o <b id="itemCredit">$312</b> quincenales con Crédito Coppel</div>
             </div>
           </div>
-          <div class="item-actions">
+          <div class="item-foot">
+            <div class="qty-box">
+              <button type="button" id="qtyMinus" aria-label="Quitar uno">−</button>
+              <label class="sr" for="qty">Cantidad</label>
+              <input type="text" id="qty" value="1" readonly>
+              <button type="button" id="qtyPlus" aria-label="Agregar uno">+</button>
+            </div>
             <a href="#" id="removeLink">Eliminar</a>
-            <a href="#">Guardar para después</a>
+            <a href="#" id="saveLink">Guardar para después</a>
+            <span class="stock">Disponible</span>
           </div>
 
+          <h2 class="sec">¿Cómo quieres recibirlo?</h2>
           <div class="delivery-row">
-            <div class="delivery-opt selected" data-delivery="domicilio">
-              <div class="d-title">🚚 Recibir a domicilio</div>
-              <div class="d-eta">Llega el 30 de julio</div>
-              <div class="d-note">Más adelante podrás elegir el domicilio</div>
-            </div>
-            <div class="delivery-opt" data-delivery="tienda">
-              <div class="d-title">🏬 Recoger en tienda</div>
-              <div class="d-eta">Llega el 30 de julio</div>
-            </div>
+            <button type="button" class="delivery-opt selected" data-delivery="domicilio">
+              <div class="d-title">Recibir a domicilio</div>
+              <div class="d-eta">Llega el viernes 18 de diciembre</div>
+              <div class="d-note">Envío gratis · Elige el domicilio en el siguiente paso</div>
+            </button>
+            <button type="button" class="delivery-opt" data-delivery="tienda">
+              <div class="d-title">Recoger en tienda</div>
+              <div class="d-eta">Listo hoy en 2 horas</div>
+              <div class="d-note">Gratis · Te avisamos cuando esté apartado</div>
+            </button>
+          </div>
+          <div class="store" id="storeBox">
+            <span class="store-pin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1c42e8" stroke-width="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+            <div class="store-info"><b id="storeName">Coppel Culiacán Centro</b><span id="storeMeta">Culiacán, Sin. · Abierto hasta las 9:00 p. m. · 6 piezas disponibles</span></div>
+            <label class="sr" for="storeSelect">Tienda</label>
+            <select id="storeSelect">
+              <option value="0071" data-meta="Culiacán, Sin. · Abierto hasta las 9:00 p. m. · 6 piezas disponibles">Coppel Culiacán Centro</option>
+              <option value="1240" data-meta="Ciudad de México · Abierto hasta las 9:00 p. m. · 4 piezas disponibles">Coppel Reforma Centro</option>
+            </select>
           </div>
         </form>
+
+        <div class="perks">
+          <div class="perk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c42e8" stroke-width="1.800"><path d="M12 3 4 6v6c0 4.500 3.400 7.800 8 9 4.600-1.200 8-4.500 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><div><b>Compra protegida</b>Pago seguro y cifrado</div></div>
+          <div class="perk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c42e8" stroke-width="1.800"><path d="M4 8h11v8H4zM15 11h3l2 2.500V16h-5z"/><circle cx="8" cy="17.500" r="1.500"/><circle cx="17" cy="17.500" r="1.500"/></svg><div><b>Envío gratis</b>En compras desde $499</div></div>
+          <div class="perk"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1c42e8" stroke-width="1.800"><path d="M4 12a8 8 0 1 0 2.600-5.900"/><path d="M4 5v4h4"/></svg><div><b>Devolución fácil</b>30 días en tienda o a domicilio</div></div>
+        </div>
       </div>
 
-      <!-- Right: summary -->
-      <aside class="summary">
+      <aside class="card summary">
         <h2>Resumen de tu compra</h2>
         <div class="sum-line"><span>Subtotal (<span id="sumCount">1</span> producto)</span><span id="sumSubtotal">$8,999</span></div>
-        <div class="sum-line"><span>Descuento</span><span style="color:var(--coppel-red);font-weight:800">-$2,500</span></div>
-        <div class="sum-line"><span>Envío</span><span class="green">Gratis</span></div>
-        <div class="sum-total"><span>Total de contado (IVA incluido)</span><span id="sumTotal">$6,499</span></div>
-        <div class="ship-banner"><span class="info-icon">i</span> Tu envío es gratis a partir de $499</div>
-        <button type="submit" form="cartForm" class="btn-continue" id="continueBtn">Continuar compra</button>
+        <div class="sum-line"><span>Descuento</span><span class="neg" id="sumDiscount">-$2,500</span></div>
+        <div class="sum-line"><span id="sumShipLabel">Envío</span><span class="free">Gratis</span></div>
+        <div class="sum-total"><span>Total de contado<small>IVA incluido</small></span><strong id="sumTotal">$6,499</strong></div>
+        <div class="save">Ahorras <span id="sumSave">$2,500</span> en esta compra</div>
+        <div class="credit-box"><b>Crédito Coppel</b><br>Desde <span id="sumCredit">$312</span> quincenales a 12 meses</div>
+        <button type="submit" form="cartForm" class="btn-continue" id="continueBtn"><span class="spin" aria-hidden="true"></span><span id="continueLabel">Continuar compra</span></button>
+        <div class="alert" id="checkoutAlert" role="alert"><b id="alertTitle"></b><span id="alertDetail"></span></div>
+        <div class="secure"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7388" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Compra 100% segura</div>
+        <div class="pay"><span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Crédito Coppel</span><span>SPEI</span></div>
       </aside>
+    </div>
+
+    <section class="recs" aria-label="Más productos para ti">
+      <h2>Más productos para ti</h2>
+      <div class="rec-row">
+        <article class="rec">
+          <div class="rec-img"><svg viewBox="0 0 120 120" role="img" aria-label="Cargador"><rect width="120" height="120" rx="12" fill="#f4f6fb"/><rect x="38" y="44" width="44" height="50" rx="9" fill="#fff" stroke="#c9d2e6" stroke-width="2"/><rect x="48" y="26" width="6" height="18" rx="2" fill="#aeb8cf"/><rect x="66" y="26" width="6" height="18" rx="2" fill="#aeb8cf"/><rect x="52" y="78" width="16" height="6" rx="3" fill="#d9e0ef"/></svg></div>
+          <span class="tag">Oferta</span>
+          <h3>Cargador Samsung Carga Rápida 25 W USB-C</h3>
+          <div class="rec-price">$349 <s>$499</s></div>
+          <div class="rec-ship">Envío gratis</div>
+        </article>
+        <article class="rec">
+          <div class="rec-img"><svg viewBox="0 0 120 120" role="img" aria-label="Audífonos"><rect width="120" height="120" rx="12" fill="#f4f6fb"/><rect x="28" y="52" width="64" height="40" rx="18" fill="#fff" stroke="#c9d2e6" stroke-width="2"/><path d="M28 70h64" stroke="#c9d2e6" stroke-width="2"/><circle cx="46" cy="38" r="9" fill="#1d2233"/><rect x="43" y="40" width="6" height="16" rx="3" fill="#1d2233"/><circle cx="74" cy="38" r="9" fill="#1d2233"/><rect x="71" y="40" width="6" height="16" rx="3" fill="#1d2233"/></svg></div>
+          <span class="tag">Oferta</span>
+          <h3>Audífonos Samsung Galaxy Buds FE Grafito</h3>
+          <div class="rec-price">$1,499 <s>$1,999</s></div>
+          <div class="rec-ship">Envío gratis</div>
+        </article>
+        <article class="rec">
+          <div class="rec-img"><svg viewBox="0 0 120 120" role="img" aria-label="Funda"><rect width="120" height="120" rx="12" fill="#f4f6fb"/><rect x="39" y="14" width="42" height="92" rx="10" fill="#1c42e8"/><rect x="45" y="20" width="16" height="34" rx="7" fill="#1535c0"/><circle cx="53" cy="28" r="3.6" fill="#0b1f7a"/><circle cx="53" cy="38" r="3.6" fill="#0b1f7a"/><circle cx="53" cy="48" r="3.6" fill="#0b1f7a"/></svg></div>
+          <span class="tag">Oferta</span>
+          <h3>Funda de Silicón para Galaxy A54 Azul</h3>
+          <div class="rec-price">$229 <s>$329</s></div>
+          <div class="rec-ship">Envío gratis</div>
+        </article>
+        <article class="rec">
+          <div class="rec-img"><svg viewBox="0 0 120 120" role="img" aria-label="Reloj"><rect width="120" height="120" rx="12" fill="#f4f6fb"/><rect x="48" y="10" width="24" height="100" rx="8" fill="#3a4263"/><circle cx="60" cy="60" r="26" fill="#1d2233"/><circle cx="60" cy="60" r="20" fill="#0d101a"/><path d="M60 47v13l9 6" stroke="#ffd100" stroke-width="3" stroke-linecap="round" fill="none"/></svg></div>
+          <span class="tag">Oferta</span>
+          <h3>Samsung Galaxy Watch FE 40 mm Negro</h3>
+          <div class="rec-price">$3,299 <s>$4,499</s></div>
+          <div class="rec-ship">Envío gratis</div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="foot-inner">
+      <div><span class="logo" aria-label="Coppel"><svg viewBox="0 0 44 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#ffd100"/><circle cx="24" cy="8" r="6" fill="#ffd100"/><circle cx="38" cy="8" r="5" fill="#ffd100"/></svg>Coppel</span><p>Compra en línea y recoge en más de 1,800 tiendas en todo México.</p></div>
+      <div><h4>Ayuda</h4><a href="#">Preguntas frecuentes</a><a href="#">Pedidos y devoluciones</a><a href="#">Contáctanos</a></div>
+      <div><h4>Servicios</h4><a href="#">Crédito Coppel</a><a href="#">Seguros</a><a href="#">Tiendas</a></div>
+      <div><h4>Legal</h4><a href="#">Aviso de privacidad</a><a href="#">Términos y condiciones</a><a href="#">Facturación</a></div>
+    </div>
+    <div class="legal">&copy; 2026 Coppel S.A. de C.V. Todos los derechos reservados.</div>
+  </footer>
+
+  <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+    <div class="modal-card">
+      <div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0a8f3c" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div>
+      <h2 id="orderTitle">¡Gracias por tu compra!</h2>
+      <p>Te enviamos la confirmación a tu correo.</p>
+      <div class="receipt">
+        <div><span>Pedido</span><b id="orderId"></b></div>
+        <div><span>Entrega</span><b id="orderDelivery"></b></div>
+        <div><span>Total</span><b id="orderTotal"></b></div>
+      </div>
+      <button type="button" class="btn-continue" id="orderClose">Seguir comprando</button>
     </div>
   </div>
 
-  <footer class="site">
-    <div class="brand"><span class="dots"><span></span><span></span><span></span></span>Coppel</div>
-    <div>
-      <a href="#">Ayuda</a><a href="#">Sucursales</a><a href="#">Crédito Coppel</a>
-      <a href="#">Aviso de Privacidad</a><a href="#">Términos y Condiciones</a>
-    </div>
-    <p style="margin-top:16px;opacity:.75;">&copy; 2026 Coppel S.A. de C.V. Todos los derechos reservados.</p>
-  </footer>
-
-  <div class="toast" id="toast">
+  <div class="toast" id="toast" role="status">
     <div class="toast-title" id="toastTitle"></div>
     <div class="toast-detail" id="toastDetail"></div>
   </div>
@@ -254,46 +403,69 @@
     var UNIT_LIST = 8999;
     var qty = 1;
     var delivery = 'domicilio';
+    var $ = function (id) { return document.getElementById(id); };
 
-    function fmt(n) { return '$' + n.toLocaleString('en-US'); }
+    function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
 
     function render() {
-      document.getElementById('qty').value = qty;
-      document.getElementById('qtyMinus').disabled = qty <= 1;
-      document.getElementById('itemPrice').textContent = fmt(UNIT_PRICE * qty);
-      document.getElementById('itemWas').textContent = fmt(UNIT_LIST * qty);
-      document.getElementById('sumSubtotal').textContent = fmt(UNIT_LIST * qty);
-      document.getElementById('sumTotal').textContent = fmt(UNIT_PRICE * qty);
-      document.getElementById('sumCount').textContent = qty;
-      document.getElementById('addedCount').textContent = qty;
-      document.querySelector('.sum-line span[style*="coppel-red"]').textContent = '-' + fmt((UNIT_LIST - UNIT_PRICE) * qty);
+      var total = UNIT_PRICE * qty;
+      var saved = (UNIT_LIST - UNIT_PRICE) * qty;
+      $('qty').value = qty;
+      $('qtyMinus').disabled = qty <= 1;
+      $('itemPrice').textContent = fmt(total);
+      $('itemWas').textContent = fmt(UNIT_LIST * qty);
+      $('sumSubtotal').textContent = fmt(UNIT_LIST * qty);
+      $('sumDiscount').textContent = '-' + fmt(saved);
+      $('sumSave').textContent = fmt(saved);
+      $('sumTotal').textContent = fmt(total);
+      $('itemCredit').textContent = $('sumCredit').textContent = fmt(total * 1.15 / 24);
+      ['sumCount', 'addedCount', 'titleCount', 'cartBadge'].forEach(function (id) { $(id).textContent = qty; });
+      $('sumShipLabel').textContent = delivery === 'tienda' ? 'Recoger en tienda' : 'Envío a domicilio';
+      $('storeBox').classList.toggle('show', delivery === 'tienda');
     }
 
-    document.getElementById('qtyPlus').addEventListener('click', function () { qty++; render(); });
-    document.getElementById('qtyMinus').addEventListener('click', function () { if (qty > 1) { qty--; render(); } });
+    $('qtyPlus').addEventListener('click', function () { if (qty < 5) { qty++; render(); } });
+    $('qtyMinus').addEventListener('click', function () { if (qty > 1) { qty--; render(); } });
 
     document.querySelectorAll('.delivery-opt').forEach(function (el) {
       el.addEventListener('click', function () {
         document.querySelectorAll('.delivery-opt').forEach(function (o) { o.classList.remove('selected'); });
         el.classList.add('selected');
         delivery = el.dataset.delivery;
+        render();
       });
     });
 
-    document.getElementById('removeLink').addEventListener('click', function (e) { e.preventDefault(); });
+    $('storeSelect').addEventListener('change', function () {
+      var opt = this.options[this.selectedIndex];
+      $('storeName').textContent = opt.textContent;
+      $('storeMeta').textContent = opt.dataset.meta;
+    });
+
+    ['removeLink', 'saveLink'].forEach(function (id) { $(id).addEventListener('click', function (e) { e.preventDefault(); }); });
+    $('orderClose').addEventListener('click', function () { $('orderModal').classList.remove('show'); });
 
     function showToast(type, title, detail) {
-      var toast = document.getElementById('toast');
-      document.getElementById('toastTitle').textContent = title;
-      document.getElementById('toastDetail').textContent = detail;
+      var toast = $('toast');
+      $('toastTitle').textContent = title;
+      $('toastDetail').textContent = detail;
       toast.className = 'toast show' + (type === 'success' ? ' success' : '');
       setTimeout(function () { toast.className = 'toast' + (type === 'success' ? ' success' : ''); }, 6000);
     }
 
-    document.getElementById('cartForm').addEventListener('submit', async function (e) {
+    function showFailure(title, detail) {
+      $('alertTitle').textContent = title;
+      $('alertDetail').textContent = detail;
+      $('checkoutAlert').classList.add('show');
+      showToast('error', title, detail);
+    }
+
+    $('cartForm').addEventListener('submit', async function (e) {
       e.preventDefault();
-      var btn = document.getElementById('continueBtn');
-      btn.disabled = true; btn.textContent = 'Procesando...';
+      var btn = $('continueBtn');
+      btn.disabled = true; btn.classList.add('busy');
+      $('continueLabel').textContent = delivery === 'tienda' ? 'Apartando en tienda…' : 'Procesando…';
+      $('checkoutAlert').classList.remove('show');
       try {
         var res = await fetch('/api/coppel/checkout', {
           method: 'POST',
@@ -301,22 +473,26 @@
           body: JSON.stringify({
             items: [{ sku: SKU, qty: qty }],
             delivery: delivery,
+            storeNumber: $('storeSelect').value,
             devinUserId: localStorage.getItem('devinUserId') || '',
             devinOrgId: localStorage.getItem('devinOrgId') || '',
             devinEmail: localStorage.getItem('devinEmail') || '',
           }),
         });
-        var data = await res.json();
+        var data = await res.json().catch(function () { return {}; });
         if (!res.ok) {
-          showToast('error', 'No se pudo continuar', data.errorClass + ': ' + data.error);
+          showFailure('No pudimos continuar con tu compra', (data.error || 'Intenta de nuevo en unos minutos.') + ' (Error ' + res.status + ')');
         } else {
-          showToast('success', '¡Compra confirmada!', 'Pedido #' + data.orderId.slice(0, 8).toUpperCase()
-            + ' • Total ' + fmt(data.total));
+          $('orderId').textContent = '#' + String(data.orderId).slice(0, 12).toUpperCase();
+          $('orderDelivery').textContent = delivery === 'tienda' ? $('storeName').textContent : 'A domicilio';
+          $('orderTotal').textContent = fmt(data.total);
+          $('orderModal').classList.add('show');
         }
       } catch (err) {
-        showToast('error', 'Error de red', err.message);
+        showFailure('Error de red', err.message);
       } finally {
-        btn.disabled = false; btn.textContent = 'Continuar compra';
+        btn.disabled = false; btn.classList.remove('busy');
+        $('continueLabel').textContent = 'Continuar compra';
       }
     });
 

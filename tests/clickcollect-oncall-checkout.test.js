@@ -65,7 +65,6 @@ describe('Coppel click & collect on-call checkout', () => {
       devinSession: { auto: true, onCallIsTriggerer: true },
       page: { file: 'coppel.html', title: 'Mi carrito | Coppel' },
     });
-    // oncallOnly would hijack /coppel, the legacy automated-alert demo.
-    expect(skin.oncallOnly).toBeFalsy();
+    expect(skin.paths).toEqual(['/coppel', '/coppel-oncall']);
   });
 });
