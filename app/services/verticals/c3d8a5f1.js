@@ -185,7 +185,7 @@ function listJira() {
     });
     const issues = (data.issues || []).map((i) => {
       const prs = new Set();
-      ((i.fields.comment && i.fields.comment.comments) || []).forEach((c) => collectUrls(c.body, prs));
+      publicComments(i.fields).forEach((c) => collectUrls(c.body, prs));
       return { ...mapJiraIssue(i), pullRequests: [...prs], actionsAllowed: actionsAllowed(i) };
     });
     return {
@@ -197,6 +197,8 @@ function listJira() {
   });
 }
 
+// Group/role-restricted Jira comments are never mirrored.
+const publicComments = (f) => ((f.comment && f.comment.comments) || []).filter((c) => !c.visibility);
 const devinAccountId = () => process.env.BBVA_MIRROR_JIRA_DEVIN_ACCOUNT_ID || DEFAULT_DEVIN_ACCOUNT_ID;
 const PR_RE = /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/g;
 
@@ -229,7 +231,7 @@ function getJira(key) {
   return cached(`jira:${key}`, async () => {
     const { api, data } = await fetchScopedJira(key);
     const f = data.fields;
-    const comments = ((f.comment && f.comment.comments) || []).map((c) => ({ id: c.id, author: person(c.author), created: c.created, body: c.body }));
+    const comments = publicComments(f).map((c) => ({ id: c.id, author: person(c.author), created: c.created, body: c.body }));
     const prs = new Set();
     comments.forEach((c) => collectUrls(c.body, prs));
     const links = [];

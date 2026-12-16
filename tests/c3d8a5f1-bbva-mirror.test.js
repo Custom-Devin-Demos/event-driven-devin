@@ -150,13 +150,15 @@ describe('BBVA presenter mirror (c3d8a5f1)', () => {
     mockGet.mockImplementation((url) => {
       if (url.endsWith('/remotelink')) return Promise.resolve({ data: [] });
       return Promise.resolve(jiraIssue('MBA-4088', {
-        comment: { comments: [{ id: 'c1', author: { displayName: 'Devin' }, created: '2026-12-15T10:00:00Z', body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'PR listo: https://github.com/COG-GTM/demo-bbva-empresas-gema/pull/30 (base x).' }] }] } }] },
+        comment: { comments: [{ id: 'c1', author: { displayName: 'Devin' }, created: '2026-12-15T10:00:00Z', body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'PR listo: https://github.com/COG-GTM/demo-bbva-empresas-gema/pull/30 (base x).' }] }] } },
+          { id: 'c2', visibility: { type: 'role', value: 'Administrators' }, author: { displayName: 'Equipo' }, created: '2026-12-15T11:00:00Z', body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'interno https://github.com/COG-GTM/x/pull/9' }] }] } }] },
       }));
     });
     const res = await request('GET', '/api/c3d8a5f1/jira/issues/MBA-4088');
     expect(res.status).toBe(200);
     expect(res.body.issue.pullRequests).toEqual(['https://github.com/COG-GTM/demo-bbva-empresas-gema/pull/30']);
     expect(res.body.issue.actionsAllowed).toBe(true);
+    expect(res.body.issue.comments.map((c) => c.id)).toEqual(['c1']);
   });
 
   test('reports missing Jira credentials clearly', async () => {
