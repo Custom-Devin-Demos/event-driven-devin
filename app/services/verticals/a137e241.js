@@ -105,8 +105,11 @@ function accountView(account) {
 }
 
 function requestView(r) {
+  const rest = { ...r };
+  delete rest.password;
   const a = ACCOUNTS[r.accountId];
-  return { ...r, account: a.name, systemName: SYSTEMS[a.systemId].name, platform: SYSTEMS[a.systemId].platform, directory: a.directory || '' };
+  const expired = r.status === 'Approved' && r.expiresAt && new Date(r.expiresAt) <= new Date();
+  return { ...rest, status: expired ? 'Expired' : r.status, account: a.name, systemName: SYSTEMS[a.systemId].name, platform: SYSTEMS[a.systemId].platform, directory: a.directory || '' };
 }
 
 function getWorkspace(demoId) {
@@ -280,7 +283,8 @@ function retrievePassword(demoId, id) {
   const r = findRequest(demoId, id);
   if (!r) return null;
   if (!isActive(r) || r.type !== 'Password') throw validationError('This request has no active password release');
-  return crypto.randomBytes(12).toString('base64').replace(/[+/=]/g, '').slice(0, 16) + '!7';
+  if (!r.password) r.password = `${crypto.randomBytes(12).toString('base64').replace(/[+/=]/g, '').slice(0, 16)}!7`;
+  return r.password;
 }
 
 function checkInRequest(demoId, id) {

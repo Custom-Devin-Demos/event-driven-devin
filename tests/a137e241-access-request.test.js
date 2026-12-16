@@ -29,7 +29,10 @@ describe('BeyondTrust Password Safe access request (a137e241)', () => {
     expect(success).toBe(true);
     expect(request).toMatchObject({ status: 'Approved', type: 'Password', platform: 'Windows', rotateOnCheckin: true });
     expect(createSessionAndAlert).not.toHaveBeenCalled();
-    expect(retrievePassword('t1', request.requestId)).toMatch(/^\S{10,}$/);
+    const password = retrievePassword('t1', request.requestId);
+    expect(password).toMatch(/^\S{10,}$/);
+    expect(retrievePassword('t1', request.requestId)).toBe(password);
+    expect(JSON.stringify(getWorkspace('t1'))).not.toContain(password);
     expect(getWorkspace('other').requests.some((r) => r.requestId === request.requestId)).toBe(false);
     expect(checkInRequest('t1', request.requestId).status).toBe('Checked in');
     expect(() => retrievePassword('t1', request.requestId)).toThrow('no active password release');
