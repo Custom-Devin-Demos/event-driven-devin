@@ -147,9 +147,15 @@ describe('BBVA presenter mirror (c3d8a5f1)', () => {
   });
 
   test('Jira detail extracts pull request links from comments', async () => {
+    mockPost.mockResolvedValue({ data: { issues: [] } });
     mockGet.mockImplementation((url) => {
       if (url.endsWith('/remotelink')) return Promise.resolve({ data: [] });
       return Promise.resolve(jiraIssue('MBA-4088', {
+        parent: { key: 'MBA-1', fields: { summary: 'Interno' } },
+        issuelinks: [
+          { type: { outward: 'relates to' }, outwardIssue: { key: 'MBA-4089', fields: { summary: 'Backup' } } },
+          { type: { outward: 'relates to' }, outwardIssue: { key: 'MBA-1', fields: { summary: 'Interno' } } },
+        ],
         comment: { comments: [{ id: 'c1', author: { displayName: 'Devin' }, created: '2026-12-15T10:00:00Z', body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'PR listo: https://github.com/COG-GTM/demo-bbva-empresas-gema/pull/30 (base x).' }] }] } },
           { id: 'c2', visibility: { type: 'role', value: 'Administrators' }, author: { displayName: 'Equipo' }, created: '2026-12-15T11:00:00Z', body: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'interno https://github.com/COG-GTM/x/pull/9' }] }] } }] },
       }));
@@ -159,6 +165,8 @@ describe('BBVA presenter mirror (c3d8a5f1)', () => {
     expect(res.body.issue.pullRequests).toEqual(['https://github.com/COG-GTM/demo-bbva-empresas-gema/pull/30']);
     expect(res.body.issue.actionsAllowed).toBe(true);
     expect(res.body.issue.comments.map((c) => c.id)).toEqual(['c1']);
+    expect(res.body.issue.issueLinks.map((l) => l.key)).toEqual(['MBA-4089']);
+    expect(res.body.issue.parent).toBeNull();
   });
 
   test('reports missing Jira credentials clearly', async () => {

@@ -172,7 +172,7 @@ const mapJiraIssue = (i) => ({
   assignee: person(i.fields.assignee),
   issueType: i.fields.issuetype && i.fields.issuetype.name,
   priority: i.fields.priority && i.fields.priority.name,
-  parent: i.fields.parent ? { key: i.fields.parent.key, summary: i.fields.parent.fields && i.fields.parent.fields.summary } : null,
+  parent: i.fields.parent && i.fields.parent.key === JIRA_EPIC ? { key: JIRA_EPIC, summary: i.fields.parent.fields && i.fields.parent.fields.summary } : null,
   updated: i.fields.updated,
 });
 const inScope = (i) => i.key === JIRA_EPIC || JIRA_EXTRA_KEYS.includes(i.key) || (i.fields.parent && i.fields.parent.key === JIRA_EPIC);
@@ -245,8 +245,9 @@ function getJira(key) {
     const history = ((data.changelog && data.changelog.histories) || []).flatMap((h) => h.items
       .filter((it) => ['status', 'assignee', 'labels', 'summary'].includes(it.field))
       .map((it) => ({ created: h.created, author: h.author && h.author.displayName, field: it.field, from: it.fromString, to: it.toString })));
-    let children = [];
-    if (key === JIRA_EPIC) children = (await listJira()).stories;
+    const board = await listJira();
+    const mirrored = new Set([JIRA_EPIC, ...JIRA_EXTRA_KEYS, ...board.stories.map((st) => st.key)]);
+    const children = key === JIRA_EPIC ? board.stories : [];
     return {
       ...mapJiraIssue(data),
       created: f.created,
@@ -257,7 +258,7 @@ function getJira(key) {
       links,
       issueLinks: (f.issuelinks || []).map((l) => {
         const other = l.outwardIssue || l.inwardIssue;
-        return other && { type: l.outwardIssue ? l.type.outward : l.type.inward, key: other.key, summary: other.fields && other.fields.summary };
+        return other && mirrored.has(other.key) && { type: l.outwardIssue ? l.type.outward : l.type.inward, key: other.key, summary: other.fields && other.fields.summary };
       }).filter(Boolean),
       history,
       children,
