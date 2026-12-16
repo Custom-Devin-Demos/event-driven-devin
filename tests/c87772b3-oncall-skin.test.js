@@ -58,7 +58,7 @@ describe('c87772b3 PepsiCo Partners B2B ordering on-call skin', () => {
     expect(ALERT_SCENARIOS.b2bordering).toMatchObject({
       apiPath: '/api/c87772b3/orders', oncallApiPath: '/api/oncall/b2bordering/orders', alertOnStatus: [500], unlisted: true,
     });
-    expect(JSON.stringify(ALERT_SCENARIOS.b2bordering)).not.toMatch(/\.js|TypeError|PROMO_FUNDS|fundId/);
+    expect(JSON.stringify(ALERT_SCENARIOS.b2bordering)).not.toMatch(/\.js|TypeError|DELIVERY_ROUTES|deliveryRoute/);
   });
 
   test('skin URL, direct slug and aliases serve the same shimmed page; unknown slugs 404', async () => {
@@ -84,29 +84,21 @@ describe('c87772b3 PepsiCo Partners B2B ordering on-call skin', () => {
     expect(res.status).toBe(200);
     const catalog = await res.json();
     expect(catalog.products.find((p) => p.sku === '5866')).toMatchObject({ name: 'Pepsi', packSize: '20oz bottle', caseQty: 24 });
-    expect(catalog.promotions.map((p) => p.code)).toEqual(['SAVE10', 'GATORADE5']);
+    expect(catalog.promotions.map((p) => p.code)).toEqual(['GATORADE5']);
     expect(catalog.lastInvoice.lines.length).toBeGreaterThan(0);
     catalog.products.forEach((p) => {
       expect(fs.existsSync(path.join(__dirname, '../app/public', p.image))).toBe(true);
     });
   });
 
-  test('Place Order with promo code SAVE10 fails with a 500', async () => {
-    const res = await order({ items: [{ sku: '5866', cases: 1 }], promoCode: 'save10' });
+  test.each(['', 'GATORADE5'])('Place Order fails with a 500 for any cart (promo "%s")', async (promoCode) => {
+    const res = await order({ items: DEMO_CART, promoCode });
     expect(res.status).toBe(500);
     const body = await res.json();
     expect(body).toMatchObject({ success: false, code: 'ORDER_SUBMIT_FAILED' });
     expect(body.orderId).toMatch(/^ORD-/);
-    expect(JSON.stringify(body)).not.toMatch(/stack|\.js:|fundCode|TypeError/);
+    expect(JSON.stringify(body)).not.toMatch(/stack|\.js:|depot|TypeError/);
     expect(Sentry.captureException).toHaveBeenCalledWith(expect.any(TypeError), expect.anything());
-  });
-
-  test.each([['', 0], ['GATORADE5', 7.8]])('orders with promo "%s" are placed', async (promoCode, savings) => {
-    const res = await order({ items: DEMO_CART, promoCode });
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toMatchObject({ success: true, savings });
-    expect(body.total).toBeCloseTo(body.subtotal - savings, 2);
   });
 
   test('invalid carts and codes return 400', async () => {

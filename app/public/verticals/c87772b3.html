@@ -236,8 +236,8 @@
     <div class="promo-strip">
       <div class="wrap">
         <span class="promo-tag">Promotion</span>
-        <span><b>Holiday Stock-Up:</b> 10% off your entire order, no minimum.</span>
-        <span>Use code <code>SAVE10</code> in your cart.</span>
+        <span><b>Gatorade Hydration Deal:</b> 5% off Gatorade 20oz and 28oz bottles on 5+ cases.</span>
+        <span>Use code <code>GATORADE5</code> in your cart.</span>
       </div>
     </div>
     <div class="subnav">
@@ -459,13 +459,10 @@
         var cases = state.cart.reduce(function (s, l) { return s + l.cases; }, 0);
         var savings = 0;
         if (state.promo) {
-          if (state.promo.code === 'SAVE10') savings = subtotal * 0.1;
-          else {
-            var eligible = state.cart.filter(function (l) { return state.promo.brands.indexOf(product(l.sku).brand) !== -1; });
-            var eligibleCases = eligible.reduce(function (s, l) { return s + l.cases; }, 0);
-            if (eligibleCases >= (PROMO_MIN_CASES[state.promo.code] || 0)) {
-              savings = eligible.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0) * 0.05;
-            }
+          var eligible = state.cart.filter(function (l) { return state.promo.brands.indexOf(product(l.sku).brand) !== -1; });
+          var eligibleCases = eligible.reduce(function (s, l) { return s + l.cases; }, 0);
+          if (eligibleCases >= (PROMO_MIN_CASES[state.promo.code] || 0)) {
+            savings = eligible.reduce(function (s, l) { return s + product(l.sku).casePrice * l.cases; }, 0) * 0.05;
           }
         }
         return { subtotal: subtotal, cases: cases, savings: Math.round(savings * 100) / 100 };
