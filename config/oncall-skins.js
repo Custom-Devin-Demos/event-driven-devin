@@ -5073,15 +5073,15 @@ const ONCALL_SKINS = {
       promptAppendix: [
         '*Triage notes (PepsiCo Partners checkout):*',
         '- The storefront (`app/public/verticals/c87772b3.html`) posts Place Order to `POST /api/oncall/b2bordering/orders`; pricing and promotions live in `app/services/oncall-verticals/b2bordering.js`, so the fix belongs in COG-GTM/event-driven-devin.',
-        '- Add a failing-then-passing Jest regression in `tests/c87772b3-oncall-skin.test.js` (WINTERMIX bundle order places with the allowance split across its funding owners; no-promo and GATORADE5 orders still place) and run `npx jest tests/c87772b3-oncall-skin.test.js`.',
-        '- Browser before/after is required: run the app isolated on `main` (`env -i PATH="$PATH" HOME="$HOME" NODE_ENV=development PORT=3100 DD_TRACE_ENABLED=false node app/server.js`) and on the fix branch (same, `PORT=3101`), open `/oncall/c/c87772b3?demo=1`, open the cart, apply WINTERMIX and click *Place Order*: main shows the order error, the fix branch shows the order confirmation. Record both with the testing agent.',
+        '- Add a failing-then-passing Jest regression in `tests/c87772b3-oncall-skin.test.js` (SAVE10 order places with its savings charged to the holiday trade fund; no-promo and GATORADE5 orders still place) and run `npx jest tests/c87772b3-oncall-skin.test.js`.',
+        '- Browser before/after is required: run the app isolated on `main` (`env -i PATH="$PATH" HOME="$HOME" NODE_ENV=development PORT=3100 DD_TRACE_ENABLED=false node app/server.js`) and on the fix branch (same, `PORT=3101`), open `/oncall/c/c87772b3?demo=1`, open the cart, apply SAVE10 and click *Place Order*: main shows the order error, the fix branch shows the order confirmation. Record both with the testing agent.',
         '- Open the fix PR against COG-GTM/event-driven-devin `main` with the before/after screenshots, then reply in this thread with root cause, PR link, and the browser recording + before/after screenshots attached.',
       ].join('\n'),
     },
     alertCard: {
-      title: '5xx spike — Place Order with WINTERMIX bundle on POST /api/oncall/b2bordering/orders',
+      title: '5xx spike — Place Order with promo SAVE10 on POST /api/oncall/b2bordering/orders',
       service: 'partners-order-api',
-      release: 'partners-order-api@2026.12.1 (bundle trade-funding split)',
+      release: 'partners-order-api@2026.12.1 (holiday promotions)',
       team: 'partners-commerce-oncall',
     },
     theme: {

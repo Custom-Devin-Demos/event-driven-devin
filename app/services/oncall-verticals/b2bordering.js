@@ -30,29 +30,9 @@ const CATEGORIES = [
   { id: 'supplies', name: 'Supplies' },
 ];
 
-/**
- * Brand family -> funding owner for promotional allowances. Partnership
- * brands are funded through the joint venture, not PepsiCo Beverages.
- */
-const BRAND_OWNERS = {
-  pepsi: 'pepsico-bev-na',
-  'mountain-dew': 'pepsico-bev-na',
-  mug: 'pepsico-bev-na',
-  gatorade: 'pepsico-bev-na',
-  propel: 'pepsico-bev-na',
-  rockstar: 'pepsico-bev-na',
-  tropicana: 'tropicana-brands-group',
-  naked: 'tropicana-brands-group',
-  lipton: 'pepsi-lipton',
-  'pure-leaf': 'pepsi-lipton',
-  starbucks: 'nacp',
-  celsius: 'celsius-holdings',
-};
-
-/** Share of a bundle allowance each funding owner carries, in basis points. */
-const BUNDLE_FUNDING = {
-  'pepsico-bev-na': { shareBps: 7000, fundCode: 'PBNA-TPM-4410' },
-  'pepsi-lipton-partnership': { shareBps: 3000, fundCode: 'PLP-TPM-2207' },
+/** Trade funds that order-level promotions are charged to. */
+const PROMO_FUNDS = {
+  'PBNA-HOLIDAY-2026': { fundCode: 'PBNA-TPM-4410', glAccount: '6120-TRADE' },
 };
 
 /** Case prices are illustrative; SKUs, pack sizes and case quantities follow the public catalog. */
@@ -86,14 +66,13 @@ const PRODUCTS = [
 const PRODUCTS_BY_SKU = new Map(PRODUCTS.map((p) => [p.sku, p]));
 
 const PROMOTIONS = {
-  WINTERMIX: {
-    code: 'WINTERMIX',
-    type: 'multi-brand-bundle',
-    name: 'Winter Mix & Match Bundle',
-    description: 'Save $1.50 per case when your order mixes Pepsi, Gatorade and Lipton, 10+ eligible cases.',
-    eligibleBrands: ['pepsi', 'gatorade', 'lipton'],
-    minCases: 10,
-    perCaseAllowance: 1.5,
+  SAVE10: {
+    code: 'SAVE10',
+    type: 'order-percent',
+    name: 'Holiday Stock-Up: 10% Off',
+    description: '10% off your entire order. No minimum.',
+    percentOff: 10,
+    fundId: 'PBNA-HOLIDAY-26',
   },
   GATORADE5: {
     code: 'GATORADE5',
@@ -144,32 +123,21 @@ function buildLines(items) {
   });
 }
 
-/**
- * Price the promotion against the cart. Bundle allowances are split across
- * the funding owners of the brands in the bundle so each owner's trade fund
- * is charged its share.
- */
+/** Price the promotion against the cart and charge the savings to its trade fund. */
 function applyPromotion(promo, lines) {
+  if (promo.type === 'order-percent') {
+    const subtotal = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+    const savings = roundCurrency((subtotal * promo.percentOff) / 100);
+    const { fundCode } = PROMO_FUNDS[promo.fundId];
+    return { code: promo.code, name: promo.name, savings, funding: [{ fundCode, amount: savings }] };
+  }
   const eligible = lines.filter((l) => promo.eligibleBrands.includes(l.brand));
   const eligibleCases = eligible.reduce((sum, l) => sum + l.cases, 0);
   if (eligibleCases < promo.minCases) {
     throw invalidOrder(`${promo.name} needs ${promo.minCases}+ eligible cases; your cart has ${eligibleCases}.`);
   }
-  if (promo.type === 'single-brand') {
-    const eligibleTotal = eligible.reduce((sum, l) => sum + l.lineTotal, 0);
-    return { code: promo.code, name: promo.name, savings: roundCurrency((eligibleTotal * promo.percentOff) / 100), funding: [] };
-  }
-  const brandsInCart = new Set(eligible.map((l) => l.brand));
-  const missing = promo.eligibleBrands.filter((b) => !brandsInCart.has(b));
-  if (missing.length) throw invalidOrder(`${promo.name} needs at least one case from each brand: Pepsi, Gatorade and Lipton.`);
-
-  const savings = roundCurrency(eligibleCases * promo.perCaseAllowance);
-  const owners = [...new Set(promo.eligibleBrands.map((b) => BRAND_OWNERS[b]))];
-  const funding = owners.map((owner) => {
-    const { shareBps, fundCode } = BUNDLE_FUNDING[owner];
-    return { owner, fundCode, amount: roundCurrency((savings * shareBps) / 10000) };
-  });
-  return { code: promo.code, name: promo.name, savings, funding };
+  const eligibleTotal = eligible.reduce((sum, l) => sum + l.lineTotal, 0);
+  return { code: promo.code, name: promo.name, savings: roundCurrency((eligibleTotal * promo.percentOff) / 100), funding: [] };
 }
 
 function deliveryDateOrDefault(requested) {
