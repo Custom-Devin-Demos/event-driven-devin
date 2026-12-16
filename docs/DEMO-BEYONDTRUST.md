@@ -24,9 +24,9 @@ Story: a DBA is paged because the nightly claims ETL into Snowflake failed. They
 
 Feature stories live in Jira project BED (BN ENG Demo), titled `BeyondTrust Password Safe: …`. Each is buildable in one session against data the API already returns:
 
-- **Approvals** — approve / deny pending requests (`approvals` in the workspace).
-- **Sessions** — completed-session detail with the recorded command log (`sessions.completed[].commandLog`).
-- **Managed Accounts** — password rotation health: failed / overdue rotations (`lastChangeResult`, `nextChange`).
+- [BED-55](https://cog-gtm.atlassian.net/browse/BED-55) **Approvals** — approve / deny pending requests (`approvals` in the workspace).
+- [BED-56](https://cog-gtm.atlassian.net/browse/BED-56) **Sessions** — completed-session detail with the recorded command log (`sessions.completed[].commandLog`).
+- [BED-57](https://cog-gtm.atlassian.net/browse/BED-57) **Managed Accounts** — password rotation health: failed / overdue rotations (`lastChangeResult`, `nextChange`).
 
 Start a Devin session (or assign the ticket to Devin) with:
 
