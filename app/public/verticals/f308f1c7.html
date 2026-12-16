@@ -169,18 +169,8 @@
     .working.on { display: block; }
     .legal { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 16px 0 0; }
     .legal u { text-underline-offset: 2px; }
-    .success { display: none; }
-    .success.on { display: block; }
-    .success h3 { font-size: 22px; margin: 10px 0 8px; }
-    .success p { color: var(--muted); line-height: 1.55; margin: 0 0 16px; font-size: 14px; }
-    .kv { border: 1px solid var(--line); background: #fff; }
-    .kv div { display: grid; grid-template-columns: 150px minmax(0, 1fr); border-bottom: 1px solid var(--line); font-size: 13px; }
-    .kv div:last-child { border-bottom: 0; }
-    .kv span { padding: 9px 12px; }
-    .kv span:first-child { color: var(--soft); border-right: 1px solid var(--line); font-family: var(--mono); font-size: 11px; display: flex; align-items: center; }
-    .regions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 12px; }
-    .regions span { font-family: var(--mono); font-size: 10px; border: 1px solid var(--line); background: #fff; padding: 3px 6px; }
-    .regions span.best { border-color: var(--blue); color: var(--blue); background: #f0f3ff; }
+    .success:not(.on) { display: none; }
+    .success { min-height: 262px; padding-top: 52px; text-align: center; color: #1f7a2e; font-size: 17px; }
     .helpful { padding: 56px 32px 0; }
     .helpful h2 { font-size: 26px; margin-bottom: 32px; }
     .hl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -32px; background: #fff; }
@@ -330,21 +320,7 @@
             </div>
             <p class="legal">By submitting you agree to our <u>privacy policy</u> and to receive information from Pinecone related to our products. You can unsubscribe at any time.</p>
           </form>
-          <div class="success" id="success">
-            <div class="eyebrow">Request received</div>
-            <h3>Thanks — we'll be in touch.</h3>
-            <p id="success-copy"></p>
-            <div class="kv">
-              <div><span>REFERENCE</span><span id="s-ref"></span></div>
-              <div><span>REASON</span><span id="s-reason"></span></div>
-              <div><span>ROUTED TO</span><span id="s-team"></span></div>
-              <div><span>WORKLOAD</span><span id="s-workload"></span></div>
-              <div><span>RECOMMENDED PLAN</span><span id="s-plan"></span></div>
-              <div><span>RECOMMENDED REGION</span><span id="s-region"></span></div>
-            </div>
-            <div class="regions" id="s-regions"></div>
-            <div class="submitrow"><button class="btn" type="button" id="again">Submit another request</button></div>
-          </div>
+          <div class="success" id="success" role="status">Submission successful!</div>
         </div>
       </div>
       <div class="helpful">
@@ -478,24 +454,7 @@
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
         .then(function (res) {
           if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
-          var c = res.data.contactRequest;
-          var plan = res.data.plan;
           window.__pineconeContactRequest = res.data;
-          document.getElementById('success-copy').textContent = 'Thanks, ' + c.firstName + '. Someone from ' + c.routedTeam + ' will reach out within one business day to schedule time with the ' + c.companyName + ' team.';
-          document.getElementById('s-ref').textContent = res.data.requestId;
-          document.getElementById('s-reason').textContent = c.inquiryTypeLabel;
-          document.getElementById('s-team').textContent = c.routedTeam;
-          document.getElementById('s-workload').textContent = [c.vectorCountLabel && c.vectorCountLabel + ' vectors', c.queriesPerSecondLabel && c.queriesPerSecondLabel + ' QPS', c.applicationTypeLabel].filter(Boolean).join(' · ') || '—';
-          document.getElementById('s-plan').textContent = plan.recommendedPlan;
-          document.getElementById('s-region').textContent = plan.recommendedRegion.label + ' · p99 ' + plan.recommendedRegion.p99Ms + 'ms';
-          var regions = document.getElementById('s-regions');
-          regions.innerHTML = '';
-          plan.regions.forEach(function (r) {
-            var chip = document.createElement('span');
-            chip.textContent = r.id + ' ' + r.p99Ms + 'ms';
-            if (r.id === plan.recommendedRegion.id) chip.className = 'best';
-            regions.appendChild(chip);
-          });
           form.style.display = 'none';
           success.classList.add('on');
         })
@@ -505,13 +464,6 @@
           working.classList.remove('on');
           document.getElementById('submit-label').textContent = 'Submit';
         });
-    });
-
-    document.getElementById('again').addEventListener('click', function () {
-      form.reset();
-      if (cfg) prefill();
-      success.classList.remove('on');
-      form.style.display = '';
     });
 
     if (isContact) {
