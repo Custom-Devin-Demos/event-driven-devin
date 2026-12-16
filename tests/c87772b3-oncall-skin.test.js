@@ -48,10 +48,10 @@ function order(body) {
 }
 
 describe('c87772b3 PepsiCo Partners B2B ordering on-call skin', () => {
-  test('is a native, unlisted b2bordering skin routed to Slack with no auto session', () => {
+  test('is a native, unlisted b2bordering skin routed to Teams with no auto session', () => {
     const skin = getOncallSkin(SLUG);
     expect(skin).toMatchObject({
-      company: 'PepsiCo Partners', vertical: 'b2bordering', oncallOnly: true, alertDestination: 'slack', page: { file: `${SLUG}.html`, title: TITLE },
+      company: 'PepsiCo Partners', vertical: 'b2bordering', oncallOnly: true, teamsAlerts: true, alertDestination: 'teams', page: { file: `${SLUG}.html`, title: TITLE },
     });
     expect(skin.devinSession.auto).toBeUndefined();
     expect(skin.devinSession.promptAppendix).toContain('Triage notes (PepsiCo Partners checkout)');
@@ -74,7 +74,7 @@ describe('c87772b3 PepsiCo Partners B2B ordering on-call skin', () => {
     expect(html).toContain('NOT ACTUALLY A PEPSICO PARTNERS SITE');
     expect(html).toContain('const oncallApiPath = "/api/oncall/b2bordering/orders"');
     expect(html).toContain('const alertOnStatus = [500]');
-    expect(html).toContain('var skinAlertDestination = "slack"');
+    expect(html).toContain('var skinAlertDestination = "teams"');
     expect(html).not.toContain('All Demos');
     expect((await fetch(`${baseUrl}/oncall/c/00000000`)).status).toBe(404);
   });

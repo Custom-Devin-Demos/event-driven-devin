@@ -5065,9 +5065,11 @@ const ONCALL_SKINS = {
     vertical: 'b2bordering',
     oncallOnly: true,
     paths: ['/oncall/c/pepsicopartners', '/pepsicopartners-oncall'],
-    // Slack-routed: the card lands in the on-call alerts channel and the Slack
+    // Teams-routed: the card lands in the On-Call Teams channel
+    // (ONCALL_TEAMS_WEBHOOK_URL, Slack fallback without it) and the Teams
     // responder triages, so no devinSession.auto (it would double-trigger).
-    alertDestination: 'slack',
+    teamsAlerts: true,
+    alertDestination: 'teams',
     page: { file: 'c87772b3.html', title: 'PepsiCo Partners | PepsiCo Partners' },
     devinSession: {
       promptAppendix: [
