@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MBA board · Projects</title>
+<style>
+:root {
+  --bg: #ffffff; --side: #f7f8f9; --surface: #f7f8f9; --col: #f1f2f4; --card: #ffffff; --hover: #f1f2f4; --border: #dcdfe4; --border-soft: #ebecf0;
+  --text: #172b4d; --text2: #44546f; --muted: #626f86; --faint: #8590a2; --brand: #0c66e4; --brand-soft: #e9f2ff; --link: #0c66e4;
+  --todo-bg: #dfe1e6; --todo-fg: #44546f; --prog-bg: #cce0ff; --prog-fg: #0055cc; --done-bg: #baf3db; --done-fg: #216e4e;
+  --shadow: 0 1px 1px rgba(9,30,66,.25), 0 0 1px rgba(9,30,66,.31); --overlay: rgba(9,30,66,.54);
+}
+html[data-theme="dark"] {
+  --bg: #1d2125; --side: #161a1d; --surface: #22272b; --col: #161a1d; --card: #22272b; --hover: #2c333a; --border: #38414a; --border-soft: #2c333a;
+  --text: #b6c2cf; --text2: #9fadbc; --muted: #8c9bab; --faint: #738496; --brand: #579dff; --brand-soft: #1c2b41; --link: #579dff;
+  --todo-bg: #2c333a; --todo-fg: #9fadbc; --prog-bg: #09326c; --prog-fg: #85b8ff; --done-bg: #164b35; --done-fg: #7ee2b8;
+  --shadow: 0 1px 1px rgba(3,4,4,.5), 0 0 1px rgba(3,4,4,.5); --overlay: rgba(3,4,4,.6);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.43 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, "Helvetica Neue", sans-serif; background: var(--bg); color: var(--text); }
+button { font: inherit; color: inherit; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.topnav { height: 56px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.mono { width: 28px; height: 28px; border-radius: 6px; background: #1f845a; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; margin: 0 8px 0 4px; }
+.prodname { font-weight: 600; color: var(--text); margin-right: 12px; }
+.tn { height: 32px; padding: 0 10px; border-radius: 3px; display: inline-flex; align-items: center; gap: 4px; color: var(--text2); font-weight: 500; }
+.tn:hover { background: var(--hover); }
+.create { background: var(--brand); color: #fff; border: 0; border-radius: 3px; height: 32px; padding: 0 12px; font-weight: 500; margin-left: 8px; opacity: .55; }
+.tn-sp { flex: 1; }
+.searchbox { width: 220px; height: 32px; border: 2px solid var(--border); border-radius: 3px; display: flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--faint); }
+.live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); margin: 0 8px; }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: #22a06b; }
+.live.err i { background: #e2483d; }
+.ghost { height: 32px; padding: 0 10px; border-radius: 3px; border: 1px solid var(--border); background: transparent; cursor: pointer; font-size: 13px; color: var(--text2); }
+.ghost:hover { background: var(--hover); }
+.layout { display: grid; grid-template-columns: 240px 1fr; height: calc(100vh - 56px); }
+.side { background: var(--side); border-right: 1px solid var(--border); padding: 16px 8px; overflow: auto; }
+.proj { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+.proj .pav { width: 32px; height: 32px; border-radius: 4px; background: linear-gradient(135deg, #0055cc, #1d7afc); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.proj b { display: block; font-size: 14px; }
+.proj small { color: var(--muted); font-size: 12px; }
+.sl { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 3px; color: var(--text2); cursor: pointer; }
+.sl:hover { background: var(--hover); }
+.sl.on { background: var(--brand-soft); color: var(--brand); font-weight: 500; }
+.sl svg { width: 18px; height: 18px; flex: none; }
+.slsec { font-size: 11px; font-weight: 700; color: var(--muted); padding: 16px 10px 6px; text-transform: uppercase; letter-spacing: .03em; }
+.side .foot { padding: 18px 10px; font-size: 11.5px; color: var(--faint); }
+.main { overflow: auto; padding: 20px 32px 60px; }
+.crumbs { color: var(--muted); font-size: 14px; display: flex; gap: 8px; }
+h1.page { font-size: 24px; font-weight: 500; margin: 8px 0 16px; }
+.filters { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.fsearch { width: 180px; height: 32px; border: 2px solid var(--border); border-radius: 3px; padding: 0 8px; display: flex; align-items: center; color: var(--faint); font-size: 13px; }
+.qf { height: 32px; padding: 0 12px; border-radius: 3px; background: var(--hover); display: inline-flex; align-items: center; font-size: 13px; color: var(--text2); font-weight: 500; }
+.lane { margin-bottom: 22px; }
+.lane-h { display: flex; align-items: center; gap: 8px; padding: 8px 4px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.lane-h .cnt { color: var(--muted); font-weight: 400; font-size: 13px; }
+.lane-h .k { color: var(--muted); font-weight: 500; font-size: 13px; }
+.cols { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 8px; }
+.col { background: var(--col); border-radius: 6px; padding: 8px; min-height: 80px; }
+.col-h { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; padding: 4px 6px 10px; letter-spacing: .02em; }
+.card { background: var(--card); border-radius: 4px; box-shadow: var(--shadow); padding: 10px 12px; margin-bottom: 6px; cursor: pointer; transition: background .1s; }
+.card:hover { background: var(--hover); }
+.card .sum { color: var(--text); font-size: 14px; margin-bottom: 8px; word-break: break-word; }
+.card .meta { display: flex; align-items: center; gap: 6px; }
+.card .key { color: var(--muted); font-size: 12px; font-weight: 600; }
+.card .sp { flex: 1; }
+.lbls { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.lbl { font-size: 11px; padding: 0 4px; height: 18px; line-height: 18px; border: 1px solid var(--border); border-radius: 3px; color: var(--text2); background: var(--surface); }
+.prb { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--done-fg); background: var(--done-bg); border-radius: 3px; padding: 0 5px; height: 18px; }
+.lz { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 0 6px; border-radius: 3px; line-height: 18px; white-space: nowrap; }
+.lz.new { background: var(--todo-bg); color: var(--todo-fg); }
+.lz.indeterminate { background: var(--prog-bg); color: var(--prog-fg); }
+.lz.done { background: var(--done-bg); color: var(--done-fg); }
+.av { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff; background: #6554c0; overflow: hidden; flex: none; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+.av.devin { background: linear-gradient(135deg, #2bb1a0, #1d6f9e); }
+.av.none { background: var(--todo-bg); color: var(--muted); }
+.epic-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-left: 4px solid #8f7ee7; border-radius: 4px; margin-bottom: 16px; background: var(--card); cursor: pointer; }
+.epic-bar b { font-weight: 600; }
+.epic-bar .prog { flex: 1; max-width: 260px; height: 6px; border-radius: 3px; background: var(--todo-bg); overflow: hidden; display: flex; }
+.epic-bar .prog i { display: block; height: 100%; }
+.banner { margin: 0 0 14px; padding: 10px 12px; border-radius: 3px; background: #ffeceb; color: #ae2e24; font-size: 13px; }
+html[data-theme="dark"] .banner { background: #42221f; color: #fd9891; }
+.flash { animation: flash 2.4s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 2px var(--brand); } 100% { box-shadow: var(--shadow); } }
+/* issue view */
+.ov { position: fixed; inset: 0; background: var(--overlay); display: none; align-items: flex-start; justify-content: center; padding: 48px 20px; z-index: 5; overflow: auto; }
+.ov.on { display: flex; }
+.modal { width: min(1120px, 100%); background: var(--bg); border-radius: 4px; box-shadow: 0 8px 12px rgba(9,30,66,.15), 0 0 1px rgba(9,30,66,.31); }
+.mh { display: flex; align-items: center; gap: 8px; padding: 18px 24px 4px; color: var(--muted); font-size: 14px; }
+.mh .sp { flex: 1; }
+.x { width: 32px; height: 32px; border-radius: 3px; border: 0; background: transparent; cursor: pointer; font-size: 20px; color: var(--muted); }
+.x:hover { background: var(--hover); }
+.mb { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; padding: 8px 24px 32px; }
+.mb h2 { font-size: 24px; font-weight: 500; margin: 6px 0 18px; line-height: 1.3; }
+.st { font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
+.adf { color: var(--text); font-size: 14px; line-height: 1.6; }
+.adf p { margin: 0 0 10px; }
+.adf ul, .adf ol { margin: 0 0 10px; padding-left: 24px; }
+.adf h1, .adf h2, .adf h3, .adf h4 { margin: 16px 0 8px; font-weight: 600; }
+.adf h1 { font-size: 20px; } .adf h2 { font-size: 17px; } .adf h3, .adf h4 { font-size: 15px; }
+.adf code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--hover); padding: 1px 4px; border-radius: 3px; }
+.adf pre { background: var(--hover); padding: 10px; border-radius: 3px; overflow: auto; }
+.adf pre code { background: none; padding: 0; }
+.adf blockquote { margin: 0 0 10px; border-left: 2px solid var(--border); padding-left: 12px; color: var(--muted); }
+.adf a { word-break: break-all; }
+.adf table { border-collapse: collapse; margin-bottom: 10px; }
+.adf td, .adf th { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+.adf .gwt { color: var(--brand); font-weight: 700; }
+.adf .panel { background: var(--brand-soft); border-radius: 3px; padding: 8px 12px; margin-bottom: 10px; }
+.child { display: grid; grid-template-columns: 18px 86px 1fr auto 24px; gap: 8px; align-items: center; padding: 7px 10px; border: 1px solid var(--border); border-top: 0; cursor: pointer; font-size: 14px; }
+.child:first-child { border-top: 1px solid var(--border); border-radius: 3px 3px 0 0; }
+.child:last-child { border-radius: 0 0 3px 3px; }
+.child:hover { background: var(--hover); }
+.child .k { color: var(--link); font-size: 13px; }
+.child .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+.tabs button { height: 28px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--hover); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--text2); }
+.tabs button.on { background: var(--brand-soft); color: var(--brand); }
+.cm { display: grid; grid-template-columns: 32px 1fr; gap: 10px; margin-bottom: 18px; }
+.cm .av { width: 32px; height: 32px; font-size: 12px; }
+.cm .h { font-size: 14px; margin-bottom: 4px; }
+.cm .h b { font-weight: 600; margin-right: 8px; }
+.cm .h span { color: var(--muted); font-size: 13px; }
+.hist { font-size: 13px; color: var(--text2); padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+.hist b { font-weight: 600; color: var(--text); }
+.box { border: 1px solid var(--border); border-radius: 4px; }
+.box .bh { padding: 12px 14px; font-weight: 600; border-bottom: 1px solid var(--border); font-size: 14px; }
+.drow { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; padding: 8px 14px; font-size: 14px; }
+.drow > span { color: var(--muted); font-weight: 600; font-size: 13px; }
+.drow .v { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.statusbtn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 3px; font-weight: 500; font-size: 14px; background: var(--hover); margin-bottom: 14px; }
+.statusbtn.indeterminate { background: var(--brand); color: #fff; }
+.statusbtn.done { background: #1f845a; color: #fff; }
+.pr { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 13px; border-top: 1px solid var(--border-soft); }
+.presenter { margin-top: 14px; border: 1px dashed var(--brand); border-radius: 4px; padding: 12px 14px; background: var(--brand-soft); }
+.presenter h4 { margin: 0 0 4px; font-size: 13px; font-weight: 700; }
+.presenter p { margin: 0 0 8px; font-size: 12px; color: var(--text2); }
+.btn { display: flex; width: 100%; align-items: center; justify-content: center; height: 32px; border-radius: 3px; border: 0; background: var(--hover); cursor: pointer; font-weight: 500; font-size: 13px; margin-top: 6px; color: var(--text); }
+html:not([data-theme="dark"]) .btn { background: #fff; box-shadow: var(--shadow); }
+html .btn.primary, html:not([data-theme="dark"]) .btn.primary { background: var(--brand); color: #fff; box-shadow: none; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.msg { font-size: 12px; margin-top: 8px; min-height: 16px; color: var(--text2); }
+.msg.ok { color: var(--done-fg); } .msg.bad { color: #c9372c; }
+.toast { position: fixed; left: 20px; bottom: 20px; background: #172b4d; color: #fff; padding: 12px 16px; border-radius: 3px; font-size: 14px; box-shadow: 0 8px 12px rgba(9,30,66,.3); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; z-index: 10; max-width: 380px; }
+.toast.on { opacity: 1; transform: none; }
+.ico { display: inline-block; flex: none; }
+</style>
+</head>
+<body>
+<header class="topnav">
+  <span class="mono">W</span><span class="prodname">Work</span>
+  <span class="tn">Your work ▾</span><span class="tn">Projects ▾</span><span class="tn">Filters ▾</span><span class="tn">Dashboards ▾</span>
+  <button class="create" disabled>Create</button>
+  <span class="tn-sp"></span>
+  <span class="live" id="live"><i></i><span id="liveText">En directo</span></span>
+  <span class="searchbox"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>Search</span>
+  <button class="ghost" id="keyBtn">Clave</button>
+  <button class="ghost" id="themeBtn">Tema</button>
+</header>
+<div class="layout">
+  <aside class="side">
+    <div class="proj"><span class="pav">MB</span><span><b>MBA</b><small>Software project</small></span></div>
+    <div class="slsec">Planning</div>
+    <div class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Timeline</div>
+    <div class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v4H4zM4 11h16v4H4zM4 17h10v3H4z"/></svg>Backlog</div>
+    <div class="sl on" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="11" rx="1"/><rect x="17" y="4" width="4" height="7" rx="1"/></svg>Board</div>
+    <div class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h14v16H5zM9 9h6M9 13h6"/></svg>Issues</div>
+    <div class="slsec">Development</div>
+    <div class="sl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4l-5 8 5 8M16 4l5 8-5 8"/></svg>Code</div>
+    <div class="foot">Espejo de presentación · datos sintéticos de demo</div>
+  </aside>
+  <main class="main" id="main">
+    <div class="crumbs"><span>Projects</span><span>/</span><span>MBA</span><span>/</span><span>BBVA board</span></div>
+    <h1 class="page">BBVA board</h1>
+    <div class="filters"><span class="fsearch">Search this board</span><span class="qf">Epic: MBA-4075</span><span class="qf">Disparadores de la demo</span></div>
+    <div id="banner"></div>
+    <div id="board"></div>
+  </main>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const API = '/api/c3d8a5f1';
+const KEY = 'c3d8a5f1-presenter';
+const POLL_MS = 5000;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COLS = [
+  { name: 'To Do', match: (i) => i.statusCategory === 'new' },
+  { name: 'In Progress', match: (i) => i.statusCategory === 'indeterminate' && !/review/i.test(i.status) },
+  { name: 'In Review', match: (i) => i.statusCategory === 'indeterminate' && /review/i.test(i.status) },
+  { name: 'Done', match: (i) => i.statusCategory === 'done' },
+];
+let boardSig = ''; let detailSig = ''; let lastOk = 0; let tab = 'comments';
+let seen = new Set();
+let lastBoard = null;
+
+const theme = localStorage.getItem('c3d8a5f1-jira-theme') || 'light';
+document.documentElement.dataset.theme = theme;
+$('themeBtn').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; localStorage.setItem('c3d8a5f1-jira-theme', t);
+};
+function presenterKey(force) {
+  let k = sessionStorage.getItem(KEY) || '';
+  if (!k || force) { k = prompt('Clave del presentador') || ''; if (k) sessionStorage.setItem(KEY, k); }
+  return k;
+}
+function refreshKeyBtn() { $('keyBtn').textContent = sessionStorage.getItem(KEY) ? 'Clave ✓' : 'Clave'; }
+$('keyBtn').onclick = () => { sessionStorage.removeItem(KEY); presenterKey(true); refreshKeyBtn(); };
+refreshKeyBtn();
+function toast(text) { const t = $('toast'); t.textContent = text; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3500); }
+
+function typeIcon(t) {
+  const c = { Epic: '#904ee2', Story: '#63ba3c', Bug: '#e5493a', Task: '#4bade8', 'Sub-task': '#4bade8', Subtask: '#4bade8' }[t] || '#4bade8';
+  const g = t === 'Epic' ? '<path d="M8.5 3L5 9h3l-1 4 4-6H8z" fill="#fff"/>' : t === 'Story' ? '<path d="M5.5 4h5v8l-2.5-2-2.5 2z" fill="#fff"/>' : t === 'Bug' ? '<circle cx="8" cy="8" r="2.6" fill="#fff"/>' : '<path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" fill="none"/>';
+  return `<svg class="ico" width="16" height="16" viewBox="0 0 16 16" aria-label="${esc(t)}"><rect width="16" height="16" rx="3" fill="${c}"/>${g}</svg>`;
+}
+function prioIcon(p) {
+  const m = { Highest: ['#e5493a', 'M3 9l5-5 5 5M3 13l5-5 5 5'], High: ['#e5493a', 'M3 11l5-5 5 5'], Medium: ['#e97f33', 'M3 6h10M3 10h10'], Low: ['#2d8738', 'M3 6l5 5 5-5'], Lowest: ['#2d8738', 'M3 3l5 5 5-5M3 7l5 5 5-5'] }[p] || ['#8590a2', 'M3 8h10'];
+  return `<svg class="ico" width="16" height="16" viewBox="0 0 16 16" aria-label="${esc(p || '')}"><path d="${m[1]}" stroke="${m[0]}" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+}
+function initials(n) { return String(n || '?').split(/[\s.@]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''); }
+function avatar(p, size) {
+  const style = size ? ` style="width:${size}px;height:${size}px"` : '';
+  if (!p) return `<span class="av none"${style} title="Unassigned"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5z"/></svg></span>`;
+  const devin = /devin/i.test(p.displayName);
+  if (!devin && p.avatarUrl && /^https:\/\//.test(p.avatarUrl)) return `<span class="av"${style} title="${esc(p.displayName)}"><img src="${esc(p.avatarUrl)}" alt=""></span>`;
+  return `<span class="av${devin ? ' devin' : ''}"${style} title="${esc(p.displayName)}">${devin ? 'D' : esc(initials(p.displayName))}</span>`;
+}
+function lozenge(i) { return `<span class="lz ${esc(i.statusCategory)}">${esc(i.status)}</span>`; }
+function fmt(iso) { return iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''; }
+
+/* ---------- ADF renderer (text is always escaped; only http(s) links) ---------- */
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : null);
+function autolink(text) {
+  return esc(text).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+}
+function textNode(n) {
+  let marks = n.marks || [];
+  const link = marks.find((m) => m.type === 'link');
+  let html = link ? esc(n.text) : autolink(n.text);
+  html = html.replace(/\n/g, '<br>');
+  for (const m of marks) {
+    if (m.type === 'strong') html = `<strong>${html}</strong>`;
+    else if (m.type === 'em') html = `<em>${html}</em>`;
+    else if (m.type === 'code') html = `<code>${html}</code>`;
+    else if (m.type === 'strike') html = `<s>${html}</s>`;
+    else if (m.type === 'underline') html = `<u>${html}</u>`;
+  }
+  const href = link && safeUrl(link.attrs?.href);
+  return href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${html}</a>` : html;
+}
+function adf(n) {
+  if (!n) return '';
+  if (Array.isArray(n)) return n.map(adf).join('');
+  const kids = () => adf(n.content || []);
+  switch (n.type) {
+    case 'doc': return kids();
+    case 'paragraph': return `<p>${kids().replace(/^((?:<strong>)?)(Given|When|Then|And|Dado|Dada|Cuando|Entonces)\b/, '$1<span class="gwt">$2</span>')}</p>`;
+    case 'heading': { const l = Math.min(4, Math.max(1, n.attrs?.level || 3)); return `<h${l}>${kids()}</h${l}>`; }
+    case 'bulletList': return `<ul>${kids()}</ul>`;
+    case 'orderedList': return `<ol>${kids()}</ol>`;
+    case 'listItem': return `<li>${kids().replace(/^<p>([\s\S]*)<\/p>$/, '$1')}</li>`;
+    case 'codeBlock': return `<pre><code>${esc((n.content || []).map((c) => c.text || '').join(''))}</code></pre>`;
+    case 'blockquote': return `<blockquote>${kids()}</blockquote>`;
+    case 'panel': return `<div class="panel">${kids()}</div>`;
+    case 'rule': return '<hr>';
+    case 'hardBreak': return '<br>';
+    case 'text': return textNode(n);
+    case 'mention': return `<b>${esc(n.attrs?.text || '@user')}</b>`;
+    case 'emoji': return esc(n.attrs?.text || n.attrs?.shortName || '');
+    case 'status': return `<span class="lz new">${esc(n.attrs?.text || '')}</span>`;
+    case 'inlineCard': case 'blockCard': case 'embedCard': { const u = safeUrl(n.attrs?.url); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>` : ''; }
+    case 'table': return `<table>${kids()}</table>`;
+    case 'tableRow': return `<tr>${kids()}</tr>`;
+    case 'tableHeader': return `<th>${kids()}</th>`;
+    case 'tableCell': return `<td>${kids()}</td>`;
+    case 'mediaSingle': case 'mediaGroup': case 'media': return '<p style="color:var(--muted)">[adjunto]</p>';
+    default: return kids();
+  }
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(`${API}${path}`, { cache: 'no-store', ...opts });
+  const data = await r.json().catch(() => ({ success: false, error: `HTTP ${r.status}` }));
+  if (!r.ok || data.success === false) throw Object.assign(new Error(data.error || `HTTP ${r.status}`), { status: r.status, code: data.code });
+  return data;
+}
+const currentKey = () => new URLSearchParams(location.search).get('issue');
+function openIssue(key) {
+  const u = new URL(location.href);
+  if (key) u.searchParams.set('issue', key); else u.searchParams.delete('issue');
+  history.pushState({}, '', u); detailSig = ''; seen = new Set(); tick();
+}
+window.onpopstate = () => { detailSig = ''; tick(); };
+$('ov').onclick = (e) => { if (e.target.id === 'ov') openIssue(null); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && currentKey()) openIssue(null); });
+document.querySelector('[data-home]').onclick = () => openIssue(null);
+
+function setLive(ok, text) { $('live').classList.toggle('err', !ok); $('liveText').textContent = text; }
+setInterval(() => { if (lastOk) setLive(true, `En directo · hace ${Math.max(0, Math.round((Date.now() - lastOk) / 1000))} s`); }, 1000);
+
+function card(i) {
+  return `<div class="card" data-key="${esc(i.key)}">
+    <div class="sum">${esc(i.summary)}</div>
+    ${i.labels.length ? `<div class="lbls">${i.labels.map((l) => `<span class="lbl">${esc(l)}</span>`).join('')}</div>` : ''}
+    <div class="meta">${typeIcon(i.issueType)}<span class="key">${esc(i.key)}</span>${i.pullRequests?.length ? `<span class="prb" title="Pull requests">PR ${i.pullRequests.length}</span>` : ''}<span class="sp"></span>${prioIcon(i.priority)}${avatar(i.assignee)}</div>
+  </div>`;
+}
+function columns(items) {
+  return `<div class="cols">${COLS.map((c) => { const list = items.filter(c.match); return `<div class="col"><div class="col-h">${c.name} ${list.length}</div>${list.map(card).join('')}</div>`; }).join('')}</div>`;
+}
+function renderBoard(d) {
+  const all = d.stories;
+  const done = all.filter((i) => i.statusCategory === 'done').length;
+  const prog = all.filter((i) => i.statusCategory === 'indeterminate').length;
+  const pct = (n) => (all.length ? (100 * n) / all.length : 0);
+  const epic = d.epic ? `<div class="epic-bar" data-key="${esc(d.epic.key)}">${typeIcon('Epic')}<span class="k" style="color:var(--muted);font-weight:600;font-size:13px">${esc(d.epic.key)}</span><b>${esc(d.epic.summary)}</b>${lozenge(d.epic)}<span class="prog"><i style="width:${pct(done)}%;background:#22a06b"></i><i style="width:${pct(prog)}%;background:#1d7afc"></i></span><span style="color:var(--muted);font-size:12px">${all.length} issues</span></div>` : '';
+  $('board').innerHTML = `${epic}
+    <div class="lane"><div class="lane-h">${typeIcon('Epic')}<span class="k">${esc(d.epic?.key || '')}</span>${esc(d.epic?.summary || 'Epic')}<span class="cnt">${all.length} issues</span></div>${columns(all)}</div>
+    <div class="lane"><div class="lane-h">Disparadores de la demo<span class="cnt">${d.others.length} issues</span></div>${columns(d.others)}</div>`;
+  document.querySelectorAll('[data-key]').forEach((el) => { el.onclick = () => openIssue(el.dataset.key); });
+}
+
+function histText(h) {
+  const label = { status: 'changed the Status', assignee: 'changed the Assignee', labels: 'updated the Labels', summary: 'changed the Summary' }[h.field] || `changed ${h.field}`;
+  return `<div class="hist"><b>${esc(h.author || 'Jira')}</b> ${label}: ${esc(h.from || 'None')} → <b>${esc(h.to || 'None')}</b> · <span style="color:var(--muted)">${fmt(h.created)}</span></div>`;
+}
+
+function renderDetail(i) {
+  const fresh = (id) => seen.size && !seen.has(id);
+  const comments = [...i.comments].reverse();
+  const activity = tab === 'comments'
+    ? (comments.length ? comments.map((c) => `<div class="cm${fresh(c.id) ? ' flash' : ''}">${avatar(c.author, 32)}<div><div class="h"><b>${esc(c.author?.displayName || 'Unknown')}</b><span>${fmt(c.created)}</span></div><div class="adf">${adf(c.body)}</div></div></div>`).join('') : '<p style="color:var(--muted)">No comments yet.</p>')
+    : (i.history.length ? [...i.history].reverse().map(histText).join('') : '<p style="color:var(--muted)">No history.</p>');
+  i.comments.forEach((c) => seen.add(c.id));
+  if (!seen.size) seen.add('_');
+  const isDevin = i.assignee && i.assignee.accountId === i.devinAccountId;
+  const hasFrame = i.labels.includes('bbva-frame');
+  const pmsg = $('pmsg') ? $('pmsg').outerHTML : '<div class="msg" id="pmsg"></div>';
+  const scroll = $('ov').scrollTop;
+  $('modal').innerHTML = `
+    <div class="mh">${i.parent ? `${typeIcon('Epic')}<a href="?issue=${esc(i.parent.key)}" data-open="${esc(i.parent.key)}">${esc(i.parent.key)}</a><span>/</span>` : ''}${typeIcon(i.issueType)}<a href="?issue=${esc(i.key)}" data-open="${esc(i.key)}">${esc(i.key)}</a><span class="sp"></span><button class="x" id="closeBtn" aria-label="Close">×</button></div>
+    <div class="mb">
+      <div>
+        <h2>${esc(i.summary)}</h2>
+        <div class="st">Description</div>
+        <div class="adf">${adf(i.description) || '<p style="color:var(--muted)">Add a description…</p>'}</div>
+        ${i.children?.length ? `<div class="st">Child issues</div><div>${i.children.map((c) => `<div class="child" data-open="${esc(c.key)}">${typeIcon(c.issueType)}<span class="k">${esc(c.key)}</span><span class="s">${esc(c.summary)}</span>${lozenge(c)}${avatar(c.assignee)}</div>`).join('')}</div>` : ''}
+        ${i.issueLinks?.length ? `<div class="st">Linked issues</div>${i.issueLinks.map((l) => `<div class="hist">${esc(l.type)} <a href="?issue=${esc(l.key)}" data-open="${esc(l.key)}">${esc(l.key)}</a> ${esc(l.summary || '')}</div>`).join('')}` : ''}
+        ${i.links?.length ? `<div class="st">Web links</div>${i.links.map((l) => { const u = safeUrl(l.url); return u ? `<div class="hist"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l.title)}</a></div>` : ''; }).join('')}` : ''}
+        <div class="st">Activity</div>
+        <div class="tabs"><button data-tab="comments" class="${tab === 'comments' ? 'on' : ''}">Comments</button><button data-tab="history" class="${tab === 'history' ? 'on' : ''}">History</button></div>
+        ${activity}
+      </div>
+      <div>
+        <span class="statusbtn ${esc(i.statusCategory)}">${esc(i.status)} ▾</span>
+        <div class="box">
+          <div class="bh">Details</div>
+          <div class="drow"><span>Assignee</span><div class="v">${avatar(i.assignee)}${esc(i.assignee?.displayName || 'Unassigned')}</div></div>
+          <div class="drow"><span>Labels</span><div class="v">${i.labels.length ? i.labels.map((l) => `<span class="lbl">${esc(l)}</span>`).join('') : '<span style="color:var(--muted)">None</span>'}</div></div>
+          <div class="drow"><span>Parent</span><div class="v">${i.parent ? `<a href="?issue=${esc(i.parent.key)}" data-open="${esc(i.parent.key)}">${esc(i.parent.key)}</a>` : '<span style="color:var(--muted)">None</span>'}</div></div>
+          <div class="drow"><span>Priority</span><div class="v">${prioIcon(i.priority)}${esc(i.priority || 'None')}</div></div>
+          <div class="drow"><span>Reporter</span><div class="v">${avatar(i.reporter)}${esc(i.reporter?.displayName || '')}</div></div>
+          <div class="drow"><span>Development</span><div class="v">${i.pullRequests.length ? `<span class="prb">${i.pullRequests.length} pull request${i.pullRequests.length > 1 ? 's' : ''}</span>` : '<span style="color:var(--muted)">None</span>'}</div></div>
+          ${i.pullRequests.map((u) => `<div class="pr"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="4" cy="3.5" r="1.8"/><circle cx="4" cy="12.5" r="1.8"/><circle cx="12" cy="12.5" r="1.8"/><path d="M4 5.3v5.4M12 10.7V6a2 2 0 00-2-2H7.5"/></svg><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace('https://github.com/', ''))}</a></div>`).join('')}
+        </div>
+        <div style="color:var(--muted);font-size:12px;margin-top:10px">Created ${fmt(i.created)}<br>Updated ${fmt(i.updated)}</div>
+        ${i.actionsAllowed ? `<div class="presenter">
+          <h4>Panel del presentador</h4>
+          <p>Las acciones van contra Jira real y disparan las automatizaciones de Devin.</p>
+          <button class="btn ${isDevin ? '' : 'primary'}" id="assignBtn">${isDevin ? 'Quitar asignación' : 'Asignar a Devin'}</button>
+          <button class="btn" id="frameBtn">${hasFrame ? 'Quitar etiqueta bbva-frame' : 'Añadir etiqueta bbva-frame'}</button>
+          ${pmsg}
+        </div>` : ''}
+      </div>
+    </div>`;
+  $('ov').classList.add('on');
+  $('ov').scrollTop = scroll;
+  $('closeBtn').onclick = () => openIssue(null);
+  document.querySelectorAll('#modal [data-open]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); openIssue(a.dataset.open); }; });
+  document.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; detailSig = ''; tick(); }; });
+  if ($('assignBtn')) $('assignBtn').onclick = () => action(`/jira/issues/${encodeURIComponent(i.key)}/assignee`, { assign: !isDevin }, isDevin ? `${i.key} sin asignar` : `${i.key} asignada a Devin: la sesión debería arrancar`);
+  if ($('frameBtn')) $('frameBtn').onclick = () => action(`/jira/issues/${encodeURIComponent(i.key)}/label`, { label: 'bbva-frame', add: !hasFrame }, hasFrame ? 'Etiqueta bbva-frame quitada' : 'Etiqueta bbva-frame añadida: la automatización debería arrancar');
+}
+
+async function action(path, body, okText, retried) {
+  document.querySelectorAll('.presenter .btn').forEach((b) => { b.disabled = true; });
+  $('pmsg').className = 'msg'; $('pmsg').textContent = 'Enviando…';
+  try {
+    await api(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Presenter-Key': presenterKey() }, body: JSON.stringify(body) });
+    $('pmsg').className = 'msg ok'; $('pmsg').textContent = okText; toast(okText);
+    detailSig = ''; boardSig = ''; await tick();
+  } catch (error) {
+    if (error.status === 401 && !retried) { sessionStorage.removeItem(KEY); if (presenterKey(true)) { refreshKeyBtn(); return action(path, body, okText, true); } }
+    $('pmsg').className = 'msg bad'; $('pmsg').textContent = error.message;
+  } finally {
+    refreshKeyBtn();
+    document.querySelectorAll('.presenter .btn').forEach((b) => { b.disabled = false; });
+  }
+}
+
+async function tick() {
+  const key = currentKey();
+  try {
+    const board = await api('/jira/issues');
+    const sig = JSON.stringify(board);
+    if (sig !== boardSig) { boardSig = sig; renderBoard(board); }
+    lastBoard = board;
+    if (key) {
+      const { issue } = await api(`/jira/issues/${encodeURIComponent(key)}`);
+      const dsig = JSON.stringify(issue) + tab;
+      if (dsig !== detailSig) { detailSig = dsig; renderDetail(issue); }
+    } else {
+      $('ov').classList.remove('on'); detailSig = '';
+    }
+    $('banner').innerHTML = '';
+    lastOk = Date.now();
+  } catch (error) {
+    if (error.status === 404) lastOk = Date.now(); else setLive(false, 'Sin conexión');
+    if (error.status === 404 && key) { $('modal').innerHTML = `<div class="mh"><span class="sp"></span><button class="x" onclick="openIssue(null)">×</button></div><div style="padding:0 24px 32px">Incidencia ${esc(key)} no encontrada en este espejo.</div>`; $('ov').classList.add('on'); }
+    else $('banner').innerHTML = `<div class="banner">No se pudo leer Jira: ${esc(error.message)}</div>`;
+  }
+}
+tick();
+setInterval(() => { if (!document.hidden) tick(); }, POLL_MS);
+</script>
+</body>
+</html>
