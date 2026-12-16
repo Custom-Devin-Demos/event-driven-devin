@@ -12838,6 +12838,33 @@ const ONCALL_SKINS = {
     supportCenter: 'LillyDirect Support',
     disclaimer: 'NOT ACTUALLY A LILLYDIRECT SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Eli Lilly and Company or LillyDirect product.',
   },
+  'fb9fc2f5': {
+    slug: 'fb9fc2f5',
+    company: 'GE Aerospace',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack-routed: the #oncall-alerts responder triages the card, so no
+    // devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // The page pins accountTier to standard, so every Submit AOG order degrades.
+    triggerWhen: { accountTier: 'standard' },
+    hideRibbon: true,
+    showAlertOperationalContext: true,
+    page: { file: 'fb9fc2f5.html', title: 'Spare Parts | GE Aerospace' },
+    alertCard: {
+      title: 'Datadog APM monitor \u2014 p95 order-submit latency: Submit AOG order (Spare Parts) \u2014 INC-60412',
+      service: 'aftermarket-order-api',
+      release: 'spare-parts-web@2026.12.3',
+      team: 'aftermarket-ordering-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/banking/transfer}',
+      metricValue: '8.2s p95 order-submit latency',
+      threshold: '> 2000 ms budget',
+      baseline: '~410ms (7-day p95, before spare-parts-web@2026.12.3)',
+      symptom: 'Submit AOG order on the Spare Parts page hangs ~7\u20139s before the order confirmation appears, against a 2000 ms p95 budget. Error rate is normal \u2014 AOG orders are accepted. Incident INC-60412.',
+      impact: 'AOG spares orders confirm ~8 seconds late; operators re-submit and create duplicate orders while the aircraft waits. In flight now: Northwind Air A320neo N412NW (LEAP-1A26, engine position 2) grounded at DEN for 3 h 10 m, est. AOG cost $18,500/hour, order value $74,930.00 across 3 part lines.',
+    },
+    disclaimer: 'NOT ACTUALLY A GE AEROSPACE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real GE Aerospace product.',
+  },
 };
 
 function getOncallSkin(slug) {
