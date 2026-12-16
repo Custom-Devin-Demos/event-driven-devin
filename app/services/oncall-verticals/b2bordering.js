@@ -200,7 +200,7 @@ async function submitOrder({ items, promoCode, deliveryDate, poNumber } = {}) {
   const startTime = Date.now();
   const orderId = `ORD-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
   const code = typeof promoCode === 'string' ? promoCode.trim().toUpperCase() : '';
-  const tags = { route: ORDERS_ROUTE, service: SERVICE, promo: code || 'none' };
+  const tags = { route: ORDERS_ROUTE, service: SERVICE, promo: PROMOTIONS[code] ? code : (code ? 'invalid' : 'none') };
   incrementMetric('b2bordering.order.attempt', tags);
 
   try {
@@ -245,7 +245,7 @@ async function submitOrder({ items, promoCode, deliveryDate, poNumber } = {}) {
       orderId, error: error.message, errorClass: error.name, promo: code || null, durationMs, service: DISPLAY_SERVICE, route: ORDERS_ROUTE, release: RELEASE,
     });
     Sentry.captureException(error, {
-      tags: { route: ORDERS_ROUTE, service: DISPLAY_SERVICE, promo: code || 'none', release: RELEASE },
+      tags: { route: ORDERS_ROUTE, service: DISPLAY_SERVICE, promo: tags.promo, release: RELEASE },
       extra: { orderId, items },
     });
     throw error;
