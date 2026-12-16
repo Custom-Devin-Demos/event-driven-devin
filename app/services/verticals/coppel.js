@@ -41,6 +41,22 @@ const PRODUCTS = [
     seller: 'Coppel',
     category: 'Línea Blanca',
   },
+  {
+    id: 'SAL-SOFA-3P',
+    name: 'Sofá 3 Plazas Tapizado en Terciopelo Verde',
+    listPrice: 11999,
+    price: 8999,
+    seller: 'Coppel',
+    category: 'Muebles',
+  },
+  {
+    id: 'ROP-CHAM-MEZ',
+    name: 'Chamarra de Mezclilla para Hombre Azul',
+    listPrice: 999,
+    price: 699,
+    seller: 'Coppel',
+    category: 'Ropa',
+  },
 ];
 
 /**
@@ -52,6 +68,8 @@ const PROMOTIONS = {
   'TEL-SAMS-A54': { rate: 0.277, label: 'Oferta Coppel' },
   'PAN-LG-55UHD': { rate: 0.269, label: 'Oferta Coppel' },
   'LAV-MABE-19KG': { rate: 0.209, label: 'Oferta Coppel' },
+  'SAL-SOFA-3P': { rate: 0.25, label: 'Oferta Coppel' },
+  'ROP-CHAM-MEZ': { rate: 0.3, label: 'Oferta Coppel' },
 };
 
 /**
