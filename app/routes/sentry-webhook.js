@@ -217,6 +217,8 @@ INSTANT_PATH_SLUGS.push('c03f9a72');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/c03f9a72/');
 INSTANT_PATH_SLUGS.push('9f10bf41');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/9f10bf41/');
+INSTANT_PATH_SLUGS.push('f308f1c7');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/f308f1c7/');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
