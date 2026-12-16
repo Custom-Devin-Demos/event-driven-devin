@@ -238,10 +238,15 @@ function inline(s) {
   const keep = (html) => { tokens.push(html); return `\u0000${tokens.length - 1}\u0000`; };
   const anchor = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
   let out = esc(s).replace(/`([^`]+)`/g, (_m, c) => keep(`<code>${c}</code>`));
-  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, (_m, t, u, bare) => keep(bare ? anchor(bare, bare) : anchor(u, t)));
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<)*]+[^\s<).,;:!?*])/g, (_m, t, u, bare) => {
+    if (!bare) return keep(anchor(u, t));
+    const url = bare.replace(/(?:&quot|&#39).*$/, '');
+    return keep(anchor(url, url)) + bare.slice(url.length);
+  });
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>').replace(/(^|\s)_([^_]+)_(?=\s|$|[.,;:])/g, '$1<em>$2</em>');
   out = out.replace(/^(\s*(?:<strong>)?)(Given|When|Then|And|Dado|Dada|Cuando|Entonces|Y)\b/, '$1<span class="gwt">$2</span>');
-  return out.replace(/\u0000(\d+)\u0000/g, (_m, i) => tokens[i]);
+  const restore = (str) => str.replace(/\u0000(\d+)\u0000/g, (_m, i) => restore(tokens[i]));
+  return restore(out);
 }
 function md(src) {
   const lines = String(src || '').replace(/\r/g, '').split('\n');
