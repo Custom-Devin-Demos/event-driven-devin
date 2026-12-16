@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#024731">
+<title>Lloyds Wealth — Business</title>
+<link rel="icon" href="/favicon.png">
+<style>
+/* Tokens: keep in sync with akshaygalaiya-cmd/demo_web_app docs/UI-SPEC.md, demo_android ui/Theme.kt, demo_ios Views.swift */
+:root{--brand:#006A4D;--brand-deep:#024731;--accent:#11B67A;--page:#F3F5F4;--white:#FFFFFF;--ink:#1D1D1B;--soft:#5F6B66;--line:#E3E8E5;--red:#C8102E;--red-bg:#FDECEF;--badge:#E3F6EE;--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Inter,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html{background:#06140f;min-height:100%}
+body{font-family:var(--sans);color:var(--ink);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 600px at 50% 0%,#0d3a2b 0%,#06140f 60%) #06140f;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}input{font:inherit}svg{display:block}
+/* iPhone frame */
+.device{width:390px;height:844px;max-height:calc(100vh - 56px);background:#0a0a0c;border-radius:54px;padding:12px;box-shadow:0 0 0 2px #2a2f3a,0 40px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.05);position:relative;flex:none}
+.device::before{content:'';position:absolute;left:-3px;top:150px;width:3px;height:34px;border-radius:2px 0 0 2px;background:#2a2f3a}.device::after{content:'';position:absolute;left:-3px;top:200px;width:3px;height:64px;border-radius:2px 0 0 2px;background:#2a2f3a;box-shadow:0 78px 0 #2a2f3a}
+.device__side{position:absolute;right:-3px;top:230px;width:3px;height:98px;border-radius:0 2px 2px 0;background:#2a2f3a}
+.app{width:100%;height:100%;background:var(--page);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:35px;background:#0a0a0c;border-radius:20px;z-index:20}
+.statusbar{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 10px;font-size:15px;font-weight:600;flex:none;position:relative;z-index:10}.statusbar .right{display:flex;align-items:center;gap:6px}.statusbar svg{height:12px;width:auto}
+.statusbar.light,.statusbar.light svg{color:var(--white)}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:rgba(0,0,0,.85);z-index:20}.homebar.light{background:rgba(255,255,255,.9)}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.screen{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:var(--page)}.screen::-webkit-scrollbar{display:none}
+.app.dark-top .statusbar{background:var(--brand-deep);color:var(--white)}.app.dark-top .statusbar svg{color:var(--white)}
+.app.white-top .statusbar{background:var(--white)}
+.wordmark{display:inline-flex;align-items:center;gap:8px;color:var(--white)}.wordmark i{width:30px;height:30px;border-radius:8px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}.wordmark b{display:block;font-size:20px;line-height:20px;font-weight:700}.wordmark small{display:block;font-size:10px;font-weight:700;letter-spacing:2.4px;opacity:.8}
+.avatar{border-radius:50%;background:var(--brand);color:var(--white);display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none;width:44px;height:44px;font-size:14px}.avatar.sm{width:34px;height:34px;font-size:11px;background:rgba(255,255,255,.18)}
+.logon{display:flex;flex-direction:column;height:100%}.logon__hero{flex:1;background:linear-gradient(135deg,var(--brand-deep),var(--brand));color:var(--white);padding:28px 24px;display:flex;flex-direction:column}.logon__hero h2{margin-top:auto;font-size:30px;line-height:34px;font-weight:700}.logon__hero p{margin-top:14px;opacity:.85}
+.logon__panel{padding:24px;display:flex;flex-direction:column;gap:14px}.logon__panel h3{font-size:20px}.small{font-size:11px;color:var(--soft);text-align:center}
+.card{background:var(--white);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.card.list{padding:0 16px;gap:0}
+.ident{display:flex;align-items:center;gap:12px}.ident div b{display:block}.ident div span{display:block;color:var(--soft);font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:12px;background:var(--brand);color:var(--white);font-weight:700;font-size:16px;text-align:center}.btn:disabled{opacity:.6;cursor:default}
+.btn--secondary{min-height:48px;background:transparent;color:var(--brand);border:1.5px solid var(--brand);font-size:15px}.btn--link{background:transparent;color:var(--brand);min-height:44px}
+.home__head{background:var(--brand-deep);color:var(--white);padding:18px 20px 64px}.home__head .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.home__head h1{font-size:22px}.home__head p{font-size:14px;opacity:.8}
+.home__body{margin-top:-48px;padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.wealth{border-radius:16px;padding:16px;background:linear-gradient(135deg,var(--brand),var(--accent));color:var(--white)}.wealth span{font-size:13px;opacity:.85}.wealth b{display:block;font-size:30px;font-weight:700}.wealth small{font-size:13px}
+.ready{background:var(--white);border-radius:16px;overflow:hidden;display:flex}.ready::before{content:'';width:4px;background:var(--accent);flex:none}.ready__in{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}.ready__top{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:13px}
+.badge{background:var(--badge);color:var(--brand);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}.ready h3{font-size:17px}.ready p{font-size:13px;color:var(--soft)}
+.section-title{font-size:15px;font-weight:700;margin:8px 4px 0}
+.row-item{display:flex;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.row-item:last-child{border-bottom:0}.row-item .l{flex:1}.row-item .l b{display:block;font-size:15px}.row-item .l span{font-size:13px;color:var(--soft)}.row-item .r{text-align:right;font-weight:700}.row-item .r small{display:block;color:var(--brand);font-weight:400;font-size:13px}.pos{color:var(--brand)}
+.page{padding:16px;display:flex;flex-direction:column;gap:12px}.page h1{font-size:26px}.page .sub{font-size:13px;color:var(--soft)}
+.navbar{position:relative;background:var(--white);padding:14px 12px;border-bottom:1px solid var(--line);text-align:center;font-weight:700}.navbar button{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--brand);font-weight:600;font-size:16px}
+.chips{display:flex;gap:8px;margin-top:4px}.chip{background:var(--page);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border-bottom:0}.kv span{color:var(--soft)}.kv b{text-align:right}
+.fine{font-size:11px;color:var(--soft)}
+.error-card{background:var(--red-bg);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}.error-card h4{color:var(--red);font-size:16px}.error-card .ref{color:var(--red);font-family:var(--mono);font-size:12px;word-break:break-all}.error-card .inc{color:var(--soft);font-size:13px}.error-card .actions{display:flex;gap:8px}
+.placed{padding:48px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px}.tick{width:72px;height:72px;border-radius:50%;background:var(--accent);color:var(--white);display:flex;align-items:center;justify-content:center;font-size:36px}.placed .card{width:100%}
+.tabbar{display:flex;background:var(--white);border-top:1px solid var(--line);padding:8px 0 26px;flex:none}.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--soft);font-size:11px}.tabbar button.on{color:var(--brand);font-weight:700}.tabbar svg{width:22px;height:22px}
+.toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="device"><span class="device__side"></span><div class="app dark-top" id="phone"><div class="island"></div><div class="statusbar" id="statusbar"><span>9:41</span><span class="right"><svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.6c2.5 0 4.7 1 6.3 2.6l-1.3 1.3A7.1 7.1 0 0 0 8 4.4a7.1 7.1 0 0 0-5 2.1L1.7 5.2A8.9 8.9 0 0 1 8 2.6Zm0 3.6c1.5 0 2.9.6 3.9 1.6l-1.3 1.3A3.6 3.6 0 0 0 8 8a3.6 3.6 0 0 0-2.6 1.1L4.1 7.8A5.4 5.4 0 0 1 8 6.2Zm0 3.6c.6 0 1.1.2 1.5.6L8 12l-1.5-1.6c.4-.4.9-.6 1.5-.6Z"/></svg><svg viewBox="0 0 27 12" fill="none" stroke="currentColor"><rect x=".5" y=".5" width="23" height="11" rx="3"/><rect x="2" y="2" width="20" height="8" rx="2" fill="currentColor" stroke="none"/><path d="M25 4v4" stroke-width="1.6" stroke-linecap="round"/></svg></span></div><div class="main"><main id="screen" class="screen"></main><nav id="tabbar" class="tabbar" hidden aria-label="Main"></nav></div><div class="homebar" id="homebar"></div><div id="toast" class="toast" hidden role="status"></div></div></div>
+<script>
+/* Lloyds Wealth web replica for the event-driven Devin /lloyds demo. Synthetic data only. */
+var APP_VERSION = '26.12.1';
+var REPORT_PATH = '/api/lloyds/wealth/error';
+var CLIENT_ERROR_CODE = 'LWM-ORD-4031';
+var CHANNEL = 'lloyds-wealth-web';
+var REPORTS_ON = new URLSearchParams(location.search).get('reports') !== 'off';
+
+var CLIENT = { firstName: 'Daniel', lastName: 'Okafor', initials: 'DO', company: 'Hartwell Engineering Ltd', businessId: 'LW-4821-0937', relationshipManager: 'Priya Shah' };
+var ACCOUNTS = [
+  { id: 'BIA-20417', name: 'Business Investment Account', kind: 'General investment', valuePence: 64231840, cashPence: 2500000 },
+  { id: 'CCR-88102', name: 'Corporate Cash Reserve', kind: 'Instant access · 4.10% AER', valuePence: 31000000, cashPence: 31000000 },
+  { id: 'ISA-55219', name: "Director's Stocks & Shares ISA", kind: 'ISA · 2026/27', valuePence: 18674215, cashPence: 0 },
+  { id: 'SIPP-73004', name: "Director's SIPP", kind: 'Pension', valuePence: 14545565, cashPence: 0 }
+];
+var HOLDINGS = [
+  { isin: 'GB00LW000101', name: 'LW UK Equity Income Fund', valuePence: 21488012, changePct: 3.2 },
+  { isin: 'GB00LW000102', name: 'LW Global Bond Fund', valuePence: 15841055, changePct: 0.8 },
+  { isin: 'GB00LW000103', name: 'LW Multi-Asset Balanced Fund', valuePence: 24402773, changePct: 5.6 }
+];
+var FUNDS = [
+  { isin: 'GB00LW000207', name: 'LW Sustainable Global Equity Fund', shareClass: 'B Acc', pricePence: 248.15, ocfPct: 0.32, riskIndicator: 5, kidRequired: true, kidVersion: '2026-11' },
+  { isin: 'GB00LW000315', name: 'LW Global Technology Trust', shareClass: 'Ord', pricePence: 187.3, ocfPct: 0.68, riskIndicator: 6, kidRequired: true, kidVersion: '2026-10' },
+  { isin: 'GB00LW000420', name: 'LW Sterling Liquidity Fund', shareClass: 'Z Inc', pricePence: 100, ocfPct: 0.1, riskIndicator: 1, kidRequired: false, kidVersion: null }
+];
+var READY = { accountId: 'BIA-20417', isin: 'GB00LW000207', amountPence: 2500000 };
+var PAYMENTS = [
+  { id: 'PMT-3391', payee: 'HMRC Corporation Tax', date: '12 Dec 2026', amountPence: -1842000 },
+  { id: 'PMT-3388', payee: 'Northgate Steel Supplies', date: '10 Dec 2026', amountPence: -624550 },
+  { id: 'PMT-3380', payee: 'Invoice 2219 · Brightwater Utilities', date: '08 Dec 2026', amountPence: 1290000 }
+];
+var MONTH_CHANGE_PENCE = 1840277;
+
+/* Shared orders API (hosted replica of POST /api/wealth/orders from akshaygalaiya-cmd/demo_web_app, release 26.12).
+   Control CTL-WM-207 (pre-trade KID disclosure): a BUY of a KID-required fund without kidAcknowledgement is refused
+   with 403 KID_ACKNOWLEDGEMENT_REQUIRED and a single-use disclosure token bound to the order. This client does not
+   handle the disclosure step yet and treats the answer as a failure (the planted LWM-ORD-4031). */
+var ORDERS_API = {
+  release: '26.12', control: 'CTL-WM-207 pre-trade KID disclosure',
+  place: function (order) {
+    var requestId = uuid();
+    var fund = FUNDS.filter(function (f) { return f.isin === order.isin; })[0];
+    var account = ACCOUNTS.filter(function (a) { return a.id === order.accountId; })[0];
+    if (!fund || !account || order.side !== 'BUY' || !(order.amountPence > 0) || order.amountPence % 1 !== 0) {
+      return { status: 400, body: { success: false, code: 'INVALID_ORDER', error: 'Check the account, fund and amount.', requestId: requestId } };
+    }
+    if (order.amountPence > account.cashPence) {
+      return { status: 422, body: { success: false, code: 'INSUFFICIENT_CASH', error: 'Not enough cash in ' + account.name + '.', requestId: requestId } };
+    }
+    if (fund.kidRequired && !order.kidAcknowledgement) {
+      return { status: 403, body: { success: false, code: 'KID_ACKNOWLEDGEMENT_REQUIRED', errorClass: 'DisclosureRequired', requestId: requestId,
+        error: fund.name + ' requires the client to acknowledge the current KID before dealing.',
+        disclosure: { isin: fund.isin, fundName: fund.name, kidVersion: fund.kidVersion, documentTitle: 'Key Information Document · ' + fund.name + ' ' + fund.shareClass, riskIndicator: fund.riskIndicator,
+          costsSummary: 'Ongoing charges ' + fund.ocfPct.toFixed(2) + '% a year · no dealing charge', acknowledgementField: 'kidAcknowledgement', token: 'kid_' + uuid().replace(/-/g, '').slice(0, 24), expiresInSeconds: 600, control: ORDERS_API.control } } };
+    }
+    return { status: 403, body: { success: false, code: 'DISCLOSURE_TOKEN_INVALID', errorClass: 'DisclosureRequired', requestId: requestId, error: 'The disclosure has expired or does not match this order. Review the KID again.' } };
+  }
+};
+/* end orders api */
+
+function placeOrder(ready) {
+  var response = ORDERS_API.place({ accountId: ready.accountId, isin: ready.isin, side: 'BUY', amountPence: ready.amountPence, channel: CHANNEL });
+  if (response.status === 201 && response.body.success) return response.body.order;
+  throw new OrderFailure(response.status, response.body);
+}
+
+function OrderFailure(status, body) {
+  this.kind = status === 400 || status === 422 ? 'invalid' : 'rejected';
+  this.status = status;
+  this.backendCode = body.code || 'ORDER_FAILED';
+  this.backendRequestId = body.requestId || '';
+  this.message = body.error || 'The orders service is unavailable.';
+  this.errorType = 'OrderRejected';
+}
+OrderFailure.prototype.reference = function () { return this.backendRequestId ? CLIENT_ERROR_CODE + ' · Ref: ' + this.backendRequestId : CLIENT_ERROR_CODE; };
+
+var state = { loggedOn: false, tab: 'home', route: 'tabs', busy: false, failure: null, invalid: null, incident: null, placed: null, reported: {} };
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function gbp(p) { return (p < 0 ? '−£' : '£') + (Math.abs(p) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function units(v) { return v.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); })); }
+function toast(text) { var t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.hidden = true; }, 2600); }
+function totalWealth() { return ACCOUNTS.reduce(function (s, a) { return s + a.valuePence; }, 0); }
+function fundOf(isin) { return FUNDS.filter(function (f) { return f.isin === isin; })[0]; }
+function accountOf(id) { return ACCOUNTS.filter(function (a) { return a.id === id; })[0]; }
+function rowItem(title, sub, right, rightSub, cls) { return '<div class="row-item"><div class="l"><b>' + esc(title) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div>' + (right ? '<div class="r ' + (cls || '') + '">' + esc(right) + (rightSub ? '<small>' + esc(rightSub) + '</small>' : '') + '</div>' : '') + '</div>'; }
+function kv(k, v, testid) { return '<div class="kv"><span>' + esc(k) + '</span><b' + (testid ? ' data-testid="' + testid + '"' : '') + '>' + esc(v) + '</b></div>'; }
+var WORDMARK = '<span class="wordmark"><i>◆</i><span><b>Lloyds</b><small>WEALTH</small></span></span>';
+
+var ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  invest: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>',
+  payments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>'
+};
+var TABS = [['home', 'Home'], ['invest', 'Invest'], ['payments', 'Payments'], ['more', 'More']];
+
+function renderLogOn() {
+  return '<div class="logon"><div class="logon__hero">' + WORDMARK + '<h2>Your business wealth, in one place.</h2><p>Investments, cash reserves and pensions for your company and its directors.</p></div>' +
+    '<div class="logon__panel"><h3>Welcome back</h3><div class="card"><div class="ident"><span class="avatar">' + esc(CLIENT.initials) + '</span><div><b>' + esc(CLIENT.company) + '</b><span>Business ID ' + esc(CLIENT.businessId) + '</span></div></div></div>' +
+    '<button type="button" class="btn" data-logon="1" data-testid="log-on">Log on</button><p class="small">Demo app · synthetic data · not affiliated with Lloyds Banking Group</p></div></div>';
+}
+
+function renderHome() {
+  var fund = fundOf(READY.isin); var account = accountOf(READY.accountId);
+  return '<div class="home__head"><div class="row">' + WORDMARK + '<span class="avatar sm">' + esc(CLIENT.initials) + '</span></div><h1>Good morning, ' + esc(CLIENT.firstName) + '</h1><p>' + esc(CLIENT.company) + '</p></div>' +
+    '<div class="home__body"><div class="wealth"><span>Total wealth</span><b data-testid="total-wealth">' + gbp(totalWealth()) + '</b><small>▲ ' + gbp(MONTH_CHANGE_PENCE) + ' (1.45%) this month</small></div>' +
+    '<div class="ready"><div class="ready__in"><div class="ready__top"><span class="badge">Ready to invest</span><span>' + esc(account.id) + '</span></div><h3>' + gbp(READY.amountPence) + ' cash ready to invest</h3><p>' + esc(account.name) + ' · ' + esc(fund.name) + '</p>' +
+    '<button type="button" class="btn" data-review="1" data-testid="review-order">Review order</button></div></div>' +
+    '<div class="section-title">Your accounts</div><div class="card list">' + ACCOUNTS.map(function (a) { return rowItem(a.name, a.id + ' · ' + a.kind, gbp(a.valuePence)); }).join('') + '</div></div>';
+}
+
+function renderInvest() {
+  return '<div class="page"><div><h1>Invest</h1><div class="sub">Business Investment Account · BIA-20417</div></div><div class="section-title">Holdings</div><div class="card list">' +
+    HOLDINGS.map(function (h) { return rowItem(h.name, h.isin, gbp(h.valuePence), '+' + h.changePct.toFixed(1) + '%'); }).join('') + '</div><div class="section-title">Explore funds</div><div class="card list">' +
+    FUNDS.map(function (f) { return rowItem(f.name, f.shareClass + ' · Risk ' + f.riskIndicator + ' of 7 · OCF ' + f.ocfPct.toFixed(2) + '%', f.pricePence.toFixed(2) + 'p'); }).join('') + '</div></div>';
+}
+
+function renderPayments() {
+  return '<div class="page"><div><h1>Payments</h1><div class="sub">Corporate Cash Reserve · CCR-88102</div></div><button type="button" class="btn btn--secondary" data-toast="Payments are not part of this demo" data-testid="make-payment">Make a payment</button>' +
+    '<div class="section-title">Recent</div><div class="card list">' + PAYMENTS.map(function (p) { return rowItem(p.payee, p.date, gbp(p.amountPence), '', p.amountPence > 0 ? 'pos' : ''); }).join('') + '</div></div>';
+}
+
+function renderMore() {
+  return '<div class="page"><h1>More</h1><div class="card"><div class="ident"><span class="avatar">' + esc(CLIENT.initials) + '</span><div><b>' + esc(CLIENT.firstName + ' ' + CLIENT.lastName) + '</b><span>' + esc(CLIENT.company) + '</span></div></div></div>' +
+    '<div class="card list">' + rowItem('Relationship manager', CLIENT.relationshipManager) + '<button type="button" style="width:100%" data-reports="1" data-testid="toggle-reports">' + rowItem('Failure reports', REPORTS_ON ? 'Sent to the alert bridge' : 'Local mode (not sent)') + '</button>' + rowItem('App version', APP_VERSION + ' (web)') + '</div>' +
+    '<button type="button" class="btn btn--secondary" data-logoff="1" data-testid="log-off">Log off</button></div>';
+}
+
+function renderReview() {
+  var fund = fundOf(READY.isin); var account = accountOf(READY.accountId); var f = state.failure;
+  return '<div class="navbar"><button type="button" data-back="1" data-testid="back">‹ Home</button>Review order</div><div class="page">' +
+    '<div class="card"><span class="sub">You\'re buying</span><b style="font-size:19px">' + esc(fund.name) + '</b><span class="sub">' + esc(fund.shareClass + ' · ' + fund.isin) + '</span><div class="chips"><span class="chip">Risk ' + fund.riskIndicator + ' of 7</span><span class="chip">OCF ' + fund.ocfPct.toFixed(2) + '%</span></div></div>' +
+    '<div class="card list">' + kv('From', account.name + ' (' + account.id + ')') + kv('Amount', gbp(READY.amountPence), 'order-amount') + kv('Indicative price', fund.pricePence.toFixed(2) + 'p') +
+    kv('Estimated units', units(Math.floor(READY.amountPence / fund.pricePence * 100) / 100)) + kv('Dealing charge', '£0.00') + kv('Settlement', 'T+3') + '</div>' +
+    '<p class="fine">Orders are forward priced at the 12:00 UK valuation point. The value of investments can fall as well as rise.</p>' +
+    (f ? '<div class="error-card" data-testid="order-error" role="alert"><h4>We couldn\'t place your order</h4><p>Please try again later or contact your relationship manager.</p><p class="ref" data-testid="order-error-ref">' + esc(f.reference()) + '</p>' +
+      '<p class="inc" id="incident-ref" data-testid="incident-ref"' + (state.incident ? '' : ' hidden') + '>' + (state.incident ? 'Incident ' + esc(state.incident) : '') + '</p>' +
+      '<div class="actions"><button type="button" class="btn btn--secondary" data-confirm="1" data-testid="retry">Retry</button><button type="button" class="btn btn--link" data-dismiss="1" data-testid="dismiss">Dismiss</button></div></div>' : '') +
+    (state.invalid ? '<p style="color:var(--red)" data-testid="order-invalid">' + esc(state.invalid) + '</p>' : '') +
+    '<button type="button" class="btn" id="confirm-order" data-confirm="1" data-testid="confirm-order"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? 'Placing order…' : 'Confirm order') + '</button>' +
+    '<button type="button" class="btn btn--link" data-back="1" data-testid="cancel">Cancel</button></div>';
+}
+
+function renderPlaced() {
+  var o = state.placed;
+  return '<div class="placed" data-testid="order-placed"><div class="tick">✓</div><h2>Order placed</h2><p class="sub">' + esc(o.fundName) + '</p><div class="card list">' + kv('Order', o.orderId, 'order-id') + kv('Amount', gbp(o.amountPence)) + kv('Estimated units', units(o.estimatedUnits)) + kv('Settlement', o.settlement) + '</div>' +
+    '<button type="button" class="btn" data-done="1" data-testid="done">Done</button></div>';
+}
+
+function render() {
+  var screen = $('screen'); var tabbar = $('tabbar'); var phone = $('phone');
+  var inTabs = state.loggedOn && state.route === 'tabs';
+  var darkTop = !state.loggedOn || (inTabs && state.tab === 'home');
+  phone.className = 'app ' + (darkTop ? 'dark-top' : 'white-top');
+  $('homebar').className = 'homebar';
+  if (!state.loggedOn) screen.innerHTML = renderLogOn();
+  else if (state.route === 'review') screen.innerHTML = renderReview();
+  else if (state.route === 'placed') screen.innerHTML = renderPlaced();
+  else screen.innerHTML = ({ home: renderHome, invest: renderInvest, payments: renderPayments, more: renderMore })[state.tab]();
+  tabbar.hidden = !inTabs;
+  tabbar.innerHTML = TABS.map(function (t) { return '<button type="button" class="' + (state.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '" data-testid="tab-' + t[0] + '">' + ICONS[t[0]] + t[1] + '</button>'; }).join('');
+}
+
+function confirmOrder() {
+  state.busy = true; state.failure = null; state.invalid = null; state.incident = null; render();
+  setTimeout(function () {
+    state.busy = false;
+    try {
+      state.placed = placeOrder(READY); state.route = 'placed';
+    } catch (failure) {
+      if (failure.kind === 'invalid') state.invalid = failure.message;
+      else { state.failure = failure; reportFailure(failure); }
+    }
+    render();
+  }, 450);
+}
+
+function reportFailure(failure) {
+  if (!REPORTS_ON || failure.backendCode !== 'KID_ACKNOWLEDGEMENT_REQUIRED' || !failure.backendRequestId) return;
+  // One incident per planted failure per session: Retry gets a new backend request ID but is the same defect.
+  var signature = 'review_order/confirm_order/' + failure.backendCode + '/' + READY.isin;
+  if (state.reported[signature]) { state.incident = state.reported[signature].reference; return; }
+  state.reported[signature] = { reference: null };
+  fetch(REPORT_PATH, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      source: 'lloyds-wealth/web',
+      service: 'customer-lloyds-wealth',
+      platform: 'web',
+      environment: 'prod',
+      appName: 'Lloyds Wealth',
+      screen: 'review_order',
+      action: 'confirm_order',
+      channel: CHANNEL,
+      backendCode: failure.backendCode,
+      backendStatus: failure.status,
+      backendRequestId: failure.backendRequestId,
+      accountId: READY.accountId,
+      isin: READY.isin,
+      amountPence: READY.amountPence,
+      errorType: failure.errorType,
+      errorMessage: CLIENT_ERROR_CODE + ': wealth order rejected (' + failure.backendCode + ')',
+      errorCode: CLIENT_ERROR_CODE,
+      stackTrace: (new Error(failure.message)).stack || '',
+      device: 'web',
+      osVersion: navigator.userAgent.slice(0, 64),
+      appVersion: APP_VERSION,
+      release: 'lloyds-wealth-web@' + APP_VERSION,
+      devinUserId: stored('devinUserId'),
+      devinOrgId: stored('devinOrgId'),
+      devinEmail: stored('devinEmail')
+    })
+  }).then(function (response) {
+    if (response.status !== 202) throw new Error('report rejected');
+    return response.json();
+  }).then(function (ack) {
+    state.reported[signature].reference = ack.reference;
+    state.incident = ack.reference;
+    var ref = $('incident-ref'); if (ref && ack.reference) { ref.textContent = 'Incident ' + ack.reference; ref.hidden = false; }
+  }).catch(function () {
+    delete state.reported[signature];
+  });
+}
+
+function stored(key) {
+  try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+}
+
+document.addEventListener('click', function (event) {
+  var b = event.target.closest('button'); if (!b || b.disabled) return;
+  var d = b.dataset;
+  if (d.logon) { state.loggedOn = true; state.tab = 'home'; render(); }
+  else if (d.tab) { state.tab = d.tab; render(); $('screen').scrollTop = 0; }
+  else if (d.review) { state.route = 'review'; state.failure = null; state.invalid = null; render(); $('screen').scrollTop = 0; }
+  else if (d.back) { state.route = 'tabs'; state.failure = null; state.invalid = null; render(); }
+  else if (d.confirm) { confirmOrder(); }
+  else if (d.dismiss) { state.failure = null; render(); }
+  else if (d.done) { state.route = 'tabs'; state.tab = 'home'; render(); }
+  else if (d.reports) { REPORTS_ON = !REPORTS_ON; render(); }
+  else if (d.logoff) { state.loggedOn = false; state.route = 'tabs'; state.tab = 'home'; render(); }
+  else if (d.toast) { toast(d.toast); }
+});
+render();
+</script>
+</body>
+</html>
