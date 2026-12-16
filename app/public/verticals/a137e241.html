@@ -392,7 +392,12 @@
     renderDrawer();
   }
   function go(view, patch = {}) { Object.assign(state, patch, { view }); closeDrawer(); render(); main.scrollTop = 0; }
-  async function refresh() { const { body } = await api(`/api/${SLUG}/workspace`); state.ws = body; render(); }
+  async function refresh() {
+    const { body } = await api(`/api/${SLUG}/workspace`);
+    const favorites = state.ws && new Map(state.ws.accounts.map((a) => [a.id, a.favorite]));
+    if (favorites) body.accounts.forEach((a) => { a.favorite = favorites.get(a.id) ?? a.favorite; });
+    state.ws = body; render();
+  }
 
   function renderDrawer() {
     const items = [
