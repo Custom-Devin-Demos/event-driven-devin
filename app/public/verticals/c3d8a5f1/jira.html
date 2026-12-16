@@ -410,11 +410,13 @@ async function tick() {
   const key = currentKey();
   try {
     const board = await api('/jira/issues');
+    if (currentKey() !== key) return;
     const sig = JSON.stringify(board);
     if (sig !== boardSig) { boardSig = sig; renderBoard(board); }
     lastBoard = board;
     if (key) {
       const { issue } = await api(`/jira/issues/${encodeURIComponent(key)}`);
+      if (currentKey() !== key) return;
       const dsig = JSON.stringify(issue) + tab;
       if (dsig !== detailSig) { detailSig = dsig; renderDetail(issue); }
     } else {

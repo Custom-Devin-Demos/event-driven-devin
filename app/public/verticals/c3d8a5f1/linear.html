@@ -234,13 +234,14 @@ function ago(iso) {
 
 /* ---------- markdown (escaped first; only http(s) links) ---------- */
 function inline(s) {
-  const codes = [];
-  let out = esc(s).replace(/`([^`]+)`/g, (_m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
-  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`);
-  out = out.replace(/(^|[\s(>])(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, (_m, p, u) => `${p}<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+  const tokens = [];
+  const keep = (html) => { tokens.push(html); return `\u0000${tokens.length - 1}\u0000`; };
+  const anchor = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  let out = esc(s).replace(/`([^`]+)`/g, (_m, c) => keep(`<code>${c}</code>`));
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<)]+[^\s<).,;:!?])/g, (_m, t, u, bare) => keep(bare ? anchor(bare, bare) : anchor(u, t)));
   out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>').replace(/(^|\s)_([^_]+)_(?=\s|$|[.,;:])/g, '$1<em>$2</em>');
   out = out.replace(/^(\s*(?:<strong>)?)(Given|When|Then|And|Dado|Dada|Cuando|Entonces|Y)\b/, '$1<span class="gwt">$2</span>');
-  return out.replace(/\u0000(\d+)\u0000/g, (_m, i) => `<code>${codes[i]}</code>`);
+  return out.replace(/\u0000(\d+)\u0000/g, (_m, i) => tokens[i]);
 }
 function md(src) {
   const lines = String(src || '').replace(/\r/g, '').split('\n');
@@ -299,11 +300,13 @@ async function tick() {
   try {
     if (id) {
       const [{ issue }, list] = await Promise.all([api(`/linear/issues/${encodeURIComponent(id)}`), listData ? Promise.resolve(listData) : api('/linear/issues')]);
+      if (currentId() !== id) return;
       listData = list;
       const sig = JSON.stringify(issue);
       if (sig !== lastSig) { lastSig = sig; renderDetail(issue); }
     } else {
       const list = await api('/linear/issues');
+      if (currentId() !== id) return;
       listData = list;
       const sig = JSON.stringify(list);
       if (sig !== lastSig) { lastSig = sig; renderList(list); }
