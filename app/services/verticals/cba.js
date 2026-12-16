@@ -2,7 +2,8 @@ const { v4: uuidv4 } = require('uuid');
 const logger = require('../../telemetry/logger');
 const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
 const { Sentry } = require('../../telemetry/sentry');
-const { createSessionAndAlert } = require('../devin-session');
+const { postOncallAlert } = require('../oncall');
+const { selectedAlertDestination } = require('../alert-destination');
 
 const ACCOUNTS = {
   '062-000 10345678': {
@@ -63,16 +64,36 @@ const SETTLEMENT_RAILS = {
   bpay: { name: 'BPAY', clearingWindowMinutes: 720, cutOffAest: '18:00' },
 };
 
-const CBA_SLACK_MEMBER_ID = process.env.CBA_SLACK_MEMBER_ID || 'U0BU46F4WCU';
-const CBA_DEVIN_USER_ID = process.env.DEVIN_USER_ID_CBA || 'user-5e154bb05983499ba384fbeadd3f4478';
+const ALERT_COOLDOWN_MS = Number(process.env.ALERT_COOLDOWN_MS_CBA) || 60 * 1000;
 
-const SENTRY_ISSUE_QUERY = 'is:unresolved directoryService';
+let lastAlertAt = 0;
 
-const REMEDIATION_DIRECTIVE = `Repository: COG-GTM/event-driven-devin. Scope: only the CommBank NetBank payment failure below. This repository hosts many independent demo verticals, each with its own intentional bug and its own Sentry issues (for example POST /api/banking/transfer, POST /api/nab/payment and POST /api/storefront/checkout throw their own TypeErrors and generate constant background traffic). Ignore every issue that is not from POST /api/cba/payment, do not investigate or modify any other vertical, and do not widen the Sentry or Datadog search beyond this route. The failing surface is the CommBank NetBank "Pay anyone" page at app/public/verticals/cba.html (page route GET /cba), whose "Pay now" action posts to POST /api/cba/payment in app/routes/verticals/cba.js. The payment pipeline lives in app/services/verticals/cba.js: submitPayment -> settlePayment -> resolveAddressingProfile. Start at resolveAddressingProfile: it looks up NPP_ADDRESSING_PROFILES by the PayID type carried on the payee, and business (ABN) PayIDs shipped with the 2026 NetBank payee refresh without a registered addressing profile, so the lookup returns undefined and settlePayment dereferences it while resolving the PayID against the NPP addressing service. Register the missing PayID type's addressing profile and make an unknown PayID type fail as a handled payments error routed to the payments operations queue instead of a TypeError. Do not change the page's look and feel, and do not touch the other verticals' intentional bugs. Verify by starting the server (node app/server.js) and POSTing an ABN PayID payment from account 062-000 10345678 to /api/cba/payment, which must return a successful payment receipt, and confirm npm run lint passes.
+// Failures raise one Devin On-Call alert card (scenario 'cba' in oncall.js);
+// the On-Call responder picks it up from the alerts channel.
+function raiseAlert(requestId, data) {
+  const now = Date.now();
+  if (now - lastAlertAt < ALERT_COOLDOWN_MS) {
+    logger.warn('NetBank payment alert suppressed by cooldown', { requestId, cooldownMs: ALERT_COOLDOWN_MS });
+    return;
+  }
+  lastAlertAt = now;
 
-Reproduce before you diagnose. Your first action after reading the alert, before reading any source file and before proposing a cause, is to start the server (node app/server.js), open /cba?repro=1 in a real browser and submit the pre-filled ABN PayID payment from the Smart Access account with your screen recording, so the recording shows the form, the click and the red failure panel. Always use ?repro=1 for your own submissions: the payment fails identically but raises no Sentry event, Slack alert or Devin session, so your reproduction does not alert anyone or spawn another session. Only once you have reproduced the failure yourself do you start investigating. If it does not reproduce, stop and report that instead of fixing anything.
+  postOncallAlert('cba', {
+    destination: selectedAlertDestination(),
+    devinEmail: data.devinEmail,
+    devinUserId: data.devinUserId,
+    devinOrgId: data.devinOrgId,
+  }).then((result) => {
+    if (!(result && result.ok) && lastAlertAt === now) lastAlertAt = 0;
+  }).catch((alertError) => {
+    if (lastAlertAt === now) lastAlertAt = 0;
+    logger.error('Failed to raise On-Call alert for NetBank payment error', { requestId, error: alertError.message });
+  });
+}
 
-Verification evidence is mandatory and must be visual, not curl-only: after the fix, repeat exactly the same /cba?repro=1 browser submission with a second screen recording, showing the successful payment receipt where the failure panel used to be. Attach both — an animated webp of the reproduction recording under a "Reproduction" heading and an animated webp of the post-fix recording plus a screenshot of the successful receipt under a "Fix Verification" heading — to the pull request, and post the same evidence as a comment on the PR. Do not report the fix as complete, and do not leave the PR description saying verification is pending, until both recordings are attached.`;
+function resetAlertCooldown() {
+  lastAlertAt = 0;
+}
 
 function validationError(message) {
   const error = new Error(message);
@@ -267,6 +288,8 @@ async function submitPayment(data) {
         productCode: account.productCode,
         paymentMethod: data.paymentMethod,
         payIdType: data.payIdType || 'none',
+        customer: 'cba',
+        alert_path: 'instant',
       },
       extra: {
         requestId,
@@ -285,60 +308,7 @@ async function submitPayment(data) {
       },
     });
 
-    createSessionAndAlert({
-      issueTitle: `${error.name}: ${error.message}`,
-      issueUrl: `https://${process.env.SENTRY_ORG_SLUG || 'sentry-org'}.sentry.io/issues/?project=${process.env.SENTRY_PROJECT_ID || ''}&query=${encodeURIComponent(SENTRY_ISSUE_QUERY)}`,
-      culprit: 'app/services/verticals/cba.js — settlePayment',
-      errorType: error.name || 'Error',
-      errorValue: error.message,
-      service: 'customer-cba-payment',
-      verticalLabel: 'CommBank NetBank — Pay anyone',
-      customer: 'cba',
-      slackMemberId: data.devinEmail ? '' : CBA_SLACK_MEMBER_ID,
-      slackMemberIdFallback: CBA_SLACK_MEMBER_ID,
-      devinUserId: data.devinUserId || CBA_DEVIN_USER_ID,
-      devinEmail: data.devinEmail,
-      devinOrgId: data.devinOrgId,
-      promptAppendix: REMEDIATION_DIRECTIVE,
-      tags: [
-        { key: 'route', value: '/api/cba/payment' },
-        { key: 'service', value: 'customer-cba-payment' },
-        { key: 'productCode', value: account.productCode },
-        { key: 'paymentMethod', value: data.paymentMethod },
-        { key: 'payIdType', value: data.payIdType || 'none' },
-      ],
-      extra: {
-        requestId,
-        receiptNumber,
-        fromAccount: data.fromAccount,
-        productCode: account.productCode,
-        paymentMethod: data.paymentMethod,
-        payIdType: data.payIdType,
-        amount: data.amount,
-        payeeName: data.payeeName,
-        payeeBsb: data.payeeBsb,
-        payeeAccount: data.payeeAccount,
-        payId: data.payId,
-        billerCode: data.billerCode,
-        billerReference: data.billerReference,
-      },
-      level: 'error',
-      platform: 'node',
-      firstSeen: '',
-      lastSeen: new Date().toISOString(),
-      count: '',
-      shortId: '',
-      project: 'event-driven-devin',
-      release: process.env.SENTRY_RELEASE || 'customer-cba-payment@1.0.0',
-      environment: process.env.DD_ENV || 'prod',
-      triggeredRule: '',
-    }).catch((alertError) => {
-      logger.error('Failed to create Devin session for NetBank payment error', {
-        requestId,
-        receiptNumber,
-        error: alertError.message,
-      });
-    });
+    raiseAlert(requestId, data);
 
     error.requestId = requestId;
     throw error;
@@ -355,5 +325,5 @@ module.exports = {
   NPP_ADDRESSING_PROFILES,
   SETTLEMENT_RAILS,
   OSKO_ENABLED_BSBS,
-  REMEDIATION_DIRECTIVE,
+  resetAlertCooldown,
 };

@@ -297,13 +297,12 @@ describe('CommBank iOS Pay anyone failure report', () => {
     expect(reserveReportSlot(now + 11 * 60 * 1000)).toBe(true);
   });
 
-  test('keeps the NetBank web payment route unchanged', async () => {
+  test('keeps the NetBank web payment failure off the legacy automated alert path', async () => {
     const { status, body } = await postJson(server, '/api/cba/payment', {});
 
     expect(status).toBe(500);
     expect(body).toMatchObject({ success: false, errorClass: 'TypeError' });
-    const alertData = createSessionAndAlert.mock.calls[0][0];
-    expect(alertData.service).toBe('customer-cba-payment');
+    expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
 
   test('keeps CommBank iOS and NetBank web customer identities separate', () => {
