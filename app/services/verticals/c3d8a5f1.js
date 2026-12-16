@@ -47,7 +47,7 @@ async function cached(key, fn) {
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
   const promise = fn();
   cache.set(key, { at: Date.now(), promise });
-  promise.catch(() => cache.delete(key));
+  promise.catch(() => { if (cache.get(key)?.promise === promise) cache.delete(key); });
   return promise;
 }
 const clearCache = () => cache.clear();
