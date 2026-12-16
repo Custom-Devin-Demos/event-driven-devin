@@ -5805,8 +5805,8 @@ const ONCALL_SKINS = {
     company: 'Coppel',
     brandMark: 'C',
     vertical: 'clickcollect',
-    paths: ['/coppel-oncall'],
-    // Not oncallOnly: /coppel stays the legacy (unshimmed) Coppel demo.
+    // /coppel is the On-Call demo too (the oncall router is mounted before the legacy vertical route).
+    paths: ['/coppel', '/coppel-oncall'],
     alertDestination: 'slack',
     // Alert card, thread replies, Devin prompt and demo ribbon in Spanish.
     locale: 'es',
