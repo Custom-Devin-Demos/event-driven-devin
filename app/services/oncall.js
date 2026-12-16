@@ -914,7 +914,7 @@ const ALERT_SCENARIOS = {
     service: 'partners-order-api',
     endpoint: 'POST /api/oncall/b2bordering/orders',
     monitor: '5xx rate — POST /api/oncall/b2bordering/orders',
-    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/b2bordering/orders,http.status_code:500}.as_count()',
+    metricQuery: 'sum:trace.express.request.errors{service:checkout-api,resource:POST /api/oncall/b2bordering/orders,http.status_code:500}.as_count() / sum:trace.express.request.hits{service:checkout-api,resource:POST /api/oncall/b2bordering/orders}.as_count() * 100',
     metricValue: '500 on Place Order for every cart with the WINTERMIX multi-brand bundle applied',
     threshold: '> 2% error rate',
     baseline: '<0.1% (7-day)',
