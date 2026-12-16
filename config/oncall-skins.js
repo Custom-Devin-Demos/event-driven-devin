@@ -12865,6 +12865,42 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A GE AEROSPACE SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real GE Aerospace product.',
   },
+  'cc54f435': {
+    slug: 'cc54f435',
+    company: 'Avis Budget Group',
+    brandMark: 'AVIS',
+    vertical: 'banking',
+    oncallOnly: true,
+    failAfterHang: true,
+    // Slack-routed to Devin GTM #oncall-alerts: the channel responder triages
+    // the card, so no devinSession.auto (it would double-trigger).
+    alertDestination: 'slack',
+    // Pay Now (standard) goes through the prepaid rate-lock screen that
+    // degrades; Pay at Counter (premium) skips it and confirms immediately.
+    triggerWhen: { accountTier: 'standard' },
+    showAlertOperationalContext: true,
+    page: { file: 'cc54f435.html', title: 'Complete Your Reservation | Avis Car Rental' },
+    theme: {
+      '--accent': '#D4002A',
+      '--ink': '#111111',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#1A1A1A',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Avis Customer Care',
+    alertCard: {
+      title: '5xx rate \u2014 Reservation checkout: Complete reservation (Pay Now)',
+      service: 'reservation-checkout-api',
+      release: 'rental-checkout@2026.12.2',
+      team: 'reservations-checkout-oncall',
+      metricValue: '504 on ~100% of Pay Now reservation submits',
+      threshold: '> 2% error rate',
+      baseline: '<0.1% (7-day, before rental-checkout@2026.12.2)',
+      symptom: 'Pay Now reservation confirmations hang ~9s after the renter clicks Complete Reservation, then fail with a gateway timeout. No booking is created and no card is charged. Pay at Counter reservations confirm normally.',
+      impact: 'Travelers booking prepaid rentals at airport and neighborhood locations cannot complete checkout; every Pay Now attempt times out after ~9 seconds.',
+    },
+    disclaimer: 'NOT ACTUALLY AN AVIS BUDGET GROUP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Avis Budget Group, Avis, or Budget product.',
+  },
 };
 
 function getOncallSkin(slug) {
