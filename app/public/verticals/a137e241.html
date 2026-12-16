@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Password Safe | BeyondTrust</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0E141B; --top: #1D2732; --panel: #273441; --panel-2: #2E3C4A; --line: #46576A; --line-2: #3A4A5B;
+    --head: #3B4B5C; --row: #1B2531; --row-2: #16202A; --hover: #24384A; --sel: #1F4A63;
+    --ink: #E8EDF2; --ink-2: #B9C4CF; --muted: #8C9AA8; --link: #6EC6F0; --accent: #4FB8E8;
+    --ok: #57C78A; --bad: #F06A6A; --warn: #F2B84B; --orange: #FF5500; --btn: #5BB9F0; --btn-ink: #0C1A26;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Open Sans', 'Segoe UI', Arial, sans-serif; font-size: 13px; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; cursor: pointer; }
+  a { color: var(--link); }
+  svg { display: block; }
+  /* Top bar */
+  .top { height: 52px; flex-shrink: 0; background: var(--top); display: flex; align-items: center; padding: 0 18px 0 14px; gap: 14px; border-bottom: 1px solid #121A22; }
+  .top .ham { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 4px; color: var(--ink-2); }
+  .top .ham:hover { background: #2A3846; color: #fff; }
+  .top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 15px; }
+  .top .brand .sep { width: 1px; height: 22px; background: #5B6B7C; }
+  .top .right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .site { min-width: 290px; height: 36px; border: 1px solid #4A5B6D; background: #17212B; border-radius: 2px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 14px; font-size: 15px; color: var(--ink); }
+  .site svg { width: 14px; height: 14px; color: var(--ink-2); }
+  .ico-btn { width: 26px; height: 26px; display: grid; place-items: center; color: #D7DEE5; border-radius: 50%; position: relative; }
+  .ico-btn:hover { color: #fff; }
+  .ico-btn .dot { position: absolute; top: -2px; right: -3px; min-width: 15px; height: 15px; border-radius: 8px; background: var(--orange); color: #fff; font-size: 9.5px; font-weight: 700; display: grid; place-items: center; }
+  /* Drawer */
+  .drawer { position: fixed; inset: 52px auto 0 0; width: 300px; background: #1A232D; border-right: 1px solid #0F161D; transform: translateX(-100%); transition: transform .18s ease; z-index: 30; overflow: auto; padding: 10px 0; box-shadow: 6px 0 18px rgba(0,0,0,.35); }
+  .drawer.open { transform: none; }
+  .drawer h4 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 14px 20px 6px; font-weight: 600; }
+  .drawer button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 9px 20px; text-align: left; color: var(--ink-2); font-size: 13.5px; }
+  .drawer button:hover { background: #24313E; color: #fff; }
+  .drawer button.active { color: var(--accent); background: #1F2D3A; box-shadow: inset 3px 0 0 var(--accent); }
+  .drawer button svg { width: 16px; height: 16px; }
+  .scrim { position: fixed; inset: 52px 0 0 0; background: rgba(0,0,0,.35); z-index: 25; display: none; }
+  .scrim.open { display: block; }
+  /* Main */
+  .main { flex: 1; overflow: auto; padding: 12px 18px 22px; min-width: 0; }
+  .crumbs { font-size: 13px; color: var(--ink); margin: 2px 0 10px; display: flex; align-items: center; gap: 10px; }
+  .crumbs button { color: var(--link); text-decoration: underline; padding: 0; }
+  .crumbs i { font-style: normal; color: var(--ink-2); }
+  /* Home cards */
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(220px, 1fr)); gap: 9px; max-width: 1240px; }
+  .ccard { background: var(--panel); border: 1px solid var(--line-2); padding: 14px 14px 16px; height: 230px; display: flex; flex-direction: column; text-align: left; transition: border-color .12s, background .12s; }
+  .ccard:hover { border-color: var(--accent); background: #2B3A48; }
+  .ccard h3 { font-size: 14.5px; font-weight: 700; }
+  .ccard .art { flex: 1; display: grid; place-items: center; color: #F2F5F8; }
+  .ccard .art svg { width: 92px; height: 92px; }
+  .ccard p { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; min-height: 54px; }
+  .brokers { background: var(--panel); border: 1px solid var(--line-2); margin-top: 9px; max-width: 1240px; padding: 14px 14px 24px; }
+  .brokers .h { display: flex; align-items: center; margin-bottom: 18px; }
+  .brokers h3 { font-size: 14.5px; font-weight: 700; }
+  .brokers .h .tools { margin-left: auto; display: flex; gap: 14px; color: var(--ink-2); }
+  table.mini { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.mini th { text-align: left; font-weight: 700; padding: 0 8px 4px; border-bottom: 1px solid #8597A8; }
+  table.mini td { padding: 7px 8px; }
+  /* Panel + tabs */
+  .tabs { display: flex; }
+  .tabs button { padding: 12px 15px; border: 1px solid var(--line); border-bottom: 0; margin-right: -1px; color: var(--ink); background: var(--bg); font-size: 13px; position: relative; }
+  .tabs button:hover { background: #1A2632; }
+  .tabs button.active { background: var(--panel); color: var(--accent); }
+  .tabs button.active::before { content: ''; position: absolute; left: -1px; right: -1px; top: -1px; height: 3px; background: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 12px 12px 0; }
+  .lbl { font-size: 11.5px; color: var(--ink-2); margin-bottom: 4px; display: block; }
+  .seg { display: inline-flex; margin-bottom: 14px; }
+  .seg button { padding: 6px 12px; border: 1px solid #8C9AA8; margin-right: -1px; font-weight: 600; color: var(--ink); background: var(--panel); }
+  .seg button:hover { background: #33424F; }
+  .seg button.active { color: var(--accent); border-color: var(--accent); position: relative; z-index: 1; background: #22303D; }
+  .filter { height: 30px; border: 1px solid #8C9AA8; background: var(--bg); display: flex; align-items: center; padding: 0 10px; gap: 10px; color: var(--ink-2); margin-bottom: 10px; }
+  .filter svg { width: 11px; height: 11px; }
+  .filter .caret { margin-left: auto; }
+  .row { display: flex; gap: 16px; align-items: flex-end; margin-bottom: 10px; }
+  .sel { height: 30px; border: 1px solid #8C9AA8; background: var(--bg); padding: 0 10px; min-width: 250px; }
+  .gtools { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 6px 0 8px; color: var(--ink-2); }
+  .gtools .qf { display: flex; align-items: center; gap: 8px; height: 26px; width: 176px; background: #33414F; border: 1px solid #4A5B6D; padding: 0 8px; color: var(--ink-2); }
+  .gtools .qf input { background: none; border: 0; outline: none; width: 100%; color: var(--ink); font-size: 12px; }
+  .gtools .qf svg { width: 11px; height: 11px; }
+  .gtools > button { color: var(--ink-2); }
+  .gtools > button:hover { color: #fff; }
+  .gtools > button svg { width: 16px; height: 16px; }
+  .grid-wrap { margin: 0 -12px; background: var(--row-2); }
+  .gcount { background: var(--head); padding: 8px 8px 0; font-size: 12px; font-weight: 700; }
+  table.grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.grid thead th { background: var(--head); text-align: left; font-weight: 400; color: var(--ink); padding: 6px 10px 9px; white-space: nowrap; }
+  table.grid td { padding: 0 10px; height: 36px; vertical-align: middle; border-bottom: 1px solid #101820; }
+  table.grid tbody tr:nth-child(odd) td { background: var(--row); }
+  table.grid tbody tr:nth-child(even) td { background: var(--row-2); }
+  table.grid tbody tr:hover td { background: var(--hover); }
+  table.grid td.c, table.grid th.c { width: 34px; text-align: center; padding: 0 4px; }
+  .chk { width: 14px; height: 14px; border: 1.5px solid #9AA8B6; border-radius: 2px; display: inline-block; vertical-align: middle; }
+  .star { color: #8E9CAA; } .star.on { color: #F5B841; }
+  .star svg { width: 15px; height: 15px; }
+  .access { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); padding: 4px 6px; border-radius: 3px; }
+  .access:hover { background: #2E4558; color: #fff; }
+  .access svg { width: 14px; height: 14px; color: var(--ink-2); }
+  .st { display: inline-flex; align-items: center; gap: 6px; }
+  .st i { width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 9px; font-weight: 700; color: #0E141B; }
+  .st.ok i { background: var(--ok); } .st.bad i { background: var(--bad); } .st.pend i { background: var(--warn); } .st.none i { background: #8C9AA8; }
+  .new-pill { display: inline-block; font-size: 10px; font-weight: 700; color: #0E141B; background: var(--warn); padding: 0 6px; border-radius: 8px; margin-left: 6px; vertical-align: 1px; }
+  .empty { text-align: center; padding: 24px 0 26px; background: var(--row); color: var(--ink); }
+  .gfoot { display: flex; align-items: center; gap: 12px; padding: 12px; margin: 0 -12px; background: var(--panel-2); color: var(--ink-2); font-size: 13px; }
+  .gfoot .pg { width: 42px; height: 28px; border: 1px solid #8C9AA8; background: var(--bg); display: grid; place-items: center; color: var(--ink); }
+  .gfoot .mid { margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+  .gfoot .ipp { width: 70px; height: 30px; border: 1px solid #8C9AA8; background: var(--bg); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; color: var(--ink); }
+  .kebab { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 3px; color: var(--ink-2); }
+  .kebab:hover { background: #2E4558; color: #fff; }
+  .menu { position: fixed; z-index: 60; background: #F7F9FB; color: #1B2530; border-radius: 3px; box-shadow: 0 6px 24px rgba(0,0,0,.45); padding: 6px 0; min-width: 220px; }
+  .menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 16px; font-size: 14px; text-align: left; }
+  .menu button:hover:not(:disabled) { background: #E3EBF3; }
+  .menu button:disabled { color: #9AA5B1; cursor: default; }
+  .menu svg { width: 16px; height: 16px; }
+  .btn { height: 32px; padding: 0 16px; border-radius: 3px; background: var(--btn); color: var(--btn-ink); font-weight: 600; font-size: 13.5px; }
+  .btn:hover:not(:disabled) { background: #7ACBF5; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn.ghost { background: #50677D; color: #fff; }
+  .btn.ghost:hover:not(:disabled) { background: #5F7890; }
+  .lnk { color: var(--link); text-decoration: underline; padding: 0; }
+  /* Modal */
+  .overlay { position: fixed; inset: 0; background: rgba(4,8,12,.62); display: none; align-items: flex-start; justify-content: center; z-index: 50; padding-top: 6vh; }
+  .overlay.open { display: flex; }
+  .dialog { width: 640px; max-width: 94vw; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .dialog.sm { width: 560px; }
+  .dhead { display: flex; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line-2); }
+  .dhead h2 { font-size: 18px; font-weight: 600; }
+  .dhead .sub { font-size: 12.5px; color: var(--ink-2); margin-left: 10px; margin-top: 3px; }
+  .dhead .x { margin-left: auto; color: var(--ink-2); font-size: 20px; line-height: 1; }
+  .dbody { padding: 16px 18px 6px; }
+  .dtabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .dtabs button { padding: 9px 14px; color: var(--ink-2); border-bottom: 3px solid transparent; margin-bottom: -1px; font-weight: 600; }
+  .dtabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; background: #22303D; border: 1px solid var(--line-2); padding: 10px 12px; margin-bottom: 14px; font-size: 12px; }
+  .facts span { display: block; color: var(--muted); font-size: 11px; }
+  .form { display: grid; grid-template-columns: 150px 1fr; gap: 10px 14px; align-items: center; }
+  .form > label { text-align: right; color: var(--ink-2); font-size: 12.5px; }
+  .form > label small { display: block; color: var(--muted); font-size: 11px; }
+  .form input[type=text], .form select, .form textarea { height: 32px; background: var(--bg); border: 1px solid #8C9AA8; padding: 0 10px; outline: none; border-radius: 2px; }
+  .form textarea { height: 64px; padding: 7px 10px; resize: vertical; }
+  .form input:focus, .form select:focus, .form textarea:focus { border-color: var(--accent); }
+  .form .inline { display: flex; gap: 8px; align-items: center; }
+  .form .inline select { width: 90px; }
+  .form .hint { font-size: 11px; color: var(--muted); grid-column: 2; margin-top: -6px; }
+  .cb { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .cb input { accent-color: var(--accent); width: 14px; height: 14px; }
+  .adv { grid-column: 1 / -1; border-top: 1px solid var(--line-2); padding-top: 10px; margin-top: 2px; font-size: 12.5px; color: var(--ink-2); display: flex; gap: 20px; }
+  .dfoot { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 18px; border-top: 1px solid var(--line-2); margin-top: 14px; }
+  .notice { border-radius: 2px; padding: 11px 14px; margin-top: 12px; font-size: 12.5px; line-height: 1.5; display: flex; gap: 10px; }
+  .notice b { font-weight: 700; }
+  .notice svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; }
+  .notice.err { background: #3B1F25; border: 1px solid #A8434F; color: #FFD6D9; }
+  .notice.ok { background: #1D3A2D; border: 1px solid #3F8F62; color: #D5F5E2; }
+  .notice.info { background: #1D3242; border: 1px solid #3D6F92; color: #D4EAF8; }
+  .notice code { font-family: Consolas, 'SFMono-Regular', monospace; font-size: 12px; background: rgba(0,0,0,.28); padding: 1px 5px; border-radius: 2px; word-break: break-word; }
+  .notice .meta { font-size: 11.5px; opacity: .85; display: block; margin-top: 3px; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.25); border-top-color: var(--accent); border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; margin-right: 8px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .pw { display: flex; align-items: center; gap: 10px; }
+  .pw .box { flex: 1; height: 38px; border: 1px solid #8C9AA8; background: var(--bg); display: flex; align-items: center; padding: 0 12px; font-family: Consolas, monospace; font-size: 15px; letter-spacing: .06em; }
+  .pw button { width: 34px; height: 34px; display: grid; place-items: center; color: var(--ink-2); border-radius: 3px; }
+  .pw button:hover { background: #33424F; color: #fff; }
+  .pw svg { width: 18px; height: 18px; }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; font-size: 13px; }
+  .kv span { color: var(--muted); }
+  .toast { position: fixed; right: 18px; top: 64px; background: #F7F9FB; color: #1B2530; border-left: 4px solid var(--ok); border-radius: 3px; box-shadow: 0 8px 28px rgba(0,0,0,.45); padding: 12px 16px; font-size: 13px; z-index: 70; max-width: 380px; display: none; }
+  .toast.show { display: block; }
+  .toast.warn { border-left-color: var(--warn); }
+  .disc { text-align: center; font-size: 10.5px; color: #66778A; padding: 18px 0 0; }
+  .placeholder { background: var(--panel); border: 1px solid var(--line); padding: 50px; text-align: center; color: var(--ink-2); max-width: 1240px; }
+  .placeholder h2 { color: var(--ink); font-size: 17px; margin-bottom: 6px; }
+  .log { margin-top: 10px; border: 1px solid var(--line-2); background: #141C25; font-family: Consolas, monospace; font-size: 12px; }
+  .log div { padding: 6px 10px; border-bottom: 1px solid #1F2A35; }
+  .log span { color: var(--muted); margin-right: 12px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ham" id="ham" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path fill="#B9C4CF" d="M16 2 28 9v14l-12 7-12-7V9z"/><path fill="#1D2732" d="M16 7.5 23.5 12v8.6L16 25l-7.5-4.4V12z"/><path fill="#B9C4CF" d="M12 12.6h5.4c2.3 0 3.6 1 3.6 2.6 0 1-.6 1.8-1.5 2.1 1.1.3 1.9 1.2 1.9 2.4 0 1.9-1.5 2.9-3.9 2.9H12zm3 2.2v2h2c.8 0 1.2-.4 1.2-1s-.4-1-1.2-1zm0 4.1v2.2h2.3c.9 0 1.4-.4 1.4-1.1s-.5-1.1-1.4-1.1z"/></svg>
+    <span class="sep"></span><span>Password Safe</span>
+  </div>
+  <div class="right">
+    <div class="site" id="site"><span>Meridian Health - Production</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+    <button class="ico-btn" title="Notifications" id="bell"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span class="dot" id="bell-n">3</span></button>
+    <button class="ico-btn" title="Help"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4" fill="none" stroke="#1D2732" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.2" fill="#1D2732"/></svg></button>
+    <button class="ico-btn" title="Profile" id="profile"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="9.5" r="3.4" fill="#1D2732"/><path d="M5.8 18.4c1.3-2.4 3.6-3.6 6.2-3.6s4.9 1.2 6.2 3.6" fill="#1D2732"/></svg></button>
+  </div>
+</header>
+<nav class="drawer" id="drawer"></nav>
+<div class="scrim" id="scrim"></div>
+<main class="main" id="main"><div style="padding:40px;color:var(--muted)"><span class="spin"></span>Loading Password Safe…</div></main>
+<div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+<div class="menu" id="menu" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const SLUG = 'a137e241';
+  const qs = new URLSearchParams(location.search);
+  const REPORTS_OFF = qs.get('reports') === 'off';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let demoId = localStorage.getItem('btps:demo');
+  if (!demoId) { demoId = 'btps-' + Math.random().toString(36).slice(2, 10); localStorage.setItem('btps:demo', demoId); }
+  const api = (url, opts = {}) => fetch(url, { ...opts, headers: { 'Content-Type': 'application/json', 'x-demo-id': demoId, ...(opts.headers || {}) } })
+    .then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+
+  const ICON = {
+    key: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 2a7.5 7.5 0 0 0-7.1 9.9L2 17.3V22h4.7v-2.4h2.4v-2.4h2.4l1.3-1.3A7.5 7.5 0 1 0 14.5 2zm2.3 6.9a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8z"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+    starOn: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+    funnel: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 3h20l-8 9.5V20l-4 2v-9.5z"/></svg>',
+    caret: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M5 8h14l-7 8z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="10.5" cy="10.5" r="7"/><path d="m20 20-4.5-4.5"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4a8 8 0 0 1 7.4 5H22l-3.8 4.5L14.5 9h2.6A5.6 5.6 0 0 0 6.6 9.9L4.4 8.6A8 8 0 0 1 12 4zm-7.8 6.5L7.9 15H5.3a5.6 5.6 0 0 0 10.5.9l2.2 1.3A8 8 0 0 1 2.6 15H0z"/></svg>',
+    cols: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="3.5" height="16"/><rect x="10.25" y="4" width="3.5" height="16"/><rect x="16.5" y="4" width="3.5" height="16"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>',
+    full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>',
+    dl: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM4 18h16v3H4z"/></svg>',
+    kebab: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path fill="#F7F9FB" d="M11 10h2v8h-2zM11 6h2v2h-2z"/></svg>',
+    checkin: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path fill="#F7F9FB" d="M7 11h6V8l4 4-4 4v-3H7z"/></svg>',
+    play: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m10 8 6 4-6 4z" fill="#F7F9FB"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5C6.5 5 2.7 9 1.5 12c1.2 3 5 7 10.5 7s9.3-4 10.5-7C21.3 9 17.5 5 12 5zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1H7a2 2 0 0 0-2 2z"/></svg>',
+    err: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path fill="#3B1F25" d="M11 6.5h2v7h-2zM11 15.5h2v2h-2z"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/><path fill="#1D3A2D" d="m10.3 16.2-4-4 1.4-1.4 2.6 2.6 6-6 1.4 1.4z"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>',
+    safe: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="14" rx="7"/><circle cx="15" cy="12" r="4.5" fill="#1A232D"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg>',
+    server: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>',
+    radar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7a5 5 0 1 0 5 5"/><path d="M12 12 19 5" /></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 21V3h2v16h16v2z"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/></svg>',
+  };
+  const ART = {
+    discovery: '<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9"><path d="M50 14a36 36 0 1 0 36 36"/><path d="M50 32a18 18 0 1 0 18 18"/><path fill="#8C9AA8" stroke="none" d="M54 46V8a42 42 0 0 1 38 38z"/></svg>',
+    create: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M8 66h14v22H8zM26 68c10-2 20-2 28 2l14 2c4 1 4 7 0 7H44v4h28l18-10c4-2 8 2 5 6L76 92H26z"/><circle cx="62" cy="30" r="16" fill="#8C9AA8"/><circle cx="62" cy="30" r="9" fill="#273441"/><path d="M58 26h8v8h-8z" fill="currentColor"/></svg>',
+    zones: '<svg viewBox="0 0 100 100" fill="currentColor"><rect x="20" y="16" width="6" height="70"/><rect x="74" y="16" width="6" height="70"/><rect x="6" y="54" width="88" height="6"/><path d="M23 18c10 20 44 20 54 0" stroke="currentColor" stroke-width="5" fill="none"/><rect x="36" y="32" width="4" height="22"/><rect x="48" y="35" width="4" height="19"/><rect x="60" y="32" width="4" height="22"/></svg>',
+    config: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M44 30l4-10h10l4 10 9 4 10-4 6 8-6 9 1 10 9 6-3 10-11 1-6 8 1 11-9 4-8-8H45l-7 8-9-4 1-11-6-7-11-2-3-10 9-6 1-10-6-9 6-8 10 4z" transform="scale(.62) translate(4 22)"/><circle cx="36" cy="54" r="10" fill="#273441"/><circle cx="74" cy="34" r="12" fill="#8C9AA8"/><circle cx="74" cy="34" r="5" fill="#273441"/><circle cx="74" cy="70" r="12" fill="#8C9AA8"/><circle cx="74" cy="70" r="5" fill="#273441"/></svg>',
+    safe: '<svg viewBox="0 0 100 100"><rect x="6" y="26" width="88" height="50" rx="25" fill="#F2F5F8"/><circle cx="62" cy="51" r="23" fill="#273441" stroke="#F2F5F8" stroke-width="4"/><g fill="#8C9AA8"><circle cx="54" cy="43" r="3"/><circle cx="62" cy="43" r="3"/><circle cx="70" cy="43" r="3"/><circle cx="54" cy="51" r="3"/><circle cx="62" cy="51" r="3"/><circle cx="70" cy="51" r="3"/><circle cx="54" cy="59" r="3"/><circle cx="62" cy="59" r="3"/><circle cx="70" cy="59" r="3"/></g><rect x="18" y="44" width="8" height="14" rx="3" fill="#273441"/></svg>',
+    assets: '<svg viewBox="0 0 100 100" fill="currentColor"><rect x="8" y="14" width="84" height="56" rx="5"/><rect x="40" y="70" width="20" height="10" fill="#8C9AA8"/><rect x="28" y="80" width="44" height="6" rx="2" fill="#8C9AA8"/></svg>',
+    systems: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M8 62h14v24H8zM26 64c10-2 20-2 28 2l14 2c4 1 4 7 0 7H44v4h28l18-10c4-2 8 2 5 6L76 90H26z"/><circle cx="60" cy="28" r="13" fill="#8C9AA8"/><circle cx="60" cy="28" r="5" fill="#273441"/></svg>',
+    accounts: '<svg viewBox="0 0 100 100" fill="currentColor"><path d="M8 62h14v24H8zM26 64c10-2 20-2 28 2l14 2c4 1 4 7 0 7H44v4h28l18-10c4-2 8 2 5 6L76 90H26z"/><circle cx="62" cy="22" r="10"/><path d="M46 52c0-10 7-16 16-16s16 6 16 16z"/></svg>',
+  };
+
+  const state = { ws: null, view: 'home', tab: 'Accounts', cat: 'Favorites', reqStatus: 'All', sessSeg: 'Active Sessions', q: '' };
+  const main = $('#main');
+  const acct = (id) => state.ws.accounts.find((a) => a.id === id);
+  const fmt = (iso) => { if (!iso) return '--'; const d = new Date(iso); return d.toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit' }); };
+  const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ''}` : `${m}m`);
+  const dash = (v) => (v ? esc(v) : '--');
+
+  function toast(html, kind = '') {
+    const t = $('#toast'); t.className = `toast show ${kind}`; t.innerHTML = html;
+    clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = 'toast'; }, 4200);
+  }
+
+  function crumbs(parts) {
+    return `<div class="crumbs">${parts.map((p, i) => (i < parts.length - 1 ? `<button data-nav="${p[1]}">${esc(p[0])}</button><i>&rsaquo;</i>` : `<span>${esc(p[0])}</span>`)).join('')}</div>`;
+  }
+  function gridTools(withQf = true, extra = '') {
+    return `<div class="gtools">${withQf ? `<label class="qf">${ICON.search}<input id="qf" placeholder="Quick filter" value="${esc(state.q)}"></label>` : ''}${extra}<button title="Refresh" data-refresh>${ICON.refresh}</button><button title="Columns">${ICON.cols}</button><button title="Settings">${ICON.gear}</button><button title="Full screen">${ICON.full}</button></div>`;
+  }
+  function gridFoot(n) {
+    return `<div class="gfoot"><span>&#x23EE;</span><span>&#x25C0;</span><span>Page</span><span class="pg">1</span><span>of 1</span><span>&#x25B6;</span><span>&#x23ED;</span><div class="mid"><span class="ipp">25 ${ICON.caret}</span><span>items per page</span></div><span>Showing Items 1-${n} of ${n}</span></div>`;
+  }
+  const statusPill = (s) => {
+    const map = { Available: 'ok', Approved: 'ok', Success: 'ok', Pending: 'pend', Failed: 'bad', Denied: 'bad', Expired: 'none', 'Checked in': 'none' };
+    const sym = { ok: '&#10003;', pend: '!', bad: '&#10005;', none: '&ndash;' }[map[s] || 'none'];
+    return `<span class="st ${map[s] || 'none'}"><i>${sym}</i>${esc(s)}</span>`;
+  };
+
+  const views = {
+    home() {
+      const cards = [
+        ['Discovery Scan', 'discovery', 'Start a discovery scan to enable automatic system and account onboarding.', 'placeholder:Discovery Scan'],
+        ['Create A System', 'create', 'Enter details for a known system manually.', 'placeholder:Create A System'],
+        ['Configure Zones', 'zones', 'Set up Resource Brokers or Zones to allow for connectivity to network segments.', 'placeholder:Configure Zones'],
+        ['Configuration', 'config', 'Configure application components and objects, such as Users, Connectors, and more.', 'placeholder:Configuration'],
+        ['Password Safe', 'safe', 'Execute password requests and approvals.', 'ps'],
+        ['Assets', 'assets', 'View and manage assets.', 'systems'],
+        ['Managed Systems', 'systems', 'View and configure Password Safe Managed Systems and their Smart Rules.', 'systems'],
+        ['Managed Accounts', 'accounts', 'View and configure Password Safe Managed Accounts and their Smart Rules.', 'managed'],
+      ];
+      return `<div class="crumbs"><span>Password Safe Home</span></div>
+        <div class="cards">${cards.map(([t, art, d, nav]) => `<button class="ccard" data-nav="${nav}"><h3>${t}</h3><div class="art">${ART[art]}</div><p>${d}</p></button>`).join('')}</div>
+        <div class="brokers"><div class="h"><h3>Resource Brokers</h3><div class="tools"><span style="width:15px">${ICON.refresh}</span><span>&#9432;</span></div></div>
+          <table class="mini"><thead><tr><th>Resource Broker</th><th>Zone</th><th>Status</th><th>IP Address</th><th>Version</th><th>Update Available</th></tr></thead><tbody>
+          ${state.ws.resourceBrokers.map((b) => `<tr><td>${esc(b.name)}</td><td>${esc(b.zone)}</td><td>${esc(b.status)}</td><td>${esc(b.ip)}</td><td>${esc(b.version)}</td><td>--</td></tr>`).join('')}
+          </tbody></table></div>
+        <div class="disc">Synthetic demo environment for internal presentation. Not affiliated with or endorsed by BeyondTrust Corporation. All systems, accounts and people are fictional.</div>`;
+    },
+    ps() {
+      const tabs = ['Accounts', 'Requests', 'Approvals', 'Sessions', 'Admin Session'];
+      const pending = state.ws.approvals.filter((a) => a.status === 'Pending').length;
+      return `${crumbs([['Password Safe Home', 'home'], ['Password Safe', 'ps'], [state.tab, '']])}
+        <div class="tabs">${tabs.map((t) => `<button class="${t === state.tab ? 'active' : ''}" data-tab="${t}">${t}${t === 'Approvals' && pending ? ` (${pending})` : ''}</button>`).join('')}</div>
+        <div class="panel">${psTabs[state.tab]()}</div>`;
+    },
+    managed() {
+      const rows = state.ws.accounts;
+      return `${crumbs([['Password Safe Home', 'home'], ['Managed Accounts', '']])}
+        <div class="panel"><h3 style="font-size:15px;margin:2px 0 14px">Managed Accounts</h3>
+        <div class="row"><div><span class="lbl">Smart Group filter</span><div class="sel" style="display:flex;align-items:center;justify-content:space-between;width:250px">All Managed Accounts ${ICON.caret}</div></div><div style="flex:1"><span class="lbl">Filter by</span><div class="filter" style="margin:0">${ICON.funnel}<span class="caret">${ICON.caret}</span></div></div></div>
+        ${gridTools(false, `<button title="Download">${ICON.dl}</button>`)}
+        <div class="grid-wrap"><div class="gcount">${rows.length} items (0 selected) | <span class="lnk">Select all ${rows.length} rows</span></div>
+        <table class="grid"><thead><tr><th class="c"><span class="chk"></span></th><th>Account</th><th>Description</th><th>System</th><th>Domain</th><th>Platform</th><th>Last Changed Date</th><th>Last Changed Result</th><th>Next Change Date</th><th>Auto Managed</th><th class="c"></th></tr></thead><tbody>
+        ${rows.map((a) => `<tr><td class="c"><span class="chk"></span></td><td>${esc(a.name)}</td><td>${esc(a.description)}</td><td>${esc(a.systemName)}</td><td>${dash(a.directory)}</td><td>${esc(a.platform)}</td><td>${fmt(a.lastChanged)}</td><td>${statusPill(a.lastChangeResult)}</td><td>${fmt(a.nextChange)}</td><td>${statusPill('Success').replace('Success', '')}</td><td class="c"><button class="kebab">${ICON.kebab}</button></td></tr>`).join('')}
+        </tbody></table></div>${gridFoot(rows.length)}</div>`;
+    },
+    systems() {
+      const rows = state.ws.systems;
+      return `${crumbs([['Password Safe Home', 'home'], ['Managed Systems', '']])}
+        <div class="panel"><h3 style="font-size:15px;margin:2px 0 14px">Managed Systems</h3>
+        <div class="row"><div><span class="lbl">Smart Group filter</span><div class="sel" style="display:flex;align-items:center;justify-content:space-between;width:250px">All Managed Systems ${ICON.caret}</div></div><div style="flex:1"><span class="lbl">Filter by</span><div class="filter" style="margin:0">${ICON.funnel}<span class="caret">${ICON.caret}</span></div></div></div>
+        ${gridTools(false)}
+        <div class="grid-wrap"><div class="gcount">${rows.length} items</div>
+        <table class="grid"><thead><tr><th class="c"><span class="chk"></span></th><th>System</th><th>Platform</th><th>IP Address</th><th>Workgroup</th><th>Zone</th><th>Managed Accounts</th><th>Onboarded</th><th class="c"></th></tr></thead><tbody>
+        ${rows.map((s) => `<tr><td class="c"><span class="chk"></span></td><td>${esc(s.name)}</td><td>${esc(s.platform)}${s.onboardedBy ? '<span class="new-pill">NEW</span>' : ''}</td><td>${esc(s.ip)}</td><td>${esc(s.workgroup)}</td><td>${esc(s.zone)}</td><td>${s.accountCount}</td><td>${s.onboardedBy ? `${esc(s.onboardedBy)} &middot; ${fmt(s.onboardedAt)}` : 'Manual'}</td><td class="c"><button class="kebab">${ICON.kebab}</button></td></tr>`).join('')}
+        </tbody></table></div>${gridFoot(rows.length)}</div>`;
+    },
+    placeholder() {
+      return `${crumbs([['Password Safe Home', 'home'], [state.placeholder, '']])}<div class="placeholder"><h2>${esc(state.placeholder)}</h2>This area is not part of the demo environment. Use <button class="lnk" data-nav="ps">Password Safe</button> to request privileged access.</div>`;
+    },
+  };
+
+  const psTabs = {
+    Accounts() {
+      const cats = ['Favorites', 'Recently Used', 'Local Accounts', 'Directory Linked Accounts', 'Applications'];
+      const recent = new Set(state.ws.requests.map((r) => r.accountId));
+      let rows = state.ws.accounts.filter((a) => ({
+        Favorites: a.favorite, 'Recently Used': recent.has(a.id), 'Local Accounts': a.category === 'local', 'Directory Linked Accounts': a.category === 'directory', Applications: a.category === 'application', All: true,
+      }[state.cat]));
+      const q = state.q.trim().toLowerCase();
+      if (q) rows = rows.filter((a) => [a.name, a.systemName, a.platform, a.description].join(' ').toLowerCase().includes(q));
+      return `<span class="lbl">Browse by Category</span>
+        <div class="seg">${cats.map((c) => `<button class="${c === state.cat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('')}</div>
+        <span class="lbl">Filter by</span><div class="filter">${ICON.funnel}<span class="caret">${ICON.caret}</span></div>
+        ${gridTools(true, `<button class="lnk" data-cat="All" style="color:var(--link)">Load All Accounts</button>`)}
+        <div class="grid-wrap"><div class="gcount">${rows.length} items</div>
+        <table class="grid" id="acct-grid"><thead><tr><th class="c"><span class="chk"></span></th><th class="c"></th><th>Directory</th><th>Account</th><th>Description</th><th>System</th><th>Account Status</th><th>IP Address</th><th>Platform</th><th>Application</th><th></th></tr></thead><tbody>
+        ${rows.length ? rows.map((a) => `<tr data-row="${a.id}"><td class="c"><span class="chk"></span></td><td class="c"><button class="star ${a.favorite ? 'on' : ''}" data-fav="${a.id}">${a.favorite ? ICON.starOn : ICON.star}</button></td><td>${dash(a.directory)}</td><td>${esc(a.name)}</td><td>${esc(a.description)}</td><td>${esc(a.systemName)}</td><td>${statusPill(a.status)}</td><td>${esc(a.ip)}</td><td>${esc(a.platform)}</td><td>${dash(a.application)}</td><td style="width:96px"><button class="access" data-access="${a.id}">${ICON.key}Access</button></td></tr>`).join('') : '<tr><td colspan="11" class="empty">There are no records to display.</td></tr>'}
+        </tbody></table></div>${gridFoot(rows.length)}`;
+    },
+    Requests() {
+      const statuses = ['All', 'Approved', 'Pending', 'Checked in', 'Expired'];
+      const rows = state.ws.requests.filter((r) => state.reqStatus === 'All' || r.status === state.reqStatus);
+      return `<div class="row"><div><span class="lbl">Status</span><select class="sel" id="req-status">${statuses.map((s) => `<option ${s === state.reqStatus ? 'selected' : ''}>${s}</option>`).join('')}</select></div><div style="flex:1"><span class="lbl">Filter by</span><div class="filter" style="margin:0">${ICON.funnel}<span class="caret">${ICON.caret}</span></div></div></div>
+        ${gridTools(false)}
+        <div class="grid-wrap"><div class="gcount">${rows.length} items</div>
+        <table class="grid"><thead><tr><th>Request ID</th><th>System</th><th>Type</th><th>Directory</th><th>Account</th><th>Request Date</th><th>Response</th><th>Expires</th><th>Description</th><th>Ticket</th><th>Approver</th><th class="c"></th></tr></thead><tbody>
+        ${rows.length ? rows.map((r) => `<tr><td>${r.requestId}</td><td>${esc(r.systemName)}</td><td>${esc(r.type)}</td><td>${dash(r.directory)}</td><td>${esc(r.account)}</td><td>${fmt(r.requested)}</td><td>${statusPill(r.status)}</td><td>${r.expiresAt ? fmt(r.expiresAt) : '--'}</td><td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${dash(r.ticket)}</td><td>${dash(r.approvedBy)}</td><td class="c"><button class="kebab" data-reqmenu="${r.requestId}">${ICON.kebab}</button></td></tr>`).join('') : '<tr><td colspan="12" class="empty">There are no records to display.</td></tr>'}
+        </tbody></table></div>${gridFoot(rows.length)}`;
+    },
+    Approvals() {
+      const rows = state.ws.approvals;
+      return `<div class="row"><div><span class="lbl">Status</span><div class="sel" style="display:flex;align-items:center;justify-content:space-between">Pending ${ICON.caret}</div></div><div><span class="lbl">Request Date</span><div class="sel" style="display:flex;align-items:center;justify-content:space-between">Last 7 days ${ICON.caret}</div></div></div>
+        ${gridTools(false)}
+        <div class="grid-wrap"><div class="gcount">${rows.length} items</div>
+        <table class="grid"><thead><tr><th>Request ID</th><th>Requestor</th><th>System</th><th>Account</th><th>Type</th><th>Request Date</th><th>Duration</th><th>Reason</th><th>Ticket</th><th>Status</th><th class="c"></th></tr></thead><tbody>
+        ${rows.map((r) => `<tr><td>${r.requestId}</td><td>${esc(r.requester)}</td><td>${esc(r.systemName)}</td><td>${esc(r.account)}</td><td>${esc(r.type)}</td><td>${fmt(r.requested)}</td><td>${dur(r.durationMinutes)}</td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${dash(r.ticket)}</td><td>${statusPill(r.status)}</td><td class="c"><button class="kebab" data-apmenu="${r.requestId}">${ICON.kebab}</button></td></tr>`).join('')}
+        </tbody></table></div>${gridFoot(rows.length)}`;
+    },
+    Sessions() {
+      const active = state.sessSeg === 'Active Sessions';
+      const rows = active ? state.ws.sessions.active : state.ws.sessions.completed;
+      return `<div class="seg">${['Active Sessions', 'Completed Sessions'].map((s) => `<button class="${s === state.sessSeg ? 'active' : ''}" data-sess="${s}">${s}</button>`).join('')}</div>
+        ${gridTools(false)}
+        <div class="grid-wrap"><div class="gcount">${rows.length} items</div>
+        <table class="grid"><thead><tr><th>Session ID</th><th>User</th><th>Account</th><th>Host</th><th>Protocol</th><th>Start Time</th>${active ? '<th>Status</th>' : '<th>End Time</th><th>Duration</th>'}</tr></thead><tbody>
+        ${rows.map((s) => `<tr><td>${esc(s.sessionId)}</td><td>${esc(s.user)}</td><td>${esc(s.account)}</td><td>${esc(s.host)}</td><td>${esc(s.protocol)}</td><td>${fmt(s.started)}</td>${active ? `<td>${statusPill('Available').replace('Available', 'Recording')}</td>` : `<td>${fmt(s.ended)}</td><td>${dur(Math.round((new Date(s.ended) - new Date(s.started)) / 60000))}</td>`}</tr>`).join('')}
+        </tbody></table></div>${gridFoot(rows.length)}`;
+    },
+    'Admin Session'() {
+      return `<div style="padding:28px 6px 34px;max-width:620px"><h3 style="font-size:15px;margin-bottom:6px">Admin Session</h3><p style="color:var(--ink-2);margin-bottom:16px">Start an RDP or SSH session to a managed system with your own credentials. Sessions are proxied, recorded and available for review under Sessions.</p>
+        <div class="form"><label>Host</label><select><option>Select a managed system</option>${state.ws.systems.filter((s) => s.ip !== '--').map((s) => `<option>${esc(s.name)}</option>`).join('')}</select><label>Protocol</label><select><option>RDP</option><option>SSH</option></select></div>
+        <div style="margin-top:16px;text-align:right"><button class="btn" disabled title="Requires the Admin Session role">Start Session</button></div></div>`;
+    },
+  };
+
+  function render() {
+    main.innerHTML = views[state.view]();
+    const qf = $('#qf');
+    if (qf && document.activeElement !== qf && state.focusQf) { qf.focus(); qf.setSelectionRange(qf.value.length, qf.value.length); }
+    renderDrawer();
+  }
+  function go(view, patch = {}) { Object.assign(state, patch, { view }); closeDrawer(); render(); main.scrollTop = 0; }
+  async function refresh() {
+    const { body } = await api(`/api/${SLUG}/workspace`);
+    const favorites = state.ws && new Map(state.ws.accounts.map((a) => [a.id, a.favorite]));
+    if (favorites) body.accounts.forEach((a) => { a.favorite = favorites.get(a.id) ?? a.favorite; });
+    state.ws = body; render();
+  }
+
+  function renderDrawer() {
+    const items = [
+      ['MAIN', [['Password Safe Home', 'home', ICON.home]]],
+      ['PASSWORD SAFE', [['Password Safe Accounts', 'ps:Accounts', ICON.safe], ['Requests', 'ps:Requests', ICON.safe], ['Approvals', 'ps:Approvals', ICON.safe], ['Sessions', 'ps:Sessions', ICON.safe]]],
+      ['MANAGEMENT', [['Managed Accounts', 'managed', ICON.users], ['Managed Systems', 'systems', ICON.server], ['Discovery Scan', 'placeholder:Discovery Scan', ICON.radar], ['Analytics and Reporting', 'placeholder:Analytics and Reporting', ICON.chart]]],
+    ];
+    const cur = state.view === 'ps' ? `ps:${state.tab}` : state.view;
+    $('#drawer').innerHTML = items.map(([h, list]) => `<h4>${h}</h4>${list.map(([t, nav, ic]) => `<button data-nav="${nav}" class="${cur === nav ? 'active' : ''}">${ic}${t}</button>`).join('')}`).join('');
+  }
+  const closeDrawer = () => { $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); };
+  $('#ham').onclick = () => { $('#drawer').classList.toggle('open'); $('#scrim').classList.toggle('open'); };
+  $('#scrim').onclick = closeDrawer;
+
+  function nav(target) {
+    if (target === 'home' || target === 'managed' || target === 'systems') return go(target);
+    if (target === 'ps') return go('ps');
+    if (target.startsWith('ps:')) return go('ps', { tab: target.slice(3), q: '' });
+    if (target.startsWith('placeholder:')) return go('placeholder', { placeholder: target.slice(12) });
+    return null;
+  }
+
+  // ---- Access panel ----
+  const overlay = $('#overlay'); const dialog = $('#dialog');
+  const closeDialog = () => { overlay.classList.remove('open'); };
+  const opts = (n, sel, unit) => Array.from({ length: n }, (_, i) => i).map((i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${i}${unit}</option>`).join('');
+  function openAccess(id, tab = 'Submit Request') {
+    const a = acct(id);
+    const proto = { Windows: 'RDP', 'Active Directory': 'RDP', 'MS SQL Server': 'RDP', Linux: 'SSH', PostgreSQL: 'SSH', Oracle: 'SSH', Snowflake: 'SSH' }[a.platform] || 'RDP';
+    const isPw = tab === 'Submit Request';
+    dialog.className = 'dialog';
+    dialog.innerHTML = `<div class="dhead"><h2>Access</h2><span class="sub">${esc(a.name)} on ${esc(a.systemName)}</span><button class="x" data-close>&times;</button></div>
+      <div class="dbody">
+        <div class="dtabs">${['Submit Request', 'Start Session'].map((t) => `<button class="${t === tab ? 'active' : ''}" data-dtab="${t}" data-acct="${a.id}">${t}</button>`).join('')}</div>
+        <div class="facts"><div><span>Account</span>${esc(a.name)}</div><div><span>Platform</span>${esc(a.platform)}</div><div><span>Workgroup</span>${esc(a.workgroup)}</div><div><span>Access policy</span>${esc(state.ws.accessPolicy.name.replace(' Access Policy', ''))}</div></div>
+        <form class="form" id="req-form" autocomplete="off">
+          ${isPw ? `<label>Start</label><div class="inline"><input type="text" value="Now" disabled style="width:140px;opacity:.8"><span style="color:var(--muted);font-size:12px">${fmt(new Date().toISOString())}</span></div>` : ''}
+          <label>Duration</label><div class="inline"><select id="f-h">${opts(9, isPw ? 1 : 0, 'h')}</select><select id="f-m">${[0, 15, 30, 45].map((m) => `<option value="${m}" ${m === (isPw ? 0 : 30) ? 'selected' : ''}>${m}m</option>`).join('')}</select><span style="color:var(--muted);font-size:12px">Maximum ${state.ws.accessPolicy.maxMinutes / 60} hours</span></div>
+          ${isPw ? '<label>Access type</label><div><label class="cb"><input type="checkbox" checked disabled> Password</label></div>' : `<label>Session type</label><div>${proto} (proxied and recorded)</div>`}
+          <label for="f-reason">Reason</label><textarea id="f-reason" maxlength="200" placeholder="Why do you need access?"></textarea>
+          <div class="hint" id="f-count">0 / 200</div>
+          <label for="f-ts">Ticket System <small>(Optional)</small></label><select id="f-ts"><option value="">(None)</option>${state.ws.ticketSystems.map((t) => `<option>${esc(t)}</option>`).join('')}</select>
+          <label for="f-tn">Ticket Number <small>(Optional)</small></label><input type="text" id="f-tn" maxlength="40">
+          <div class="adv"><b style="color:var(--ink)">Advanced Request Options</b><label class="cb"><input type="checkbox" id="f-ex"> Request exclusive access</label><label class="cb"><input type="checkbox" checked> Notify me on approval</label></div>
+        </form>
+        <div id="req-result"></div>
+      </div>
+      <div class="dfoot"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="req-go">${isPw ? 'Submit Request' : `Start ${proto} Session`}</button></div>`;
+    overlay.classList.add('open');
+    const reason = $('#f-reason');
+    reason.oninput = () => { $('#f-count').textContent = `${reason.value.length} / 200`; };
+    setTimeout(() => reason.focus(), 30);
+    $('#req-go').onclick = () => submit(a, isPw ? 'password' : 'session');
+  }
+
+  async function submit(a, accessType) {
+    const go = $('#req-go'); const out = $('#req-result');
+    const durationMinutes = Number($('#f-h').value) * 60 + Number($('#f-m').value);
+    go.disabled = true;
+    out.innerHTML = '<div class="notice info"><span><span class="spin"></span>Submitting request and applying access policy&hellip;</span></div>';
+    let res;
+    try {
+      res = await api(`/api/${SLUG}/requests`, { method: 'POST', body: JSON.stringify({
+        accountId: a.id, accessType, durationMinutes, reason: $('#f-reason').value, ticketSystem: $('#f-ts').value, ticketNumber: $('#f-tn').value,
+        reports: REPORTS_OFF ? 'off' : undefined,
+        devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '',
+      }) });
+    } catch (e) { res = { status: 0, body: { error: 'Network error', code: 'NETWORK' } }; }
+    const b = res.body;
+    if (b.success) {
+      const r = b.request;
+      const pw = r.type === 'Password';
+      out.innerHTML = `<div class="notice ok" role="status">${ICON.ok}<div><b>Request ${r.requestId} approved</b> by ${esc(r.approvedBy)}.<span class="meta">${pw ? 'Password' : esc(r.type)} available until ${fmt(r.expiresAt)}${r.rotateOnCheckin ? ' &middot; password rotates on check-in' : ''}.</span></div></div>`;
+      $('.dfoot').innerHTML = `<button class="btn ghost" data-close>Close</button>${pw ? `<button class="btn" data-retrieve="${r.requestId}">Retrieve Password</button>` : `<button class="btn" data-launch="${r.requestId}">Launch ${esc(r.type)}</button>`}`;
+      await refresh();
+    } else if (res.status >= 500) {
+      out.innerHTML = `<div class="notice err" role="alert">${ICON.err}<div><b>The request could not be submitted.</b> An unexpected error occurred while applying the access policy to ${esc(a.name)} on ${esc(a.systemName)}.<br><code>${esc(b.errorClass || 'Error')}: ${esc(b.error)}</code><span class="meta">Code ${esc(b.code)} &middot; Request ${esc(b.psRequestId || '')}${REPORTS_OFF ? ' &middot; rehearsal, no alert sent' : ' &middot; reported to the Password Safe on-call team'}</span></div></div>`;
+      go.disabled = false; go.textContent = 'Retry';
+    } else {
+      out.innerHTML = `<div class="notice err" role="alert">${ICON.err}<div><b>${esc(b.error || 'Request failed')}</b></div></div>`;
+      go.disabled = false;
+    }
+  }
+
+  async function retrieve(id) {
+    const res = await api(`/api/${SLUG}/requests/${id}/password`, { method: 'POST' });
+    if (!res.body.success) return toast(esc(res.body.error), 'warn');
+    const pw = res.body.password;
+    dialog.className = 'dialog sm';
+    dialog.innerHTML = `<div class="dhead"><h2>Retrieve Password</h2><button class="x" data-close>&times;</button></div>
+      <div class="dbody"><span class="lbl">Password</span><div class="pw"><div class="box" id="pw-box">${'&bull;'.repeat(pw.length)}</div><button id="pw-eye" title="Show password">${ICON.eye}</button><button id="pw-copy" title="Copy">${ICON.copy}</button></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Request ${esc(id)} &middot; This retrieval is audited.</p></div>
+      <div class="dfoot"><button class="btn" data-close>Close Window</button></div>`;
+    overlay.classList.add('open');
+    let shown = false;
+    $('#pw-eye').onclick = () => { shown = !shown; $('#pw-box').innerHTML = shown ? esc(pw) : '&bull;'.repeat(pw.length); };
+    $('#pw-copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(pw).catch(() => {}); toast('Password copied to clipboard.'); };
+  }
+
+  function details(r, title = 'Request Details') {
+    dialog.className = 'dialog sm';
+    dialog.innerHTML = `<div class="dhead"><h2>${title}</h2><span class="sub">#${r.requestId}</span><button class="x" data-close>&times;</button></div>
+      <div class="dbody"><div class="kv"><span>Account</span><div>${esc(r.account)} on ${esc(r.systemName)}</div><span>Platform</span><div>${esc(r.platform)}</div><span>Type</span><div>${esc(r.type)}</div>${r.requester ? `<span>Requestor</span><div>${esc(r.requester)}</div>` : ''}<span>Requested</span><div>${fmt(r.requested)}</div><span>Duration</span><div>${dur(r.durationMinutes)}</div><span>Reason</span><div>${esc(r.reason)}</div><span>Ticket</span><div>${dash(r.ticket)}</div><span>Status</span><div>${statusPill(r.status)}</div>${r.approvedBy ? `<span>Approver</span><div>${esc(r.approvedBy)}</div>` : ''}</div></div>
+      <div class="dfoot"><button class="btn" data-close>Close</button></div>`;
+    overlay.classList.add('open');
+  }
+
+  async function checkin(id) {
+    const res = await api(`/api/${SLUG}/requests/${id}/checkin`, { method: 'POST' });
+    if (!res.body.success) return toast(esc(res.body.error), 'warn');
+    toast(`Request ${esc(id)} checked in.${res.body.request.rotateOnCheckin ? ' The password will be rotated.' : ''}`);
+    return refresh();
+  }
+
+  // ---- Row menus ----
+  const menu = $('#menu');
+  function openMenu(btn, items) {
+    const r = btn.getBoundingClientRect();
+    menu.innerHTML = items.map(([label, ic, act, disabled]) => `<button data-mact="${act}" ${disabled ? 'disabled' : ''}>${ic}${label}</button>`).join('');
+    menu.hidden = false;
+    menu.style.top = `${Math.min(r.bottom + 4, innerHeight - menu.offsetHeight - 8)}px`;
+    menu.style.left = `${r.right - menu.offsetWidth}px`;
+  }
+  const closeMenu = () => { menu.hidden = true; };
+
+  document.addEventListener('click', (e) => {
+    const m = e.target.closest('[data-mact]');
+    if (m) { closeMenu(); const [act, id] = m.dataset.mact.split(':'); const all = [...state.ws.requests, ...state.ws.approvals]; const r = all.find((x) => String(x.requestId) === id);
+      if (act === 'retrieve') return retrieve(id); if (act === 'checkin') return checkin(id); if (act === 'session') return toast(`${esc(r.type)} launched for ${esc(r.account)}. The session is being recorded.`); if (act === 'details') return details(r, state.ws.approvals.includes(r) ? 'Approval Details' : 'Request Details'); return null; }
+    if (!e.target.closest('#menu')) closeMenu();
+    const t = e.target.closest('[data-nav],[data-tab],[data-cat],[data-access],[data-dtab],[data-close],[data-retrieve],[data-launch],[data-reqmenu],[data-apmenu],[data-sess],[data-fav],[data-refresh]');
+    if (!t || t.disabled) return;
+    const d = t.dataset;
+    if ('close' in d) return closeDialog();
+    if (d.nav) return nav(d.nav);
+    if (d.tab) { state.tab = d.tab; state.q = ''; return render(); }
+    if (d.cat) { state.cat = d.cat; return render(); }
+    if (d.sess) { state.sessSeg = d.sess; return render(); }
+    if (d.fav) { const a = acct(d.fav); a.favorite = !a.favorite; return render(); }
+    if ('refresh' in d) return refresh().then(() => toast('Grid refreshed.'));
+    if (d.access) return openAccess(d.access);
+    if (d.dtab) return openAccess(d.acct, d.dtab);
+    if (d.retrieve) return retrieve(d.retrieve);
+    if (d.launch) { closeDialog(); const r = state.ws.requests.find((x) => String(x.requestId) === d.launch); return toast(`${esc(r.type)} launched for ${esc(r.account)} on ${esc(r.systemName)}. The session is being recorded.`); }
+    if (d.reqmenu) { e.stopPropagation(); const r = state.ws.requests.find((x) => String(x.requestId) === d.reqmenu); const live = r.status === 'Approved' && (!r.expiresAt || new Date(r.expiresAt) > new Date()); const pw = r.type === 'Password';
+      return openMenu(t, [[pw ? 'Retrieve Password' : 'Start Session', pw ? ICON.key : ICON.play, `${pw ? 'retrieve' : 'session'}:${r.requestId}`, !live], ['View Request Details', ICON.info, `details:${r.requestId}`], ['Check-in Request', ICON.checkin, `checkin:${r.requestId}`, !live]]); }
+    if (d.apmenu) { e.stopPropagation(); return openMenu(t, [['View Request Details', ICON.info, `details:${d.apmenu}`]]); }
+    return null;
+  });
+  main.addEventListener('input', (e) => {
+    if (e.target.id === 'qf') { state.q = e.target.value; state.focusQf = true; render(); state.focusQf = false; }
+  });
+  main.addEventListener('change', (e) => { if (e.target.id === 'req-status') { state.reqStatus = e.target.value; render(); } });
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeDialog(); });
+  $('#bell').onclick = () => { $('#bell-n').hidden = true; toast(`${state.ws.approvals.length} requests are waiting for your approval.`, 'warn'); };
+  $('#profile').onclick = () => toast(`${esc(state.ws.user.name)} &middot; ${esc(state.ws.user.role)}<br><span style="color:#66778A">${esc(state.ws.user.username)}</span>`);
+
+  async function reset() {
+    await api(`/api/${SLUG}/reset`, { method: 'POST' });
+    location.href = location.pathname + (REPORTS_OFF ? '?reports=off' : '');
+  }
+  document.addEventListener('keydown', (e) => { if (e.altKey && e.code === 'KeyR') { e.preventDefault(); reset(); } if (e.key === 'Escape') { closeDialog(); closeMenu(); closeDrawer(); } });
+  if (qs.get('reset') === '1') reset(); else refresh();
+})();
+</script>
+</body>
+</html>
