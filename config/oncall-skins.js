@@ -1403,6 +1403,17 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A VIRGIN MEDIA O2 SITE — internal demo only, not affiliated with, endorsed by, or a real Virgin Media O2 product.',
   },
+  'ab6ea61b': {
+    slug: 'ab6ea61b',
+    company: 'Telstra',
+    vertical: 'telco',
+    oncallOnly: true,
+    page: {
+      file: 'ab6ea61b.html',
+      title: 'Live sport & movie streaming from Telstra',
+    },
+    disclaimer: 'NOT ACTUALLY A TELSTRA SITE — internal demo only, not affiliated with, endorsed by, or a real Telstra product.',
+  },
   'a11ec9a0': {
     slug: 'a11ec9a0',
     company: 'BT',

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live sport &amp; movie streaming from Telstra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Inter+Tight:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #131a35;
+      --muted: #4a4d55;
+      --blue: #0d54ff;
+      --navy: #1a2e61;
+      --orange: #f44e1a;
+      --sand: #f5ede2;
+      --grey: #f2f2f7;
+      --line: #e3e3e8;
+      --text: "Telstra Text Variable", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --display: "Telstra Display", "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--text); font-size: 16px; line-height: 24px; letter-spacing: -0.2px; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+    svg { display: block; flex: none; }
+
+    /* Header */
+    .hdr-bar { height: 2px; background: var(--blue); }
+    .hdr-primary { height: 59px; display: flex; align-items: stretch; padding: 0 32px 0 61px; background: #fff; }
+    .logo { display: flex; align-items: center; padding: 0 24px 0 16px; height: 58px; }
+    .segments { display: flex; align-items: center; gap: 8px; margin-right: 24px; }
+    .segments a { padding: 4px 16px; border-radius: 16px; line-height: 24px; color: var(--ink); }
+    .segments a.on { background: var(--navy); color: #fff; }
+    .search { flex: 1; max-width: 604px; height: 40px; align-self: center; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 24px; background: var(--grey); box-shadow: inset 0 0 0 1px rgba(19, 26, 53, 0.1); color: var(--ink); line-height: 20px; }
+    .hdr-right { margin-left: auto; display: flex; align-items: stretch; }
+    .hdr-right .lang { display: flex; align-items: center; gap: 8px; padding: 0 16px 0 44px; }
+    .hdr-right .signin { display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--grey); height: 58px; }
+    .hdr-secondary { height: 64px; display: flex; align-items: stretch; padding: 0 36px 0 149px; border-top: 1px solid var(--line); box-shadow: 0 2px 4px rgba(19, 26, 53, 0.08); position: relative; z-index: 1; background: #fff; }
+    .hdr-secondary .item { display: flex; align-items: center; gap: 8px; padding: 20px 16px; }
+    .hdr-secondary .push { margin-left: auto; }
+    .hdr-mobile, .search-row { display: none; }
+
+    .crumbs { max-width: 1136px; margin: 0 auto; padding: 11px 2px 11px; font-size: 14px; line-height: 18px; color: var(--muted); display: flex; gap: 6px; }
+    .crumbs a { text-decoration: underline; padding: 4px 0; }
+
+    /* Page header */
+    .pghead { background: var(--sand); padding: 0 16px 32px; }
+    .pghead h1 { max-width: 1136px; margin: 0 auto; padding: 16px 2px 16px; font-size: 16px; line-height: 20px; font-weight: 400; }
+    .pgcard { max-width: 1284px; margin: 0 auto; background: #fff; border-radius: 32px; overflow: hidden; display: grid; grid-template-columns: 1fr 692px; min-height: 440px; padding-top: 40px; }
+    .pgcard .copy { padding: 0 40px 40px; display: flex; flex-direction: column; justify-content: center; }
+    .pgcard h2 { margin: 0 0 16px; max-width: 512px; font-family: var(--display); font-size: 40px; line-height: 40px; font-weight: 700; letter-spacing: -0.6px; color: var(--orange); }
+    .pgcard .desc { max-width: 512px; font-size: 20px; line-height: 22px; letter-spacing: -0.5px; }
+    .pgcard .tnc { max-width: 512px; margin-top: 16px; font-size: 14px; line-height: 18px; color: var(--muted); }
+    .pgcard .art { align-self: stretch; display: flex; align-items: flex-end; }
+    .pgcard .art img { display: block; width: 692px; height: 400px; object-fit: cover; border-radius: 120px 0 0 0; background: #0b2a3f; }
+    .pgcard .art .art-m { display: none; }
+
+    /* Streaming form, in the page's own controls */
+    form#upgradeForm { max-width: 512px; margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label { font-size: 14px; line-height: 18px; color: var(--ink); font-weight: 500; }
+    .field select, .field input { height: 48px; width: 100%; padding: 0 16px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #808080; border-radius: 8px; }
+    .field select { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23131a35' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+    .field select:focus, .field input:focus { outline: 3px solid rgba(13, 84, 255, 0.35); outline-offset: 1px; border-color: var(--blue); }
+    .actions { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 12px 24px; border-radius: 36px; font-size: 16px; line-height: 24px; letter-spacing: -0.15px; background: var(--blue); color: #fff; }
+    .btn:disabled { opacity: 0.7; cursor: progress; }
+    .btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 10px 22px; border: 2px solid var(--blue); border-radius: 36px; color: var(--blue); background: #fff; line-height: 24px; letter-spacing: -0.15px; }
+    .result-box { display: none; grid-column: 1 / -1; padding: 16px 20px; border-radius: 16px; font-size: 16px; line-height: 22px; }
+    .result-box.success { display: block; background: #eaf7ee; border: 1px solid #9fd8b0; }
+    .result-box.error { display: block; background: #fdecea; border: 1px solid #f3a99c; color: #8a1c0a; }
+    .result-title { font-weight: 700; }
+    .result-detail { margin-top: 4px; }
+
+    /* Love it? Stream it. */
+    .stream { max-width: 1136px; margin: 80px auto; }
+    .stream h2 { margin: 0 0 16px; max-width: 75%; font-family: var(--display); font-size: 32px; line-height: 34px; font-weight: 700; letter-spacing: -0.4px; }
+    .stream > p { margin: 0; max-width: 75%; font-size: 16px; line-height: 20px; }
+    .tiles { display: grid; grid-template-columns: 540px 540px; gap: 40px; margin-top: 32px; }
+    .tile { display: flex; flex-direction: column; align-items: flex-start; }
+    .tile img { display: block; width: 100%; aspect-ratio: 656 / 370; object-fit: cover; border-radius: 4px; background: #1d2433; margin-bottom: 21px; }
+    .tile .cat { margin: 0 0 8px; font-size: 14px; line-height: 18px; font-weight: 400; color: var(--muted); text-transform: uppercase; }
+    .tile h4 { margin: 0 0 8px; font-size: 20px; line-height: 22px; font-weight: 500; letter-spacing: -0.25px; }
+    .tile p { margin: 0; font-size: 16px; line-height: 20px; }
+    .tile .terms { margin-top: 12px; font-size: 14px; line-height: 18px; color: var(--muted); }
+    .tile > :nth-last-child(2) { margin-bottom: 24px; }
+    .tile .btn-outline { margin-top: auto; }
+
+    /* Footer */
+    footer { background: var(--grey); padding: 80px 0 48px; }
+    .ft { max-width: 1128px; margin: 0 auto; }
+    .ft-cols { display: grid; grid-template-columns: repeat(4, 282px); }
+    .ft h2 { margin: 0 0 32px; font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -0.15px; }
+    .ft-cols a { display: flex; align-items: center; gap: 6px; padding: 8px 0; line-height: 24px; }
+    .ft-acc { display: none; }
+    .ft-row2 { display: grid; grid-template-columns: 460px 1fr; gap: 35px; margin-top: 32px; }
+    .social { display: flex; gap: 32px; font-size: 14px; }
+    .social a { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+    .brands { display: flex; gap: 37px; }
+    .brands img { width: 95px; height: 35px; object-fit: contain; display: block; margin: 6px 0; }
+    .ack { display: flex; justify-content: space-between; align-items: center; gap: 40px; margin-top: 32px; padding-top: 24px; border-top: 1px solid #d1d1d6; }
+    .ack p { margin: 0; max-width: 1032px; font-size: 14px; line-height: 18px; }
+    .ack p a { color: var(--blue); text-decoration: underline; }
+    .ack img { width: 56px; height: 56px; }
+
+    @media (max-width: 1100px) {
+      .hdr-primary, .hdr-secondary { display: none; }
+      .hdr-mobile { display: flex; align-items: center; height: 48px; background: #fff; }
+      .hdr-mobile .logo { height: 48px; padding: 0 14px 0 24px; }
+      .hdr-mobile .icons { margin-left: auto; display: flex; align-items: center; padding-right: 4px; }
+      .hdr-mobile .icons > * { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; }
+      .search-row { display: block; padding: 8px 16px; background: #fff; }
+      .search-row .search { max-width: none; height: 36px; padding: 6px 12px; }
+      .crumbs { padding: 11px 40px; }
+      .pghead h1 { padding: 8px 24px; }
+      .pgcard { grid-template-columns: 1fr; padding-top: 0; border-radius: 24px; min-height: 0; }
+      .pgcard .art { order: -1; }
+      .pgcard .art .art-d { display: none; }
+      .pgcard .art .art-m { display: block; width: 100%; height: auto; aspect-ratio: 738 / 575; border-radius: 24px 24px 0 0; }
+      .pgcard .copy { padding: 24px 26px 24px; }
+      .stream { margin: 56px auto; padding: 0 28px; }
+      .tiles { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      .pghead { padding: 0 16px 24px; }
+      .stream h2 { max-width: none; font-size: 24px; line-height: 26px; letter-spacing: -0.25px; }
+      .stream > p { max-width: none; }
+      .tiles { gap: 48px; margin-top: 24px; }
+      .tile .btn-outline { width: 100%; }
+      form#upgradeForm { grid-template-columns: 1fr; }
+      .actions .btn { width: 100%; }
+      footer { padding: 60px 56px 48px; }
+      .ft-cols { display: none; }
+      .ft-acc { display: block; }
+      .ft-acc button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #c7c7cc; line-height: 24px; font-weight: 500; }
+      .ft-row2 { grid-template-columns: 1fr; gap: 40px; margin-top: 40px; }
+      .social { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+      .brands { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; }
+      .ack { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-bar"></div>
+    <div class="hdr-primary">
+      <a class="logo" href="#" aria-label="Telstra home">
+        <svg width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><ellipse cx="10.5" cy="21.5" rx="9" ry="8.5" transform="rotate(-24 10.5 21.5)" fill="#f96449"/><path d="M5 2h22l-1.2 6.2h-7.4L14.6 28H7.4l3.8-19.8H3.8z" fill="#0d54ff"/></svg>
+      </a>
+      <nav class="segments" aria-label="Segments">
+        <a class="on" href="#">Personal</a><a href="#">Business</a><a href="#">Enterprise</a>
+      </nav>
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.2" fill="none" stroke="#131a35" stroke-width="1.6"/><path d="M10.4 10.4L15 15" stroke="#131a35" stroke-width="1.6"/></svg>
+        <span>Search Telstra</span>
+      </div>
+      <div class="hdr-right">
+        <button class="lang" type="button"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="2.5" width="10" height="9" rx="1" fill="none" stroke="#131a35" stroke-width="1.4"/><rect x="8.5" y="8.5" width="10" height="9" rx="1" fill="#fff" stroke="#131a35" stroke-width="1.4"/><path d="M4 5h5M6.5 4v1M11.5 15l2-5 2 5M12.2 13.5h2.6" stroke="#131a35" stroke-width="1.2" fill="none"/></svg><span>Language</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+        <button class="signin" type="button"><span>Sign in</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      </div>
+    </div>
+    <nav class="hdr-secondary" aria-label="Main">
+      <button class="item" type="button">Mobiles <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      <button class="item" type="button">Internet <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      <button class="item" type="button">Accessories <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      <button class="item" type="button">Telstra Plus <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      <a class="item" href="#"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9.5 1.5H16.5V8.5L8.5 16.5L1.5 9.5Z" fill="#f96449"/><circle cx="13" cy="5" r="1.4" fill="#fff"/></svg>Deals</a>
+      <button class="item push" type="button">Support <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      <a class="item" href="#" aria-label="Cart" style="padding:15px 12px"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M1.5 3h3l2.3 10.5h10.4L19.5 6H6" fill="none" stroke="#131a35" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.5" cy="18" r="1.5" fill="#131a35"/><circle cx="15.5" cy="18" r="1.5" fill="#131a35"/></svg></a>
+    </nav>
+    <div class="hdr-mobile">
+      <a class="logo" href="#" aria-label="Telstra home">
+        <svg width="16" height="19" viewBox="0 0 28 32" aria-hidden="true"><ellipse cx="10.5" cy="21.5" rx="9" ry="8.5" transform="rotate(-24 10.5 21.5)" fill="#f96449"/><path d="M5 2h22l-1.2 6.2h-7.4L14.6 28H7.4l3.8-19.8H3.8z" fill="#0d54ff"/></svg>
+      </a>
+      <div class="icons">
+        <a href="#" aria-label="Cart"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M1.5 3h3l2.3 10.5h10.4L19.5 6H6" fill="none" stroke="#131a35" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8.5" cy="18" r="1.5" fill="#131a35"/><circle cx="15.5" cy="18" r="1.5" fill="#131a35"/></svg></a>
+        <button type="button">Sign In</button>
+        <button type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="#131a35" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search" role="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.2" fill="none" stroke="#131a35" stroke-width="1.6"/><path d="M10.4 10.4L15 15" stroke="#131a35" stroke-width="1.6"/></svg>
+        <span>Search Telstra</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Telstra personal</a><span>/</span><a href="#">Entertainment</a><span>/</span></nav>
+
+  <main>
+    <section class="pghead">
+      <h1>Streaming</h1>
+      <div class="pgcard">
+        <div class="copy">
+          <h2>We've made it easier for you to stream Disney+</h2>
+          <div class="desc">Add your Disney+ subscription to your Telstra billing account and get all your billing in one place.</div>
+          <form id="upgradeForm" novalidate>
+            <div class="field">
+              <label for="currentPlan">Your Telstra service</label>
+              <select id="currentPlan">
+                <option value="BASIC-12" selected>Upfront Mobile plan</option>
+                <option value="PLUS-24">Home Internet (nbn)</option>
+                <option value="ULTRA-36">5G Home Internet</option>
+                <option value="FAMILY-PLUS-12">Mobile + Home Internet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="newPlan">Disney+ plan</label>
+              <select id="newPlan">
+                <option value="PLUS-24" selected>Standard with Ads</option>
+                <option value="ULTRA-36">Standard</option>
+                <option value="UNLIMITED-24">Premium</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addon">Add more streaming</label>
+              <select id="addon">
+                <option value="none">Not right now</option>
+                <option value="international">Kayo Sports</option>
+                <option value="hotspot">Netflix</option>
+                <option value="insurance">Binge</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="promoCode">Promo code (optional)</label>
+              <input type="text" id="promoCode" autocomplete="off">
+            </div>
+            <div class="actions">
+              <button id="submitBtn" class="btn" type="submit">Sign up to Disney+</button>
+            </div>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+          <div class="tnc">Cancel anytime. For Telstra consumer post-paid customers. Eligibility criteria and T&amp;Cs apply.</div>
+        </div>
+        <div class="art">
+          <img class="art-d" src="https://www.telstra.com.au/content/dam/tcom/library/ent-entertainment/ENT-DCAEG-76763-headerDesktopShort-DisneyPlus-692x400-2x.jpg" alt="Disney+. Get it all." onerror="this.style.visibility='hidden'">
+          <img class="art-m" src="https://www.telstra.com.au/content/dam/tcom/library/ent-entertainment/ENT-DCAEG-76763-headerMobile-DisneyPlus-738x575-2x.jpg" alt="Disney+. Get it all." onerror="this.style.visibility='hidden'">
+        </div>
+      </div>
+    </section>
+
+    <section class="stream">
+      <h2>Love it? Stream it.</h2>
+      <p>Want the latest movies from the cinema? The hottest dramas from around the world? If you’re an existing Telstra customer, you can add your favourite entertainment to an eligible Telstra account and stream easy.</p>
+      <div class="tiles">
+        <article class="tile">
+          <img src="https://www.telstra.com.au/content/dam/tcom/library/ent-entertainment/ENT-DCAEG-76763-contentStandard-DIsneyPlus-656x370-2x.jpg" alt="Inside Out 2, now streaming on Disney+" onerror="this.style.visibility='hidden'">
+          <h3 class="cat">Disney +</h3>
+          <h4>We've made it easier for you to stream Disney+</h4>
+          <p>Add your Disney+ subscription to your Telstra billing account and get all your billing in one place.</p>
+          <div class="terms">Cancel anytime. For Telstra consumer post-paid customers. Eligibility criteria and T&amp;Cs apply.</div>
+          <a class="btn-outline" href="#upgradeForm">Sign up to Disney+</a>
+        </article>
+        <article class="tile">
+          <img src="https://www.telstra.com.au/content/dam/tcom/lego/2024/entertainment/ENT-Kayo-DCAEG-73421-promo-656x370.jpg" alt="Kayo Sports streaming on a laptop" onerror="this.style.visibility='hidden'">
+          <h3 class="cat">Kayo Sports</h3>
+          <h4>Over 50 sports live and on demand.</h4>
+          <p>Stream every game of every round live and ad-break free in play plus the best documentaries, features and shows.</p>
+          <a class="btn-outline" href="#">Explore Kayo Offers</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="ft">
+      <div class="ft-cols">
+        <div><h2>Help</h2><a href="#">Contact us</a><a href="#">Support</a><a href="#">Find a store</a><a href="#">Check for outages</a><a href="#">Check my coverage</a><a href="#">Troubleshoot an issue <span aria-hidden="true">&#8599;</span></a><a href="#">Consumer advice</a><a href="#">Payment assistance</a></div>
+        <div><h2>About</h2><a href="#">About us</a><a href="#">Careers</a><a href="#">Partners and causes</a><a href="#">Investors</a><a href="#">Better Connected blog</a><a href="#">Accessibility and disability</a></div>
+        <div><h2>Privacy and terms</h2><a href="#">Critical Information Summaries</a><a href="#">Our customer terms</a><a href="#">Your information</a><a href="#">Privacy</a><a href="#">Our website terms</a></div>
+        <div><h2>Other Telstra sites</h2><a href="#">Telstra Wholesale <span aria-hidden="true">&#8599;</span></a><a href="#">Telstra Media <span aria-hidden="true">&#8599;</span></a><a href="#">Telstra Health <span aria-hidden="true">&#8599;</span></a><a href="#">Telstra Plus</a><a href="#">Telstra InfraCo <span aria-hidden="true">&#8599;</span></a></div>
+      </div>
+      <div class="ft-acc">
+        <button type="button">Help <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+        <button type="button">About <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+        <button type="button">Privacy and terms <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+        <button type="button">Other Telstra sites <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#131a35" stroke-width="1.5"/></svg></button>
+      </div>
+      <div class="ft-row2">
+        <div>
+          <h2>Find us</h2>
+          <div class="social">
+            <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#131a35"/><path d="M13.2 19v-6h2l.3-2.4h-2.3V9.2c0-.7.2-1.2 1.2-1.2h1.2V5.9a16 16 0 0 0-1.8-.1c-1.8 0-3 1.1-3 3.1v1.7h-2V13h2v6z" fill="#fff"/></svg>Facebook</a>
+            <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#131a35"/><path d="M7.5 7h2.8l2.2 3 2.6-3h1.2l-3.3 3.8L17 17h-2.8l-2.4-3.2L9 17H7.8l3.5-4z" fill="#fff"/></svg>X</a>
+            <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#131a35"/><rect x="7" y="7" width="10" height="10" rx="3" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="12" r="2.3" fill="none" stroke="#fff" stroke-width="1.4"/></svg>Instagram</a>
+            <a href="#"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#131a35"/><path d="M10 8.5v7l5.5-3.5z" fill="#fff"/></svg>YouTube</a>
+          </div>
+        </div>
+        <div>
+          <h2>Shop by brand</h2>
+          <div class="brands">
+            <a href="#"><img src="https://www.telstra.com.au/etc/designs/comp-nav/assets/apple-authorised-reseller-logo.svg" alt="Apple Authorised Reseller" onerror="this.style.visibility='hidden'"></a>
+            <a href="#"><img src="https://www.telstra.com.au/etc/designs/comp-nav/assets/samsung-logo.svg" alt="Samsung" onerror="this.style.visibility='hidden'"></a>
+            <a href="#"><img src="https://www.telstra.com.au/etc/designs/comp-nav/assets/google-logo.svg" alt="Google" onerror="this.style.visibility='hidden'"></a>
+            <a href="#"><img src="https://www.telstra.com.au/content/dam/tcom/nav/sprout-logo-footer.svg" alt="Sprout" onerror="this.style.visibility='hidden'"></a>
+            <a href="#"><img src="https://www.telstra.com.au/content/dam/tcom/library/prd-product/general/logo-motorola.svg" alt="Motorola" onerror="this.style.visibility='hidden'"></a>
+          </div>
+        </div>
+      </div>
+      <div class="ack">
+        <p>At Telstra we recognise and acknowledge the existing, original, and ancient connection Aboriginal and Torres Strait Islander peoples have to the lands, waterways, and sky country across the Australian continent. We pay our respects to their Elders past and present. We commit to working together to build a <a href="#">prosperous and inclusive Australia</a>.</p>
+        <img src="https://www.telstra.com.au/content/dam/tcom/renos/assets/acknowledgement/acknowledgement.svg" alt="" onerror="this.style.visibility='hidden'">
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    function show(title, detail) {
+      const result = document.getElementById('result');
+      result.replaceChildren();
+      const t = document.createElement('div'); t.className = 'result-title'; t.textContent = title;
+      const d = document.createElement('div'); d.className = 'result-detail'; d.textContent = detail;
+      result.append(t, d);
+    }
+    document.getElementById('upgradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const plan = document.querySelector('#newPlan option:checked').textContent;
+      const service = document.querySelector('#currentPlan option:checked').textContent;
+      btn.disabled = true; btn.textContent = 'Adding Disney+ to your account...';
+      result.className = 'result-box';
+      try {
+        const res = await fetch('/api/telco/upgrade', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId: 'CUST-3001', currentPlanCode: document.getElementById('currentPlan').value, targetPlanCode: document.getElementById('newPlan').value, billingDay: 15, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          result.className = 'result-box error';
+          show('We couldn’t add Disney+ to your account', (data.errorClass ? data.errorClass + ': ' : '') + (data.error || 'Please try again.'));
+        } else {
+          const ref = String(data.upgradeId || '').slice(0, 8).toUpperCase();
+          result.className = 'result-box success';
+          show('Disney+ ' + plan + ' added to your Telstra account', 'Billed with your ' + service + (ref ? ' (order reference ' + ref + ')' : '') + '. It will appear on your next Telstra bill.');
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        show('We couldn’t add Disney+ to your account', 'Check your connection and try again.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sign up to Disney+';
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
