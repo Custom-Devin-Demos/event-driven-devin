@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change your plan - My Telstra</title>
+  <link rel="icon" href="/verticals/725fa70a-assets/t-logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/verticals/725fa70a-assets/telstra-text.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face { font-family: "Telstra Text Variable"; src: url(/verticals/725fa70a-assets/telstra-text.woff2) format("woff2-variations"); font-weight: 100 900; font-display: swap; }
+    @font-face { font-family: "Telstra Display"; font-weight: 500; src: url(/verticals/725fa70a-assets/telstra-display-medium.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: "Telstra Display"; font-weight: 700; src: url(/verticals/725fa70a-assets/telstra-display-bold.woff2) format("woff2"); font-display: swap; }
+    :root {
+      --ink: #131a35; --muted: #4a4d55; --blue: #0d54ff; --blue-dark: #0a42cc; --navy: #1a2e61;
+      --coral: #f96449; --sand: #fbf8f3; --grey: #f2f2f7; --line: #e6e6e6; --card-line: #d4cdc3;
+      --green: #008a00; --red: #d0021b;
+      --text: "Telstra Text Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --display: "Telstra Display", "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; overflow-x: clip; }
+    body { font-family: var(--text); font-size: 16px; line-height: 24px; letter-spacing: -0.2px; color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+    h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+    ul, ol { list-style: none; }
+    .ico { width: 24px; height: 24px; fill: currentColor; flex: none; display: block; }
+    .link { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+
+    /* Global header */
+    .site-header { position: sticky; top: 0; z-index: 30; background: #fff; border-top: 2px solid var(--blue); box-shadow: 0 2px 4px rgba(0, 0, 0, .12); }
+    .gh-top { display: flex; align-items: center; height: 59px; padding: 0 0 0 16px; border-bottom: 1px solid var(--line); }
+    .gh-logo { display: block; width: 28px; height: 32px; margin-right: 24px; flex: none; }
+    .gh-logo img { display: block; width: 28px; height: 32px; }
+    .gh-seg { display: flex; align-items: center; gap: 8px; }
+    .gh-seg a { padding: 4px 16px; border-radius: 16px; font-weight: 500; line-height: 24px; }
+    .gh-seg a.on { background: var(--navy); color: #fff; }
+    .gh-search { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 24px 0 16px; padding: 0 14px; border: 1px solid #c3c3c8; border-radius: 20px; background: var(--grey); color: var(--ink); text-align: left; }
+    .gh-search .ico { width: 20px; height: 20px; }
+    .gh-util { display: flex; align-items: stretch; height: 100%; }
+    .gh-util button { display: flex; align-items: center; gap: 6px; padding: 0 16px; font-weight: 500; }
+    .gh-util .ico { width: 20px; height: 20px; }
+    .gh-util .account { background: var(--grey); }
+    .gh-nav { display: flex; align-items: center; height: 64px; padding: 0 16px 0 68px; }
+    .gh-nav button, .gh-nav a { display: flex; align-items: center; gap: 6px; padding: 8px 14px; font-weight: 500; }
+    .gh-nav .ico { width: 20px; height: 20px; }
+    .gh-nav .deal .ico { color: var(--coral); width: 24px; height: 24px; }
+    .gh-nav .right { margin-left: auto; display: flex; align-items: center; }
+    .gh-nav .cart .ico { width: 24px; height: 24px; }
+
+    /* My Telstra section navigation */
+    .myt-nav { background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .12); position: relative; z-index: 5; }
+    .myt-nav ul { display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+    .myt-nav a { display: flex; align-items: center; gap: 8px; height: 56px; font-weight: 500; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .myt-nav a .ico { width: 22px; height: 22px; }
+    .myt-nav a.on { border-bottom-color: var(--navy); }
+    .myt-nav a:hover { color: var(--blue); }
+
+    .crumbs { padding: 16px 0; font-size: 14px; line-height: 20px; color: var(--muted); }
+    .crumbs a { text-decoration: underline; text-underline-offset: 2px; }
+    .crumbs span { margin: 0 4px; }
+
+    /* Service summary */
+    .intro { padding: 24px 0 64px; }
+    .intro h1 { font-family: var(--display); font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.6px; }
+    .intro .lede { margin-top: 12px; font-size: 20px; line-height: 28px; max-width: 640px; }
+    .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; align-items: start; }
+    .svc { border: 1px solid var(--card-line); border-radius: 12px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+    .svc-head { display: flex; align-items: center; gap: 14px; padding: 20px; border-bottom: 1px solid var(--line); }
+    .svc-device { width: 40px; height: 40px; color: var(--blue); }
+    .svc-head strong { display: block; font-size: 18px; line-height: 24px; font-weight: 600; }
+    .svc-head small { display: block; font-size: 14px; line-height: 20px; color: var(--muted); }
+    .svc-head .ico:last-child { margin-left: auto; width: 20px; height: 20px; }
+    .svc-body { padding: 20px; }
+    .tag { display: inline-block; padding: 1px 8px; border: 1px solid #6e6f77; border-radius: 4px; font-size: 14px; line-height: 20px; background: var(--grey); }
+    .meter { height: 12px; margin: 14px 0 10px; border-radius: 6px; background: repeating-linear-gradient(90deg, #c3c3c8 0 2px, transparent 2px 4px); position: relative; overflow: hidden; }
+    .meter i { position: absolute; inset: 0 auto 0 0; background: var(--blue); border-radius: 6px; }
+    .svc-body p { font-size: 14px; line-height: 20px; }
+    .rows { border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow: hidden; }
+    .rows h2 { padding: 16px 20px; font-family: var(--display); font-size: 20px; line-height: 24px; font-weight: 700; background: var(--grey); }
+    .rows div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .rows dd { font-weight: 600; text-align: right; }
+
+    /* Plan selector */
+    .plans { background: var(--sand); padding: 40px 0 72px; }
+    .show-for { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; }
+    .show-for button { height: 48px; padding: 0 16px; border-radius: 24px; font-weight: 600; border: 1px solid var(--blue); color: var(--blue); background: #fff; }
+    .show-for button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .plans h2 { margin: 28px 0 64px; text-align: center; font-family: var(--display); font-size: 32px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+    .plan { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--card-line); border-radius: 8px; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); }
+    .plan.current { border-color: var(--navy); box-shadow: 0 0 0 1px var(--navy), 0 2px 6px rgba(0, 0, 0, .12); }
+    .plan-callout { display: flex; align-items: center; gap: 4px; height: 40px; padding: 0 16px; border-radius: 7px 7px 0 0; background: var(--coral); font-weight: 700; line-height: 20px; }
+    .plan.current .plan-callout { background: var(--navy); color: #fff; }
+    .plan-content { flex: 1; display: flex; flex-direction: column; padding: 0 16px 16px; }
+    .plan h3 { margin-top: 28px; font-family: var(--display); font-size: 24px; line-height: 26px; font-weight: 700; }
+    .fine { padding-top: 11px; font-size: 14px; line-height: 18px; color: var(--muted); text-align: center; }
+    .attrs { display: flex; justify-content: center; align-items: stretch; gap: 16px; padding-top: 8px; }
+    .attrs b { font-family: var(--display); font-size: 40px; line-height: 40px; font-weight: 700; letter-spacing: -0.6px; padding-top: 6px; }
+    .attrs b.data { color: var(--blue); }
+    .attrs b small { font-family: var(--text); font-size: 14px; line-height: 18px; font-weight: 400; letter-spacing: -0.2px; }
+    .attrs i { width: 1px; background: var(--line); }
+    .feats { margin-top: 24px; }
+    .feats > li { display: flex; gap: 8px; padding-bottom: 8px; line-height: 20px; }
+    .feats > li.note { padding: 4px 0 12px; }
+    .feats .ico { margin-top: 1px; }
+    .acc { margin-top: auto; padding-top: 16px; }
+    .acc button { display: flex; align-items: center; gap: 8px; width: 100%; height: 58px; padding: 0 12px; border-top: 1px solid #c3c3c8; font-weight: 700; text-align: left; }
+    .acc button:last-child { border-bottom: 1px solid #c3c3c8; }
+    .acc button .ico:last-child { margin-left: auto; width: 20px; height: 20px; }
+    .cis { display: inline-flex; align-items: center; gap: 4px; margin: 20px 0; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+    .cis .ico { width: 18px; height: 18px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 24px; border-radius: 36px; font-size: 16px; line-height: 24px; font-weight: 500; text-align: center; }
+    .btn.hi { background: var(--blue); color: #fff; }
+    .btn.hi:hover { background: var(--blue-dark); }
+    .btn.med { border: 2px solid var(--blue); color: var(--blue); background: #fff; }
+    .btn:disabled { background: var(--grey); color: #6e6f77; border-color: transparent; cursor: default; }
+    .plan .btn { width: 100%; }
+
+    .coverage { display: flex; gap: 14px; align-items: center; margin-top: 72px; }
+    .coverage figure { margin: 0; flex: none; display: grid; place-items: center; width: 96px; height: 100px; border-radius: 16px; background: #fff; color: var(--blue); }
+    .coverage figure .ico { width: 56px; height: 56px; }
+    .coverage h2 { margin: 0; text-align: left; font-size: 20px; line-height: 24px; }
+
+    /* More to love */
+    .more { padding: 48px 0 72px; }
+    .more h2 { font-family: var(--display); font-size: 32px; line-height: 36px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 24px; }
+    .more-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .more img { display: block; width: 100%; aspect-ratio: 656 / 370; object-fit: cover; border-radius: 4px; background: var(--navy); }
+    .more h3 { margin: 20px 0 8px; font-family: var(--display); font-size: 24px; line-height: 28px; font-weight: 700; }
+    .more .btn { margin-top: 20px; }
+
+    /* Footer */
+    footer { background: var(--grey); padding: 48px 0 0; font-size: 14px; line-height: 20px; }
+    .foot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    footer h2 { font-size: 16px; line-height: 24px; font-weight: 700; margin-bottom: 12px; }
+    footer li { margin-bottom: 10px; }
+    footer li a:hover { text-decoration: underline; }
+    .ack { display: flex; gap: 24px; align-items: center; margin-top: 32px; padding: 24px 0; border-top: 1px solid #c3c3c8; }
+    .ack img { width: 150px; flex: none; }
+    .ack a { text-decoration: underline; }
+    .not-telstra { padding: 12px 16px; background: var(--ink); color: #fff; text-align: center; font-size: 12px; line-height: 16px; letter-spacing: .2px; }
+
+    /* Review dialog */
+    .scrim { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(19, 26, 53, .6); }
+    .scrim.open { display: flex; }
+    .dialog { width: 100%; max-width: 560px; max-height: calc(100vh - 32px); overflow: auto; background: #fff; border-radius: 8px; box-shadow: 0 8px 32px rgba(0, 0, 0, .3); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 0 24px; }
+    .dialog-head span { font-size: 14px; line-height: 20px; color: var(--muted); }
+    .dialog-head button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+    .dialog-head button:hover { background: var(--grey); }
+    .dialog-body { padding: 0 24px 24px; }
+    .dialog h2 { font-family: var(--display); font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.4px; }
+    .dialog .sub { margin-top: 8px; }
+    .dialog .rows { margin-top: 20px; }
+    .dialog .rows div:first-child { border-top: 0; }
+    .dialog .info { display: flex; gap: 10px; margin-top: 16px; padding: 14px 16px; border-radius: 4px; background: var(--grey); font-size: 14px; line-height: 20px; }
+    .dialog .info .ico { color: var(--blue); }
+    .actions { display: flex; gap: 12px; margin-top: 24px; }
+    .actions .btn { flex: 1; }
+    .alert { display: none; gap: 12px; margin-top: 20px; padding: 16px; border: 1px solid var(--red); border-left-width: 4px; border-radius: 4px; background: #fff; }
+    .alert.show { display: flex; }
+    .alert .ico { color: var(--red); }
+    .alert.ok { border-color: var(--green); }
+    .alert.ok .ico { color: var(--green); }
+    .alert strong { display: block; font-weight: 700; }
+    .alert code { display: block; margin-top: 8px; padding: 8px 10px; border-radius: 4px; background: var(--grey); font: 13px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0; word-break: break-word; }
+    .alert small { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .gh-seg, .gh-util .lang span, .gh-nav > button, .gh-nav > a { display: none; }
+      .gh-search { margin: 0 8px 0 0; }
+      .gh-util button { padding: 0 10px; }
+      .gh-nav { height: 0; padding: 0; overflow: hidden; }
+      .intro h1 { font-size: 32px; line-height: 36px; }
+      .intro-grid, .plan-grid, .more-grid { grid-template-columns: 1fr; }
+      .plans h2 { margin-bottom: 32px; font-size: 28px; }
+      .foot-grid { grid-template-columns: 1fr 1fr; }
+      .actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="gh-top">
+      <a class="gh-logo" href="#" aria-label="Telstra Personal Home Page"><img src="/verticals/725fa70a-assets/t-logo.svg" alt=""></a>
+      <nav class="gh-seg" aria-label="Segments">
+        <a class="on" href="#">Personal</a><a href="#">Business</a><a href="#">Enterprise</a>
+      </nav>
+      <button class="gh-search" type="button" aria-label="Search or ask a question"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Search"/></svg><span>Search Telstra</span></button>
+      <div class="gh-util">
+        <button class="lang" type="button"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Translate"/></svg><span>Language</span><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+        <button class="account" type="button"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Profile"/></svg><span id="holder">Isabella</span><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+      </div>
+    </div>
+    <nav class="gh-nav" aria-label="Global Navigation">
+      <button type="button">Mobiles <svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+      <button type="button">Internet <svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+      <button type="button">Accessories <svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+      <button type="button">Telstra Plus <svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+      <a class="deal" href="#"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Deal"/></svg>Deals</a>
+      <div class="right">
+        <button type="button">Support <svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronDown"/></svg></button>
+        <button class="cart" type="button" aria-label="Shopping Cart is empty"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Cart"/></svg></button>
+      </div>
+    </nav>
+  </header>
+
+  <nav class="myt-nav" aria-label="My Telstra">
+    <ul class="wrap">
+      <li><a href="#"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Home"/></svg>Home</a></li>
+      <li><a class="on" href="#" aria-current="page"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ServicesSelected"/></svg>Services</a></li>
+      <li><a href="#"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Payment"/></svg>Payments</a></li>
+      <li><a href="#"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Help"/></svg>Get help</a></li>
+      <li><a href="#"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Shop"/></svg>Shop</a></li>
+      <li><a href="#"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Profile"/></svg>Profile</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section class="intro">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumbs"><a href="#">My Telstra</a><span>/</span><a href="#">Services</a><span>/</span><a href="#" id="crumbService">Bella</a><span>/</span></nav>
+        <h1>Change your plan</h1>
+        <p class="lede">Our Upfront Mobile Plans are month-to-month with no lock-in contracts, so you can move up or down once a month.</p>
+        <div class="intro-grid">
+          <div class="svc">
+            <div class="svc-head">
+              <svg class="ico svc-device"><use href="/verticals/725fa70a-assets/able-sprites.svg#MobilePostpaid"/></svg>
+              <div><strong id="svcName">Bella</strong><small id="svcNumber">0400 000 000 (This device)</small></div>
+              <svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#ChevronRight"/></svg>
+            </div>
+            <div class="svc-body">
+              <span class="tag" id="svcTag">50GB data</span>
+              <div class="meter"><i id="svcMeter" style="width:40%"></i></div>
+              <p id="svcRemaining">20GB remaining, 11 days left</p>
+            </div>
+          </div>
+          <dl class="rows">
+            <h2>Your current plan</h2>
+            <div><dt>Plan</dt><dd id="curPlan">Upfront Mobile Plan Basic</dd></div>
+            <div><dt>Monthly price</dt><dd id="curPrice">$64/mth</dd></div>
+            <div><dt>Included data</dt><dd id="curData">50GB</dd></div>
+            <div><dt>Next payment</dt><dd id="curNext">28 December 2026</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="plans">
+      <div class="wrap">
+        <div class="show-for">Show plans for <button class="on" type="button">Me</button><button type="button">Sharing and saving</button></div>
+        <h2>Select an Upfront Mobile Plan</h2>
+        <ul class="plan-grid" id="planGrid"></ul>
+        <div class="coverage">
+          <figure><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Satellite"/></svg></figure>
+          <div>
+            <h2>Check your coverage</h2>
+            <p>Before you continue, check our <a class="link" href="#">network coverage map</a> to see the level of predicted coverage where you plan to use your service. The map also includes info on what might affect your coverage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="more">
+      <div class="wrap">
+        <h2>More to love</h2>
+        <div class="more-grid">
+          <article>
+            <img src="https://www.telstra.com.au/content/dam/tcom/library/ssh-screenshots/PRD-get-that-rewarding-feeling-myt-app-tplus-01-standard-656x370-2x.png" alt="My Telstra app showing Telstra Plus points" onerror="this.removeAttribute('src')">
+            <h3>Get more with Telstra Plus</h3>
+            <p>Earn points by paying an eligible bill to redeem on movie voucher deals, devices and more.</p>
+            <a class="btn med" href="#">Explore Telstra Plus</a>
+          </article>
+          <article>
+            <img src="https://www.telstra.com.au/content/dam/tcom/library/ssh-screenshots/tplus-tiles/SSH-concert-presales-myt-app-QR-standard-656x370-2x.jpg" alt="Concert pre-sale access in the My Telstra app" onerror="this.removeAttribute('src')">
+            <h3>Concert pre-sale access</h3>
+            <p>Enjoy exclusive pre-sale access to some of the hottest concert tickets of the year, only for Telstra Plus members.</p>
+            <a class="btn med" href="#">Explore concert tickets</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <section><h2>Help</h2><ul><li><a href="#">Contact us</a></li><li><a href="#">Support</a></li><li><a href="#">Find a store</a></li><li><a href="#">Check for outages</a></li><li><a href="#">Check my coverage</a></li><li><a href="#">Consumer advice</a></li><li><a href="#">Payment assistance</a></li></ul></section>
+        <section><h2>About</h2><ul><li><a href="#">About us</a></li><li><a href="#">Careers</a></li><li><a href="#">Partners and causes</a></li><li><a href="#">Investors</a></li><li><a href="#">Better Connected blog</a></li><li><a href="#">Accessibility and disability</a></li></ul></section>
+        <section><h2>Privacy and terms</h2><ul><li><a href="#">Critical Information Summaries</a></li><li><a href="#">Our customer terms</a></li><li><a href="#">Your information</a></li><li><a href="#">Privacy</a></li><li><a href="#">Our website terms</a></li></ul></section>
+        <section><h2>Other Telstra sites</h2><ul><li><a href="#">Telstra Wholesale</a></li><li><a href="#">Telstra Media</a></li><li><a href="#">Telstra Health</a></li><li><a href="#">Telstra Plus</a></li><li><a href="#">Telstra InfraCo</a></li></ul></section>
+      </div>
+      <div class="ack">
+        <p>At Telstra we recognise and acknowledge the existing, original, and ancient connection Aboriginal and Torres Strait Islander peoples have to the lands, waterways, and sky country across the Australian continent. We pay our respects to their Elders past and present. We commit to working together to build a <a href="#">prosperous and inclusive Australia</a>.</p>
+        <img src="https://www.telstra.com.au/content/dam/tcom/renos/assets/acknowledgement/acknowledgement.svg" alt="" onerror="this.style.display='none'">
+      </div>
+    </div>
+    <div class="not-telstra">NOT ACTUALLY A TELSTRA SITE &mdash; internal demo only, not affiliated with, endorsed by, or a real Telstra product.</div>
+  </footer>
+
+  <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dialog">
+      <div class="dialog-head"><span id="dlgService">Bella &middot; 0400 000 000</span><button type="button" id="dlgClose" aria-label="Close"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Close"/></svg></button></div>
+      <div class="dialog-body">
+        <h2 id="dlgTitle">Review your plan change</h2>
+        <p class="sub" id="dlgSub"></p>
+        <dl class="rows">
+          <div><dt>New plan</dt><dd id="dlgPlan"></dd></div>
+          <div><dt>Monthly price</dt><dd id="dlgPrice"></dd></div>
+          <div><dt>Included data</dt><dd id="dlgData"></dd></div>
+          <div><dt>Due today</dt><dd>$0.00</dd></div>
+        </dl>
+        <div class="info"><svg class="ico"><use href="/verticals/725fa70a-assets/able-sprites.svg#Info"/></svg><span id="dlgInfo"></span></div>
+        <div class="alert" id="alert" role="alert"><svg class="ico"><use id="alertIcon" href="/verticals/725fa70a-assets/able-sprites.svg#Error"/></svg><div id="alertBody"></div></div>
+        <div class="actions">
+          <button class="btn hi" type="button" id="confirmBtn">Confirm plan change</button>
+          <button class="btn med" type="button" id="cancelBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var SPRITE = '/verticals/725fa70a-assets/able-sprites.svg#';
+      var $ = function (id) { return document.getElementById(id); };
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function ico(name) { return '<svg class="ico"><use href="' + SPRITE + name + '"/></svg>'; }
+
+      var BASE_FEATURES = [
+        ['Switch', 'Switch plans once a month to suit your needs'],
+        ['Protection', 'Stay safer online <a class="link" href="#">Device Security Essentials</a>'],
+        ['DataUsage', 'No excess data charges <a class="link" href="#">Explore data usage</a>'],
+        ['NetworkSpeed', 'Uncapped download speeds <a class="link" href="#">Explore network speeds</a>'],
+        ['Export', 'You can leave anytime'],
+        ['TelstraPlus', 'Be rewarded for paying your bill <a class="link" href="#">Explore Telstra Plus</a>'],
+        ['ESIM', '<a class="link" href="#">Connect fast with eSIM</a>']
+      ];
+      var EXTRA_FEATURES = {
+        Essential: [['Devices', 'Add on and save. Explore <a class="link" href="#">Bundle Plans</a>']],
+        Premium: [
+          ['Devices', 'Add on and save. Explore <a class="link" href="#">Bundle Plans</a>'],
+          ['DataPack', 'Data Plus. <a class="link" href="#">Important details</a>'],
+          ['Roaming', '5 International Roaming Day Passes. <a class="link" href="#">Explore day passes</a>']
+        ]
+      };
+      var ACCORDIONS = ['Calls &amp; texts', 'Telstra Satellite', 'Concession discount', 'Additional stuff, on us'];
+
+      var service = null;
+      var plans = [];
+      var target = null;
+
+      function renderPlans() {
+        $('planGrid').innerHTML = plans.map(function (p) {
+          var current = service.planCode === p.code;
+          var feats = BASE_FEATURES.concat(EXTRA_FEATURES[p.name] || []);
+          return '<li class="plan' + (current ? ' current' : '') + '">' +
+            '<div class="plan-callout">' + (current ? ico('Tick') + 'Your current plan' : ico('Deal') + '$10/mth off for 12months') + '</div>' +
+            '<div class="plan-content">' +
+            '<h3>' + esc(p.name) + '</h3>' +
+            '<div class="fine">Usually $' + (p.monthlyPrice + 10) + ' per month</div>' +
+            '<div class="attrs"><b class="data">' + p.dataGB + 'GB</b><i></i><b>$' + p.monthlyPrice + '<small>/mth</small></b></div>' +
+            '<div class="fine">Includes $10 discount per month for 12 months</div>' +
+            '<ul class="feats"><li class="note">Plan price may change.</li>' +
+            feats.map(function (f) { return '<li>' + ico(f[0]) + '<span>' + f[1] + '</span></li>'; }).join('') + '</ul>' +
+            '<div class="acc">' + ACCORDIONS.map(function (a, i) {
+              return '<button type="button">' + (i === 0 ? ico('GetInTouch') : '') + a + ico('ChevronDown') + '</button>';
+            }).join('') + '</div>' +
+            '<a class="cis" href="#">View Critical Info. Summary' + ico('OpenExternal') + '</a>' +
+            '<button class="btn hi" type="button" data-plan="' + esc(p.code) + '"' + (current ? ' disabled' : '') + '>' +
+            (current ? 'Your current plan' : 'Select ' + esc(p.name) + ' Plan') + '</button>' +
+            '</div></li>';
+        }).join('');
+      }
+
+      function renderService(account) {
+        var plan = service.plan;
+        var remaining = Math.round((plan.dataGB - service.dataUsedGB) * 10) / 10;
+        $('holder').textContent = account.holder;
+        $('crumbService').textContent = service.nickname;
+        $('svcName').textContent = service.nickname;
+        $('svcNumber').textContent = service.number + ' (This device)';
+        $('svcTag').textContent = plan.dataGB + 'GB data';
+        $('svcMeter').style.width = Math.round((remaining / plan.dataGB) * 100) + '%';
+        $('svcRemaining').textContent = remaining + 'GB remaining, ' + service.daysLeft + ' days left';
+        $('curPlan').textContent = 'Upfront Mobile Plan ' + plan.name;
+        $('curPrice').textContent = '$' + plan.monthlyPrice + '/mth';
+        $('curData').textContent = plan.dataGB + 'GB';
+        $('dlgService').textContent = service.nickname + ' \u00b7 ' + service.number;
+      }
+
+      function showAlert(ok, html) {
+        $('alert').className = 'alert show' + (ok ? ' ok' : '');
+        $('alertIcon').setAttribute('href', SPRITE + (ok ? 'Success' : 'Error'));
+        $('alertBody').innerHTML = html;
+      }
+
+      function openReview(code) {
+        target = plans.filter(function (p) { return p.code === code; })[0];
+        var up = target.dataGB > service.plan.dataGB;
+        $('dlgSub').textContent = 'You\u2019re moving from Upfront Mobile Plan ' + service.plan.name + ' to ' + target.name + '.';
+        $('dlgPlan').textContent = 'Upfront Mobile Plan ' + target.name;
+        $('dlgPrice').textContent = '$' + target.monthlyPrice + '/mth';
+        $('dlgData').textContent = target.dataGB + 'GB';
+        $('dlgInfo').textContent = up
+          ? 'Your new plan starts within a couple of hours. You\u2019ll get the larger inclusions straight away and pay the higher amount from your next payment date.'
+          : 'Your new plan starts from your next payment date. You\u2019ll keep your current inclusions until then.';
+        $('alert').className = 'alert';
+        $('confirmBtn').style.display = '';
+        $('confirmBtn').disabled = false;
+        $('confirmBtn').textContent = 'Confirm plan change';
+        $('cancelBtn').textContent = 'Cancel';
+        $('scrim').classList.add('open');
+      }
+      function closeReview() { $('scrim').classList.remove('open'); }
+
+      $('planGrid').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-plan]');
+        if (b && !b.disabled) openReview(b.getAttribute('data-plan'));
+      });
+      $('dlgClose').addEventListener('click', closeReview);
+      $('cancelBtn').addEventListener('click', closeReview);
+      $('scrim').addEventListener('click', function (e) { if (e.target === $('scrim')) closeReview(); });
+
+      $('confirmBtn').addEventListener('click', function () {
+        var btn = $('confirmBtn');
+        btn.disabled = true;
+        btn.textContent = 'Changing your plan...';
+        $('alert').className = 'alert';
+        fetch('/api/725fa70a/plan-change', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            serviceId: service.id,
+            targetPlanCode: target.code,
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || ''
+          })
+        })
+          .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+          .then(function (r) {
+            if (r.ok && r.data.success) {
+              showAlert(true, '<strong>Your plan change is on its way</strong>Order ' + esc(r.data.orderNumber) + ': Upfront Mobile Plan ' + esc(r.data.newPlan) +
+                ', $' + esc(r.data.newMonthlyPrice) + '/mth with ' + esc(r.data.newDataGB) + 'GB. ' +
+                (r.data.effective === 'immediately' ? 'It starts within a couple of hours.' : 'It starts from your next payment date.'));
+              btn.style.display = 'none';
+              $('cancelBtn').textContent = 'Done';
+            } else {
+              showAlert(false, '<strong>Something went wrong</strong>We couldn&rsquo;t change your plan. Please try again later.' +
+                '<code>' + esc(r.data.errorClass || 'Error') + ': ' + esc(r.data.error || 'Unknown error') + '</code>' +
+                '<small>Code ' + esc(r.data.code || 'PLAN_CHANGE_FAILED') + ' &middot; Ref ' + esc(r.data.requestId || 'N/A') + '</small>');
+              btn.disabled = false;
+              btn.textContent = 'Confirm plan change';
+            }
+          })
+          .catch(function (err) {
+            showAlert(false, '<strong>Something went wrong</strong>We couldn&rsquo;t reach My Telstra.<code>' + esc(err.message) + '</code>');
+            btn.disabled = false;
+            btn.textContent = 'Confirm plan change';
+          });
+      });
+
+      fetch('/api/725fa70a/account')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          plans = data.plans;
+          service = data.account.services.filter(function (s) { return s.type === 'mobile'; })[0];
+          renderService(data.account);
+          renderPlans();
+        });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
