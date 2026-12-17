@@ -89,13 +89,33 @@ class SollicitudControllerTest {
         assertThat(repository.totes()).isEmpty();
     }
 
-    /** Incident de la demo: un NIE valid acaba en 500 i no es registra. */
+    /** Regressio incident HAB020SOL2: un NIE valid ha de registrar-se (abans 500 per NullPointerException). */
     @Test
-    void nieValidFallaAmb500SenseRegistre() throws Exception {
+    void nieValidRegistraLaSollicitud() throws Exception {
         String nie = "\"tipusDocument\":\"NIE\",\"nie\":{\"numero\":\"X0000000T\",\"numeroSuport\":\"E00000000\"}";
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(sollicitud(nie, LocalDate.now().minusYears(24))))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.exception").value("java.lang.NullPointerException"));
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.justificant.numeroRegistre").exists())
+                .andExpect(jsonPath("$.justificant.idServei").value("HAB020SOL2"))
+                .andExpect(jsonPath("$.justificant.nomSolicitant").value("Laia Prova"));
+        assertThat(repository.totes()).hasSize(1);
+    }
+
+    @Test
+    void nieSenseNumeroSuportEsRebutja() throws Exception {
+        String nie = "\"tipusDocument\":\"NIE\",\"nie\":{\"numero\":\"X0000000T\"}";
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(sollicitud(nie, LocalDate.now().minusYears(24))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.camp").value("numeroSuport"));
+        assertThat(repository.totes()).isEmpty();
+    }
+
+    @Test
+    void nieDeMesDe35AnysEsRebutja() throws Exception {
+        String nie = "\"tipusDocument\":\"NIE\",\"nie\":{\"numero\":\"X0000000T\",\"numeroSuport\":\"E00000000\"}";
+        mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content(sollicitud(nie, LocalDate.now().minusYears(40))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.camp").value("dataNaixement"));
         assertThat(repository.totes()).isEmpty();
     }
 }
