@@ -30,17 +30,6 @@
     .bgGrey { background: #f5f5f5; }
     .basic_title { color: #666; font-size: 1.625em; font-weight: 400; margin: 0.769em 0 0.615em; line-height: 1.3; }
     .padding { padding: 20px 0; }
-    .ovt_menu_steps ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.5em; }
-    .ovt_menu_steps li { position: relative; color: #b00202; border-bottom: 4px solid #b00202; padding: 6px 1.9rem 6px 0; min-width: 210px; font-weight: 600; }
-    .ovt_menu_steps.below li { border-bottom: none; border-top: 4px solid #b00202; }
-    .ovt_menu_steps li button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 12px; padding-left: 6px; color: inherit; font-weight: 600; }
-    .ovt_menu_steps li .num { display: inline-flex; width: 19px; height: 19px; border: 1px solid currentColor; border-radius: 50%; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex: none; }
-    .ovt_menu_steps li.active { color: #333; border-color: #333; }
-    .ovt_menu_steps li.active .num { background: #333; color: #fff; border-color: #333; }
-    .ovt_menu_steps li.active .lbl { background: #fff; padding: 3px 8px; margin-left: -4px; }
-    .ovt_menu_steps li.active::after { content: ''; position: absolute; left: 45%; bottom: -10px; border: 6px solid transparent; border-top-color: #333; }
-    .ovt_menu_steps.below li.active::after { bottom: auto; top: -16px; border-top-color: transparent; border-bottom-color: #333; }
-    .ovt_menu_steps li.done .num { background: #b00202; color: #fff; }
     .paper { border: 1px solid #ddd; background: #fff; width: 100%; padding: 1em 1.5em; box-shadow: .2em .2em .2em #e5e5e5; margin: 2em 0 1.5em; }
     .paper h4 { font-size: 1.15em; font-weight: 600; color: #333; margin: 0.6em 0 0.8em; }
     .paper h5 { font-size: 1em; font-weight: 600; color: #bf0000; margin: 1.4em 0 0.6em; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
@@ -90,9 +79,6 @@
     footer a.footer-a + a.footer-a { border-left: 1px solid #fff; }
     @media (max-width: 767px) {
       .basic_title { font-size: 1.35em; }
-      .ovt_menu_steps ul { flex-direction: column; }
-      .ovt_menu_steps li { min-width: 0; padding-right: 0; }
-      .ovt_menu_steps.below { display: none; }
       .paper { padding: 1em; }
       .btn { min-height: 44px; }
       input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], select { min-height: 44px; font-size: 16px; }
@@ -127,34 +113,8 @@
 
     <article class="padding">
       <div class="container">
-        <nav class="ovt_menu_steps" aria-label="Pasos del trámite">
-          <ul role="tablist" id="stepsTop"></ul>
-        </nav>
-
-        <!-- Pas 1 -->
-        <section class="paper" data-step="1" id="pas1">
-          <h4>Descargar el formulario</h4>
-          <div class="TI_FW_text">Para solicitar la ayuda, debe descargar el formulario, rellenarlo, validarlo y guardarlo en su ordenador. Después, podrá enviarlo a tramitar junto con la documentación requerida.</div>
-          <div class="TI_FW_text"><strong>Antes de empezar, compruebe que:</strong>
-            <ul>
-              <li>Tiene 35 años o menos en la fecha de presentación de la solicitud.</li>
-              <li>Es titular de un contrato de alquiler de la vivienda habitual y permanente en Cataluña.</li>
-              <li>Dispone del DNI o, si es una persona extranjera, del NIE.</li>
-              <li>Tiene a mano el contrato de alquiler y los justificantes de pago de las mensualidades.</li>
-            </ul>
-          </div>
-          <div class="actions">
-            <button type="button" class="btn bgRed" id="btnDescarregar">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 1h2v7.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V1zM2 13h12v2H2z"/></svg>
-              Descargar el formulario
-            </button>
-          </div>
-          <div class="msg ok" id="msgDescarrega" hidden><strong>Formulario descargado</strong>HAB020SOL2_formulario.pdf. Continúe en el paso 2 para rellenarlo.</div>
-        </section>
-
-        <!-- Pas 2 -->
-        <section class="paper" data-step="2" id="pas2" hidden>
-          <h4>Rellenar, validar y guardar</h4>
+        <section class="paper" id="pas2">
+          <h4>Solicitud</h4>
           <form id="formulari" novalidate>
             <h5>Datos de la persona solicitante</h5>
             <div class="row">
@@ -197,28 +157,10 @@
               <div class="field sm"><label for="importLloguer">Importe mensual del alquiler (€) <span class="req">*</span></label><input type="number" id="importLloguer" min="1" step="0.01" value="650"></div>
             </div>
             <div class="msg ko" id="msgValidacio" hidden></div>
-            <div class="msg ok" id="msgDesat" hidden><strong>Formulario validado y guardado</strong>Se ha guardado el fichero HAB020SOL2_formulario.pdf. Continúe en el paso 3 para adjuntarlo y enviarlo a tramitar.</div>
-            <div class="actions">
-              <button type="button" class="btn outline" id="btnValidar">Validar</button>
-              <button type="button" class="btn bgRed" id="btnDesar">Guardar</button>
-            </div>
           </form>
-        </section>
-
-        <!-- Pas 3 -->
-        <section class="paper" data-step="3" id="pas3" hidden>
-          <h4>Enviar a tramitar y recibir recibo de registro</h4>
           <div id="enviamentForm">
-            <div class="TI_FW_text">Adjunte el formulario guardado y la documentación requerida. Una vez enviada, recibirá el recibo de registro con el número de entrada de la solicitud.</div>
-            <h5>Documentación</h5>
+            <h5>Documentación adjunta</h5>
             <ul class="docs" id="llistaDocs"></ul>
-            <div class="actions" style="margin-top:0.6em">
-              <label class="btn outline" for="fitxer" id="lblFitxer" tabindex="0" role="button" style="font-size:14px">
-                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3h2v4h4v2H9v4H7V9H3V7h4z"/></svg>
-                Adjuntar otro documento
-              </label>
-              <input type="file" id="fitxer" accept=".pdf,.jpg,.jpeg,.png" hidden>
-            </div>
             <label class="check"><input type="checkbox" id="declaracio"> Declaro responsablemente que los datos consignados en esta solicitud son ciertos y que cumplo los requisitos establecidos en la convocatoria.</label>
             <div class="msg ko" id="msgEnviament" hidden></div>
             <div class="actions">
@@ -242,9 +184,6 @@
           <div class="TI_FW_text" id="suport" style="margin-top:1.2em">Puede comunicar cualquier incidencia usando el <a class="TI_FW_sLinkVermellNegreta" href="#suport">Buzón de contacto.</a></div>
         </section>
 
-        <nav class="ovt_menu_steps below" aria-hidden="true">
-          <ul id="stepsBottom"></ul>
-        </nav>
       </div>
     </article>
   </main>
@@ -262,34 +201,14 @@
 
   <script>
   (function () {
-    var STEPS = ['Descargar el formulario', 'Rellenar, validar y guardar', 'Enviar a tramitar y recibir recibo de registro'];
-    var state = { step: 1, done: {}, docs: [] };
+    var DOCS = [
+      { tipus: 'FORMULARI', etiqueta: 'Formulario de solicitud', nomFitxer: 'HAB020SOL2_formulario.pdf', midaBytes: 182311 },
+      { tipus: 'CONTRACTE', etiqueta: 'Contrato de alquiler', nomFitxer: 'contrato_alquiler.pdf', midaBytes: 421880 },
+    ];
     var $ = function (id) { return document.getElementById(id); };
-
-    function renderSteps() {
-      ['stepsTop', 'stepsBottom'].forEach(function (id) {
-        $(id).innerHTML = STEPS.map(function (label, i) {
-          var n = i + 1;
-          var cls = (n === state.step ? 'active' : '') + (state.done[n] ? ' done' : '');
-          return '<li role="presentation" class="' + cls + '"><button type="button" role="tab" data-go="' + n + '"' +
-            (n === state.step ? ' aria-selected="true"' : '') + '><span class="num">' + n + '</span><span class="lbl">' + label + '</span></button></li>';
-        }).join('');
-      });
-      document.querySelectorAll('section[data-step]').forEach(function (s) { s.hidden = Number(s.dataset.step) !== state.step; });
-    }
-    function go(n) { state.step = n; renderSteps(); window.scrollTo(0, 0); }
-    document.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-go]');
-      if (b) go(Number(b.dataset.go));
-    });
 
     var d = new Date(); d.setFullYear(d.getFullYear() - 27);
     $('dataNaixement').value = d.toISOString().slice(0, 10);
-
-    $('btnDescarregar').addEventListener('click', function () {
-      $('msgDescarrega').hidden = false; state.done[1] = true;
-      setTimeout(function () { go(2); }, 700);
-    });
 
     function tipus() { return document.querySelector('input[name=tipusDocument]:checked').value; }
     document.querySelectorAll('input[name=tipusDocument]').forEach(function (r) {
@@ -299,16 +218,8 @@
         $('numeroDocument').value = nie ? 'X0000000T' : '00000000T';
         $('numeroSuport').value = nie ? 'E00000000' : 'AAA000000';
         $('hintSuport').textContent = nie ? 'Número de suport del certificat o de la TIE' : 'IDESP, en el anverso del DNI';
-        invalidarDesat();
       });
     });
-    function invalidarDesat() {
-      $('msgDesat').hidden = true; state.done[2] = false;
-      state.docs = state.docs.filter(function (x) { return x.tipus !== 'FORMULARI'; });
-      renderDocs();
-    }
-    $('pas2').addEventListener('input', function (e) { if (e.target.name !== 'tipusDocument') invalidarDesat(); });
-
     function validar() {
       var errors = [];
       var num = $('numeroDocument').value.trim().toUpperCase();
@@ -328,38 +239,10 @@
       m.innerHTML = errors.length ? '<strong>Revise los datos del formulario</strong>' + errors.join('<br>') : '';
       return !errors.length;
     }
-    $('btnValidar').addEventListener('click', function () {
-      if (validar()) { $('msgDesat').hidden = true; $('msgValidacio').hidden = false; $('msgValidacio').className = 'msg ok'; $('msgValidacio').innerHTML = '<strong>El formulario es correcto</strong>Ya puede guardarlo.'; }
-      else $('msgValidacio').className = 'msg ko';
-    });
-    $('btnDesar').addEventListener('click', function () {
-      $('msgValidacio').className = 'msg ko';
-      if (!validar()) return;
-      $('msgDesat').hidden = false; state.done[2] = true;
-      state.docs = state.docs.filter(function (x) { return x.tipus !== 'FORMULARI'; });
-      state.docs.unshift({ tipus: 'FORMULARI', etiqueta: 'Formulario de solicitud', nomFitxer: 'HAB020SOL2_formulario.pdf', midaBytes: 182311 });
-      if (!state.docs.some(function (x) { return x.tipus === 'CONTRACTE'; })) state.docs.push({ tipus: 'CONTRACTE', etiqueta: 'Contrato de alquiler', nomFitxer: 'contrato_alquiler.pdf', midaBytes: 421880 });
-      renderDocs();
-      setTimeout(function () { go(3); }, 700);
-    });
-
-    function escapar(text) {
-      var d = document.createElement('div'); d.textContent = text; return d.innerHTML;
-    }
-    $('lblFitxer').addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fitxer').click(); }
-    });
     if (new URLSearchParams(location.search).get('reports') === 'off') document.querySelector('a.brand').href += '?reports=off';
-    function renderDocs() {
-      $('llistaDocs').innerHTML = state.docs.length ? state.docs.map(function (x) {
-        return '<li><span><strong>' + x.etiqueta + '</strong><br><span class="tag">' + escapar(x.nomFitxer) + ' (' + Math.round(x.midaBytes / 1024) + ' KB)</span></span><span class="ok">Adjuntado</span></li>';
-      }).join('') : '<li><span class="tag">Todavía no ha adjuntado ningún documento. Vuelva al paso 2 para guardar el formulario.</span></li>';
-    }
-    $('fitxer').addEventListener('change', function (e) {
-      var f = e.target.files[0]; if (!f) return;
-      state.docs.push({ tipus: 'JUSTIFICANT_PAGAMENT', etiqueta: 'Justificante de pago del alquiler', nomFitxer: f.name, midaBytes: f.size });
-      renderDocs(); e.target.value = '';
-    });
+    $('llistaDocs').innerHTML = DOCS.map(function (x) {
+      return '<li><span><strong>' + x.etiqueta + '</strong><br><span class="tag">' + x.nomFitxer + ' (' + Math.round(x.midaBytes / 1024) + ' KB)</span></span><span class="ok">Adjuntado</span></li>';
+    }).join('');
 
     function sollicitud() {
       var t = tipus(), num = $('numeroDocument').value.trim().toUpperCase(), suport = $('numeroSuport').value.trim().toUpperCase();
@@ -372,14 +255,14 @@
       return {
         solicitant: solicitant,
         habitatge: { adreca: $('adreca').value.trim(), municipi: $('municipi').value.trim(), codiPostal: $('codiPostal').value.trim(), referenciaCadastral: $('referenciaCadastral').value.trim(), importLloguerMensual: Number($('importLloguer').value) },
-        documents: state.docs.map(function (x) { return { tipus: x.tipus, nomFitxer: x.nomFitxer, midaBytes: x.midaBytes }; }),
+        documents: DOCS.map(function (x) { return { tipus: x.tipus, nomFitxer: x.nomFitxer, midaBytes: x.midaBytes }; }),
         declaracioResponsable: $('declaracio').checked,
       };
     }
 
     $('btnEnviar').addEventListener('click', function () {
       var m = $('msgEnviament'); m.hidden = true;
-      if (!state.docs.some(function (x) { return x.tipus === 'FORMULARI'; })) { m.hidden = false; m.innerHTML = '<strong>Falta documentación</strong>Debe adjuntar el formulario de solicitud guardado en el paso 2.'; return; }
+      if (!validar()) return;
       if (!$('declaracio').checked) { m.hidden = false; m.innerHTML = '<strong>Declaración responsable</strong>Debe aceptar la declaración responsable para enviar la solicitud.'; return; }
       var btn = this; btn.disabled = true; btn.querySelector('span').textContent = 'Enviando...';
       var sp = document.createElement('i'); sp.className = 'spinner'; btn.insertBefore(sp, btn.firstChild);
@@ -391,7 +274,7 @@
             $('jNumero').textContent = j.numeroRegistre; $('jExpedient').textContent = j.codiExpedient;
             $('jData').textContent = new Date(j.dataPresentacio).toLocaleString('es-ES');
             $('jNom').textContent = j.nomSolicitant; $('jDocs').textContent = j.documentsAdjunts;
-            $('enviamentForm').hidden = true; $('justificant').hidden = false; state.done[3] = true; renderSteps();
+            $('enviamentForm').hidden = true; $('justificant').hidden = false;
           } else {
             m.hidden = false;
             m.innerHTML = '<strong>' + (res.status === 400 ? 'Revise la solicitud' : 'No se ha podido enviar la solicitud') + '</strong>' +
@@ -403,7 +286,6 @@
     });
     $('btnJustificant').addEventListener('click', function () { window.print(); });
 
-    renderSteps(); renderDocs();
   })();
   </script>
 </body>
