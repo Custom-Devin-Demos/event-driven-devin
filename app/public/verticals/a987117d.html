@@ -507,9 +507,22 @@ a { text-decoration: none; color: inherit; }
 
 <script>
   var API = '/api/a987117d';
+  var bizActive = false;
   var isBiz = /\/business\/?$/.test(location.pathname) || location.hash === '#business';
   document.getElementById(isBiz ? 'view-biz' : 'view-home').classList.add('on');
-  if (isBiz) document.title = 'Duolingo for Business — Submit a request';
+
+  function activateBiz() {
+    if (bizActive) return;
+    bizActive = true;
+    document.getElementById('view-home').classList.remove('on');
+    document.getElementById('view-biz').classList.add('on');
+    document.title = 'Duolingo for Business — Submit a request';
+    initBizForm();
+  }
+  if (isBiz) activateBiz();
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#business') activateBiz();
+  });
 
   // Point CTAs at the right target depending on how the page was reached
   var formPath = /\/duolingo/.test(location.pathname) ? '/duolingo/business' : '#business';
@@ -542,7 +555,7 @@ a { text-decoration: none; color: inherit; }
     showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
   }
 
-  if (isBiz) {
+  function initBizForm() {
     var required = ['firstName', 'lastName', 'email', 'company', 'country', 'orgType', 'learnerBand'];
     var fields = required.concat(['message']);
     fetch(API + '/config')
