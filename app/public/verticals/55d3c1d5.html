@@ -374,8 +374,9 @@
       }
       async function refresh(opts) {
         var my = ++seq;
+        var key = list;
         var started = Date.now();
-        var prev = cache[list];
+        var prev = cache[key];
         if (opts && opts.skeleton) skeleton(prev ? prev.length : 8);
         btn.disabled = true;
         progress.classList.add('on');
@@ -387,21 +388,24 @@
           var res = await fetch('/api/6747b2b6/assessments', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ sector: SECTOR[list], devinUserId: store('devinUserId'), devinOrgId: store('devinOrgId'), devinEmail: store('devinEmail') }),
+            body: JSON.stringify({ sector: SECTOR[key], devinUserId: store('devinUserId'), devinOrgId: store('devinOrgId'), devinEmail: store('devinEmail') }),
           });
           var data = await res.json().catch(function () { return null; });
           if (my !== seq) return;
           if (!res.ok || !data || data.success !== true) throw new Error('failed');
-          data.quotes = quotesFor(list, Date.now());
-          cache[list] = data.quotes;
-          render(data.quotes, prev);
-          status.textContent = 'As of ' + ampm(data.quotes[0].lastTime) + ' ET';
+          cache[key] = quotesFor(key, Date.now());
+          if (key !== list) return;
+          render(cache[key], prev);
+          status.textContent = 'As of ' + ampm(cache[key][0].lastTime) + ' ET';
         } catch (_) {
-          if (my !== seq) return;
+          if (my !== seq || key !== list) return;
           rows.innerHTML = '<tr><td colspan="12" class="error">Quotes could not be refreshed. Please try again.</td></tr>';
           status.textContent = 'Refresh failed';
         } finally {
-          if (my === seq) { clearInterval(timer); btn.disabled = false; progress.classList.remove('on'); status.classList.remove('busy'); }
+          if (my === seq) {
+            clearInterval(timer); btn.disabled = false; progress.classList.remove('on'); status.classList.remove('busy');
+            if (key !== list) status.textContent = 'As of ' + ampm(cache[list][0].lastTime) + ' ET';
+          }
         }
       }
       function select(e) {
