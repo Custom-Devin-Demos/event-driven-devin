@@ -108,6 +108,26 @@
 const { SLUG: BATCH_SLUG, promptAppendix: batchPrompt } = require('./regions-batch');
 
 const ONCALL_SKINS = {
+  '9120fb0e': {
+    slug: '9120fb0e',
+    company: 'Red Rover',
+    brandMark: 'R',
+    vertical: 'hightech',
+    page: {
+      // Natively branded custom page: served instead of the vertical's stock
+      // page; the brand shim skips the title/logo rewrite for it.
+      file: '9120fb0e.html',
+      title: 'Red Rover — District access',
+    },
+    theme: {
+      '--accent': '#3D4ED7',
+      '--ink': '#050039',
+      '--surface': '#ffffff',
+      '--chrome-bg': '#050035',
+      '--chrome-text': '#ffffff',
+    },
+    disclaimer: 'NOT ACTUALLY A RED ROVER SITE — internal demo only, not affiliated with, endorsed by, or a real Red Rover product.',
+  },
   [BATCH_SLUG]: {
     slug: BATCH_SLUG, company: 'Regions Bank', vertical: 'batchsettlement', oncallOnly: true,
     paths: ['/regions-batch-oncall'], hideRibbon: true, alertDestination: 'slack', telemetryBrand: 'pagerduty',
