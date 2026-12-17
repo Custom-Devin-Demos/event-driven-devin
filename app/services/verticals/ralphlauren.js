@@ -436,11 +436,14 @@ async function checkNodeInventory(node, lines) {
 /**
  * Reserve inventory for the bag. Standard shipping orders are allocated
  * across the whole fulfillment network so the cheapest node can ship the
- * parcel; express and same-day orders shortcut to the priority DC.
+ * parcel; express orders shortcut to the priority DC and same-day orders
+ * run from the New York flagship.
  */
 async function reserveAcrossNetwork(lines, shipping) {
   if (shipping.code !== 'standard') {
-    const priority = await checkNodeInventory(FULFILLMENT_NODES[0], lines);
+    const priorityId = shipping.code === 'same-day' ? 'ST-0711' : 'DC-0142';
+    const priorityNode = FULFILLMENT_NODES.find((node) => node.id === priorityId);
+    const priority = await checkNodeInventory(priorityNode, lines);
     return { shipFrom: priority, nodes: [priority], nodesChecked: 1 };
   }
 
@@ -518,6 +521,7 @@ function reportLatencyBreach(context) {
     release: process.env.SENTRY_RELEASE || `${SERVICE}@1.0.0`,
     environment: process.env.DD_ENV || 'prod',
     triggeredRule: '',
+    skipVulnerablePr: true,
   })).then((result) => {
     if (!startedInvestigation(result)) releaseLatencyAlert(alertKey, claim);
   }).catch((alertError) => {
@@ -547,14 +551,87 @@ async function placeOrder(data) {
     route: ROUTE,
   });
 
-  const lines = buildBagLines(data.items || []);
-  if (lines.length === 0) {
-    throw validationError('Your bag is empty', 'EMPTY_BAG');
+  let lines;
+  let sourcing;
+  try {
+    lines = buildBagLines(data.items || []);
+    if (lines.length === 0) {
+      throw validationError('Your bag is empty', 'EMPTY_BAG');
+    }
+
+    sourcing = await reserveAcrossNetwork(lines, shipping);
+
+    await new Promise((resolve) => setTimeout(resolve, 90 + Math.random() * 140));
+  } catch (error) {
+    if (error.status === 400) throw error;
+
+    const duration = Date.now() - startTime;
+
+    incrementMetric('rl_checkout.failure', {
+      route: ROUTE,
+      errorClass: error.name,
+      shipping: shipping.code,
+    });
+    recordTiming('rl_checkout.latency', duration, { route: ROUTE, error: 'true' });
+
+    logger.error('Ralph Lauren checkout failed', {
+      orderId,
+      error: error.message,
+      errorClass: error.name,
+      durationMs: duration,
+      shipping: shipping.code,
+      state: taxRule.label,
+      service: SERVICE,
+    });
+
+    Sentry.captureException(error, {
+      tags: {
+        route: ROUTE,
+        service: SERVICE,
+        shipping: shipping.code,
+        alert_path: 'instant',
+      },
+      extra: {
+        orderId,
+        rlAccount,
+      },
+    });
+
+    createSessionAndAlert({
+      issueTitle: `${error.name}: ${error.message}`,
+      issueUrl: `https://${process.env.SENTRY_ORG_SLUG || 'sentry-org'}.sentry.io/issues/?project=${process.env.SENTRY_PROJECT_ID || ''}&query=is%3Aunresolved`,
+      culprit: 'app/services/verticals/ralphlauren.js \u2014 placeOrder',
+      errorType: error.name || 'Error',
+      errorValue: error.message,
+      devinUserId: data.devinUserId,
+      devinEmail: data.devinEmail,
+      devinOrgId: data.devinOrgId,
+      service: SERVICE,
+      verticalLabel: 'Ralph Lauren Polo Checkout',
+      promptAppendix: REMEDIATION_DIRECTIVE,
+      customer: 'ralphlauren',
+      level: 'error',
+      platform: 'node',
+      tags: [
+        { key: 'route', value: ROUTE },
+        { key: 'service', value: SERVICE },
+        { key: 'shipping', value: shipping.code },
+      ],
+      extra: {
+        orderId,
+        rlAccount,
+        shipping: shipping.code,
+      },
+      skipVulnerablePr: true,
+    }).catch((err) => {
+      logger.error('Failed to create Devin session for Ralph Lauren checkout error', {
+        error: err.message,
+        orderId,
+      });
+    });
+
+    throw error;
   }
-
-  const sourcing = await reserveAcrossNetwork(lines, shipping);
-
-  await new Promise((resolve) => setTimeout(resolve, 90 + Math.random() * 140));
 
   const summary = buildOrderSummary({
     orderId, lines, shipping, taxRule, rlAccount,
