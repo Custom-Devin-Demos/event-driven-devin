@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Activate eSIM | MyRogers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #da291c; --red-hover: #b52217; --red-soft: #fdf0ef; --slate: #1f1f1f; --ink: #1f1f1f; --body: #414042;
+      --muted: #6e6e6e; --line: #dcdcdc; --line-soft: #ececec; --wash: #f6f6f6; --white: #fff; --link: #2f6fa7;
+      --green: #1b7f3b; --green-bg: #eef8f1; --amber: #8a5a00; --amber-bg: #fff4dc;
+      --sans: Figtree, 'Helvetica Neue', Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--white); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, dl, dd { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    [hidden] { display: none !important; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+    .util { background: var(--slate); color: #fff; font-size: 14px; }
+    .util .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 16px; }
+    .util nav { display: flex; gap: 22px; }
+    .util .signed { background: #fff; color: var(--ink); font-weight: 600; padding: 0 16px; min-height: 44px; display: inline-flex; align-items: center; }
+    .mainnav { background: var(--red); color: #fff; }
+    .mainnav .wrap { display: flex; align-items: center; gap: 28px; min-height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; }
+    .brand .mark { width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--red); display: grid; place-items: center; font-weight: 800; font-size: 17px; }
+    .brand .word { font-weight: 800; font-size: 20px; letter-spacing: 1.5px; }
+    .mainnav nav { display: flex; gap: 24px; font-weight: 600; font-size: 15px; overflow-x: auto; scrollbar-width: none; }
+    .subnav { border-bottom: 1px solid var(--line); }
+    .subnav .wrap { display: flex; align-items: center; gap: 28px; overflow-x: auto; scrollbar-width: none; }
+    .subnav .label { font-weight: 800; font-size: 18px; white-space: nowrap; }
+    .subnav a { min-height: 56px; display: inline-flex; align-items: center; color: var(--body); white-space: nowrap; border-bottom: 3px solid transparent; }
+    .subnav a.on { color: var(--ink); font-weight: 700; border-bottom-color: var(--red); }
+
+    .outage { background: var(--red); color: #fff; }
+    .outage[hidden] { display: none; }
+    .outage .wrap { display: flex; gap: 12px; align-items: flex-start; padding-top: 14px; padding-bottom: 14px; font-size: 15px; }
+    .outage strong { display: block; font-size: 16px; }
+    .bang { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--red); font-weight: 800; display: grid; place-items: center; }
+
+    .page-head { padding-top: 32px; padding-bottom: 24px; }
+    .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+    .crumbs a { color: var(--link); text-decoration: underline; }
+    .page-head h1 { font-size: 40px; font-weight: 700; line-height: 1.15; }
+    .page-head p { margin-top: 10px; color: var(--body); max-width: 720px; }
+    .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 32px; align-items: start; padding-bottom: 64px; }
+    .card { border: 1px solid var(--line); border-radius: 12px; padding: 28px; background: #fff; }
+    .card + .card { margin-top: 24px; }
+    .card h2 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .card .sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th { text-align: left; font-size: 13px; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+    td { padding: 14px 6px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+    td .m { font-size: 13px; color: var(--muted); }
+    .pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--green-bg); color: var(--green); white-space: nowrap; }
+    .pill.ready { background: var(--wash); color: var(--ink); }
+    .pill.blocked { background: var(--red-soft); color: var(--red); }
+
+    .steps { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--muted); margin: 22px 0 14px; }
+    .steps span.on { color: var(--red); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .form-group select, .form-group input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid #8c8c8c; border-radius: 4px; background: #fff; color: var(--ink); font-size: 16px; }
+    .form-group input[readonly] { background: var(--wash); font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; }
+    .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+    .review { background: var(--wash); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    .review dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 15px; }
+    .review dt { color: var(--muted); }
+    .review dd { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+    .terms { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--body); margin-bottom: 18px; }
+    .terms input { accent-color: var(--red); margin-top: 3px; width: 18px; height: 18px; flex: none; }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 999px; min-height: 48px; padding: 0 28px; font-weight: 700; font-size: 16px; background: var(--red); color: #fff; cursor: pointer; }
+    .btn:hover { background: var(--red-hover); }
+    .btn.alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .result { display: none; margin-top: 18px; border-radius: 8px; padding: 14px 16px; font-size: 14px; }
+    .result.is-visible { display: block; }
+    .result strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .result .ref { margin-top: 6px; font-size: 12px; opacity: .85; }
+    .result--ok { background: var(--green-bg); color: var(--green); }
+    .result--warn { background: var(--amber-bg); color: var(--amber); }
+    .result--error { background: var(--red-soft); color: var(--red); border: 1.5px solid var(--red); }
+
+    .how li { margin: 0 0 10px; color: var(--body); font-size: 15px; }
+    .how { padding-left: 20px; margin: 0; }
+    .help a { color: var(--link); text-decoration: underline; font-weight: 600; }
+    .toast { position: fixed; right: 20px; bottom: 20px; max-width: 360px; background: var(--slate); color: #fff; border-left: 5px solid var(--red); border-radius: 8px; padding: 14px 16px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 50; }
+    .toast strong { display: block; margin-bottom: 2px; }
+    footer { background: var(--slate); color: #c8c8c8; font-size: 13px; }
+    footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; padding-top: 22px; padding-bottom: 22px; }
+
+    @media (max-width: 900px) {
+      .cols { grid-template-columns: 1fr; }
+      .util nav { display: none; }
+    }
+    @media (max-width: 520px) {
+      .wrap { padding: 0 16px; }
+      .mainnav nav { display: none; }
+      .page-head h1 { font-size: 30px; }
+      .card { padding: 18px; }
+      th.dev, td.dev { display: none; }
+      .btns .btn { flex: 1; padding: 0 16px; }
+      .toast { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="util"><div class="wrap">
+    <nav aria-label="Segments"><a href="#">Personal</a><a href="#">Business</a><a href="#">Rogers Bank</a></nav>
+    <span class="signed">Hi, Alex</span>
+  </div></div>
+  <header class="mainnav"><div class="wrap">
+    <a class="brand" href="#" aria-label="Rogers home"><span class="mark" aria-hidden="true">R</span><span class="word">ROGERS</span></a>
+    <nav aria-label="Primary"><a href="#">Mobility</a><a href="#">Internet</a><a href="#">TV &amp; Streaming</a><a href="#">Home Phone</a><a href="#">Deals</a><a href="#">Support</a></nav>
+  </div></header>
+  <div class="subnav"><div class="wrap">
+    <span class="label">MyRogers</span>
+    <a href="#">Overview</a><a href="#">Billing</a><a href="#">Usage</a><a href="#" class="on">Devices</a><a href="#">Plans &amp; add-ons</a><a href="#">Profile</a>
+  </div></div>
+
+  <div class="outage" id="outage-banner" hidden role="alert"><div class="wrap">
+    <span class="bang" aria-hidden="true">!</span>
+    <div><strong>eSIM activation is temporarily unavailable</strong>We&rsquo;re working to restore eSIM activation and transfers. Your current SIM keeps working, and no changes were made to your lines or your bill.</div>
+  </div></div>
+
+  <main class="wrap">
+    <div class="page-head">
+      <div class="crumbs"><a href="#">Overview</a> / <a href="#">Devices</a> / eSIM</div>
+      <h1>Switch to eSIM</h1>
+      <p>Move a line from a physical SIM card to an eSIM. Your number, plan and data stay the same. Account RG-ACCT-55120847 &middot; 3 wireless lines.</p>
+    </div>
+
+    <div class="cols">
+      <div>
+        <section class="card" aria-labelledby="lines-h">
+          <h2 id="lines-h">Your lines</h2>
+          <p class="sub">All three lines are eligible to move to eSIM on their current devices.</p>
+          <table>
+            <thead><tr><th>Line</th><th class="dev">Device</th><th>SIM</th><th>eSIM status</th></tr></thead>
+            <tbody id="line-rows"></tbody>
+          </table>
+        </section>
+
+        <section class="card" aria-labelledby="act-h">
+          <h2 id="act-h">Activate eSIM</h2>
+          <div class="steps"><span id="s1" class="on">1 Choose line</span><span>&rsaquo;</span><span id="s2">2 Confirm device</span><span>&rsaquo;</span><span id="s3">3 Activation</span></div>
+          <form id="line-form" novalidate>
+            <div class="form-group">
+              <label for="line">Line to move to eSIM</label>
+              <select id="line"></select>
+              <p class="note">The physical SIM stops working once the eSIM profile downloads.</p>
+            </div>
+            <div class="btns"><button type="submit" class="btn">Continue</button></div>
+          </form>
+          <div id="confirm" hidden>
+            <div class="review">
+              <dl>
+                <dt>Line</dt><dd id="r-number"></dd>
+                <dt>Device</dt><dd id="r-device"></dd>
+                <dt>Plan</dt><dd>5G Infinite Essential</dd>
+                <dt>Cost</dt><dd>$0.00</dd>
+              </dl>
+            </div>
+            <div class="form-group">
+              <label for="eid">Device EID</label>
+              <input type="text" id="eid" readonly>
+              <p class="note">Detected from your device. Find it in Settings &rsaquo; About.</p>
+            </div>
+            <label class="terms"><input type="checkbox" id="terms" checked>I understand my physical SIM will be deactivated and agree to the Rogers eSIM transfer terms.</label>
+            <div class="btns"><button type="button" class="btn" id="activate">Activate eSIM</button><button type="button" class="btn alt" id="back">Back</button></div>
+          </div>
+          <div class="result" id="result" role="status"></div>
+        </section>
+      </div>
+
+      <aside>
+        <section class="card" aria-labelledby="how-h">
+          <h2 id="how-h">What happens next</h2>
+          <ol class="how">
+            <li>We reserve an eSIM profile for your device.</li>
+            <li>Your phone downloads it over Wi-Fi (about 2 minutes).</li>
+            <li>Your physical SIM is deactivated and the eSIM takes over your number.</li>
+          </ol>
+        </section>
+        <section class="card help" aria-labelledby="help-h">
+          <h2 id="help-h">Need help?</h2>
+          <p class="sub">Chat with us or visit a Rogers store to switch with an expert.</p>
+          <a href="#">Chat with us</a>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer><div class="wrap"><strong>ROGERS</strong><span>Privacy</span><span>Terms &amp; conditions</span><span>Accessibility</span><span>Contact us</span></div></footer>
+
+  <div class="toast" id="toast" hidden role="alert"></div>
+
+  <script>
+    (function () {
+      var ACTIVATE_ENDPOINT = '/api/oncall/rogersesim/activations';
+      var ACCOUNT_ID = 'RG-ACCT-55120847';
+      var DEVIN_EMAIL = localStorage.getItem('devinEmail') || '';
+      var LINES = [
+        { id: 'line-4167', number: '(416) 555-0147', name: 'Alex', device: 'iPhone 16 Pro', eid: '89049032007008882600112847510147' },
+        { id: 'line-6475', number: '(647) 555-0175', name: 'Sam', device: 'Galaxy S25', eid: '89033023426200000000017764190175' },
+        { id: 'line-9055', number: '(905) 555-0122', name: 'Riley', device: 'Pixel 9', eid: '89049032007108882600118462090122' }
+      ];
+      var toastTimer = null;
+      var $ = function (id) { return document.getElementById(id); };
+
+      function esc(v) {
+        return String(v).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+      }
+      function showResult(kind, title, detail, ref) {
+        var el = $('result');
+        el.className = 'result is-visible result--' + kind;
+        el.innerHTML = '<strong>' + esc(title) + '</strong>' + (detail ? esc(detail) : '') + (ref ? '<div class="ref">' + esc(ref) + '</div>' : '');
+      }
+      function toast(title, body) {
+        var t = $('toast');
+        t.innerHTML = '<strong>' + esc(title) + '</strong>' + esc(body);
+        t.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.hidden = true; }, 6000);
+      }
+      function step(n) {
+        for (var i = 1; i <= 3; i++) $('s' + i).className = i === n ? 'on' : '';
+      }
+      function selected() {
+        return LINES.filter(function (l) { return l.id === $('line').value; })[0];
+      }
+      function renderLines(status) {
+        $('line-rows').innerHTML = LINES.map(function (l) {
+          var pill = status === 'blocked' ? '<span class="pill blocked">Blocked</span>' : '<span class="pill ready">Ready to transfer</span>';
+          return '<tr><td><strong>' + esc(l.number) + '</strong><div class="m">' + esc(l.name) + '</div></td><td class="dev">' + esc(l.device) + '</td><td>Physical SIM</td><td>' + pill + '</td></tr>';
+        }).join('');
+      }
+
+      function confirmLine(event) {
+        event.preventDefault();
+        var line = selected();
+        $('r-number').textContent = line.number + ' (' + line.name + ')';
+        $('r-device').textContent = line.device;
+        $('eid').value = line.eid;
+        $('result').className = 'result';
+        $('line-form').hidden = true;
+        $('confirm').hidden = false;
+        step(2);
+      }
+
+      async function activate() {
+        var btn = $('activate');
+        if (btn.disabled) return;
+        var line = selected();
+        btn.disabled = true;
+        $('back').disabled = true;
+        btn.textContent = 'Activating\u2026';
+        $('result').className = 'result';
+        try {
+          var response = await fetch(ACTIVATE_ENDPOINT, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accountId: ACCOUNT_ID, lineId: line.id, eid: $('eid').value, termsAccepted: $('terms').checked, devinEmail: DEVIN_EMAIL })
+          });
+          var data = await response.json();
+          var incident = data.incident || {};
+          step(3);
+          if (data.code === 'ESIM_ACTIVATION_UNAVAILABLE') {
+            $('outage-banner').hidden = false;
+            renderLines('blocked');
+            var note = incident.status === 'declared'
+              ? 'SEV-1 incident #' + incident.publicId + (incident.reused ? ' is already open.' : ' declared.') + ' Follow the sev-1-incident channel in Slack.'
+              : 'Incident was not declared. Check the Datadog incident configuration and retry.';
+            showResult('error', 'eSIM not activated \u2014 HTTP ' + response.status, data.error, note + (incident.runRef ? ' \u00b7 ' + incident.runRef : ''));
+            toast('Something went wrong', 'We couldn\u2019t activate your eSIM. Your current SIM keeps working.');
+          } else if (response.ok) {
+            $('confirm').hidden = true;
+            showResult('ok', 'Your eSIM is ready \u2014 ' + data.activationId, 'Keep ' + data.device + ' on Wi-Fi; the profile for ' + data.number + ' downloads in about 2 minutes.');
+          } else {
+            showResult('warn', 'eSIM not activated', data.error || 'The activation could not be submitted.');
+          }
+        } catch (_error) {
+          showResult('error', 'We couldn\u2019t reach Rogers', 'No confirmation was received; check your line before retrying.');
+        } finally {
+          btn.disabled = false;
+          $('back').disabled = false;
+          btn.textContent = 'Activate eSIM';
+        }
+      }
+
+      $('line').innerHTML = LINES.map(function (l) {
+        return '<option value="' + l.id + '">' + esc(l.number + ' \u00b7 ' + l.name + ' \u00b7 ' + l.device) + '</option>';
+      }).join('');
+      $('line-form').addEventListener('submit', confirmLine);
+      $('back').addEventListener('click', function () { $('confirm').hidden = true; $('line-form').hidden = false; $('result').className = 'result'; step(1); });
+      $('activate').addEventListener('click', activate);
+      renderLines('ready');
+    })();
+  </script>
+</body>
+</html>
