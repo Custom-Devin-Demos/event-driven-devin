@@ -11568,6 +11568,7 @@ const ONCALL_SKINS = {
     alertCard: {
       title: 'p95 latency \u2014 Capital IQ Pro watch list refresh (Core Holdings)',
       team: 'ciq-market-data-oncall',
+      metricValue: '~6.5s p95 on the Core Holdings watch list',
       symptom: 'Refreshing the Core Holdings watch list sits on "Refreshing quotes..." for about 6.5 seconds before prices update. Shorter watch lists refresh in about 1.5\u20132s. Quotes are correct once they arrive; error rate is normal.',
       impact: 'Analysts and portfolio managers wait about 6.5 seconds every time they refresh their main watch list during the trading day.',
     },

@@ -58,6 +58,7 @@ describe('55d3c1d5 S&P Capital IQ Pro watch list latency on-call skin', () => {
     expect(skin.bugPortal).toBeUndefined();
     expect(skin.incident).toBeUndefined();
     expect(skin.alertCard.title).toMatch(/watch list/);
+    expect(skin.alertCard.metricValue).toMatch(/Core Holdings/);
     expect(JSON.stringify(skin.alertCard)).not.toMatch(/\.js|TypeError|loadHistories|readAssessmentHistory|PRICE_STORE/i);
     expect(ALERT_SCENARIOS.commodityprices).toMatchObject({ apiPath: '/api/6747b2b6/assessments', oncallApiPath: API, triggerWhen: { sector: 'crude-oil' } });
   });
