@@ -216,6 +216,7 @@ function reportAppFailure(report) {
     release,
     sessionPlatform: DOCKWA_IOS_SESSION_PLATFORM || undefined,
     responderBot: responderBot(),
+    skipVulnerablePr: true,
     promptAppendix: APP_REMEDIATION_DIRECTIVE,
     tags: Object.entries(tags).map(([key, value]) => ({ key, value })),
     extra: {

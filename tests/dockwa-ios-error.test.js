@@ -249,8 +249,8 @@ describe('Dockwa iOS booking failure report', () => {
     expect(alertData.devinUserId).toBe(report.devinUserId);
     expect(alertData.devinOrgId).toBe(report.devinOrgId);
     expect(alertData.devinEmail).toBeUndefined();
-    expect(alertData.slackMemberId).toBe(process.env.VERIZON_SLACK_MEMBER_ID || '');
-    expect(alertData.slackMemberIdFallback).toBe(process.env.VERIZON_SLACK_MEMBER_ID || '');
+    expect(alertData.slackMemberId).toBe(process.env.DOCKWA_SLACK_MEMBER_ID || '');
+    expect(alertData.slackMemberIdFallback).toBe(process.env.DOCKWA_SLACK_MEMBER_ID || '');
   });
 
   test('creates the session as the reporter resolved from devinEmail', async () => {
@@ -477,6 +477,7 @@ describe('Dockwa iOS booking failure report', () => {
       url: 'https://devin-gtm.devinenterprise.com/org/devin-gtm/bots/8956e127a17c4ce6ac1cd3174fad7182',
     });
     expect(alertData.responderBot.intro).toContain('do not dispatch a second child');
+    expect(alertData.skipVulnerablePr).toBe(true);
   });
 
   test('DOCKWA_RESPONDER_BOT_ID overrides or disables the Bot page', () => {
