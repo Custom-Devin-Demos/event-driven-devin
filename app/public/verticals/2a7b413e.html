@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dispenser Refill Finder | Kimberly-Clark Professional</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #11223e;
+        --ink: #17191c;
+        --slate: #5c6370;
+        --mute: #959fa5;
+        --utility: #f6f7f9;
+        --crumb: #c2c6cd;
+        --footer: #e3e5e8;
+        --cyan: #60bfd4;
+        --font: Lato, Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body { font-family: var(--font); font-size: 16px; line-height: 20px; color: var(--slate); background: #fff; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration: none; }
+      button, input, select { font-family: inherit; }
+      svg { display: block; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+      /* Utility bar + global header */
+      .utility { height: 44px; background: var(--utility); display: flex; justify-content: flex-end; align-items: center; padding: 0 47px 0 45px; gap: 24px; }
+      .utility a { display: flex; align-items: center; gap: 6px; font-size: 14px; line-height: 16px; color: var(--navy); }
+      .utility svg { width: 16px; height: 16px; }
+      .gh { height: 91px; border-bottom: 1px solid #000; display: flex; align-items: center; padding: 0 45px; background: #fff; }
+      .wordmark { display: flex; flex-direction: column; justify-content: center; width: 173px; height: 34px; color: var(--navy); line-height: 1; }
+      .wordmark b { font-weight: 700; font-size: 19px; letter-spacing: -0.3px; }
+      .wordmark span { font-size: 9.5px; letter-spacing: 3.1px; margin-top: 3px; }
+      .gh nav { display: flex; gap: 23px; margin-left: 24px; align-self: stretch; }
+      .gh nav a { display: flex; align-items: center; gap: 16px; font-size: 14px; line-height: 16px; color: var(--ink); padding: 0; }
+      .gh nav svg { width: 14px; height: 14px; }
+      .gh .search { margin-left: auto; margin-right: -10px; width: 44px; height: 44px; color: var(--ink); display: flex; align-items: center; justify-content: center; }
+      .gh .burger { display: none; }
+
+      /* Hero tile */
+      .hero { position: relative; height: 414px; overflow: hidden; background: #e9ebe6; }
+      .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+      .hero .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 190px; background: linear-gradient(rgba(246,247,249,0), rgba(246,247,249,.96) 40%, #f6f7f9); }
+      .hero .copy { position: absolute; left: 0; right: 0; top: 228px; text-align: center; padding: 0 20px; }
+      .hero .icon { width: 61px; height: 61px; margin: 0 auto 16px; color: var(--navy); }
+      .hero .icon img { width: 61px; height: 61px; }
+      .hero h1 { margin: 0; font-size: 32px; font-weight: 300; line-height: 40px; color: var(--navy); }
+      .hero p { margin: 4px 0 0; font-size: 16px; line-height: 20px; color: var(--ink); }
+
+      /* Finder */
+      .finder { padding: 51px 8px 40px; }
+      .steps { position: relative; display: flex; justify-content: space-between; max-width: 1094px; margin: 0 auto; padding: 0; list-style: none; }
+      .steps::before { content: ''; position: absolute; left: 85px; right: 85px; top: 15px; height: 2px; background: #959fa5; }
+      .steps li { position: relative; width: 170px; text-align: center; font-size: 18px; line-height: 20px; color: var(--mute); }
+      .steps .box { width: 32px; height: 32px; margin: 0 auto 10px; border: 1px solid var(--mute); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--mute); }
+      .steps .box svg { width: 14px; height: 14px; }
+      .steps li.done { color: var(--ink); }
+      .steps li.done .box { border-color: var(--mute); color: var(--mute); }
+      .steps li.active { color: var(--ink); }
+      .steps li.active .box { background: var(--navy); border-color: var(--navy); color: #fff; }
+      .finder h2 { margin: 96px 0 0; text-align: center; font-size: 28px; font-weight: 400; line-height: 36px; color: var(--navy); }
+      .tiles { display: flex; flex-wrap: wrap; justify-content: center; margin: 87px auto 0; padding: 0; }
+      .tile { flex: 1 1 calc(25% - 30px); max-width: calc(25% - 30px); height: 167px; margin: 0 15px 30px; background: #fff; border: 2px solid transparent; box-shadow: 0 1px 6px rgba(0,0,0,.18); cursor: pointer; display: flex; flex-direction: column; align-items: center; padding: 18px 16px 0; font: inherit; color: var(--navy); }
+      .tile:hover { box-shadow: 0 2px 10px rgba(0,0,0,.26); }
+      .tile[aria-pressed="true"] { border-color: var(--navy); }
+      .tile img, .tile .glyph { width: 220px; height: 60px; object-fit: contain; }
+      .tile .glyph svg { width: 60px; height: 60px; margin: 0 auto; }
+      .tile span { margin-top: 15px; font-size: 18px; line-height: 30px; color: var(--navy); }
+      .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1030px; margin: 34px auto 0; }
+      .field label { display: block; font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: .4px; text-transform: uppercase; color: var(--slate); margin-bottom: 8px; }
+      .field select, .field input { width: 100%; height: 54px; border: 1px solid var(--navy); border-radius: 0; background: #fff; padding: 0 16px; font-size: 16px; color: var(--navy); }
+      .field select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M1 4l5 5 5-5' fill='none' stroke='%2311223e' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+      .field input::placeholder { color: var(--mute); }
+      .actions { display: flex; justify-content: space-between; align-items: center; max-width: 1030px; margin: 48px auto 0; }
+      .btn { height: 54px; min-width: 167px; padding: 10px 20px; margin: 5px; border: 0; display: inline-flex; align-items: center; justify-content: center; gap: 22px; font-size: 18px; font-weight: 500; line-height: 20px; cursor: pointer; }
+      .btn svg { width: 14px; height: 14px; }
+      .btn-primary { background: var(--navy); color: #fff; }
+      .btn-primary:disabled { opacity: .75; cursor: progress; }
+      .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--navy); min-width: 117px; gap: 10px; }
+      #result { max-width: 1030px; margin: 0 auto; }
+      #result:empty { display: none; }
+      #result.loading, #result.error, #result.success { margin-top: 36px; }
+      #result .note { font-size: 16px; color: var(--ink); text-align: center; }
+      #result.error .note { color: #a3000b; border: 1px solid #a3000b; background: #fff6f6; padding: 16px 20px; }
+      #result h3 { margin: 0 0 6px; text-align: center; font-size: 28px; font-weight: 400; line-height: 36px; color: var(--navy); }
+      .refills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 28px; }
+      .refill { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.18); padding: 22px 22px 24px; }
+      .refill .code { font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: .4px; text-transform: uppercase; color: var(--slate); }
+      .refill .name { margin-top: 8px; font-size: 18px; line-height: 24px; color: var(--navy); }
+      .refill .pack { margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink); }
+
+      /* Dispenser Collection Advisor promo */
+      .promo-wrap { background: var(--navy); margin-top: 40px; }
+      .promo { max-width: 1280px; margin: 0 auto; min-height: 200px; padding: 20px 72px; display: flex; align-items: center; gap: 48px; color: #fff; }
+      .promo img { width: 247px; height: auto; flex: none; }
+      .promo .body { flex: 1; display: flex; align-items: center; gap: 48px; }
+      .promo .text { flex: 1; max-width: 471px; }
+      .promo h4 { margin: 0 0 8px; font-size: 24px; font-weight: 400; line-height: 36px; }
+      .promo p { margin: 0; font-size: 16px; line-height: 20px; letter-spacing: .1px; }
+      .promo a { margin-left: auto; height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 10px; background: var(--cyan); color: #fff; font-size: 14px; white-space: nowrap; }
+      .promo a svg { width: 10px; height: 10px; }
+
+      /* Breadcrumb + footer */
+      .crumbs { height: 48px; background: var(--crumb); display: flex; align-items: center; padding: 0 45px 0 75px; font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: .4px; text-transform: uppercase; color: var(--slate); }
+      .crumbs .sep { margin: 0 8px; font-weight: 400; }
+      .crumbs .share { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+      .crumbs .share svg { width: 16px; height: 16px; }
+      footer { background: var(--footer); padding: 30px 75px 136px; }
+      .fcols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; max-width: 1280px; margin: 0 auto; }
+      .fcol h5 { margin: 0 0 18px; font-size: 12px; font-weight: 700; line-height: 20px; color: var(--slate); }
+      .fcol ul + h5 { margin-top: 20px; }
+      .fcol ul { list-style: none; margin: 0; padding: 0; }
+      .fcol li { font-size: 12px; line-height: 20px; color: var(--slate); margin-bottom: 8px; }
+      .fcol li a:hover { text-decoration: underline; }
+      .fcol .social { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 700; color: var(--slate); }
+      .fcol .social span { display: flex; align-items: center; gap: 4px; }
+      .fcol .social svg { width: 12px; height: 12px; }
+      .legal { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 75px; font-size: 11px; color: var(--ink); background: #fff; }
+      .legal span { display: flex; align-items: center; gap: 6px; }
+      .legal svg { width: 16px; height: 16px; color: #3a7bc8; }
+      .facc { display: none; }
+
+      @media (max-width: 991px) {
+        .utility, .gh nav { display: none; }
+        .gh { height: 81px; padding: 0 20px; }
+        .gh .burger { display: flex; width: 44px; height: 44px; margin-left: -12px; align-items: center; justify-content: center; background: none; border: 0; color: #000; }
+        .gh .burger svg { width: 18px; height: 16px; }
+        .wordmark { margin-left: 32px; }
+        .gh .search { width: 44px; height: 44px; margin-right: -12px; }
+        .hero { height: 310px; }
+        .hero > img { object-position: 62% top; height: 160px; }
+        .hero .fade { height: 190px; }
+        .hero .copy { top: 112px; }
+        .hero .icon { width: 50px; height: 50px; margin-bottom: 16px; }
+        .hero .icon img { width: 50px; height: 50px; }
+        .hero h1 { font-size: 24px; line-height: 32px; }
+        .hero p { font-size: 14px; line-height: 18px; margin-top: 10px; }
+        .finder { padding: 48px 8px 24px; }
+        .steps { padding: 0; }
+        .steps::before { left: 56px; right: 56px; }
+        .steps li { width: 112px; font-size: 16px; line-height: 16px; }
+        .finder h2 { margin-top: 48px; font-size: 24px; line-height: 32px; }
+        .tiles { margin-top: 36px; flex-direction: column; align-items: center; padding: 0; }
+        .tile { flex: none; width: 224px; max-width: none; height: 88px; margin: 0 0 24px; flex-direction: row; padding: 0 12px; gap: 12px; }
+        .tile img, .tile .glyph { width: 92px; height: 50px; flex: none; }
+        .tile span { margin: 0; font-size: 16px; line-height: 22px; text-align: left; }
+        .fields { grid-template-columns: 1fr; gap: 18px; margin-top: 24px; padding: 0 12px; }
+        .actions { margin-top: 32px; padding: 0 7px; }
+        .btn { min-width: 0; font-size: 16px; gap: 14px; }
+        .btn-primary { width: 170px; }
+        #result { padding: 0 12px; }
+        .refills { grid-template-columns: 1fr; gap: 16px; }
+        .promo-wrap { margin-top: 24px; }
+        .promo { flex-direction: column; padding: 36px 20px 32px; gap: 24px; text-align: center; }
+        .promo img { width: 210px; }
+        .promo .body { flex-direction: column; gap: 24px; width: 100%; }
+        .promo .text { max-width: none; }
+        .promo h4 { margin-bottom: 12px; }
+        .promo a { margin: 0; width: 100%; justify-content: center; }
+        .crumbs { height: 44px; padding: 0 8px; }
+        footer { padding: 0 8px 40px; }
+        .fcols { display: none; }
+        .facc { display: block; }
+        .facc > div:not(.social) { height: 40px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--crumb); font-size: 12px; font-weight: 700; color: var(--slate); }
+        .facc > div:not(.social)::after { content: ''; border: 4px solid transparent; border-top: 5px solid var(--slate); margin-top: 4px; }
+        .facc .social { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; font-size: 12px; font-weight: 700; color: var(--slate); }
+        .facc .social span { display: flex; align-items: center; gap: 4px; }
+        .facc .social svg { width: 12px; height: 12px; }
+        .legal { height: auto; padding: 24px 8px; flex-direction: column; align-items: flex-start; gap: 22px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="utility">
+      <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2.6 4 2.6 6.5S10 12.5 8 14.5M8 1.5C6 3.5 5.4 5.5 5.4 8S6 12.5 8 14.5"/></svg>English</a>
+      <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M2 3.5h12v7.5H7l-3 2.5V11H2z"/></svg>Contact</a>
+      <a href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/></svg>Login</a>
+    </div>
+    <header class="gh">
+      <button class="burger" type="button" aria-label="Menu"><svg viewBox="0 0 18 16"><path d="M0 2h18M0 8h18M0 14h18" stroke="currentColor" stroke-width="2"/></svg></button>
+      <a class="wordmark" href="#" aria-label="Kimberly-Clark Professional home"><b>Kimberly-Clark</b><span>PROFESSIONAL</span></a>
+      <nav aria-label="Main">
+        <a href="#">Products &amp; Brands <svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#">Industries <svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#">Resources <svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#">Sustainability <svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+        <a href="#">Our Company <svg viewBox="0 0 12 12"><path d="M1.5 4l4.5 4.5L10.5 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+      </nav>
+      <a class="search" href="#" aria-label="Search"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="6.8" cy="6.8" r="5.3"/><path d="M10.6 10.6l4.4 4.4"/></svg></a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <img src="https://p1.aprimocdn.net/kimberlyclark/1174d199-344b-4e1e-8764-b4da014a561b/scott%20bottle%20long__h.png?width=2560&amp;fit=bounds&amp;quality=75&amp;format=auto" alt="" onerror="this.remove()" />
+        <div class="fade"></div>
+        <div class="copy">
+          <div class="icon"><svg viewBox="0 0 61 61" fill="none" stroke="currentColor" stroke-width="3"><circle cx="25" cy="25" r="19"/><path d="M39 39l18 18" stroke-linecap="round"/></svg></div>
+          <h1>Dispenser Refills Made Easy</h1>
+          <p>Now it’s even easier to find the right consumable products to refill your dispenser.</p>
+        </div>
+      </section>
+
+      <section class="finder" aria-label="Dispenser Refill Finder">
+        <ol class="steps" id="steps">
+          <li class="active" data-step="1"><div class="box">1</div>Choose a type</li>
+          <li data-step="2"><div class="box">2</div>Select your dispenser</li>
+          <li data-step="3"><div class="box"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 7.5l3 3L12 3.5"/></svg></div>Results</li>
+        </ol>
+
+        <form id="upgradeForm" novalidate>
+          <h2 id="typeHeading">Choose a type</h2>
+          <label class="sr-only" for="currentPlan">Dispenser type</label>
+          <select id="currentPlan" class="sr-only" tabindex="-1">
+            <option value="BASIC-12">Paper Towel</option>
+            <option value="PLUS-24">Toilet Paper</option>
+            <option value="ULTRA-36">Toilet Seat Cover</option>
+            <option value="FAMILY-PLUS-12">Skin care</option>
+            <option value="UNLIMITED-24">Wipes</option>
+          </select>
+          <div class="tiles" role="group" aria-labelledby="typeHeading">
+            <button type="button" class="tile" data-type="BASIC-12" aria-pressed="false"><img src="https://barracuda-assets.zoovu.com/zoovu/3985331e-4ea7-4eb6-80be-2ded71653d3b" alt="" onerror="this.style.visibility='hidden'" /><span>Paper Towel</span></button>
+            <button type="button" class="tile" data-type="PLUS-24" aria-pressed="false"><img src="https://barracuda-assets.zoovu.com/zoovu/82d461ec-3fcd-47fc-aa9e-c4c8ed7c216a" alt="" onerror="this.style.visibility='hidden'" /><span>Toilet Paper</span></button>
+            <button type="button" class="tile" data-type="ULTRA-36" aria-pressed="false"><img src="https://barracuda-assets.zoovu.com/zoovu/8c7c9fcf-944c-4e01-ae2b-3f84a7dab141" alt="" onerror="this.style.visibility='hidden'" /><span>Toilet Seat Cover</span></button>
+            <button type="button" class="tile" data-type="FAMILY-PLUS-12" aria-pressed="false"><img src="https://barracuda-assets.zoovu.com/zoovu/71223f0f-9283-41bc-badf-c948e5c8c79b" alt="" onerror="this.style.visibility='hidden'" /><span>Skin care</span></button>
+            <button type="button" class="tile" data-type="UNLIMITED-24" aria-pressed="false"><img src="https://barracuda-assets.zoovu.com/zoovu/c33c6d39-0d13-4fa6-a30d-df58d44590f2" alt="" onerror="this.style.visibility='hidden'" /><span>Wipes</span></button>
+          </div>
+
+          <h2>Select your dispenser</h2>
+          <div class="fields">
+            <div class="field">
+              <label for="newPlan">Dispenser model</label>
+              <select id="newPlan">
+                <option value="PLUS-24">Scott® Pro™ Hard Roll Towel Dispenser</option>
+                <option value="ULTRA-36">ICON™ Automatic Roll Towel Dispenser</option>
+                <option value="UNLIMITED-24">Scott® Essential™ Folded Towel Dispenser</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addon">Facility type</label>
+              <select id="addon">
+                <option value="none">All facilities</option>
+                <option value="international">Office building</option>
+                <option value="hotspot">Healthcare</option>
+                <option value="insurance">Manufacturing</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="promoCode">Dispenser SKU (optional)</label>
+              <input id="promoCode" type="text" placeholder="e.g. 35461" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-outline" id="restartBtn">Restart <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 8A5.5 5.5 0 1 1 11 3.4"/><path d="M11.5 1v3h-3"/></svg></button>
+            <button type="submit" class="btn btn-primary" id="submitBtn"><span id="submitLabel">Find refills</span> <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 1.5L10 7l-5.5 5.5"/></svg></button>
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="promo-wrap">
+        <div class="promo">
+          <img src="https://p1.aprimocdn.net/kimberlyclark/8dfaec1e-bfb7-4dc4-98b6-b4f0011f7c13/Dispenser%20Collection%20Advisor%20-%20Banner__h.png" alt="" onerror="this.remove()" />
+          <div class="body">
+            <div class="text">
+              <h4>Exploring other dispenser options?</h4>
+              <p>Find the right fit for your facility with a personalized recommendation from our Dispenser Collection Advisor.</p>
+            </div>
+            <a href="#">Find Your Fit <svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 1l4 4-4 4"/></svg></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="crumbs"><a href="#">Home</a><span class="sep">/</span><a href="#">Resources</a><span class="share"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="7"/><path d="M8 4.5v7M4.5 8h7"/></svg>Share</span></div>
+    <footer>
+      <div class="fcols">
+        <div class="fcol">
+          <h5>Brands</h5>
+          <ul><li><a href="#">Kleenex®</a></li><li><a href="#">Scott®</a></li><li><a href="#">Cottonelle®</a></li><li><a href="#">WypAll®</a></li><li><a href="#">Kimtech®</a></li><li><a href="#">Onvation® Smart Restroom Management System</a></li></ul>
+        </div>
+        <div class="fcol">
+          <h5>Products</h5>
+          <ul><li><a href="#">Dispensers</a></li><li><a href="#">Restroom &amp; Hygiene</a></li><li><a href="#">Wiping &amp; Cleaning</a></li><li><a href="#">Building Materials</a></li><li><a href="#">Product Support</a></li><li><a href="#">Find my Refill – Product Compatibility Advisor</a></li></ul>
+          <h5>Ready To Buy</h5>
+          <ul><li><a href="#">Find a Distributor</a></li><li><a href="#">How to Buy</a></li><li><a href="#">Contact Us</a></li></ul>
+        </div>
+        <div class="fcol">
+          <h5>Solutions</h5>
+          <ul><li><a href="#">Elevated Restrooms</a></li><li><a href="#">Restroom Collections</a></li><li><a href="#">Kimberly-Clark Professional™ ICON™ Dispenser Collection</a></li><li><a href="#">Onvation® Smart Restroom Solution</a></li><li><a href="#">WypAll® WetTask™ Custom Surface Wipes System</a></li><li><a href="#">Nonwoven Base Sheets</a></li></ul>
+        </div>
+        <div class="fcol">
+          <h5>Resources</h5>
+          <ul><li><a href="#">Resources Center</a></li><li><a href="#">Customer Stories</a></li><li><a href="#">Smart Restroom Technology</a></li><li><a href="#">Operational Efficiency &amp; Cost</a></li><li><a href="#">Sustainability</a></li><li><a href="#">Health &amp; Safety</a></li><li><a href="#">Customer Experience</a></li><li><a href="#">View all Resources</a></li></ul>
+        </div>
+        <div class="fcol">
+          <h5>About</h5>
+          <ul><li><a href="#">About Us</a></li><li><a href="#">Become a reseller</a></li><li><a href="#">Partner with Kimberly-Clark Professional</a></li><li><a href="#">Newsroom</a></li><li><a href="#">News Releases</a></li><li><a href="#">Sustainability</a></li></ul>
+          <h5>Statements and Disclosures</h5>
+          <ul><li><a href="#">Privacy Policy</a></li><li><a href="#">Do Not Sell or Share My Personal Information</a></li><li><a href="#">Limit the Use of My Sensitive Personal Information</a></li><li><a href="#">California Privacy Rights</a></li><li><a href="#">Manage My Privacy</a></li><li><a href="#">Terms of Use</a></li><li><a href="#">Cookie Settings</a></li><li><a href="#">Accessibility Statement</a></li><li><a href="#">Scott Home Professional &amp; Automotive Giveaways</a></li></ul>
+          <h5>Connect</h5>
+          <ul><li><a href="#">Contact Us</a></li></ul>
+          <div class="social">
+            <span><svg viewBox="0 0 12 12"><rect width="12" height="12" rx="1.5" fill="currentColor"/><path d="M2.6 4.6h1.6V10H2.6zM3.4 2a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM5.2 4.6h1.5v.8c.3-.5.9-.9 1.7-.9 1.5 0 1.8 1 1.8 2.2V10H8.6V7.1c0-.6 0-1.3-.8-1.3s-.9.6-.9 1.3V10H5.2z" fill="#e3e5e8"/></svg>LinkedIn</span>
+            <span><svg viewBox="0 0 12 12" fill="none" stroke="#3aa0c9" stroke-width="1.3"><path d="M2 1.5l8 4.5-8 4.5z"/></svg>Your Ad Choices</span>
+          </div>
+        </div>
+      </div>
+      <div class="facc">
+        <div>Brands</div><div>Products</div><div>Ready To Buy</div><div>Solutions</div><div>Resources</div><div>About</div><div>Statements and Disclosures</div><div>Connect</div>
+        <div class="social">
+          <span><svg viewBox="0 0 12 12"><rect width="12" height="12" rx="1.5" fill="currentColor"/><path d="M2.6 4.6h1.6V10H2.6zM3.4 2a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM5.2 4.6h1.5v.8c.3-.5.9-.9 1.7-.9 1.5 0 1.8 1 1.8 2.2V10H8.6V7.1c0-.6 0-1.3-.8-1.3s-.9.6-.9 1.3V10H5.2z" fill="#e3e5e8"/></svg>LinkedIn</span>
+          <span><svg viewBox="0 0 12 12" fill="none" stroke="#3aa0c9" stroke-width="1.3"><path d="M2 1.5l8 4.5-8 4.5z"/></svg>Your Ad Choices</span>
+        </div>
+      </div>
+    </footer>
+    <div class="legal">
+      <span><svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7.5"/><path d="M5 4.5c1.5.3 2 1.5 1.3 2.6-.6.9.3 1.7 1.2 2 .9.3.6 1.8-.2 2.6M10.5 3.2c-.6 1.2.2 2 1.2 2.1 1 .1 1.6.9 1.4 2" fill="none" stroke="#fff" stroke-width=".9"/></svg>United States - English</span>
+      <span>®/™ Trademarks of Kimberly-Clark Worldwide, Inc. or its affiliates. ©KCWW</span>
+    </div>
+
+    <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+
+      const MODELS = {
+        "BASIC-12": [
+          ["Scott® Pro™ Hard Roll Towel Dispenser", "RT-1150", [["RF-1150-W", "Scott® Pro™ Hard Roll Towels, white", "6 rolls × 1,150 ft per case"], ["RF-1150-K", "Scott® Pro™ Hard Roll Towels, kraft", "6 rolls × 1,150 ft per case"], ["RF-0950-W", "Scott® Essential™ Hard Roll Towels", "12 rolls × 950 ft per case"]]],
+          ["ICON™ Automatic Roll Towel Dispenser", "RT-2210", [["RF-2210-W", "Scott® Pro™ High Capacity Roll Towels", "6 rolls × 1,150 ft per case"], ["RF-2210-B", "Kleenex® Hard Roll Towels", "6 rolls × 425 ft per case"], ["RF-2210-E", "Scott® Essential™ High Capacity Roll Towels", "6 rolls × 1,000 ft per case"]]],
+          ["Scott® Essential™ Folded Towel Dispenser", "FT-0840", [["RF-0840-M", "Scott® Multifold Paper Towels", "16 packs × 250 sheets per case"], ["RF-0840-C", "Scott® C-Fold Paper Towels", "12 packs × 200 sheets per case"], ["RF-0840-K", "Kleenex® Multifold Paper Towels", "16 packs × 150 sheets per case"]]],
+        ],
+        "PLUS-24": [
+          ["Scott® Pro™ Coreless JRT Dispenser", "TP-3310", [["RF-3310-2", "Scott® Pro™ Coreless JRT, 2-ply", "12 rolls × 1,150 ft per case"], ["RF-3310-1", "Scott® Essential™ Coreless JRT, 1-ply", "12 rolls × 2,300 ft per case"], ["RF-3310-E", "Scott® Essential™ Coreless JRT, 2-ply", "12 rolls × 1,150 ft per case"]]],
+          ["ICON™ Coreless Standard Roll Dispenser", "TP-3420", [["RF-3420-C", "Scott® Pro™ Coreless Standard Roll Bath Tissue", "36 rolls × 1,000 sheets per case"], ["RF-3420-K", "Kleenex® Coreless Bath Tissue", "36 rolls × 800 sheets per case"], ["RF-3420-E", "Scott® Essential™ Coreless SRB Tissue", "36 rolls × 1,000 sheets per case"]]],
+          ["Scott® Essential™ High Capacity SRB Dispenser", "TP-3105", [["RF-3105-S", "Scott® Essential™ Standard Roll Bath Tissue", "80 rolls × 550 sheets per case"], ["RF-3105-K", "Kleenex® Standard Roll Bath Tissue", "80 rolls × 450 sheets per case"], ["RF-3105-C", "Cottonelle® Standard Roll Bath Tissue", "60 rolls × 451 sheets per case"]]],
+        ],
+        "ULTRA-36": [
+          ["Scott® Personal Seat Cover Dispenser", "SC-0410", [["RF-0410-H", "Scott® Personal Seat Covers, half-fold", "20 packs × 125 covers per case"], ["RF-0410-F", "Scott® Personal Seat Covers, full-fold", "24 packs × 125 covers per case"], ["RF-0410-E", "Scott® Essential™ Seat Covers", "20 packs × 250 covers per case"]]],
+          ["ICON™ Seat Cover Dispenser", "SC-0520", [["RF-0520-H", "Scott® Personal Seat Covers, half-fold", "20 packs × 125 covers per case"], ["RF-0520-F", "Scott® Personal Seat Covers, full-fold", "24 packs × 125 covers per case"], ["RF-0520-B", "Scott® Personal Seat Covers, bulk", "12 packs × 250 covers per case"]]],
+          ["Scott® Essential™ Seat Cover Dispenser", "SC-0300", [["RF-0300-E", "Scott® Essential™ Seat Covers", "20 packs × 250 covers per case"], ["RF-0300-H", "Scott® Personal Seat Covers, half-fold", "20 packs × 125 covers per case"], ["RF-0300-F", "Scott® Personal Seat Covers, full-fold", "24 packs × 125 covers per case"]]],
+        ],
+        "FAMILY-PLUS-12": [
+          ["Kleenex® Automatic Skin Care Dispenser", "SK-1200", [["RF-1200-F", "Kleenex® Gentle Foam Hand Soap", "2 cassettes × 1.2 L per case"], ["RF-1200-S", "Kleenex® Moisturizing Foam Hand Sanitizer", "2 cassettes × 1.2 L per case"], ["RF-1200-L", "Kleenex® Luxury Foam Hand Cleanser", "2 cassettes × 1.2 L per case"]]],
+          ["ICON™ Automatic Soap and Sanitizer Dispenser", "SK-1350", [["RF-1350-F", "Scott® Pro™ Foam Hand Soap", "2 cassettes × 1.2 L per case"], ["RF-1350-S", "Scott® Pro™ Foam Hand Sanitizer", "2 cassettes × 1.2 L per case"], ["RF-1350-G", "Scott® Control™ Antimicrobial Foam Skin Cleanser", "2 cassettes × 1.2 L per case"]]],
+          ["Scott® Manual Skin Care Dispenser", "SK-1010", [["RF-1010-F", "Scott® Essential™ Foam Hand Soap", "6 cassettes × 1.0 L per case"], ["RF-1010-S", "Scott® Essential™ Alcohol-Free Foam Sanitizer", "6 cassettes × 1.0 L per case"], ["RF-1010-L", "Scott® Essential™ Lotion Hand Soap", "6 cassettes × 1.0 L per case"]]],
+        ],
+        "UNLIMITED-24": [
+          ["WypAll® Roll Control Center Dispenser", "WP-2300", [["RF-2300-X", "WypAll® X60 Center-Pull Wipers", "6 rolls × 200 sheets per case"], ["RF-2300-L", "WypAll® L40 Center-Pull Wipers", "6 rolls × 200 sheets per case"], ["RF-2300-P", "WypAll® PowerClean™ Center-Pull Wipers", "4 rolls × 250 sheets per case"]]],
+          ["WypAll® Pop-Up Box Dispenser", "WP-2110", [["RF-2110-X", "WypAll® X70 Pop-Up Wipers", "10 boxes × 100 sheets per case"], ["RF-2110-L", "WypAll® L40 Pop-Up Wipers", "18 boxes × 90 sheets per case"], ["RF-2110-G", "WypAll® General Clean Pop-Up Wipers", "10 boxes × 126 sheets per case"]]],
+          ["WypAll® Wall-Mount Bucket Dispenser", "WP-2050", [["RF-2050-W", "WypAll® WetTask™ Wipers for Disinfectants", "6 rolls × 90 sheets per case"], ["RF-2050-S", "WypAll® WetTask™ Wipers for Solvents", "6 rolls × 60 sheets per case"], ["RF-2050-B", "WypAll® WetTask™ Bucket Refill Rolls", "6 rolls × 140 sheets per case"]]],
+        ],
+      };
+      const PLAN_VALUES = ["PLUS-24", "ULTRA-36", "UNLIMITED-24"];
+      const form = document.getElementById("upgradeForm"),
+        type = document.getElementById("currentPlan"),
+        plan = document.getElementById("newPlan"),
+        tiles = Array.from(document.querySelectorAll(".tile")),
+        steps = Array.from(document.querySelectorAll("#steps li")),
+        result = document.getElementById("result");
+
+      function setStep(n) {
+        steps.forEach(function (li, i) {
+          li.className = i + 1 === n ? "active" : i + 1 < n ? "done" : "";
+        });
+      }
+      function selectType(value) {
+        type.value = value;
+        tiles.forEach(function (t) { t.setAttribute("aria-pressed", String(t.dataset.type === value)); });
+        MODELS[value].forEach(function (m, i) {
+          plan.options[i].value = PLAN_VALUES[i];
+          plan.options[i].textContent = m[0];
+        });
+        plan.selectedIndex = 0;
+        result.className = "";
+        result.textContent = "";
+        setStep(2);
+      }
+      tiles.forEach(function (t) {
+        t.addEventListener("click", function () { selectType(t.dataset.type); });
+      });
+      plan.addEventListener("change", function () {
+        result.className = "";
+        result.textContent = "";
+        setStep(2);
+      });
+      document.getElementById("restartBtn").addEventListener("click", function () {
+        form.reset();
+        tiles.forEach(function (t) { t.setAttribute("aria-pressed", "false"); });
+        type.value = "BASIC-12";
+        MODELS["BASIC-12"].forEach(function (m, i) { plan.options[i].textContent = m[0]; });
+        result.className = "";
+        result.textContent = "";
+        setStep(1);
+      });
+
+      function renderRefills(model) {
+        result.className = "success";
+        result.innerHTML = "";
+        const h = document.createElement("h3");
+        h.textContent = "Results";
+        const note = document.createElement("div");
+        note.className = "note";
+        note.textContent = model[2].length + " compatible refills for the " + model[0] + " (model " + model[1] + ").";
+        const grid = document.createElement("div");
+        grid.className = "refills";
+        model[2].forEach(function (r) {
+          const card = document.createElement("div");
+          card.className = "refill";
+          card.innerHTML = '<div class="code"></div><div class="name"></div><div class="pack"></div>';
+          card.querySelector(".code").textContent = "Refill " + r[0];
+          card.querySelector(".name").textContent = r[1];
+          card.querySelector(".pack").textContent = r[2];
+          grid.appendChild(card);
+        });
+        result.append(h, note, grid);
+        setStep(3);
+      }
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const model = MODELS[type.value][plan.selectedIndex];
+        const b = document.getElementById("submitBtn"),
+          label = document.getElementById("submitLabel");
+        b.disabled = true;
+        label.textContent = "Finding refills…";
+        result.className = "loading";
+        result.innerHTML = '<div class="note">Searching compatible refills…</div>';
+        try {
+          const res = await fetch("/api/telco/upgrade", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              accountId: "CUST-3001",
+              currentPlanCode: type.value,
+              targetPlanCode: plan.value,
+              billingDay: 15,
+              devinUserId: localStorage.getItem("devinUserId") || "",
+              devinOrgId: localStorage.getItem("devinOrgId") || "",
+              devinEmail: localStorage.getItem("devinEmail") || "",
+            }),
+          });
+          await res.json().catch(function () {});
+          if (!res.ok) throw new Error("lookup failed");
+          renderRefills(model);
+        } catch (_) {
+          result.className = "error";
+          result.innerHTML = '<div class="note">We couldn’t load refills for this dispenser right now. Please try again in a few minutes.</div>';
+        } finally {
+          b.disabled = false;
+          label.textContent = "Find refills";
+        }
+      });
+    </script>
+    <script src="/session-cap-banner.js"></script>
+  </body>
+</html>
