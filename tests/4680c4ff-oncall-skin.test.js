@@ -124,7 +124,7 @@ describe('Rogers MyRogers eSIM SEV-1 skin', () => {
     expect(data.incident).toMatchObject({ status: 'declared', publicId: 612, channelPrefix: 'sev-1-incident' });
     expect(declareDatadogIncident).toHaveBeenCalledWith(expect.objectContaining({
       severity: 'SEV-1', service: 'esim-activation-api', triggeredBy: 'operator@example.com',
-      title: 'Rogers: MyRogers eSIM activation outage', repoUrl: 'https://github.com/COG-GTM/event-driven-devin',
+      title: 'Rogers: MyRogers eSIM activation outage', repoUrl: process.env.ONCALL_REPO_URL || 'https://github.com/COG-GTM/event-driven-devin',
     }));
     expect(declareDatadogIncident.mock.calls[0][0].severity).not.toBe('SEV-2');
     expect(incrementMetric).toHaveBeenCalledWith('esim.activation.failure', expect.objectContaining({ service: 'esim-activation-api' }));
