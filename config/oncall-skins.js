@@ -10977,6 +10977,7 @@ const ONCALL_SKINS = {
     alertDestination: 'slack',
     page: { file: '4b8f79e4.html', title: 'Synthesia Pricing - Compare Free and Paid Plans' },
     devinSession: {
+      auto: true,
       onCallIsTriggerer: true,
       promptAppendix: [
         'Demo investigation requirements:',
