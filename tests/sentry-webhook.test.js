@@ -197,6 +197,7 @@ describe('Sentry customer identity mapping', () => {
     'LatencyBudgetExceeded: POST /api/a987117d/business-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/4a59074c/demo-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/6568bdd6/reports took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/ralphlauren/checkout took 7040ms (budget 3000ms)',
   ])('recognizes a latency-breach issue webhook by error type regardless of culprit %p', (title) => {
     const alertData = extractAlertData({
       action: 'created',

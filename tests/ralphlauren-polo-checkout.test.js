@@ -1,7 +1,11 @@
+/* global afterEach, beforeEach, describe, expect, jest, test, setImmediate */
+
 jest.mock('../app/services/devin-session', () => ({
-  createSessionAndAlert: jest.fn().mockResolvedValue(null),
+  createSessionAndAlert: jest.fn(() => Promise.resolve({ session: {} })),
 }));
 
+const { createSessionAndAlert } = require('../app/services/devin-session');
+const { resetLatencyAlertCooldowns } = require('../app/services/latency-alert-cooldown');
 const {
   placeOrder,
   buildBagLines,
@@ -12,13 +16,19 @@ const {
   SHIPPING_METHODS,
   STATE_TAX,
   MONOGRAM_FEE,
+  LATENCY_SLO,
+  NODE_LOOKUP_POLICY,
+  FULFILLMENT_NODES,
+  REMEDIATION_DIRECTIVE,
 } = require('../app/services/verticals/ralphlauren');
-const { createSessionAndAlert } = require('../app/services/devin-session');
 const { isInstantPathEvent } = require('../app/routes/sentry-webhook');
 
 const ICONIC_MESH = '401480-P';
 const CLASSIC_SOFT_COTTON = '545294';
 const TAILORED_PERFORMANCE = '100098525';
+
+const ORIGINAL_LATENCY = [...NODE_LOOKUP_POLICY.latencyMs];
+const ORIGINAL_BUDGET = LATENCY_SLO.budgetMs;
 
 function summary(items, overrides = {}) {
   return buildOrderSummary({
@@ -30,6 +40,29 @@ function summary(items, overrides = {}) {
     ...overrides,
   });
 }
+
+function tick() {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+function defaultOrder(overrides = {}) {
+  return {
+    items: [{ sku: ICONIC_MESH, size: 'M', qty: 1 }],
+    rlAccount: true,
+    devinUserId: 'presenter-user',
+    devinOrgId: 'presenter-org',
+    devinEmail: 'presenter@example.com',
+    ...overrides,
+  };
+}
+
+beforeEach(() => resetLatencyAlertCooldowns());
+
+afterEach(() => {
+  NODE_LOOKUP_POLICY.latencyMs = [...ORIGINAL_LATENCY];
+  LATENCY_SLO.budgetMs = ORIGINAL_BUDGET;
+  createSessionAndAlert.mockClear();
+});
 
 describe('Ralph Lauren bag totals', () => {
   test('applies the sale price, NY tax and complimentary RL Account shipping', () => {
@@ -60,6 +93,7 @@ describe('Ralph Lauren bag totals', () => {
 
 describe('Ralph Lauren bag validation', () => {
   test('rejects unknown styles, bad quantities, colors, sizes and monograms as 400s', async () => {
+    NODE_LOOKUP_POLICY.latencyMs = [0, 0];
     const cases = [
       [{ items: [{ sku: 'nope', size: 'M', qty: 1 }] }, 'UNKNOWN_SKU'],
       [{ items: [{ sku: ICONIC_MESH, size: 'M', qty: 0 }] }, 'INVALID_QUANTITY'],
@@ -79,43 +113,120 @@ describe('Ralph Lauren bag validation', () => {
     expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
 
-  test('same-day delivery confirms inside the tri-state area', async () => {
-    const order = await placeOrder({ items: [{ sku: ICONIC_MESH, size: 'M', qty: 1 }], shippingMethod: 'same-day', state: 'NJ' });
-    expect(order.shipping).toMatchObject({ method: 'Same Day', fee: 25, complimentary: false });
-  });
-
-  test('every catalogue fit is a known fit', () => {
+  test('every catalogue fit is a known fit with a size run', () => {
     for (const product of CATALOG) {
       expect(FITS[product.fit]).toBeDefined();
+      expect(resolveSizeRun(product)).toBeDefined();
     }
   });
 });
 
-describe('Ralph Lauren Tailored Fit polos (intentional demo defect)', () => {
-  test('Tailored Fit has no size run in FIT_SIZE_RUNS', () => {
-    const tailored = CATALOG.find((product) => product.sku === TAILORED_PERFORMANCE);
-    expect(tailored.fit).toBe('tailored');
-    expect(resolveSizeRun(tailored)).toBeUndefined();
+describe('Ralph Lauren checkout latency budget', () => {
+  test('default standard checkout confirms with sourcing across the whole network', async () => {
+    NODE_LOOKUP_POLICY.latencyMs = [0, 0];
+
+    const order = await placeOrder(defaultOrder());
+
+    expect(order.status).toBe('confirmed');
+    expect(order.orderNumber).toMatch(/^RL[0-9A-F]{10}$/);
+    expect(order.shipping).toMatchObject({ method: 'Standard', complimentary: true });
+    expect(order.sourcing.nodesChecked).toBe(FULFILLMENT_NODES.length);
+    expect(FULFILLMENT_NODES).toHaveLength(14);
+    expect(order.sourcing.shipFrom.type).toBe('distribution-center');
+    expect(order.timing).toMatchObject({ budgetMs: 3000, nodesChecked: 14 });
+    expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
 
-  test('checking out a Tailored Fit polo throws a TypeError and alerts Devin', async () => {
-    createSessionAndAlert.mockClear();
-    await expect(placeOrder({
-      items: [{ sku: ICONIC_MESH, size: 'M', qty: 1 }, { sku: TAILORED_PERFORMANCE, size: 'M', qty: 1 }],
-      rlAccount: true,
-    })).rejects.toBeInstanceOf(TypeError);
+  test.each(['express', 'same-day'])('%s checkout shortcuts to a single priority node', async (shippingMethod) => {
+    NODE_LOOKUP_POLICY.latencyMs = [0, 0];
+    const startedAt = Date.now();
+
+    const order = await placeOrder(defaultOrder({ shippingMethod, state: 'NJ' }));
+
+    expect(order.status).toBe('confirmed');
+    expect(order.sourcing.nodesChecked).toBe(1);
+    expect(Date.now() - startedAt).toBeLessThan(1000);
+    expect(createSessionAndAlert).not.toHaveBeenCalled();
+  });
+
+  test('schedules a latency-breach alert while returning the confirmed order', async () => {
+    NODE_LOOKUP_POLICY.latencyMs = [2, 4];
+    LATENCY_SLO.budgetMs = 1;
+
+    const order = await placeOrder(defaultOrder());
+    await tick();
+
+    expect(order.status).toBe('confirmed');
+    expect(order.timing.totalMs).toBeGreaterThan(1);
+    expect(order.sourcing.nodesChecked).toBe(14);
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
-    expect(createSessionAndAlert.mock.calls[0][0]).toMatchObject({
-      customer: 'ralphlauren',
-      service: 'customer-ralphlauren-checkout',
-      errorType: 'TypeError',
-    });
-    expect(createSessionAndAlert.mock.calls[0][0].extra.fits).toEqual(['classic', 'tailored']);
+
+    const alert = createSessionAndAlert.mock.calls[0][0];
+    expect(alert.errorType).toBe('LatencyBudgetExceeded');
+    expect(alert.issueTitle).toMatch(/^LatencyBudgetExceeded: POST \/api\/ralphlauren\/checkout took \d+ms \(budget 1ms\)$/);
+    expect(alert.customer).toBe('ralphlauren');
+    expect(alert.service).toBe('customer-ralphlauren-checkout');
+    expect(alert.culprit).toBe('app/services/verticals/ralphlauren.js — reserveAcrossNetwork');
+    expect(alert.level).toBe('warning');
+    expect(alert.devinUserId).toBe('presenter-user');
+    expect(alert.devinOrgId).toBe('presenter-org');
+    expect(alert.promptAppendix).toBe(REMEDIATION_DIRECTIVE);
+    expect(alert.promptAppendix).toContain('reserveAcrossNetwork');
+    expect(alert.promptAppendix).toContain('checkNodeInventory');
+    expect(alert.promptAppendix).toContain('Promise.all');
+    expect(alert.tags).toEqual(expect.arrayContaining([
+      { key: 'route', value: '/api/ralphlauren/checkout' },
+      { key: 'service', value: 'customer-ralphlauren-checkout' },
+      { key: 'shipping', value: 'standard' },
+      { key: 'duration_ms', value: String(order.timing.totalMs) },
+    ]));
+    expect(alert.extra).toEqual(expect.objectContaining({
+      orderId: order.orderId,
+      durationMs: order.timing.totalMs,
+      budgetMs: 1,
+      nodesChecked: 14,
+    }));
   });
 
-  test('the Sentry webhook treats the checkout failure as already alerted (no duplicate session)', () => {
-    expect(isInstantPathEvent({ issueTitle: 'TypeError', culprit: 'validateSize', tags: [['alert_path', 'instant']] })).toBe(true);
-    expect(isInstantPathEvent({ issueTitle: 'TypeError', culprit: 'app/services/verticals/ralphlauren.js in validateSize', tags: [] })).toBe(true);
-    expect(isInstantPathEvent({ issueTitle: 'TypeError', culprit: 'POST /api/ralphlauren/checkout', tags: [] })).toBe(true);
+  test('suppresses a second latency-breach session during the cooldown', async () => {
+    NODE_LOOKUP_POLICY.latencyMs = [2, 4];
+    LATENCY_SLO.budgetMs = 1;
+
+    await placeOrder(defaultOrder());
+    await tick();
+    await placeOrder(defaultOrder());
+    await tick();
+
+    expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
+  });
+
+  test('keeps latency-breach cooldowns independent by organization', async () => {
+    NODE_LOOKUP_POLICY.latencyMs = [2, 4];
+    LATENCY_SLO.budgetMs = 1;
+
+    await placeOrder(defaultOrder({ devinOrgId: 'org-a' }));
+    await tick();
+    await placeOrder(defaultOrder({ devinOrgId: 'org-b' }));
+    await tick();
+
+    expect(createSessionAndAlert).toHaveBeenCalledTimes(2);
+  });
+
+  test('a tailored fit polo checks out cleanly', async () => {
+    NODE_LOOKUP_POLICY.latencyMs = [0, 0];
+
+    const order = await placeOrder(defaultOrder({
+      items: [{ sku: TAILORED_PERFORMANCE, size: 'M', qty: 1 }],
+      shippingMethod: 'express',
+    }));
+
+    expect(order.status).toBe('confirmed');
+    expect(order.lines[0].fit).toBe('Tailored Fit');
+  });
+
+  test('the Sentry webhook treats the latency breach as already alerted (no duplicate session)', () => {
+    expect(isInstantPathEvent({ issueTitle: 'LatencyBudgetExceeded: POST /api/ralphlauren/checkout took 7040ms (budget 3000ms)' })).toBe(true);
+    expect(isInstantPathEvent({ issueTitle: 'LatencyBudgetExceeded', culprit: 'app/services/verticals/ralphlauren.js in reserveAcrossNetwork', tags: [] })).toBe(true);
+    expect(isInstantPathEvent({ issueTitle: 'LatencyBudgetExceeded', culprit: 'POST /api/ralphlauren/checkout', tags: [] })).toBe(true);
   });
 });

@@ -1,3 +1,5 @@
+/* global setImmediate */
+
 /**
  * Ralph Lauren — men's polo shirts: product listing → bag → checkout.
  *
@@ -5,17 +7,23 @@
  * catalogue, fit/size validation for each bag line, monogramming, RL
  * Account free shipping and New York sales tax.
  *
- * Intentional demo defect: `FIT_SIZE_RUNS` holds the size run for each
- * polo fit the catalogue had when the table was written (Classic, Custom
- * Slim, Relaxed). The Fall/Holiday 2026 drop added Tailored Fit
- * performance polos, so `resolveSizeRun()` returns `undefined` for a
- * Tailored Fit line and `validateSize()` crashes reading `.sizes` off it.
+ * Intentional demo defect: a standard-shipping checkout succeeds (HTTP
+ * 200, correct order data) but takes ~7s against a 3000ms latency
+ * budget, because `reserveAcrossNetwork()` polls every fulfillment node
+ * one at a time in a `for … await` loop. Express and same-day orders
+ * shortcut to a single priority node and finish in under a second.
  */
 const { v4: uuidv4 } = require('uuid');
 const logger = require('../../telemetry/logger');
 const { incrementMetric, recordTiming } = require('../../telemetry/datadog');
 const { Sentry } = require('../../telemetry/sentry');
 const { createSessionAndAlert } = require('../devin-session');
+const {
+  claimLatencyAlert,
+  latencyAlertKey,
+  releaseLatencyAlert,
+  startedInvestigation,
+} = require('../latency-alert-cooldown');
 
 const SERVICE = 'customer-ralphlauren-checkout';
 const ROUTE = '/api/ralphlauren/checkout';
@@ -23,6 +31,28 @@ const MAX_LINE_QTY = 10;
 const MAX_BAG_LINES = 20;
 const MONOGRAM_FEE = 10;
 const MONOGRAM_RE = /^[A-Za-z]{1,3}$/;
+
+// Checkout latency objective: the order confirms in under 3000 ms.
+const LATENCY_SLO = { budgetMs: 3000 };
+// Simulated round trip to one fulfillment node's inventory service.
+const NODE_LOOKUP_POLICY = { latencyMs: [450, 550] };
+
+const FULFILLMENT_NODES = [
+  { id: 'DC-0142', name: 'Greensboro DC', type: 'distribution-center' },
+  { id: 'DC-0287', name: 'Rialto DC', type: 'distribution-center' },
+  { id: 'ST-0711', name: 'Madison Avenue Flagship', type: 'store' },
+  { id: 'ST-0734', name: 'SoHo', type: 'store' },
+  { id: 'ST-0762', name: 'Beverly Hills', type: 'store' },
+  { id: 'ST-0790', name: 'Chicago Gold Coast', type: 'store' },
+  { id: 'ST-0815', name: 'Boston Newbury', type: 'store' },
+  { id: 'ST-0848', name: 'Bal Harbour', type: 'store' },
+  { id: 'ST-0871', name: 'Dallas Highland Park', type: 'store' },
+  { id: 'ST-0903', name: 'Palo Alto', type: 'store' },
+  { id: 'ST-0926', name: 'King of Prussia', type: 'store' },
+  { id: 'ST-0954', name: 'Short Hills', type: 'store' },
+  { id: 'ST-0988', name: 'Atlanta Buckhead', type: 'store' },
+  { id: 'ST-1019', name: 'Greenwich Avenue', type: 'store' },
+];
 
 const IMAGE_BASE = 'https://dtcralphlauren.scene7.com/is/image/PoloGSI';
 
@@ -46,6 +76,7 @@ const FIT_SIZE_RUNS = {
   classic: { sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], note: 'Runs true to size' },
   'custom-slim': { sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'], note: 'Consider sizing up for a Classic-like fit' },
   relaxed: { sizes: ['S', 'M', 'L', 'XL'], note: 'Oversized; size down for a closer fit' },
+  tailored: { sizes: ['XS', 'S', 'M', 'L', 'XL'], note: 'Cut close; size up for a relaxed feel' },
 };
 
 const CATALOG = [
@@ -231,12 +262,18 @@ const STATE_TAX = {
 const REMEDIATION_DIRECTIVE = [
   '*Repository to investigate and fix:* `COG-GTM/event-driven-devin`',
   '',
-  'The failing code path is the Ralph Lauren men\u2019s polo shirts checkout vertical:',
+  'The slow code path is the Ralph Lauren men\u2019s polo shirts checkout:',
   '- Service: `app/services/verticals/ralphlauren.js`',
   '- Route: `app/routes/verticals/ralphlauren.js`',
   '- Page: `app/public/verticals/ralphlauren.html` (served at `/ralphlauren`)',
+  '- Test: `tests/ralphlauren-polo-checkout.test.js`',
   '',
-  'Open a pull request against `main` with the fix.',
+  'Default standard-shipping orders succeed but take ~7s, breaching the 3000ms latency budget and paging on-call.',
+  'Find the root cause in `reserveAcrossNetwork` and `checkNodeInventory`. Preserve the latency budget, breach alert, simulated per-call latency, response shape, and order of fulfillment-node results.',
+  'Fix the sequential node lookups with `Promise.all` while preserving result order.',
+  'Run `npx jest tests/ralphlauren-polo-checkout.test.js --runInBand` and `npm run lint`.',
+  'Verify the default checkout returns in under 3 seconds.',
+  'Open a fix pull request against `main`.',
 ].join('\n');
 
 function round2(value) {
@@ -383,6 +420,115 @@ function buildOrderSummary({
   };
 }
 
+async function checkNodeInventory(node, lines) {
+  const [min, max] = NODE_LOOKUP_POLICY.latencyMs;
+  await new Promise((resolve) => setTimeout(resolve, min + Math.random() * (max - min)));
+  const units = node.type === 'distribution-center' ? 40 : 3;
+  return {
+    nodeId: node.id,
+    name: node.name,
+    type: node.type,
+    units,
+    canFulfill: lines.every((line) => line.qty <= units),
+  };
+}
+
+/**
+ * Reserve inventory for the bag. Standard shipping orders are allocated
+ * across the whole fulfillment network so the cheapest node can ship the
+ * parcel; express and same-day orders shortcut to the priority DC.
+ */
+async function reserveAcrossNetwork(lines, shipping) {
+  if (shipping.code !== 'standard') {
+    const priority = await checkNodeInventory(FULFILLMENT_NODES[0], lines);
+    return { shipFrom: priority, nodes: [priority], nodesChecked: 1 };
+  }
+
+  const nodes = [];
+  for (const node of FULFILLMENT_NODES) {
+    nodes.push(await checkNodeInventory(node, lines));
+  }
+  const shipFrom = nodes.find((entry) => entry.canFulfill) || null;
+  return { shipFrom, nodes, nodesChecked: nodes.length };
+}
+
+function reportLatencyBreach(context) {
+  const {
+    orderId, durationMs, budgetMs, nodesChecked, shipping, data,
+  } = context;
+
+  const error = new Error(`POST ${ROUTE} took ${durationMs}ms (budget ${budgetMs}ms)`);
+  error.name = 'LatencyBudgetExceeded';
+
+  Sentry.captureException(error, {
+    level: 'warning',
+    tags: {
+      route: ROUTE,
+      service: SERVICE,
+      alert_path: 'latency',
+      shipping: shipping.code,
+    },
+    extra: {
+      orderId,
+      durationMs,
+      budgetMs,
+      nodesChecked,
+    },
+  });
+
+  const alertKey = latencyAlertKey('ralphlauren', data.devinOrgId);
+  const claim = claimLatencyAlert(alertKey);
+  if (!claim) {
+    logger.info('Ralph Lauren checkout latency breach alert suppressed by cooldown', { orderId, durationMs });
+    return;
+  }
+
+  Promise.resolve(createSessionAndAlert({
+    issueTitle: `LatencyBudgetExceeded: ${error.message}`,
+    issueUrl: `https://${process.env.SENTRY_ORG_SLUG || 'sentry-org'}.sentry.io/issues/?project=${process.env.SENTRY_PROJECT_ID || ''}&query=is%3Aunresolved`,
+    culprit: 'app/services/verticals/ralphlauren.js \u2014 reserveAcrossNetwork',
+    errorType: 'LatencyBudgetExceeded',
+    errorValue: error.message,
+    devinUserId: data.devinUserId,
+    devinEmail: data.devinEmail,
+    devinOrgId: data.devinOrgId,
+    service: SERVICE,
+    verticalLabel: 'Ralph Lauren Polo Checkout',
+    promptAppendix: REMEDIATION_DIRECTIVE,
+    customer: 'ralphlauren',
+    level: 'warning',
+    platform: 'node',
+    tags: [
+      { key: 'route', value: ROUTE },
+      { key: 'service', value: SERVICE },
+      { key: 'shipping', value: shipping.code },
+      { key: 'duration_ms', value: String(durationMs) },
+    ],
+    extra: {
+      orderId,
+      durationMs,
+      budgetMs,
+      nodesChecked,
+    },
+    firstSeen: '',
+    lastSeen: new Date().toISOString(),
+    count: '',
+    shortId: '',
+    project: 'event-driven-devin',
+    release: process.env.SENTRY_RELEASE || `${SERVICE}@1.0.0`,
+    environment: process.env.DD_ENV || 'prod',
+    triggeredRule: '',
+  })).then((result) => {
+    if (!startedInvestigation(result)) releaseLatencyAlert(alertKey, claim);
+  }).catch((alertError) => {
+    releaseLatencyAlert(alertKey, claim);
+    logger.error('Failed to create Devin session for Ralph Lauren checkout latency breach', {
+      error: alertError.message,
+      orderId,
+    });
+  });
+}
+
 async function placeOrder(data) {
   const startTime = Date.now();
   const orderId = uuidv4();
@@ -390,9 +536,6 @@ async function placeOrder(data) {
   const taxRule = resolveState(data.state);
   assertShippingAvailable(shipping, taxRule.code);
   const rlAccount = Boolean(data.rlAccount);
-  const requestedFits = Array.isArray(data.items)
-    ? data.items.map((item) => (findProduct(item && item.sku) || {}).fit).filter(Boolean)
-    : [];
 
   logger.info('Placing Ralph Lauren order', {
     orderId,
@@ -404,104 +547,65 @@ async function placeOrder(data) {
     route: ROUTE,
   });
 
-  try {
-    const lines = buildBagLines(data.items || []);
-    if (lines.length === 0) {
-      throw validationError('Your bag is empty', 'EMPTY_BAG');
-    }
-
-    await new Promise((resolve) => setTimeout(resolve, 90 + Math.random() * 140));
-
-    const summary = buildOrderSummary({
-      orderId, lines, shipping, taxRule, rlAccount,
-    });
-
-    const duration = Date.now() - startTime;
-    incrementMetric('rl_checkout.success', { route: ROUTE, shipping: shipping.code, rl_account: String(rlAccount) });
-    recordTiming('rl_checkout.latency', duration, { route: ROUTE });
-
-    logger.info('Ralph Lauren order confirmed', {
-      orderId,
-      orderNumber: summary.orderNumber,
-      total: summary.total,
-      lines: lines.length,
-      durationMs: duration,
-      service: SERVICE,
-    });
-
-    return summary;
-  } catch (error) {
-    if (error.status === 400) throw error;
-
-    const duration = Date.now() - startTime;
-
-    incrementMetric('rl_checkout.failure', {
-      route: ROUTE,
-      errorClass: error.name,
-      shipping: shipping.code,
-    });
-    recordTiming('rl_checkout.latency', duration, { route: ROUTE, error: 'true' });
-
-    logger.error('Ralph Lauren checkout failed', {
-      orderId,
-      error: error.message,
-      errorClass: error.name,
-      durationMs: duration,
-      shipping: shipping.code,
-      state: taxRule.label,
-      fits: requestedFits,
-      service: SERVICE,
-    });
-
-    Sentry.captureException(error, {
-      tags: {
-        route: ROUTE,
-        service: SERVICE,
-        shipping: shipping.code,
-        alert_path: 'instant',
-      },
-      extra: {
-        orderId,
-        fits: requestedFits,
-        rlAccount,
-      },
-    });
-
-    createSessionAndAlert({
-      issueTitle: `${error.name}: ${error.message}`,
-      issueUrl: `https://${process.env.SENTRY_ORG_SLUG || 'sentry-org'}.sentry.io/issues/?project=${process.env.SENTRY_PROJECT_ID || ''}&query=is%3Aunresolved`,
-      culprit: 'app/services/verticals/ralphlauren.js \u2014 validateSize',
-      errorType: error.name || 'Error',
-      errorValue: error.message,
-      devinUserId: data.devinUserId,
-      devinEmail: data.devinEmail,
-      devinOrgId: data.devinOrgId,
-      service: SERVICE,
-      verticalLabel: 'Ralph Lauren Checkout',
-      promptAppendix: REMEDIATION_DIRECTIVE,
-      customer: 'ralphlauren',
-      level: 'error',
-      platform: 'node',
-      tags: [
-        { key: 'route', value: ROUTE },
-        { key: 'service', value: SERVICE },
-        { key: 'shipping', value: shipping.code },
-      ],
-      extra: {
-        orderId,
-        fits: requestedFits,
-        rlAccount,
-        shipping: shipping.code,
-      },
-    }).catch((err) => {
-      logger.error('Failed to create Devin session for Ralph Lauren checkout error', {
-        error: err.message,
-        orderId,
-      });
-    });
-
-    throw error;
+  const lines = buildBagLines(data.items || []);
+  if (lines.length === 0) {
+    throw validationError('Your bag is empty', 'EMPTY_BAG');
   }
+
+  const sourcing = await reserveAcrossNetwork(lines, shipping);
+
+  await new Promise((resolve) => setTimeout(resolve, 90 + Math.random() * 140));
+
+  const summary = buildOrderSummary({
+    orderId, lines, shipping, taxRule, rlAccount,
+  });
+
+  const durationMs = Date.now() - startTime;
+  incrementMetric('rl_checkout.success', { route: ROUTE, shipping: shipping.code, rl_account: String(rlAccount) });
+  recordTiming('rl_checkout.latency', durationMs, { route: ROUTE });
+
+  if (durationMs > LATENCY_SLO.budgetMs) {
+    incrementMetric('rl_checkout.latency_budget_breach', { route: ROUTE, shipping: shipping.code });
+    logger.warn('Ralph Lauren checkout exceeded latency budget', {
+      orderId,
+      durationMs,
+      budgetMs: LATENCY_SLO.budgetMs,
+      nodesChecked: sourcing.nodesChecked,
+      shipping: shipping.code,
+      service: SERVICE,
+    });
+    setImmediate(() => reportLatencyBreach({
+      orderId,
+      durationMs,
+      budgetMs: LATENCY_SLO.budgetMs,
+      nodesChecked: sourcing.nodesChecked,
+      shipping,
+      data,
+    }));
+  }
+
+  logger.info('Ralph Lauren order confirmed', {
+    orderId,
+    orderNumber: summary.orderNumber,
+    total: summary.total,
+    lines: lines.length,
+    durationMs,
+    service: SERVICE,
+  });
+
+  return {
+    ...summary,
+    sourcing: {
+      shipFrom: sourcing.shipFrom,
+      nodes: sourcing.nodes,
+      nodesChecked: sourcing.nodesChecked,
+    },
+    timing: {
+      totalMs: durationMs,
+      budgetMs: LATENCY_SLO.budgetMs,
+      nodesChecked: sourcing.nodesChecked,
+    },
+  };
 }
 
 module.exports = {
@@ -515,6 +619,12 @@ module.exports = {
   STATE_TAX,
   MAX_BAG_LINES,
   MONOGRAM_FEE,
+  LATENCY_SLO,
+  NODE_LOOKUP_POLICY,
+  FULFILLMENT_NODES,
+  checkNodeInventory,
+  reserveAcrossNetwork,
+  reportLatencyBreach,
   buildBagLines,
   resolveSizeRun,
   validateSize,
