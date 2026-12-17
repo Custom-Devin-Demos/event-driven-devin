@@ -10431,7 +10431,7 @@ const ONCALL_SKINS = {
       metricValue: '500 en Enviar a tramitar (HAB020SOL2)',
       threshold: '> 1% de errores',
       baseline: '<0.1% (7 días)',
-      symptom: 'Primer día de plazo de la convocatoria: el último paso del trámite (adjuntar documentación y Enviar a tramitar) falla al instante con HTTP 500 para una parte de los solicitantes y no se emite justificante de registro. El resto de solicitudes se registran con normalidad y la latencia es normal.',
+      symptom: 'Primer día de plazo de la convocatoria: el envío del formulario (documentación ya adjunta, botón Enviar a tramitar) falla al instante con HTTP 500 para una parte de los solicitantes y no se emite justificante de registro. El resto de solicitudes se registran con normalidad y la latencia es normal.',
       impact: 'Los solicitantes afectados no pueden pedir la ayuda: la página muestra "No se ha podido enviar la solicitud" y la solicitud no queda registrada, justo el día de apertura del plazo.',
     },
   },

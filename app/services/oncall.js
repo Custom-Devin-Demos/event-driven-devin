@@ -1536,7 +1536,7 @@ const ALERT_SCENARIOS = {
     threshold: '> 1% errors',
     baseline: '<0.1% (7 days)',
     release: 'convocatoria-HAB020@2026.12 (opening day)',
-    symptom: 'Final step of the youth rent-aid application (adjuntar documentación y Enviar a tramitar) fails with HTTP 500 for part of the applicants on the first day of the application window; no registration receipt is returned. Other applicants register normally and latency is normal.',
+    symptom: 'Submitting the single-form youth rent-aid application (documents pre-attached, Enviar a tramitar button) fails with HTTP 500 for part of the applicants on the first day of the application window; no registration receipt is returned. Other applicants register normally and latency is normal.',
     impact: 'Affected applicants cannot submit the rent-aid request: the page shows "No se ha podido enviar la solicitud" and nothing is registered, on the first day of the window.',
     alertOnStatus: [500],
     unlisted: true,
