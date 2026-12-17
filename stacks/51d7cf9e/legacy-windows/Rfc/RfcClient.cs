@@ -229,7 +229,7 @@ namespace EimRf.Rfc
         private static void Logoff(RfcDestination destination, string session)
         {
             try { Post(destination, "/rfc/logoff", new Dictionary<string, object> { { "sessionId", session } }, false); }
-            catch (RfcBaseException) { /* best-effort logoff: the session expires server-side */ }
+            catch (RfcBaseException) { /* best-effort logoff: a failed logoff must not mask the caller's result */ }
         }
 
         internal static Dictionary<string, object> Post(RfcDestination destination, string path,
@@ -322,7 +322,7 @@ namespace EimRf.Rfc
         internal static void CloseSession(RfcDestination destination, string session)
         {
             try { Post(destination, "/rfc/logoff", new Dictionary<string, object> { { "sessionId", session } }, false); }
-            catch (RfcBaseException) { /* best-effort logoff: the session expires server-side */ }
+            catch (RfcBaseException) { /* best-effort logoff: a failed logoff must not mask the caller's result */ }
         }
     }
 
