@@ -1,4 +1,5 @@
 module.exports = {
-  label: 'Ralph Lauren — Men\u2019s Polo Shirts',
+  label: 'Ralph Lauren — Men’s Polo Shirts',
   triggerMode: 'api',
+  githubOrg: 'COG-GTM',
 };
