@@ -138,32 +138,37 @@ describe('Ralph Lauren checkout latency budget', () => {
   });
 
   test.each(['express', 'same-day'])('%s checkout shortcuts to a single priority node', async (shippingMethod) => {
-    NODE_LOOKUP_POLICY.latencyMs = [0, 0];
+    NODE_LOOKUP_POLICY.latencyMs = [40, 60];
     const startedAt = Date.now();
 
     const order = await placeOrder(defaultOrder({ shippingMethod, state: 'NJ' }));
 
     expect(order.status).toBe('confirmed');
     expect(order.sourcing.nodesChecked).toBe(1);
+    expect(order.sourcing.shipFrom.nodeId).toBe(shippingMethod === 'same-day' ? 'ST-0711' : 'DC-0142');
     expect(Date.now() - startedAt).toBeLessThan(1000);
+    expect(order.timing.totalMs).toBeLessThan(order.timing.budgetMs);
     expect(createSessionAndAlert).not.toHaveBeenCalled();
   });
 
   test('schedules a latency-breach alert while returning the confirmed order', async () => {
-    NODE_LOOKUP_POLICY.latencyMs = [2, 4];
-    LATENCY_SLO.budgetMs = 1;
+    // 14 nodes x ~50ms ~= 700ms of lookups plus the ~90-230ms confirmation
+    // delay clears the 400ms budget; instant lookups would not, so the test
+    // fails if the sequential fan-out is removed without shrinking the budget.
+    NODE_LOOKUP_POLICY.latencyMs = [40, 60];
+    LATENCY_SLO.budgetMs = 400;
 
     const order = await placeOrder(defaultOrder());
     await tick();
 
     expect(order.status).toBe('confirmed');
-    expect(order.timing.totalMs).toBeGreaterThan(1);
+    expect(order.timing.totalMs).toBeGreaterThan(400);
     expect(order.sourcing.nodesChecked).toBe(14);
     expect(createSessionAndAlert).toHaveBeenCalledTimes(1);
 
     const alert = createSessionAndAlert.mock.calls[0][0];
     expect(alert.errorType).toBe('LatencyBudgetExceeded');
-    expect(alert.issueTitle).toMatch(/^LatencyBudgetExceeded: POST \/api\/ralphlauren\/checkout took \d+ms \(budget 1ms\)$/);
+    expect(alert.issueTitle).toMatch(/^LatencyBudgetExceeded: POST \/api\/ralphlauren\/checkout took \d+ms \(budget 400ms\)$/);
     expect(alert.customer).toBe('ralphlauren');
     expect(alert.service).toBe('customer-ralphlauren-checkout');
     expect(alert.culprit).toBe('app/services/verticals/ralphlauren.js — reserveAcrossNetwork');
@@ -183,9 +188,10 @@ describe('Ralph Lauren checkout latency budget', () => {
     expect(alert.extra).toEqual(expect.objectContaining({
       orderId: order.orderId,
       durationMs: order.timing.totalMs,
-      budgetMs: 1,
+      budgetMs: 400,
       nodesChecked: 14,
     }));
+    expect(alert.skipVulnerablePr).toBe(true);
   });
 
   test('suppresses a second latency-breach session during the cooldown', async () => {
