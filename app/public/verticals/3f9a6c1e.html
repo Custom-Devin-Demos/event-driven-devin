@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UST On-the-Run Quote Monitor | Ticker Plant</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #000; color: #e8e8e8; font-family: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 14px; min-height: 100vh; }
+  .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px 20px; border-bottom: 1px solid #2a2a2a; background: #0b0b0b; }
+  .brand { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: -0.5px; color: #fff; }
+  .fn { background: #fb8b1e; color: #000; font-weight: 700; padding: 3px 10px; }
+  .crumb { color: #fb8b1e; }
+  .clock { margin-left: auto; color: #fb8b1e; font-size: 16px; font-weight: 700; }
+  .clock small { color: #8a8a8a; font-weight: 400; margin-left: 8px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; }
+  .bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; color: #fb8b1e; font-weight: 700; }
+  .sub { color: #8a8a8a; font-size: 13px; }
+  #replayBtn { margin-left: auto; min-height: 44px; padding: 0 22px; border: 0; background: #fb8b1e; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
+  #replayBtn:hover { background: #ffa341; }
+  #replayBtn:disabled { background: #4a3a26; color: #000; cursor: default; }
+  #banner { display: none; padding: 12px 16px; border: 1px solid #ff433d; background: #2a0907; color: #ff8d88; font-weight: 700; }
+  #banner.on { display: block; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .kpi { border: 1px solid #2a2a2a; background: #0b0b0b; padding: 12px 14px; }
+  .kpi .l { color: #8a8a8a; font-size: 12px; }
+  .kpi .v { font-size: 26px; font-weight: 700; color: #fff; margin-top: 4px; }
+  .kpi.bad .v { color: #ff433d; }
+  .kpi.ok .v { color: #4af6c3; font-size: 16px; line-height: 34px; }
+  .panel { border: 1px solid #2a2a2a; background: #0b0b0b; overflow-x: auto; }
+  .panel h2 { margin: 0; padding: 8px 14px; font-size: 13px; background: #1a1206; color: #fb8b1e; border-bottom: 1px solid #2a2a2a; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th, td { padding: 9px 14px; text-align: right; white-space: nowrap; border-bottom: 1px solid #1b1b1b; }
+  th { color: #8a8a8a; font-weight: 400; font-size: 12px; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  td.tenor { color: #fb8b1e; font-weight: 700; }
+  td.px { color: #fff; }
+  tr.flash td.px { background: #12352c; }
+  .st { display: inline-block; min-width: 58px; text-align: center; padding: 2px 8px; font-weight: 700; font-size: 12px; }
+  .st.live { background: #0d3b30; color: #4af6c3; }
+  .st.stale { background: #ff433d; color: #000; }
+  .st.none { color: #6a6a6a; }
+  tr.is-stale td.px, tr.is-stale td.age { color: #ff8d88; }
+  #log { height: 240px; overflow-y: auto; padding: 10px 14px; font-size: 12.5px; line-height: 1.55; white-space: pre; }
+  #log .drop { color: #ffb347; } #log .warn { color: #ff8d88; } #log .info { color: #b8b8b8; } #log .err { color: #ff433d; font-weight: 700; }
+  @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } #replayBtn { margin-left: 0; width: 100%; } .clock { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">Bloomberg</span>
+  <span class="fn">TKPL</span>
+  <span class="crumb">Ticker Plant &rsaquo; Fixed Income &rsaquo; US Treasury on-the-run</span>
+  <span class="clock"><span id="clock">--:--:--</span><small>ET (feed time)</small></span>
+</header>
+<main>
+  <div class="bar">
+    <div>
+      <h1>UST On-the-Run Quote Monitor</h1>
+      <div class="sub">Exchange quote feed, channel 1 &middot; a quote is stale when it has not updated for 5 seconds</div>
+    </div>
+    <button id="replayBtn" type="button">Replay market open</button>
+  </div>
+  <div id="banner" role="alert"></div>
+  <section class="kpis">
+    <div class="kpi ok"><div class="l">Feed lines</div><div class="v" id="kLines">A, B connected</div></div>
+    <div class="kpi"><div class="l">Quotes applied</div><div class="v" id="kApplied">0</div></div>
+    <div class="kpi" id="kDropBox"><div class="l">Dropped as duplicate</div><div class="v" id="kDropped">0</div></div>
+    <div class="kpi" id="kStaleBox"><div class="l">Stale quotes</div><div class="v" id="kStale">0</div></div>
+  </section>
+  <section class="panel">
+    <h2>What clients see</h2>
+    <table>
+      <thead><tr><th>Tenor</th><th>CUSIP</th><th>Coupon</th><th>Maturity</th><th>Mid</th><th>Yield</th><th>Mod dur</th><th>Last update (ET)</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>Feed handler log, channel 1</h2>
+    <div id="log"><span class="info">Press "Replay market open" to play the recorded 2026-12-17 open through the ticker plant.</span></div>
+  </section>
+</main>
+<script>
+(function () {
+  var SECURITIES = [
+    { cusip: '91282CMA6', tenor: '2Y', coupon: 4.25, maturity: '2028-11-30' },
+    { cusip: '91282CLZ2', tenor: '3Y', coupon: 4.125, maturity: '2029-11-15' },
+    { cusip: '91282CMB4', tenor: '5Y', coupon: 4, maturity: '2031-11-30' },
+    { cusip: '91282CMC2', tenor: '7Y', coupon: 4.125, maturity: '2033-11-30' },
+    { cusip: '91282CLW9', tenor: '10Y', coupon: 4.25, maturity: '2036-11-15' },
+    { cusip: '912810UC0', tenor: '30Y', coupon: 4.625, maturity: '2056-11-15' },
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  var dayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  var et = function (ts) { return timeFmt.format(new Date(ts * 1000)); };
+  var book = {};
+
+  function renderRows(now, staleAfter) {
+    var stale = 0;
+    $('rows').innerHTML = SECURITIES.map(function (s) {
+      var q = book[s.cusip];
+      var isStale = Boolean(q && now - q.ts > staleAfter);
+      if (isStale) stale += 1;
+      var status = !q ? '<span class="st none">--</span>' : (isStale ? '<span class="st stale">STALE</span>' : '<span class="st live">LIVE</span>');
+      return '<tr data-cusip="' + s.cusip + '" class="' + (isStale ? 'is-stale' : '') + (q && q.ts === now ? ' flash' : '') + '">'
+        + '<td class="tenor">' + s.tenor + '</td><td>' + s.cusip + '</td><td>' + s.coupon.toFixed(3) + '</td><td>' + s.maturity + '</td>'
+        + '<td class="px">' + (q ? q.mid.toFixed(4) : '--') + '</td><td class="px">' + (q ? q.yieldPct.toFixed(3) + '%' : '--') + '</td>'
+        + '<td class="px">' + (q ? q.modDuration.toFixed(2) : '--') + '</td>'
+        + '<td class="age">' + (q ? dayFmt.format(new Date(q.ts * 1000)) + ' ' + et(q.ts) : '--') + '</td><td>' + status + '</td></tr>';
+    }).join('');
+    $('kStale').textContent = stale;
+    $('kStaleBox').className = 'kpi' + (stale ? ' bad' : '');
+    return stale;
+  }
+
+  function log(cls, ts, text) {
+    var line = document.createElement('div');
+    line.className = cls;
+    line.textContent = et(ts) + '  ' + text;
+    $('log').appendChild(line);
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  function play(data) {
+    var tape = data.tape;
+    var staleAfter = data.staleAfterSeconds;
+    var applied = 0, dropped = 0, lastSeq = 0, i = 0, paged = false;
+    book = {};
+    $('log').textContent = '';
+    $('banner').className = '';
+    function step() {
+      if (i >= tape.length) {
+        $('replayBtn').disabled = false;
+        $('replayBtn').textContent = 'Replay market open';
+        return;
+      }
+      var m = tape[i++];
+      $('clock').textContent = et(m.ts);
+      if (m.type === 'S') log('info', m.ts, 'INFO  feed.ch1 session start seq=' + m.seq + ' (new trading session)');
+      if (m.applied) {
+        lastSeq = m.seq;
+        if (m.type === 'Q') {
+          applied += 1;
+          book[m.cusip] = m;
+          log('info', m.ts, 'INFO  feed.ch1 seq=' + m.seq + ' Q ' + m.cusip + ' ' + m.bid + '/' + m.ask);
+        }
+      } else {
+        dropped += 1;
+        log('drop', m.ts, 'DEBUG feed.ch1 drop seq=' + m.seq + ' last_seq=' + lastSeq + ' reason=duplicate');
+      }
+      $('kApplied').textContent = applied;
+      $('kDropped').textContent = dropped;
+      $('kDropBox').className = 'kpi' + (dropped ? ' bad' : '');
+      // Before the open the tape is the previous session's close; staleness is judged once the new session is 5s old.
+      var stale = renderRows(m.ts, m.ts >= data.openTs + staleAfter ? staleAfter : Infinity);
+      if (stale && !paged) {
+        paged = true;
+        log('warn', m.ts, 'WARN  pricing stale_quotes=' + stale + ' oldest_age_s=' + Math.round(m.ts - Math.min.apply(null, Object.keys(book).map(function (c) { return book[c].ts; }))));
+        log('err', m.ts, 'ERROR pricing stale_quotes=' + stale + ' -> paging ticker-plant on-call');
+        $('banner').textContent = 'STALE QUOTES: ' + stale + ' of ' + SECURITIES.length + ' on-the-run Treasuries are showing the previous session\'s prices. Feed is connected; no quotes applied since the 09:30:00 open. Ticker-plant on-call has been paged.';
+        $('banner').className = 'on';
+      }
+      var next = tape[i];
+      setTimeout(step, next && next.type === 'S' ? 1200 : (m.ts < data.openTs ? 70 : 130));
+    }
+    step();
+  }
+
+  $('replayBtn').addEventListener('click', function () {
+    $('replayBtn').disabled = true;
+    $('replayBtn').textContent = 'Replaying…';
+    fetch('/api/3f9a6c1e/replay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        data.openTs = (data.tape.filter(function (m) { return m.type === 'S'; })[0] || {}).ts || 0;
+        play(data);
+      })
+      .catch(function (e) {
+        $('log').textContent = 'Replay unavailable: ' + e.message;
+        $('replayBtn').disabled = false;
+        $('replayBtn').textContent = 'Replay market open';
+      });
+  });
+
+  renderRows(0, Infinity);
+})();
+</script>
+</body>
+</html>

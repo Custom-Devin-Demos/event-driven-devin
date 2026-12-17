@@ -44,6 +44,7 @@ const { checkEligibility } = require('../services/oncall-verticals/eligibility')
 const { lookupEsn } = require('../services/oncall-verticals/esnlookup');
 const { searchRecalls } = require('../services/oncall-verticals/recalllookup');
 const { createReservation } = require('../services/oncall-verticals/evreservation');
+const { replayMarketOpen } = require('../services/oncall-verticals/tickerplant');
 const { checkCoverage } = require('../services/oncall-verticals/coveragecheck');
 const { getAvailability: getPatientAvailability, bookAppointment } = require('../services/oncall-verticals/patientscheduling');
 const { createDeployment } = require('../services/oncall-verticals/privatecloud');
@@ -1538,6 +1539,14 @@ router.post('/api/oncall/evreservation/reservations', async (req, res) => {
       requestId: req.requestId,
     });
   }
+});
+
+/**
+ * POST /api/oncall/tickerplant/replay — replay the recorded market-open feed
+ * through the ticker plant (recorded output of COG-GTM/demo-bloomberg)
+ */
+router.post('/api/oncall/tickerplant/replay', (_req, res) => {
+  res.json(replayMarketOpen());
 });
 
 /**
