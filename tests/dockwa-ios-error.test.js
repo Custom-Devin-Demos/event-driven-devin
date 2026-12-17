@@ -405,7 +405,8 @@ describe('Dockwa iOS booking failure report', () => {
           },
         },
       },
-    });
+      expect(isInstantPathEvent({ issueTitle: APP_REPORT.errorMessage, culprit: 'DockwaCore/Sources/DockwaCore/Booking.swift in BookingService.invoice(_:)', tags: [] })).toBe(true);
+  });
     expect(alertData.tags).toEqual([]);
     expect(isInstantPathEvent(alertData)).toBe(true);
   });

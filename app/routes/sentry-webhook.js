@@ -171,7 +171,7 @@ INSTANT_PATH_SLUGS.push('7c3e9a52');
 INSTANT_PATH_SLUGS.push('59688140');
 INSTANT_PATH_SLUGS.push('7137d615');
 INSTANT_PATH_SLUGS.push('ea983805');
-INSTANT_PATH_SLUGS.push('dockwa/ios', 'dockwa-boater/');
+INSTANT_PATH_SLUGS.push('dockwa/ios', 'dockwa-boater/', 'dockwacore/');
 INSTANT_PATH_SLUGS.push('43e4e1fb');
 INSTANT_PATH_SLUGS.push('d9b0b2a0');
 INSTANT_PATH_SLUGS.push('6f1c41ee');
