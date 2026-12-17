@@ -29,6 +29,7 @@ const ORG_TYPES = [
 ];
 
 const LEARNER_BANDS = [
+  { id: 'under-1000', label: 'Under 1,000 learners' },
   { id: '1000-2500', label: '1,000 – 2,500 learners' },
   { id: '2500-5000', label: '2,500 – 5,000 learners' },
   { id: '5000-10000', label: '5,000 – 10,000 learners' },
