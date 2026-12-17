@@ -11557,6 +11557,14 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY AN S&P GLOBAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real S&P Global product. All prices are fictional.',
   },
+  '55d3c1d5': {
+    slug: '55d3c1d5',
+    company: 'S&P Global',
+    vertical: 'equityquotes',
+    oncallOnly: true,
+    page: { file: '55d3c1d5.html', title: 'Watch Lists | S&P Capital IQ Pro' },
+    disclaimer: 'NOT ACTUALLY AN S&P GLOBAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real S&P Global product. All prices are fictional.',
+  },
   '8e231b0d': {
     slug: '8e231b0d',
     company: 'Barclays Private Bank',

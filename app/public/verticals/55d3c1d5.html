@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watch Lists | S&amp;P Capital IQ Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #d6002a; --ink: #222; --muted: #555; --link: #1d4f91; --line: #ccc; --row-line: #ececec;
+      --dash: #bdbdbd; --group: #e3e3e3; --pos: #11883a; --neg: #d0021b; --flash-up: #1e9c45; --flash-down: #d42a2a;
+      --font: "Source Sans 3", "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font: 400 12px/1.35 var(--font); color: var(--ink); background: #fff; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--font); }
+    .masthead { height: 60px; display: flex; align-items: center; gap: 24px; padding: 0 8px; }
+    .logo { display: flex; align-items: flex-start; gap: 4px; font-size: 22px; font-weight: 700; letter-spacing: -0.2px; white-space: nowrap; }
+    .logo .pro { font-size: 9px; font-weight: 700; color: #fff; background: var(--red); padding: 1px 3px; border-radius: 2px; line-height: 10px; margin-top: 2px; }
+    .global-search { flex: 0 1 684px; margin-left: auto; height: 34px; border: 1px solid #aaa; display: flex; align-items: center; padding: 0 8px; gap: 8px; }
+    .global-search input { flex: 1; border: 0; outline: 0; font: 400 13px var(--font); min-width: 0; }
+    .masthead-icons { margin-left: auto; display: flex; gap: 22px; color: #3f3f3f; padding-right: 8px; }
+    .masthead-icons svg { width: 20px; height: 20px; display: block; }
+    .main-nav { height: 36px; display: flex; align-items: stretch; border-bottom: 1px solid #e6e6e6; overflow: hidden; }
+    .main-nav a { display: flex; align-items: center; gap: 5px; padding: 0 14px; font-size: 12.5px; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .main-nav a.active { color: var(--red); border-bottom-color: var(--red); }
+    .main-nav a .caret { border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; margin-top: 2px; }
+    .monitor-bar { display: flex; align-items: center; gap: 10px; padding: 6px 4px 4px; border-bottom: 3px solid #666; margin-top: 12px; flex-wrap: wrap; }
+    .monitor-bar h1 { margin: 0; font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .monitor-bar h1 .ok { width: 16px; height: 16px; border-radius: 50%; background: #11883a; display: inline-grid; place-items: center; }
+    .monitor-tabs { display: flex; gap: 0; }
+    .monitor-tabs button { height: 22px; padding: 0 10px; border: 0; background: #fff; font-size: 11px; font-weight: 600; color: var(--ink); cursor: pointer; border-right: 1px solid #ddd; }
+    .monitor-tabs button.active { background: var(--red); color: #fff; }
+    .monitor-tabs button.add { font-size: 16px; font-weight: 400; color: #444; border: 1px solid #ccc; margin-left: 4px; }
+    .monitor-controls { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+    .select { height: 24px; padding: 0 8px; border: 1px solid #ccc; background: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 24px; cursor: pointer; color: var(--ink); }
+    .select .caret { border: 4px solid transparent; border-top-color: #444; border-bottom: 0; }
+    .dashboard { background: var(--dash); padding: 4px 0 6px; display: grid; grid-template-columns: minmax(0, 1fr) 395px; gap: 6px; }
+    .col { display: grid; gap: 6px; align-content: start; }
+    .widget { background: #fff; min-width: 0; }
+    .widget-head { height: 26px; display: flex; align-items: flex-end; padding: 0 6px; border-bottom: 1px solid #ddd; }
+    .widget-tabs { display: flex; height: 22px; }
+    .widget-tabs span { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 11px; color: #333; border-right: 1px solid #e0e0e0; white-space: nowrap; }
+    .widget-tabs span.active { background: #222; color: #fff; font-weight: 600; }
+    .widget-tools { margin-left: auto; display: flex; align-items: center; gap: 12px; color: #555; padding-bottom: 4px; }
+    .widget-tools svg { width: 14px; height: 14px; display: block; }
+    .wl-bar { display: flex; align-items: center; gap: 10px; padding: 6px; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+    .wl-bar .meta { color: var(--muted); font-size: 11.5px; }
+    .wl-bar .right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    #status { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    #status.busy { color: var(--ink); font-weight: 600; }
+    #refreshBtn { height: 24px; padding: 0 10px; border: 1px solid #3e6ab3; background: #3e6ab3; color: #fff; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; position: relative; }
+    #refreshBtn svg { width: 13px; height: 13px; }
+    #refreshBtn:disabled { opacity: 0.75; cursor: progress; }
+    #refreshBtn:disabled svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress { height: 2px; background: transparent; overflow: hidden; }
+    .progress.on { background: #e3ebf7; }
+    .progress.on i { display: block; height: 2px; width: 30%; background: #3e6ab3; animation: slide 1.1s ease-in-out infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+    .grid-scroll { overflow-x: auto; }
+    table.grid { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+    .grid th { text-align: left; font-size: 10.5px; font-weight: 600; color: #333; padding: 4px 4px 3px; border-bottom: 1px solid #ccc; background: #fff; vertical-align: bottom; text-transform: uppercase; line-height: 1.2; white-space: nowrap; }
+    .grid td { padding: 0 4px; height: 21px; border-bottom: 1px solid var(--row-line); white-space: nowrap; }
+    .grid .r { text-align: right; }
+    .grid tr.group td { background: var(--group); font-size: 11.5px; font-weight: 600; padding: 0 6px; border-bottom: 1px solid #cfcfcf; }
+    .grid tbody tr.quote { cursor: pointer; }
+    .grid tbody tr.quote:hover td { background: #f3f7fc; }
+    .grid tbody tr.quote.sel td { background: #e8f0fb; }
+    .grid td.name { color: var(--link); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .grid td.last { font-weight: 600; }
+    .grid td.last.up, .grid td.last.down { color: #fff; }
+    .grid td.last.up { background: var(--flash-up) !important; }
+    .grid td.last.down { background: var(--flash-down) !important; }
+    .grid td.last .arr { display: inline-block; width: 0; height: 0; border: 4px solid transparent; margin-right: 4px; vertical-align: 1px; }
+    .grid td.last.up .arr { border-bottom-color: #fff; border-top: 0; }
+    .grid td.last.down .arr { border-top-color: #fff; border-bottom: 0; }
+    .pos { color: var(--pos); } .neg { color: var(--neg); }
+    .skel td { color: transparent !important; background: transparent !important; }
+    .skel td::after { content: ""; display: block; height: 9px; margin-top: -10px; background: linear-gradient(90deg, #eee, #f8f8f8, #eee); background-size: 200% 100%; animation: sh 1.2s infinite; }
+    @keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+    .grid td.error { color: var(--neg); text-align: center; height: 80px; white-space: normal; }
+    .wl-foot { padding: 6px; color: #777; font-size: 10.5px; display: flex; gap: 16px; flex-wrap: wrap; }
+    .chart-toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 12px 4px; }
+    .chart-toolbar .ent { font-size: 13px; font-weight: 600; }
+    .chart-toolbar .px { font-size: 13px; font-weight: 600; margin-left: auto; }
+    .ranges { display: flex; gap: 4px; padding: 0 12px; }
+    .ranges button { height: 19px; padding: 0 6px; border: 1px solid #ccc; background: #fff; font-size: 10.5px; color: #333; }
+    .ranges button.active { background: #444; color: #fff; border-color: #444; }
+    #chart { display: block; width: 100%; height: 230px; }
+    .news-filter { margin: 6px; height: 26px; border: 1px solid #aaa; display: flex; align-items: center; padding: 0 6px; color: #777; font-size: 11.5px; }
+    .news-list { list-style: none; margin: 0; padding: 0 6px 6px; }
+    .news-list li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+    .news-list .src { font-size: 9px; font-weight: 700; color: #fff; background: #4a4a4a; padding: 1px 0; width: 30px; text-align: center; flex: none; }
+    .news-list a { color: var(--link); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+    .news-list .time { color: #333; font-size: 11.5px; flex: none; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .bars { padding: 6px 10px 10px; display: grid; gap: 5px; }
+    .bar { display: grid; grid-template-columns: 150px 1fr 52px; align-items: center; gap: 8px; font-size: 11px; }
+    .bar .track { height: 10px; position: relative; }
+    .bar .track i { position: absolute; top: 0; height: 10px; }
+    .bar .track::before { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; border-left: 1px solid #bbb; }
+    .bar b { text-align: right; font-weight: 600; }
+    footer { background: #fff; border-top: 1px solid #ddd; padding: 12px 8px; color: #666; font-size: 11px; display: flex; gap: 18px; flex-wrap: wrap; }
+    footer a { color: var(--link); }
+    @media (max-width: 1100px) { .dashboard { grid-template-columns: 1fr; } .col.side { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 760px) {
+      .split { grid-template-columns: 1fr; }
+      .bar { grid-template-columns: 120px 1fr 48px; }
+      .masthead { gap: 10px; height: 52px; }
+      .logo { font-size: 19px; }
+      .global-search { display: none; }
+      .masthead-icons { gap: 14px; }
+      .masthead-icons button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: inherit; }
+      .main-nav { overflow-x: auto; scrollbar-width: none; }
+      .main-nav a.hide-sm { display: none; }
+      .monitor-bar { margin-top: 4px; }
+      .monitor-controls { display: none; }
+      .monitor-tabs button { height: 44px; padding: 0 12px; font-size: 12px; }
+      .col.side { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+      .wl-bar .right { width: 100%; justify-content: space-between; margin-left: 0; }
+      #refreshBtn { height: 44px; padding: 0 16px; font-size: 13px; }
+      .grid td { height: 34px; font-size: 12px; }
+      .grid td.name { max-width: 120px; }
+      .widget-tools { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="masthead">
+      <a class="logo" href="#" aria-label="S&amp;P Capital IQ Pro">S&amp;P Capital IQ<span class="pro">PRO</span></a>
+      <label class="global-search"><input type="text" placeholder="Search" aria-label="Search" /><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></label>
+      <div class="masthead-icons">
+        <button type="button" aria-label="Documents"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button type="button" aria-label="Profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c.8-4.4 4.2-7 8.5-7s7.7 2.6 8.5 7z"/></svg></button>
+        <button type="button" aria-label="Alerts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></button>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Main">
+      <a href="#" class="hide-sm">Shortcuts <span class="caret"></span></a>
+      <a href="#" class="active">Dashboard</a>
+      <a href="#">News <span class="caret"></span></a>
+      <a href="#">Research</a>
+      <a href="#">Screener <span class="caret"></span></a>
+      <a href="#">Companies <span class="caret"></span></a>
+      <a href="#">Markets &amp; Deals <span class="caret"></span></a>
+      <a href="#" class="hide-sm">Industries <span class="caret"></span></a>
+      <a href="#" class="hide-sm">Geographies <span class="caret"></span></a>
+      <a href="#" class="hide-sm">ESG <span class="caret"></span></a>
+      <a href="#" class="hide-sm">Tools <span class="caret"></span></a>
+      <a href="#" class="hide-sm">Sitemap</a>
+    </nav>
+  </header>
+
+  <div class="monitor-bar">
+    <h1><span class="ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4"><path d="m5 12 5 5 9-10"/></svg></span>Watch Lists</h1>
+    <div class="monitor-tabs" role="tablist">
+      <button type="button" role="tab" class="active" data-list="core-holdings">Core Holdings</button>
+      <button type="button" role="tab" data-list="us-banks">US Banks</button>
+      <button type="button" role="tab" data-list="payments">Payments</button>
+      <button type="button" class="add" aria-label="New watch list">+</button>
+    </div>
+    <div class="monitor-controls">
+      <span class="select">Select List <span class="caret"></span></span>
+      <span class="select">Reported Currency: USD <span class="caret"></span></span>
+      <span class="select">Add Widget <span class="caret"></span></span>
+      <span class="select">Save <span class="caret"></span></span>
+    </div>
+  </div>
+
+  <main class="dashboard">
+    <div class="col">
+      <section class="widget">
+        <div class="widget-head">
+          <div class="widget-tabs"><span class="active" id="wlTitle">Core Holdings</span><span>Fundamentals</span><span>Performance</span><span class="hide-sm">Estimates</span></div>
+          <div class="widget-tools" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.7a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </div>
+        </div>
+        <div class="wl-bar">
+          <span class="meta"><span id="wlCount">12</span> securities &middot; Real-time quotes &middot; USD</span>
+          <div class="right">
+            <span id="status">As of 09:58:12 AM ET</span>
+            <button id="refreshBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>Refresh</button>
+          </div>
+        </div>
+        <div class="progress" id="progress"><i></i></div>
+        <div class="grid-scroll">
+          <table class="grid">
+            <thead>
+              <tr>
+                <th>Ticker</th><th>Entity Name</th><th class="hide-sm">Exchange</th><th class="r">Last<br />Price</th><th class="r hide-sm">Last<br />Time</th>
+                <th class="r">Net Chg</th><th class="r">Chg (%)</th><th class="r hide-sm">Day Low</th><th class="r hide-sm">Day High</th>
+                <th class="r hide-sm">Volume</th><th class="r hide-sm">Market Cap<br />($mm)</th><th class="hide-sm">Intraday</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="wl-foot"><span>Quotes are real-time for NYSE and Nasdaq listed securities.</span><span>Market cap in USD millions.</span></div>
+      </section>
+      <div class="split">
+        <section class="widget">
+          <div class="widget-head"><div class="widget-tabs"><span class="active">Major Indices</span><span>Global</span><span>Futures</span></div></div>
+          <table class="grid"><thead><tr><th>Index</th><th class="r">Last</th><th class="r">Net Chg</th><th class="r">Chg (%)</th></tr></thead><tbody><tr><td>S&amp;P 500</td><td class="r last">6,912.44</td><td class="r pos">+12.87</td><td class="r pos">+0.19%</td></tr><tr><td>Dow Jones Industrial Average</td><td class="r last">44,318.06</td><td class="r neg">-41.22</td><td class="r neg">-0.09%</td></tr><tr><td>NASDAQ Composite</td><td class="r last">23,604.71</td><td class="r pos">+88.15</td><td class="r pos">+0.37%</td></tr><tr><td>Russell 2000</td><td class="r last">2,437.92</td><td class="r neg">-6.48</td><td class="r neg">-0.27%</td></tr><tr><td>S&amp;P/TSX Composite</td><td class="r last">26,188.30</td><td class="r pos">+34.61</td><td class="r pos">+0.13%</td></tr><tr><td>S&amp;P MidCap 400</td><td class="r last">3,301.57</td><td class="r pos">+2.04</td><td class="r pos">+0.06%</td></tr><tr><td>CBOE Volatility Index</td><td class="r last">15.42</td><td class="r neg">-0.31</td><td class="r neg">-1.97%</td></tr></tbody></table>
+        </section>
+        <section class="widget">
+          <div class="widget-head"><div class="widget-tabs"><span class="active">S&amp;P 500 Sector Performance</span><span>1D</span></div></div>
+          <div class="bars"><div class="bar"><span>Information Technology</span><span class="track"><i style="left:50%;width:39.4%;background:#11883a"></i></span><b class="pos">+0.71%</b></div><div class="bar"><span>Communication Services</span><span class="track"><i style="left:50%;width:26.7%;background:#11883a"></i></span><b class="pos">+0.48%</b></div><div class="bar"><span>Consumer Discretionary</span><span class="track"><i style="right:50%;width:12.2%;background:#d0021b"></i></span><b class="neg">-0.22%</b></div><div class="bar"><span>Financials</span><span class="track"><i style="left:50%;width:8.3%;background:#11883a"></i></span><b class="pos">+0.15%</b></div><div class="bar"><span>Health Care</span><span class="track"><i style="right:50%;width:35.6%;background:#d0021b"></i></span><b class="neg">-0.64%</b></div><div class="bar"><span>Industrials</span><span class="track"><i style="left:50%;width:5.0%;background:#11883a"></i></span><b class="pos">+0.09%</b></div><div class="bar"><span>Energy</span><span class="track"><i style="left:50%;width:46.1%;background:#11883a"></i></span><b class="pos">+0.83%</b></div><div class="bar"><span>Consumer Staples</span><span class="track"><i style="right:50%;width:10.0%;background:#d0021b"></i></span><b class="neg">-0.18%</b></div><div class="bar"><span>Utilities</span><span class="track"><i style="right:50%;width:22.8%;background:#d0021b"></i></span><b class="neg">-0.41%</b></div><div class="bar"><span>Real Estate</span><span class="track"><i style="right:50%;width:6.7%;background:#d0021b"></i></span><b class="neg">-0.12%</b></div><div class="bar"><span>Materials</span><span class="track"><i style="left:50%;width:15.0%;background:#11883a"></i></span><b class="pos">+0.27%</b></div></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="col side">
+      <section class="widget">
+        <div class="widget-head"><div class="widget-tabs"><span class="active">Price Chart</span><span>Compare</span></div></div>
+        <div class="chart-toolbar"><span class="ent" id="chartEnt">AAPL &middot; Apple Inc.</span><span class="px" id="chartPx"></span></div>
+        <div class="ranges"><button class="active" type="button">1D</button><button type="button">5D</button><button type="button">1M</button><button type="button">3M</button><button type="button">YTD</button><button type="button">1Y</button></div>
+        <svg id="chart" viewBox="0 0 395 230" preserveAspectRatio="none" role="img" aria-label="Intraday price"></svg>
+      </section>
+      <section class="widget">
+        <div class="widget-head"><div class="widget-tabs"><span class="active">News</span><span>PR, 8K, Filings</span></div></div>
+        <div class="news-filter">Filter content using keyword(s)</div>
+        <ul class="news-list">
+          <li><span class="src">MI</span><a href="#">US stocks open mixed as investors weigh rate path ahead of Fed minutes</a><span class="time">9:52 AM</span></li>
+          <li><span class="src">DJ</span><a href="#">Megacap tech leads early gains; semiconductor index up in first hour</a><span class="time">9:47 AM</span></li>
+          <li><span class="src">MI</span><a href="#">Bank stocks steady after Treasury yields ease from overnight highs</a><span class="time">9:41 AM</span></li>
+          <li><span class="src">PR</span><a href="#">Payments volumes: holiday spending tracker shows card activity up year over year</a><span class="time">9:36 AM</span></li>
+          <li><span class="src">DJ</span><a href="#">Oil majors edge higher as crude extends weekly advance</a><span class="time">9:31 AM</span></li>
+          <li><span class="src">MI</span><a href="#">Pharma: obesity-drug supply update lifts large-cap healthcare names</a><span class="time">9:22 AM</span></li>
+          <li><span class="src">DJ</span><a href="#">Pre-market movers: EV makers, cloud software, regional lenders</a><span class="time">9:05 AM</span></li>
+          <li><span class="src">MI</span><a href="#">S&amp;P 500 futures point to a flat open; Nasdaq 100 futures slightly higher</a><span class="time">8:48 AM</span></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer><span>&copy; 2026 S&amp;P Global Market Intelligence</span><a href="#">Terms of Use</a><a href="#">Privacy Policy</a><a href="#">Cookie Notice</a><a href="#">Support</a></footer>
+
+  <script src="/session-cap-banner.js"></script>
+  <script>
+    (function () {
+      try { if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return; } catch (_) { return; }
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+    (function () {
+      var LISTS = { 'core-holdings': 'Core Holdings', 'us-banks': 'US Banks', payments: 'Payments' };
+      var cache = {"core-holdings":[{"ticker":"AAPL","name":"Apple Inc.","exchange":"NasdaqGS","last":246.59,"lastTime":"09:58:12","change":-1.54,"changePct":-0.62,"prevClose":248.13,"high":251.37,"low":244.71,"volume":42962182,"marketCapMM":3659396,"intraday":[246.38,244.99,244.71,246.04,247.32,247.24,246.78,247.66,249.6,250.67,250.16,249.58,250.28,251.37,251.05,249.37,248.21,248.44,248.69,247.51,245.69,245.14,246.03,246.59]},{"ticker":"MSFT","name":"Microsoft Corporation","exchange":"NasdaqGS","last":450.05,"lastTime":"09:58:12","change":2.78,"changePct":0.62,"prevClose":447.27,"high":452.85,"low":441.99,"volume":18287095,"marketCapMM":3345672,"intraday":[449.15,450.91,452.85,451.97,449.09,447.65,448.53,448.8,446.36,443.27,442.76,444.4,444.89,443.13,441.99,443.86,446.97,447.99,447.01,447.26,450.02,452.52,452.07,450.05]},{"ticker":"NVDA","name":"NVIDIA Corporation","exchange":"NasdaqGS","last":132.67,"lastTime":"09:58:12","change":-0.13,"changePct":-0.1,"prevClose":132.8,"high":134.67,"low":131.09,"volume":224125923,"marketCapMM":3249088,"intraday":[132.89,132.49,132.73,132.67,131.87,131.09,131.19,131.82,131.99,131.57,131.5,132.3,133.26,133.48,133.18,133.35,134.15,134.67,134.27,133.55,133.44,133.8,133.62,132.67]},{"ticker":"AMZN","name":"Amazon.com, Inc.","exchange":"NasdaqGS","last":225.27,"lastTime":"09:58:12","change":-2.19,"changePct":-0.96,"prevClose":227.46,"high":230.2,"low":224.76,"volume":38471628,"marketCapMM":2367588,"intraday":[226.22,226.8,226.96,225.86,224.76,225.13,226.42,226.89,226.28,226.13,227.41,228.95,229.16,228.42,228.42,229.52,230.2,229.33,227.93,227.63,228.22,228.03,226.55,225.27]},{"ticker":"GOOGL","name":"Alphabet Inc.","exchange":"NasdaqGS","last":196.59,"lastTime":"09:58:12","change":1.96,"changePct":1.01,"prevClose":194.63,"high":197.02,"low":192.25,"volume":25521925,"marketCapMM":2400364,"intraday":[195.74,195.22,195.16,196.14,197.02,196.61,195.49,195.14,195.67,195.71,194.54,193.25,193.14,193.77,193.71,192.75,192.25,193.07,194.26,194.46,193.98,194.23,195.55,196.59]},{"ticker":"META","name":"Meta Platforms, Inc.","exchange":"NasdaqGS","last":620.78,"lastTime":"09:58:12","change":3.66,"changePct":0.59,"prevClose":617.12,"high":623.91,"low":610.57,"volume":11043972,"marketCapMM":1566849,"intraday":[618.47,619.96,623.34,623.91,620.7,617.94,618.68,620.19,618.3,613.92,611.82,613.51,615.07,613.27,610.57,611.4,615.34,617.7,616.59,615.63,618.3,622.39,623.26,620.78]},{"ticker":"AVGO","name":"Broadcom Inc.","exchange":"NasdaqGS","last":226.78,"lastTime":"09:58:12","change":1.97,"changePct":0.88,"prevClose":224.81,"high":227.74,"low":221.77,"volume":28153502,"marketCapMM":1063598,"intraday":[225.42,225.34,226.51,227.74,227.52,226.31,225.8,226.38,226.53,225.24,223.6,223.2,223.81,223.76,222.58,221.77,222.51,223.88,224.24,223.7,223.89,225.41,226.82,226.78]},{"ticker":"TSLA","name":"Tesla, Inc.","exchange":"NasdaqGS","last":465.86,"lastTime":"09:58:12","change":2.84,"changePct":0.61,"prevClose":463.02,"high":469.37,"low":456.96,"volume":79152748,"marketCapMM":1495411,"intraday":[466.29,468.9,469.37,466.86,464.52,464.72,465.55,463.86,460.25,458.3,459.29,460.35,458.99,456.96,457.63,460.77,462.88,462.39,461.96,464.22,467.59,468.55,466.87,465.86]},{"ticker":"JPM","name":"JPMorgan Chase & Co.","exchange":"NYSE","last":241.71,"lastTime":"09:58:12","change":0.16,"changePct":0.07,"prevClose":241.55,"high":244.67,"low":238.11,"volume":8207065,"marketCapMM":676788,"intraday":[241.32,242.16,241.76,241.79,243.2,244.67,244.58,243.42,243.02,243.73,243.94,242.54,240.74,240.24,240.77,240.56,239.13,238.11,238.77,240.12,240.41,239.78,240.02,241.71]},{"ticker":"LLY","name":"Eli Lilly and Company","exchange":"NYSE","last":772.7,"lastTime":"09:58:12","change":-8.7,"changePct":-1.11,"prevClose":781.4,"high":791.43,"low":770.86,"volume":3117117,"marketCapMM":693885,"intraday":[776.71,778.73,778,773.55,770.86,773.58,777.99,778.66,776.65,777.69,783.23,787.93,787.58,785.29,786.5,790.5,791.43,787.18,782.73,782.61,784.19,781.93,776.12,772.7]},{"ticker":"V","name":"Visa Inc.","exchange":"NYSE","last":314.08,"lastTime":"09:58:12","change":-2.19,"changePct":-0.69,"prevClose":316.27,"high":319.34,"low":312.76,"volume":5784824,"marketCapMM":612456,"intraday":[313.6,315.69,316.68,315.98,315.68,317.24,319.22,319.34,317.96,317.45,318.54,319.25,317.88,315.73,315.13,315.99,316,314.28,312.76,313.32,314.95,315.28,314.23,314.08]},{"ticker":"XOM","name":"Exxon Mobil Corporation","exchange":"NYSE","last":109.93,"lastTime":"09:58:12","change":0.99,"changePct":0.91,"prevClose":108.94,"high":110.19,"low":107.65,"volume":13956366,"marketCapMM":482593,"intraday":[109.5,109.24,109.13,109.63,110.19,110.06,109.46,109.2,109.49,109.61,109.04,108.29,108.15,108.5,108.54,108.02,107.65,108.02,108.69,108.86,108.57,108.61,109.29,109.93]}],"us-banks":[{"ticker":"JPM","name":"JPMorgan Chase & Co.","exchange":"NYSE","last":241.71,"lastTime":"09:58:12","change":0.16,"changePct":0.07,"prevClose":241.55,"high":244.67,"low":238.11,"volume":8207065,"marketCapMM":676788,"intraday":[241.32,242.16,241.76,241.79,243.2,244.67,244.58,243.42,243.02,243.73,243.94,242.54,240.74,240.24,240.77,240.56,239.13,238.11,238.77,240.12,240.41,239.78,240.02,241.71]},{"ticker":"BAC","name":"Bank of America Corporation","exchange":"NYSE","last":45.33,"lastTime":"09:58:12","change":-0.29,"changePct":-0.64,"prevClose":45.62,"high":46.21,"low":44.98,"volume":30121001,"marketCapMM":347681,"intraday":[45.31,45.05,44.98,45.21,45.46,45.47,45.38,45.52,45.88,46.1,46.02,45.9,46.01,46.21,46.17,45.87,45.63,45.66,45.71,45.52,45.18,45.05,45.21,45.33]},{"ticker":"WFC","name":"Wells Fargo & Company","exchange":"NYSE","last":70.47,"lastTime":"09:58:12","change":-0.71,"changePct":-1,"prevClose":71.18,"high":72.01,"low":70.25,"volume":12998419,"marketCapMM":234665,"intraday":[70.25,70.63,71.07,71.11,70.97,71.15,71.68,72.01,71.86,71.62,71.72,72,71.93,71.45,71.05,71.07,71.19,70.93,70.44,70.26,70.53,70.79,70.67,70.47]}],"payments":[{"ticker":"V","name":"Visa Inc.","exchange":"NYSE","last":314.08,"lastTime":"09:58:12","change":-2.19,"changePct":-0.69,"prevClose":316.27,"high":319.34,"low":312.76,"volume":5784824,"marketCapMM":612456,"intraday":[313.6,315.69,316.68,315.98,315.68,317.24,319.22,319.34,317.96,317.45,318.54,319.25,317.88,315.73,315.13,315.99,316,314.28,312.76,313.32,314.95,315.28,314.23,314.08]},{"ticker":"MA","name":"Mastercard Incorporated","exchange":"NYSE","last":523.81,"lastTime":"09:58:12","change":-3.54,"changePct":-0.67,"prevClose":527.35,"high":533.55,"low":520.96,"volume":2068685,"marketCapMM":480858,"intraday":[521.38,521.89,525.38,527.95,527.46,526.62,528.71,532.38,533.55,531.54,529.99,531.26,532.81,531.14,527.23,525.19,526.11,526.58,524.08,520.96,521.01,523.72,525.11,523.81]},{"ticker":"PYPL","name":"PayPal Holdings, Inc.","exchange":"NasdaqGS","last":87.44,"lastTime":"09:58:12","change":-0.2,"changePct":-0.23,"prevClose":87.64,"high":88.76,"low":86.53,"volume":8620271,"marketCapMM":87440,"intraday":[87.35,87.89,87.92,87.72,87.91,88.48,88.76,88.45,88.05,88.11,88.37,88.19,87.55,87.09,87.18,87.37,87.11,86.6,86.53,86.99,87.38,87.29,87.12,87.44]}]};
+      var list = 'core-holdings';
+      var selected = 'AAPL';
+      var seq = 0;
+      var timer = null;
+      var rows = document.getElementById('rows');
+      var status = document.getElementById('status');
+      var btn = document.getElementById('refreshBtn');
+      var progress = document.getElementById('progress');
+      function store(k) { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function fmt(n, d) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+      function sign(n) { return n > 0 ? '+' : ''; }
+      function ampm(t) { var p = t.split(':'); var h = +p[0]; return ((h % 12) || 12) + ':' + p[1] + ':' + p[2] + (h < 12 ? ' AM' : ' PM'); }
+      function spark(v) {
+        var min = Math.min.apply(null, v), max = Math.max.apply(null, v), span = max - min || 1;
+        var pts = v.map(function (x, i) { return (i * (70 / (v.length - 1))).toFixed(1) + ',' + (15 - ((x - min) / span) * 13).toFixed(1); }).join(' ');
+        return '<svg width="72" height="16" aria-hidden="true"><polyline fill="none" stroke="' + (v[v.length - 1] >= v[0] ? '#11883a' : '#d0021b') + '" stroke-width="1.2" points="' + pts + '"/></svg>';
+      }
+      function chart(q) {
+        var el = document.getElementById('chart');
+        var v = q.intraday, W = 395, H = 230, L = 10, R = 50, T = 14, B = 22;
+        var min = Math.min.apply(null, v.concat([q.prevClose])), max = Math.max.apply(null, v.concat([q.prevClose])), span = (max - min) || 1;
+        function x(i) { return L + i * ((W - L - R) / (v.length - 1)); }
+        function y(p) { return T + (1 - (p - min) / span) * (H - T - B); }
+        var line = v.map(function (p, i) { return x(i).toFixed(1) + ',' + y(p).toFixed(1); }).join(' ');
+        var color = q.change >= 0 ? '#11883a' : '#d0021b';
+        var grid = '';
+        for (var g = 0; g <= 4; g++) { var gp = min + (span * g) / 4; grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(gp) + '" y2="' + y(gp) + '" stroke="#eee"/><text x="' + (W - R + 6) + '" y="' + (y(gp) + 3) + '" font-size="10" fill="#555">' + fmt(gp, 2) + '</text>'; }
+        el.innerHTML = grid +
+          '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(q.prevClose) + '" y2="' + y(q.prevClose) + '" stroke="#999" stroke-dasharray="3 3"/>' +
+          '<polygon fill="' + color + '" fill-opacity="0.08" points="' + x(0) + ',' + (H - B) + ' ' + line + ' ' + x(v.length - 1) + ',' + (H - B) + '"/>' +
+          '<polyline fill="none" stroke="' + color + '" stroke-width="1.6" points="' + line + '"/>' +
+          '<text x="' + L + '" y="' + (H - 6) + '" font-size="10" fill="#555">9:30 AM</text><text x="' + ((W - R) / 2) + '" y="' + (H - 6) + '" font-size="10" fill="#555" text-anchor="middle">12:00 PM</text><text x="' + (W - R) + '" y="' + (H - 6) + '" font-size="10" fill="#555" text-anchor="end">4:00 PM</text>';
+        document.getElementById('chartEnt').textContent = q.ticker + ' \u00b7 ' + q.name;
+        var px = document.getElementById('chartPx');
+        px.textContent = fmt(q.last, 2) + '  ' + sign(q.change) + fmt(q.change, 2) + ' (' + sign(q.changePct) + fmt(q.changePct, 2) + '%)';
+        px.className = 'px ' + (q.change >= 0 ? 'pos' : 'neg');
+      }
+      function render(quotes, prev) {
+        var before = {};
+        (prev || []).forEach(function (q) { before[q.ticker] = q.last; });
+        rows.innerHTML = quotes.map(function (q) {
+          var dir = prev && before[q.ticker] !== undefined && before[q.ticker] !== q.last ? (q.last > before[q.ticker] ? 'up' : 'down') : '';
+          var cls = q.change >= 0 ? 'pos' : 'neg';
+          return '<tr class="quote' + (q.ticker === selected ? ' sel' : '') + '" data-ticker="' + esc(q.ticker) + '">' +
+            '<td>' + esc(q.ticker) + '</td><td class="name">' + esc(q.name) + '</td><td class="hide-sm">' + esc(q.exchange) + '</td>' +
+            '<td class="r last ' + dir + '">' + (dir ? '<span class="arr"></span>' : '') + fmt(q.last, 2) + '</td>' +
+            '<td class="r hide-sm">' + esc(q.lastTime) + '</td>' +
+            '<td class="r ' + cls + '">' + sign(q.change) + fmt(q.change, 2) + '</td><td class="r ' + cls + '">' + sign(q.changePct) + fmt(q.changePct, 2) + '%</td>' +
+            '<td class="r hide-sm">' + fmt(q.low, 2) + '</td><td class="r hide-sm">' + fmt(q.high, 2) + '</td>' +
+            '<td class="r hide-sm">' + fmt(q.volume, 0) + '</td><td class="r hide-sm">' + fmt(q.marketCapMM, 0) + '</td>' +
+            '<td class="hide-sm">' + spark(q.intraday) + '</td></tr>';
+        }).join('');
+        document.getElementById('wlCount').textContent = quotes.length;
+        var sel = quotes.filter(function (q) { return q.ticker === selected; })[0] || quotes[0];
+        selected = sel.ticker;
+        chart(sel);
+      }
+      function skeleton(n) {
+        var html = '';
+        for (var i = 0; i < n; i++) html += '<tr class="skel"><td>&nbsp;</td><td class="name">&nbsp;</td><td class="hide-sm">&nbsp;</td><td>&nbsp;</td><td class="hide-sm">&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td class="hide-sm">&nbsp;</td><td class="hide-sm">&nbsp;</td><td class="hide-sm">&nbsp;</td><td class="hide-sm">&nbsp;</td><td class="hide-sm">&nbsp;</td></tr>';
+        rows.innerHTML = html;
+      }
+      async function refresh(opts) {
+        var my = ++seq;
+        var started = Date.now();
+        var prev = cache[list];
+        if (opts && opts.skeleton) skeleton(prev ? prev.length : 8);
+        btn.disabled = true;
+        progress.classList.add('on');
+        status.classList.add('busy');
+        clearInterval(timer);
+        status.textContent = 'Refreshing quotes\u2026';
+        timer = setInterval(function () { status.textContent = 'Refreshing quotes\u2026 ' + ((Date.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        try {
+          var res = await fetch('/api/55d3c1d5/watchlist/quotes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ list: list, devinUserId: store('devinUserId'), devinOrgId: store('devinOrgId'), devinEmail: store('devinEmail') }),
+          });
+          var data = await res.json().catch(function () { return null; });
+          if (my !== seq) return;
+          if (!res.ok || !data || data.success !== true) throw new Error('failed');
+          cache[list] = data.quotes;
+          render(data.quotes, prev);
+          status.textContent = 'As of ' + ampm(data.quotes[0].lastTime) + ' ET';
+        } catch (_) {
+          if (my !== seq) return;
+          rows.innerHTML = '<tr><td colspan="12" class="error">Quotes could not be refreshed. Please try again.</td></tr>';
+          status.textContent = 'Refresh failed';
+        } finally {
+          if (my === seq) { clearInterval(timer); btn.disabled = false; progress.classList.remove('on'); status.classList.remove('busy'); }
+        }
+      }
+      rows.addEventListener('click', function (e) {
+        var tr = e.target.closest('tr.quote');
+        if (!tr) return;
+        selected = tr.dataset.ticker;
+        Array.prototype.forEach.call(rows.querySelectorAll('tr.quote'), function (r) { r.classList.toggle('sel', r === tr); });
+        chart(cache[list].filter(function (q) { return q.ticker === selected; })[0]);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.monitor-tabs button[data-list]'), function (tab) {
+        tab.addEventListener('click', function () {
+          if (tab.dataset.list === list) return;
+          list = tab.dataset.list;
+          Array.prototype.forEach.call(document.querySelectorAll('.monitor-tabs button[data-list]'), function (t) { t.classList.toggle('active', t === tab); });
+          document.getElementById('wlTitle').textContent = LISTS[list];
+          render(cache[list]);
+          status.textContent = 'As of ' + ampm(cache[list][0].lastTime) + ' ET';
+        });
+      });
+      btn.addEventListener('click', function () { refresh(); });
+      render(cache[list]);
+    })();
+  </script>
+</body>
+</html>
