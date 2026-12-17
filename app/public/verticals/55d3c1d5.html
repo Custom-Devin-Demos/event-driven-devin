@@ -70,6 +70,7 @@
     .grid tr.group td { background: var(--group); font-size: 11.5px; font-weight: 600; padding: 0 6px; border-bottom: 1px solid #cfcfcf; }
     .grid tbody tr.quote { cursor: pointer; }
     .grid tbody tr.quote:hover td { background: #f3f7fc; }
+    .grid tbody tr.quote:focus-visible { outline: 2px solid #3e6ab3; outline-offset: -2px; }
     .grid tbody tr.quote.sel td { background: #e8f0fb; }
     .grid td.name { color: var(--link); max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
     .grid td.last { font-weight: 600; }
@@ -352,7 +353,7 @@
         rows.innerHTML = quotes.map(function (q) {
           var dir = prev && before[q.ticker] !== undefined && before[q.ticker] !== q.last ? (q.last > before[q.ticker] ? 'up' : 'down') : '';
           var cls = q.change >= 0 ? 'pos' : 'neg';
-          return '<tr class="quote' + (q.ticker === selected ? ' sel' : '') + '" data-ticker="' + esc(q.ticker) + '">' +
+          return '<tr class="quote' + (q.ticker === selected ? ' sel' : '') + '" tabindex="0" data-ticker="' + esc(q.ticker) + '">' +
             '<td>' + esc(q.ticker) + '</td><td class="name">' + esc(q.name) + '</td><td class="hide-sm">' + esc(q.exchange) + '</td>' +
             '<td class="r last ' + dir + '">' + (dir ? '<span class="arr"></span>' : '') + fmt(q.last, 2) + '</td>' +
             '<td class="r hide-sm">' + esc(q.lastTime) + '</td>' +
@@ -403,13 +404,16 @@
           if (my === seq) { clearInterval(timer); btn.disabled = false; progress.classList.remove('on'); status.classList.remove('busy'); }
         }
       }
-      rows.addEventListener('click', function (e) {
+      function select(e) {
         var tr = e.target.closest('tr.quote');
-        if (!tr) return;
+        if (!tr || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
         selected = tr.dataset.ticker;
         Array.prototype.forEach.call(rows.querySelectorAll('tr.quote'), function (r) { r.classList.toggle('sel', r === tr); });
         chart(cache[list].filter(function (q) { return q.ticker === selected; })[0]);
-      });
+      }
+      rows.addEventListener('click', select);
+      rows.addEventListener('keydown', select);
       Array.prototype.forEach.call(document.querySelectorAll('.monitor-tabs button[data-list]'), function (tab) {
         tab.addEventListener('click', function () {
           if (tab.dataset.list === list) return;
