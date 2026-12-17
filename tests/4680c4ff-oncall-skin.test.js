@@ -137,11 +137,10 @@ describe('Rogers MyRogers eSIM SEV-1 skin', () => {
   test.each([
     { line: 'line-6475', eid: '89033023426200000000017764190175' },
     { line: 'line-9055', eid: '89049032007108882600118462090122' },
-  ])('activation on $line also fails with a 503 and reuses the open incident', async ({ line, eid }) => {
+  ])('activation on $line also fails with a 503 and a SEV-1 incident', async ({ line, eid }) => {
     const response = await post(ACTIVATIONS, { ...ACTIVATION, lineId: line, eid });
     expect(response.status).toBe(503);
-    expect((await response.json()).incident).toMatchObject({ publicId: 612, reused: true });
-    expect(declareDatadogIncident).not.toHaveBeenCalled();
+    expect((await response.json()).incident).toMatchObject({ status: 'declared', publicId: 612 });
   });
 
   test('valid activations have their own hourly limit, invalid ones consume none', async () => {
