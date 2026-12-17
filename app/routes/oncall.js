@@ -23,6 +23,7 @@ const { BILL: XFINITY_BILL, submitPayment: submitXfinityPayment } = require('../
 const { BATCH: CIBC_PAYMENT, sendMoney } = require('../services/oncall-verticals/cibc-etransfer');
 const { BATCH: LB_REROUTE, rerouteOrders } = require('../services/oncall-verticals/logicbroker-reroute');
 const { STORE: WALMART_PICKUP_STORE, reservePickupSlot } = require('../services/oncall-verticals/walmartfulfillment');
+const { ACCOUNT: ROGERS_ESIM_ACCOUNT, activateEsim } = require('../services/oncall-verticals/rogers-esim');
 const { isTeamsWebhookUrl } = require('../services/teams');
 const { createOlbRouter, rebaseOlbLinks } = require('../services/verticals/e7fd3fee-olb');
 const {
@@ -98,6 +99,7 @@ const ONCALL_HOURLY_CAPS = {
   cibcEtransfer: 50,
   logicbrokerReroute: 50,
   walmartPickup: 50,
+  rogersEsim: 50,
   alert: 50,
   infra: 50,
   config: 120,
@@ -720,6 +722,21 @@ router.post('/api/oncall/billpayments/submit', (req, res, next) => {
   } catch (error) {
     logger.error('Xfinity bill payment failed', { error: error.message });
     res.status(500).json({ success: false, error: 'Unable to submit the payment.' });
+  }
+});
+
+router.post('/api/oncall/rogersesim/activations', (req, res, next) => {
+  if (!req.body || req.body.accountId !== ROGERS_ESIM_ACCOUNT.id) {
+    return res.status(400).json({ success: false, code: 'INVALID_ACTIVATION', error: 'Choose your Rogers account.' });
+  }
+  next();
+}, oncallCap('rogersEsim'), async (req, res) => {
+  try {
+    const result = await activateEsim(req.body || {});
+    res.status(result.statusCode).json(result.body);
+  } catch (error) {
+    logger.error('Rogers eSIM activation failed', { error: error.message });
+    res.status(500).json({ success: false, error: 'Unable to activate the eSIM.' });
   }
 });
 
