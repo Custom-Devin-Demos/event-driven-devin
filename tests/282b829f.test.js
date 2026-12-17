@@ -1,4 +1,4 @@
-jest.mock('../app/telemetry/logger', () => ({ info: jest.fn(), error: jest.fn() }));
+jest.mock('../app/telemetry/logger', () => ({ info: jest.fn(), error: jest.fn(), warn: jest.fn() }));
 jest.mock('../app/telemetry/datadog', () => ({ incrementMetric: jest.fn(), recordTiming: jest.fn() }));
 jest.mock('../app/telemetry/sentry', () => ({ Sentry: { captureException: jest.fn() } }));
 jest.mock('../app/services/devin-session', () => ({ createSessionAndAlert: jest.fn(async () => {}) }));
