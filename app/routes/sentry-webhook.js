@@ -23,6 +23,7 @@ const { APP_REMEDIATION_DIRECTIVE: COMMBIZ_IOS_REMEDIATION_DIRECTIVE, APP_SCENAR
 const { APP_REMEDIATION_DIRECTIVE: VERIZON_IOS_REMEDIATION_DIRECTIVE, APP_SCENARIO: VERIZON_IOS_SCENARIO } = require('../services/verticals/verizon-ios');
 const { APP_REMEDIATION_DIRECTIVE: MACTOOLS_IOS_REMEDIATION_DIRECTIVE, APP_SCENARIO: MACTOOLS_IOS_SCENARIO } = require('../services/verticals/mactools-ios');
 const { APP_REMEDIATION_DIRECTIVE: CHAPTER_IOS_REMEDIATION_DIRECTIVE, APP_SCENARIO: CHAPTER_IOS_SCENARIO } = require('../services/verticals/chapter-ios');
+const { APP_REMEDIATION_DIRECTIVE: DOCKWA_IOS_REMEDIATION_DIRECTIVE, APP_SCENARIO: DOCKWA_IOS_SCENARIO } = require('../services/verticals/dockwa-ios');
 const { WEBHOOK_REMEDIATION_DIRECTIVE: IOS_DEMOS_REMEDIATION_DIRECTIVE } = require('../services/verticals/ios-demos');
 
 const router = express.Router();
@@ -170,6 +171,7 @@ INSTANT_PATH_SLUGS.push('7c3e9a52');
 INSTANT_PATH_SLUGS.push('59688140');
 INSTANT_PATH_SLUGS.push('7137d615');
 INSTANT_PATH_SLUGS.push('ea983805');
+INSTANT_PATH_SLUGS.push('dockwa/ios', 'dockwa-boater/');
 INSTANT_PATH_SLUGS.push('43e4e1fb');
 INSTANT_PATH_SLUGS.push('d9b0b2a0');
 INSTANT_PATH_SLUGS.push('6f1c41ee');
@@ -590,6 +592,22 @@ const CUSTOMER_ALERT_IDENTITY = {
       customer: 'customer-chapter-ios',
       service: 'customer-chapter-ios',
       scenario: CHAPTER_IOS_SCENARIO,
+    },
+  },
+  // Dockwa boater native SwiftUI app (COG-GTM/event-driven-ios DockwaCore/ +
+  // DockwaMobile/), iOS only. Reports arrive via /api/dockwa/ios/error;
+  // remediation lands in the Swift repo.
+  'dockwa-ios': {
+    customer: 'ios-demos',
+    verticalLabel: 'Dockwa — Marina Booking (iOS)',
+    service: 'customer-dockwa-ios',
+    project: 'dockwa-boater-ios',
+    release: 'dockwa-boater-ios@7.18.0',
+    promptAppendix: DOCKWA_IOS_REMEDIATION_DIRECTIVE,
+    tagOverrides: {
+      customer: 'customer-dockwa-ios',
+      service: 'customer-dockwa-ios',
+      scenario: DOCKWA_IOS_SCENARIO,
     },
   },
   'ios-demos': {
