@@ -10971,20 +10971,11 @@ const ONCALL_SKINS = {
   '4b8f79e4': {
     slug: '4b8f79e4',
     company: 'Synthesia',
-    brandMark: 'S',
     vertical: 'hightech',
     oncallOnly: true,
     failAfterHang: true,
     alertDestination: 'slack',
-    page: { file: '4b8f79e4.html', title: 'Seats | Workspace settings | Synthesia' },
-    theme: {
-      '--accent': '#3E57DA',
-      '--ink': '#090B22',
-      '--surface': '#FFFFFF',
-      '--chrome-bg': '#0D0F2C',
-      '--chrome-text': '#FFFFFF',
-    },
-    supportCenter: 'Synthesia Support',
+    page: { file: '4b8f79e4.html', title: 'Synthesia Pricing - Compare Free and Paid Plans' },
     devinSession: {
       onCallIsTriggerer: true,
       promptAppendix: [
@@ -11001,12 +10992,12 @@ const ONCALL_SKINS = {
       ].join('\n'),
     },
     alertCard: {
-      title: '5xx rate — Synthesia workspace settings: Add seats',
+      title: '5xx rate — Synthesia Team plan: Add seats',
       service: 'licensing-api',
       release: 'workspace-billing@2026.11.1',
       metricValue: '504 on ~100% of Add seats requests',
       baseline: '<0.1% (7-day, before workspace-billing@2026.11.1)',
-      symptom: 'Add seats in Synthesia workspace settings hangs ~6s after the workspace admin selects Add seats, then fails with a gateway timeout. No editor seats are added.',
+      symptom: 'Add seats on the Synthesia Team plan hangs ~6s after the workspace admin selects Add seats, then fails with a gateway timeout. No editor seats are added.',
       impact: 'Synthesia workspace admins cannot add editor seats for new video creators; every request waits about 6 seconds and then fails, and admins contact Synthesia Support.',
     },
     disclaimer: 'NOT ACTUALLY A SYNTHESIA SITE — internal demo only, not affiliated with, endorsed by, or a real Synthesia product.',
