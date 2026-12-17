@@ -521,7 +521,14 @@ a { text-decoration: none; color: inherit; }
   }
   if (isBiz) activateBiz();
   window.addEventListener('hashchange', function () {
-    if (location.hash === '#business') activateBiz();
+    if (location.hash === '#business') {
+      activateBiz();
+    } else if (bizActive && !/\/business\/?$/.test(location.pathname)) {
+      bizActive = false;
+      document.getElementById('view-biz').classList.remove('on');
+      document.getElementById('view-home').classList.add('on');
+      document.title = "Duolingo - The world's most popular way to learn";
+    }
   });
 
   // Point CTAs at the right target depending on how the page was reached
