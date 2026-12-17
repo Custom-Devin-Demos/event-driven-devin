@@ -347,7 +347,6 @@
         ['Switch', 'Switch plans once a month to suit your needs'],
         ['Protection', 'Stay safer online <a class="link" href="#">Device Security Essentials</a>'],
         ['DataUsage', 'No excess data charges <a class="link" href="#">Explore data usage</a>'],
-        ['NetworkSpeed', 'Uncapped download speeds <a class="link" href="#">Explore network speeds</a>'],
         ['Export', 'You can leave anytime'],
         ['TelstraPlus', 'Be rewarded for paying your bill <a class="link" href="#">Explore Telstra Plus</a>'],
         ['ESIM', '<a class="link" href="#">Connect fast with eSIM</a>']
@@ -365,11 +364,14 @@
       var service = null;
       var plans = [];
       var target = null;
+      var reviewSeq = 0;
 
       function renderPlans() {
         $('planGrid').innerHTML = plans.map(function (p) {
           var current = service.planCode === p.code;
-          var feats = BASE_FEATURES.concat(EXTRA_FEATURES[p.name] || []);
+          var speed = /^Capped/.test(p.speed) ? 'Download speeds c' + p.speed.slice(1) : 'Uncapped download speeds';
+          var feats = BASE_FEATURES.slice(0, 3)
+            .concat([['NetworkSpeed', esc(speed) + ' <a class="link" href="#">Explore network speeds</a>']], BASE_FEATURES.slice(3), EXTRA_FEATURES[p.name] || []);
           return '<li class="plan' + (current ? ' current' : '') + '">' +
             '<div class="plan-callout">' + (current ? ico('Tick') + 'Your current plan' : ico('Deal') + '$10/mth off for 12months') + '</div>' +
             '<div class="plan-content">' +
@@ -412,6 +414,7 @@
       }
 
       function openReview(code) {
+        reviewSeq += 1;
         target = plans.filter(function (p) { return p.code === code; })[0];
         var up = target.dataGB > service.plan.dataGB;
         $('dlgSub').textContent = 'You\u2019re moving from Upfront Mobile Plan ' + service.plan.name + ' to ' + target.name + '.';
@@ -427,6 +430,7 @@
         $('confirmBtn').textContent = 'Confirm plan change';
         $('cancelBtn').textContent = 'Cancel';
         $('scrim').classList.add('open');
+        $('confirmBtn').focus();
       }
       function closeReview() { $('scrim').classList.remove('open'); }
 
@@ -440,6 +444,7 @@
 
       $('confirmBtn').addEventListener('click', function () {
         var btn = $('confirmBtn');
+        var seq = reviewSeq;
         btn.disabled = true;
         btn.textContent = 'Changing your plan...';
         $('alert').className = 'alert';
@@ -456,6 +461,7 @@
         })
           .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
           .then(function (r) {
+            if (seq !== reviewSeq) return;
             if (r.ok && r.data.success) {
               showAlert(true, '<strong>Your plan change is on its way</strong>Order ' + esc(r.data.orderNumber) + ': Upfront Mobile Plan ' + esc(r.data.newPlan) +
                 ', $' + esc(r.data.newMonthlyPrice) + '/mth with ' + esc(r.data.newDataGB) + 'GB. ' +
@@ -471,6 +477,7 @@
             }
           })
           .catch(function (err) {
+            if (seq !== reviewSeq) return;
             showAlert(false, '<strong>Something went wrong</strong>We couldn&rsquo;t reach My Telstra.<code>' + esc(err.message) + '</code>');
             btn.disabled = false;
             btn.textContent = 'Confirm plan change';
