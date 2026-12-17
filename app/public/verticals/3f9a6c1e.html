@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UST On-the-Run Quote Monitor | Ticker Plant</title>
+<style>
+  :root {
+    --bg: #08090b; --surface: #111317; --surface-2: #171a20; --line: #23272f; --line-soft: #1a1d24;
+    --text: #f3f4f6; --muted: #9aa1ad; --dim: #6b7280;
+    --amber: #ff9f1c; --amber-soft: rgba(255, 159, 28, .12);
+    --green: #34d399; --green-soft: rgba(52, 211, 153, .12);
+    --red: #ff5a52; --red-soft: rgba(255, 90, 82, .12);
+    --mono: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .top { display: flex; align-items: center; gap: 20px; height: 56px; padding: 0 28px; border-bottom: 1px solid var(--line); background: #0c0d10; }
+  .brand { font-weight: 800; font-size: 21px; letter-spacing: -.6px; color: #fff; }
+  .product { padding-left: 20px; border-left: 1px solid var(--line); color: var(--muted); font-weight: 600; }
+  .tabs { display: flex; gap: 4px; margin-left: 12px; }
+  .tabs span { padding: 6px 12px; border-radius: 6px; color: var(--muted); font-size: 13px; }
+  .tabs span.on { background: var(--surface-2); color: var(--text); }
+  .top .sp { flex: 1; }
+  .env { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; }
+  .clock { text-align: right; line-height: 1.15; }
+  .clock b { display: block; font: 600 16px var(--mono); color: var(--text); }
+  .clock small { color: var(--dim); font-size: 11px; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .head { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .eyebrow { color: var(--amber); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { margin: 4px 0 6px; font-size: 28px; font-weight: 700; letter-spacing: -.5px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .sub { color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: 0; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: var(--green-soft); color: var(--green); }
+  .pill.bad { background: var(--red-soft); color: var(--red); }
+  .pill.bad::before { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  #replayBtn { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 22px; border: 0; border-radius: 8px; background: var(--amber); color: #111; font: inherit; font-weight: 700; cursor: pointer; transition: background .15s, transform .05s; }
+  #replayBtn:hover { background: #ffb347; }
+  #replayBtn:active { transform: translateY(1px); }
+  #replayBtn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #replayBtn:disabled { background: var(--surface-2); color: var(--muted); cursor: default; }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .card > h2 { display: flex; align-items: center; gap: 10px; margin: 0; padding: 14px 18px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--line); }
+  .card > h2 small { margin-left: auto; color: var(--dim); font-weight: 400; font-size: 12px; }
+
+  /* replay timeline */
+  .timeline { padding: 16px 18px 14px; }
+  .track { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); }
+  .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--green); transition: width .12s linear, background .3s; }
+  .timeline.bad .fill { background: linear-gradient(90deg, var(--green) 0, var(--green) var(--open, 25%), var(--red) var(--open, 25%)); }
+  .mark { position: absolute; top: -5px; width: 2px; height: 16px; background: var(--dim); }
+  .marks { position: relative; height: 34px; margin-top: 10px; color: var(--dim); font-size: 12px; }
+  .marks div { position: absolute; top: 0; white-space: nowrap; }
+  .marks div b { display: block; color: var(--muted); font: 600 12px var(--mono); }
+  .marks .end { right: 0; text-align: right; }
+
+  #banner { display: none; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid rgba(255, 90, 82, .45); border-radius: 12px; background: var(--red-soft); }
+  #banner.on { display: flex; }
+  #banner .ico { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--red); color: #111; font-weight: 800; display: grid; place-items: center; }
+  #banner strong { display: block; color: #ffd9d6; font-size: 15px; }
+  #banner span { color: #ffb4ae; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .kpi { padding: 16px 18px; }
+  .kpi .l { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .kpi .v { margin-top: 6px; font-size: 30px; font-weight: 700; letter-spacing: -.5px; line-height: 1.1; }
+  .kpi .v small { font-size: 15px; color: var(--dim); font-weight: 500; }
+  .kpi .h { margin-top: 6px; color: var(--dim); font-size: 12px; }
+  .kpi.bad { border-color: rgba(255, 90, 82, .45); }
+  .kpi.bad .v { color: var(--red); }
+  .lines { display: flex; gap: 14px; margin-top: 10px; font-weight: 600; }
+  .lines span { display: inline-flex; align-items: center; gap: 7px; }
+  .lines span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .side { display: grid; gap: 20px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line-soft); }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { color: var(--dim); font-weight: 500; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; padding-left: 18px; }
+  th:last-child, td:last-child { padding-right: 18px; }
+  .sec { display: flex; align-items: center; gap: 12px; }
+  .tenor { flex: none; width: 40px; padding: 4px 0; border-radius: 6px; background: var(--amber-soft); color: var(--amber); font-weight: 700; font-size: 12px; text-align: center; }
+  .sec b { display: block; font-weight: 600; }
+  .sec small { color: var(--dim); font: 12px var(--mono); }
+  td.px { font-weight: 600; transition: color .3s; }
+  td.age { color: var(--muted); line-height: 1.25; }
+  td.age small { display: block; color: var(--dim); font-size: 11px; }
+  tr.flash td.px { color: var(--green); }
+  tr.is-stale td.px { color: #8b93a1; }
+  tr.is-stale td.age { color: var(--red); }
+  tr.is-stale .tenor { background: var(--red-soft); color: var(--red); }
+
+  .chart { padding: 14px 18px 16px; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart text { fill: var(--dim); font-size: 11px; font-family: inherit; }
+  .chart .curve { fill: none; stroke: var(--green); stroke-width: 2; stroke-linejoin: round; transition: stroke .3s; }
+  .chart .area { fill: var(--green); opacity: .08; transition: fill .3s; }
+  .chart .pt { fill: var(--surface); stroke: var(--green); stroke-width: 2; transition: stroke .3s; }
+  .chart.stale .curve { stroke: var(--red); stroke-dasharray: 5 5; }
+  .chart.stale .area { fill: var(--red); }
+  .chart.stale .pt { stroke: var(--red); }
+  .chart .empty { color: var(--dim); padding: 46px 0; text-align: center; }
+  .chart .note { margin-top: 8px; color: var(--dim); font-size: 12px; }
+  .chart.stale .note { color: var(--red); }
+
+  dl { margin: 0; padding: 6px 18px 10px; }
+  dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  dl div:last-child { border-bottom: 0; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-weight: 600; text-align: right; }
+  dd.ok { color: var(--green); } dd.bad { color: var(--red); }
+
+  #log { height: 232px; overflow-y: auto; padding: 12px 18px; font: 12.5px/1.7 var(--mono); white-space: pre; color: var(--muted); }
+  #log .drop { color: #f7b955; } #log .warn { color: #ff9d97; } #log .err { color: var(--red); font-weight: 700; }
+  #log .idle { font-family: inherit; font-size: 13px; color: var(--dim); white-space: normal; }
+
+  @media (max-width: 1240px) { .grid { grid-template-columns: minmax(0, 1fr); } .tabs { display: none; } }
+  @media (max-width: 860px) {
+    .top { padding: 0 16px; gap: 12px; } .env, .product { display: none; }
+    main { padding: 16px; gap: 16px; } h1 { font-size: 22px; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .kpi .v { font-size: 24px; }
+    #replayBtn { margin-left: 0; width: 100%; justify-content: center; }
+    th, td { padding: 10px 6px; font-size: 13px; } .hide-s { display: none; } .sec { gap: 8px; } .tenor { width: 28px; } td .pill { padding: 3px 8px; font-size: 11px; gap: 5px; }
+    th:first-child, td:first-child { padding-left: 12px; } th:last-child, td:last-child { padding-right: 12px; }
+    .marks .mid, .card > h2 small { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="brand">Bloomberg</span>
+  <span class="product">Ticker Plant</span>
+  <nav class="tabs" aria-label="Sections"><span class="on">Quote monitors</span><span>Feeds</span><span>Channels</span><span>Incidents</span></nav>
+  <span class="sp"></span>
+  <span class="env">PROD &middot; fixed-income-market-data</span>
+  <span class="clock"><b id="clock" class="num">--:--:--</b><small>ET, feed time</small></span>
+</header>
+<main>
+  <div class="head">
+    <div>
+      <div class="eyebrow">Fixed income &middot; Channel 1</div>
+      <h1>US Treasuries, on-the-run <span id="state" class="pill">Idle</span></h1>
+      <div class="sub">The prices clients receive from the ticker plant. A quote is stale when it has not updated for 5 seconds.</div>
+    </div>
+    <button id="replayBtn" type="button"><span aria-hidden="true">&#9654;</span><span id="replayLabel">Replay market open</span></button>
+  </div>
+
+  <section class="card timeline" id="timeline" aria-label="Replay progress">
+    <div class="track"><div class="fill" id="fill"></div><div class="mark" id="openMark" style="left:25%"></div></div>
+    <div class="marks">
+      <div style="left:0"><b>Dec 16, 16:59</b>Previous session close</div>
+      <div class="mid" id="openLabel" style="left:25%; padding-left:8px"><b>Dec 17, 09:30:00</b>Session start</div>
+      <div class="end"><b>09:30:15</b>End of recording</div>
+    </div>
+  </section>
+
+  <div id="banner" role="alert">
+    <div class="ico" aria-hidden="true">!</div>
+    <div><strong id="bannerTitle"></strong><span id="bannerText"></span></div>
+  </div>
+
+  <section class="kpis">
+    <div class="card kpi"><div class="l">Exchange feed lines</div><div class="lines"><span>Line A</span><span>Line B</span></div><div class="h">Connected, heartbeats healthy</div></div>
+    <div class="card kpi"><div class="l">Quotes applied</div><div class="v num" id="kApplied">0</div><div class="h" id="kAppliedHint">Waiting for replay</div></div>
+    <div class="card kpi" id="kDropBox"><div class="l">Dropped as duplicate</div><div class="v num" id="kDropped">0</div><div class="h">Messages the handler discarded</div></div>
+    <div class="card kpi" id="kStaleBox"><div class="l">Stale quotes</div><div class="v num"><span id="kStale">0</span> <small>of 6</small></div><div class="h">Older than 5 seconds</div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>What clients see <small>Mid, yield and duration from the price service</small></h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Security</th><th class="hide-s">Bid</th><th class="hide-s">Ask</th><th>Mid</th><th>Yield</th><th class="hide-s">Mod dur</th><th class="hide-s">Last update (ET)</th><th>Status</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <div class="side">
+      <section class="card">
+        <h2>Yield curve <small>As published to clients</small></h2>
+        <div class="chart" id="chart"><div class="empty">No quotes yet</div></div>
+      </section>
+      <section class="card">
+        <h2>Channel 1 sequencing</h2>
+        <dl>
+          <div><dt>Session</dt><dd id="dSession">--</dd></div>
+          <div><dt>Last sequence received</dt><dd id="dRecv" class="num">--</dd></div>
+          <div><dt>Last sequence applied</dt><dd id="dApplied" class="num">--</dd></div>
+          <div><dt>Last quote applied</dt><dd id="dLast" class="num">--</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Feed handler log <small>ticker-plant, channel 1</small></h2>
+    <div id="log"><div class="idle">Press "Replay market open" to play the recorded 2026-12-17 open through the ticker plant.</div></div>
+  </section>
+</main>
+<script>
+(function () {
+  var SECURITIES = [
+    { cusip: '91282CMA6', tenor: '2Y', name: 'T 4.250 11/30/28' },
+    { cusip: '91282CLZ2', tenor: '3Y', name: 'T 4.125 11/15/29' },
+    { cusip: '91282CMB4', tenor: '5Y', name: 'T 4.000 11/30/31' },
+    { cusip: '91282CMC2', tenor: '7Y', name: 'T 4.125 11/30/33' },
+    { cusip: '91282CLW9', tenor: '10Y', name: 'T 4.250 11/15/36' },
+    { cusip: '912810UC0', tenor: '30Y', name: 'T 4.625 11/15/56' },
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  var dayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  var et = function (ts) { return timeFmt.format(new Date(ts * 1000)); };
+  var book = {};
+
+  function renderCurve(isStale) {
+    var pts = SECURITIES.filter(function (s) { return book[s.cusip]; });
+    if (pts.length < 2) { $('chart').innerHTML = '<div class="empty">No quotes yet</div>'; return; }
+    var ys = pts.map(function (s) { return book[s.cusip].yieldPct; });
+    var lo = Math.min.apply(null, ys) - 0.08, hi = Math.max.apply(null, ys) + 0.08;
+    var W = 420, H = 190, L = 40, R = 14, T = 12, B = 26;
+    var x = function (s) { return L + SECURITIES.indexOf(s) * (W - L - R) / (SECURITIES.length - 1); };
+    var y = function (v) { return T + (hi - v) * (H - T - B) / (hi - lo); };
+    var path = pts.map(function (s, i) { return (i ? 'L' : 'M') + x(s).toFixed(1) + ' ' + y(book[s.cusip].yieldPct).toFixed(1); }).join(' ');
+    var grid = [0, 1, 2, 3].map(function (i) {
+      var v = lo + (hi - lo) * i / 3;
+      return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#23272f"/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v.toFixed(2) + '%</text>';
+    }).join('');
+    $('chart').className = 'chart' + (isStale ? ' stale' : '');
+    $('chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Yield by tenor">' + grid
+      + '<path class="area" d="' + path + ' L' + x(pts[pts.length - 1]).toFixed(1) + ' ' + (H - B) + ' L' + x(pts[0]).toFixed(1) + ' ' + (H - B) + ' Z"/>'
+      + '<path class="curve" d="' + path + '"/>'
+      + pts.map(function (s) { return '<circle class="pt" r="4" cx="' + x(s) + '" cy="' + y(book[s.cusip].yieldPct) + '"/>'; }).join('')
+      + SECURITIES.map(function (s) { return '<text x="' + x(s) + '" y="' + (H - 6) + '" text-anchor="middle">' + s.tenor + '</text>'; }).join('')
+      + '</svg><div class="note">' + (isStale ? 'Frozen at the previous session\'s close' : 'Updating with the feed') + '</div>';
+  }
+
+  function renderRows(now, staleAfter) {
+    var stale = 0;
+    $('rows').innerHTML = SECURITIES.map(function (s) {
+      var q = book[s.cusip];
+      var isStale = Boolean(q && now - q.ts > staleAfter);
+      if (isStale) stale += 1;
+      var status = !q ? '<span class="pill">No data</span>' : (isStale ? '<span class="pill bad">Stale</span>' : '<span class="pill ok">Live</span>');
+      var cell = function (v, cls) { return '<td class="px num ' + (cls || '') + '">' + (q ? v() : '&ndash;') + '</td>'; };
+      return '<tr data-cusip="' + s.cusip + '" class="' + (isStale ? 'is-stale' : '') + (q && q.ts === now ? ' flash' : '') + '">'
+        + '<td><div class="sec"><span class="tenor">' + s.tenor + '</span><div><b>' + s.name + '</b><small>' + s.cusip + '</small></div></div></td>'
+        + cell(function () { return q.bid.toFixed(4); }, 'hide-s') + cell(function () { return q.ask.toFixed(4); }, 'hide-s')
+        + cell(function () { return q.mid.toFixed(4); }) + cell(function () { return q.yieldPct.toFixed(3) + '%'; })
+        + cell(function () { return q.modDuration.toFixed(2); }, 'hide-s')
+        + '<td class="age num hide-s">' + (q ? et(q.ts) + '<small>' + dayFmt.format(new Date(q.ts * 1000)) + '</small>' : '&ndash;') + '</td><td>' + status + '</td></tr>';
+    }).join('');
+    $('kStale').textContent = stale;
+    $('kStaleBox').className = 'card kpi' + (stale ? ' bad' : '');
+    renderCurve(stale > 0);
+    return stale;
+  }
+
+  function log(cls, ts, text) {
+    var line = document.createElement('div');
+    line.className = cls;
+    line.textContent = et(ts) + '  ' + text;
+    $('log').appendChild(line);
+    $('log').scrollTop = $('log').scrollHeight;
+  }
+
+  function setState(cls, text) { $('state').className = 'pill ' + cls; $('state').textContent = text; }
+
+  function play(data) {
+    var tape = data.tape;
+    var staleAfter = data.staleAfterSeconds;
+    var applied = 0, dropped = 0, lastSeq = 0, i = 0, paged = false;
+    var openPct = 100 * tape.findIndex(function (m) { return m.type === 'S' && m.ts === data.openTs; }) / tape.length;
+    book = {};
+    $('log').textContent = '';
+    $('banner').className = '';
+    $('timeline').className = 'card timeline';
+    $('timeline').style.setProperty('--open', (100 * openPct / 100) + '%');
+    $('openMark').style.left = openPct + '%';
+    $('openLabel').style.left = openPct + '%';
+    $('dSession').textContent = 'Dec 16 (previous)';
+    $('dApplied').className = 'num';
+    setState('ok', 'Healthy');
+    function step() {
+      if (i >= tape.length) {
+        $('replayBtn').disabled = false;
+        $('replayLabel').textContent = 'Replay market open';
+        return;
+      }
+      var m = tape[i++];
+      $('clock').textContent = et(m.ts);
+      $('fill').style.width = (100 * i / tape.length) + '%';
+      if (m.ts >= data.openTs) $('timeline').style.setProperty('--open', (100 * openPct / (100 * i / tape.length)) + '%');
+      if (m.type === 'S') {
+        log('info', m.ts, 'INFO  feed.ch1 session start seq=' + m.seq + ' (new trading session)');
+        $('dSession').textContent = 'Dec 17, started 09:30:00';
+        $('timeline').className = 'card timeline bad';
+      }
+      $('dRecv').textContent = m.seq.toLocaleString('en-US');
+      if (m.applied) {
+        lastSeq = m.seq;
+        if (m.type === 'Q') {
+          applied += 1;
+          book[m.cusip] = m;
+          $('dLast').textContent = dayFmt.format(new Date(m.ts * 1000)) + ', ' + et(m.ts);
+          log('info', m.ts, 'INFO  feed.ch1 seq=' + m.seq + ' Q ' + m.cusip + ' ' + m.bid + '/' + m.ask);
+        }
+      } else {
+        dropped += 1;
+        $('dApplied').className = 'num bad';
+        log('drop', m.ts, 'DEBUG feed.ch1 drop seq=' + m.seq + ' last_seq=' + lastSeq + ' reason=duplicate');
+      }
+      $('dApplied').textContent = lastSeq.toLocaleString('en-US');
+      $('kApplied').textContent = applied;
+      $('kAppliedHint').textContent = m.ts >= data.openTs ? 'None since the 09:30:00 open' : 'Previous session close';
+      $('kDropped').textContent = dropped;
+      $('kDropBox').className = 'card kpi' + (dropped ? ' bad' : '');
+      // Before the open the tape is the previous session's close; staleness is judged once the new session is 5s old.
+      var stale = renderRows(m.ts, m.ts >= data.openTs + staleAfter ? staleAfter : Infinity);
+      if (stale && !paged) {
+        paged = true;
+        log('warn', m.ts, 'WARN  pricing stale_quotes=' + stale + ' oldest_age_s=' + Math.round(m.ts - Math.min.apply(null, Object.keys(book).map(function (c) { return book[c].ts; }))));
+        log('err', m.ts, 'ERROR pricing stale_quotes=' + stale + ' -> paging ticker-plant on-call');
+        $('bannerTitle').textContent = 'INC-4471 (Sev 2): Treasury quotes stale after the open';
+        $('bannerText').textContent = 'Clients are seeing the previous session\'s prices for all ' + SECURITIES.length + ' on-the-run Treasuries. The feed is connected, but no quote has been applied since 09:30:00. Ticker-plant on-call has been paged.';
+        $('banner').className = 'on';
+        setState('bad', 'Incident');
+      }
+      var next = tape[i];
+      setTimeout(step, next && next.type === 'S' ? 1200 : (m.ts < data.openTs ? 70 : 130));
+    }
+    step();
+  }
+
+  $('replayBtn').addEventListener('click', function () {
+    $('replayBtn').disabled = true;
+    $('replayLabel').textContent = 'Replaying…';
+    fetch('/api/3f9a6c1e/replay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) {
+        var starts = data.tape.filter(function (m) { return m.type === 'S'; });
+        data.openTs = (starts[starts.length - 1] || {}).ts || 0;
+        play(data);
+      })
+      .catch(function (e) {
+        $('log').textContent = 'Replay unavailable: ' + e.message;
+        $('replayBtn').disabled = false;
+        $('replayLabel').textContent = 'Replay market open';
+      });
+  });
+
+  renderRows(0, Infinity);
+})();
+</script>
+</body>
+</html>

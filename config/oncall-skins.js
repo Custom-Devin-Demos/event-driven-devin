@@ -6725,6 +6725,31 @@ const ONCALL_SKINS = {
     page: { file: '1100f87e.html', title: 'Groupon\u00ae Official Site - Find Local Deals Near You' },
     disclaimer: 'NOT ACTUALLY A GROUPON SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Groupon product.',
   },
+  // Bloomberg ticker plant (INC-4471): the page replays the recorded market open; the alert goes to
+  // the regular On-Call alerts channel and the session works in COG-GTM/demo-bloomberg, not this repo.
+  '3f9a6c1e': {
+    slug: '3f9a6c1e',
+    company: 'Bloomberg',
+    vertical: 'tickerplant',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    paths: ['/bloomberg-ticker-plant'],
+    devinSession: {
+      auto: true,
+      repo: { name: 'COG-GTM/demo-bloomberg', branch: 'main' },
+      promptAppendix: [
+        'Work only in COG-GTM/demo-bloomberg on main (the ticker plant: Python feed handler and price service, legacy C++ bond library). Do not investigate or change event-driven-devin: the page linked above only plays back a recording of this incident, it does not run the ticker plant.',
+        'This is incident INC-4471. The evidence is in the repository: the ticket in ops/incidents/INC-4471.md, the production log in ops/logs/ticker-plant-2026-12-17.log, the monitor in ops/datadog/stale-quotes-monitor.json, and the recorded market-open feed in data/open_tape.csv. Reproduce with `make replay TAPE=data/open_tape.csv`.',
+        'Find the root cause, fix it, add a regression test that replays the recorded feed, and open a pull request against COG-GTM/demo-bloomberg. Post the root cause and the PR link in the alert thread. Do not merge or deploy.',
+      ].join('\n'),
+    },
+    page: { file: '3f9a6c1e.html', title: 'UST On-the-Run Quote Monitor | Ticker Plant' },
+    alertCard: {
+      title: '[ticker-plant] Stale Treasury quotes after open',
+      team: 'fixed-income-market-data',
+    },
+    disclaimer: 'NOT ACTUALLY A BLOOMBERG SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Bloomberg product.',
+  },
   '492753fe': {
     slug: '492753fe',
     company: 'Rivian',
