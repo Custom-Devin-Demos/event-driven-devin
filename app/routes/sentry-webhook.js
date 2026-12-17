@@ -191,6 +191,7 @@ INSTANT_PATH_SLUGS.push('ea7a3763');
 INSTANT_PATH_SLUGS.push('b72e02a4');
 INSTANT_PATH_SLUGS.push('05567b1c');
 INSTANT_PATH_SLUGS.push('184e6dd9');
+INSTANT_PATH_SLUGS.push('282b829f');
 // 6568bdd6 is latency-only: LATENCY_DIRECT_ALERT_ROUTES covers its breach titles,
 // so it stays out of INSTANT_PATH_SLUGS to avoid suppressing non-latency errors.
 // Verticals where only one code path alerts directly: every term must appear in the culprit.

@@ -38,6 +38,15 @@ describe('Sentry customer identity mapping', () => {
     expect(isInstantPathEvent(alert)).toBe(true);
   });
 
+  test('recognizes a tagless distributor pricing issue to avoid a second alert', () => {
+    const alert = extractAlertData({
+      action: 'created',
+      data: { issue: { culprit: 'quotePricing(app/services/verticals/282b829f)' } },
+    });
+    expect(alert.tags).toEqual([]);
+    expect(isInstantPathEvent(alert)).toBe(true);
+  });
+
   test('recognizes tagless Applied Epic attachment search issue webhooks by culprit module path', () => {
     expect(isInstantPathEvent({
       issueTitle: "TypeError: Cannot read properties of undefined (reading 'description')",
