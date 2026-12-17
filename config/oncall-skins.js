@@ -11560,9 +11560,17 @@ const ONCALL_SKINS = {
   '55d3c1d5': {
     slug: '55d3c1d5',
     company: 'S&P Global',
-    vertical: 'equityquotes',
+    vertical: 'commodityprices',
     oncallOnly: true,
+    teamsAlerts: true,
+    alertDestination: 'teams',
     page: { file: '55d3c1d5.html', title: 'Watch Lists | S&P Capital IQ Pro' },
+    alertCard: {
+      title: 'p95 latency \u2014 Capital IQ Pro watch list refresh (Core Holdings)',
+      team: 'ciq-market-data-oncall',
+      symptom: 'Refreshing the Core Holdings watch list sits on "Refreshing quotes..." for about 6.5 seconds before prices update. Shorter watch lists refresh in about 1.5\u20132s. Quotes are correct once they arrive; error rate is normal.',
+      impact: 'Analysts and portfolio managers wait about 6.5 seconds every time they refresh their main watch list during the trading day.',
+    },
     disclaimer: 'NOT ACTUALLY AN S&P GLOBAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real S&P Global product. All prices are fictional.',
   },
   '8e231b0d': {

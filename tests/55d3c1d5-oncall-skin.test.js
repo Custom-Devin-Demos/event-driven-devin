@@ -12,7 +12,7 @@ const { stopGateway } = require('../app/services/oncall-verticals/industrials-ed
 const { ALERT_SCENARIOS } = require('../app/services/oncall');
 const { getOncallSkin } = require('../config/oncall-skins');
 const { Sentry } = require('../app/telemetry/sentry');
-const { WATCHLISTS, SECURITIES, LATENCY_BUDGET_MS } = require('../app/services/oncall-verticals/equityquotes');
+const { LATENCY_BUDGET_MS } = require('../app/services/oncall-verticals/commodityprices');
 
 let server;
 let baseUrl;
@@ -45,22 +45,21 @@ function post(path, body) {
 }
 
 const TITLE = 'Watch Lists | S&amp;P Capital IQ Pro';
-const API = '/api/oncall/equityquotes/watchlist';
+const API = '/api/oncall/commodityprices/assessments';
 
 describe('55d3c1d5 S&P Capital IQ Pro watch list latency on-call skin', () => {
-  test('is a native equityquotes skin with a metric-shaped alert', () => {
+  test('is a native, Teams-routed commodityprices skin with watch list alert copy', () => {
     const skin = getOncallSkin('55d3c1d5');
     expect(skin).toMatchObject({
-      company: 'S&P Global', vertical: 'equityquotes', oncallOnly: true, page: { file: '55d3c1d5.html', title: 'Watch Lists | S&P Capital IQ Pro' },
+      company: 'S&P Global', vertical: 'commodityprices', oncallOnly: true, teamsAlerts: true, alertDestination: 'teams',
+      page: { file: '55d3c1d5.html', title: 'Watch Lists | S&P Capital IQ Pro' },
     });
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY AN S&P GLOBAL SITE/);
     expect(skin.bugPortal).toBeUndefined();
     expect(skin.incident).toBeUndefined();
-    const scenario = ALERT_SCENARIOS.equityquotes;
-    expect(scenario).toMatchObject({
-      apiPath: '/api/55d3c1d5/watchlist/quotes', oncallApiPath: API, triggerWhen: { list: 'core-holdings' }, retryWindow: true, unlisted: true,
-    });
-    expect(JSON.stringify(scenario)).not.toMatch(/\.js|TypeError|loadSnapshots|readQuoteSnapshot|sequential|batch/i);
+    expect(skin.alertCard.title).toMatch(/watch list/);
+    expect(JSON.stringify(skin.alertCard)).not.toMatch(/\.js|TypeError|loadHistories|readAssessmentHistory|PRICE_STORE/i);
+    expect(ALERT_SCENARIOS.commodityprices).toMatchObject({ apiPath: '/api/6747b2b6/assessments', oncallApiPath: API, triggerWhen: { sector: 'crude-oil' } });
   });
 
   test('skin URL and direct slug serve the same shimmed page; report and incident 404', async () => {
@@ -78,38 +77,26 @@ describe('55d3c1d5 S&P Capital IQ Pro watch list latency on-call skin', () => {
     }
   });
 
-  test('Core Holdings refresh returns correct quotes but breaches the latency budget', async () => {
+  test('Core Holdings refresh request breaches the latency budget', async () => {
+    const page = await (await fetch(`${baseUrl}/oncall/c/55d3c1d5`)).text();
+    expect(page).toContain("fetch('/api/6747b2b6/assessments'");
+    expect(page).toContain("'core-holdings': 'crude-oil'");
     const started = Date.now();
-    const res = await post(API, { list: 'core-holdings' });
-    const elapsed = Date.now() - started;
+    const res = await post(API, { sector: 'crude-oil' });
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toMatchObject({ success: true, list: 'Core Holdings' });
-    expect(body.quotes.map((q) => q.ticker)).toEqual(WATCHLISTS['core-holdings'].tickers);
-    const aapl = body.quotes[0];
-    expect(aapl).toMatchObject({ ticker: 'AAPL', name: SECURITIES.AAPL.name, prevClose: SECURITIES.AAPL.prevClose });
-    expect(aapl.change).toBeCloseTo(aapl.last - aapl.prevClose, 2);
-    expect(aapl.low).toBeLessThanOrEqual(aapl.last);
-    expect(aapl.high).toBeGreaterThanOrEqual(aapl.last);
-    expect(elapsed).toBeGreaterThan(LATENCY_BUDGET_MS);
+    expect((await res.json()).success).toBe(true);
+    expect(Date.now() - started).toBeGreaterThan(LATENCY_BUDGET_MS);
     expect(Sentry.captureException).toHaveBeenCalledWith(
-      expect.objectContaining({ name: 'QuoteLatencyBudgetExceeded' }),
-      expect.objectContaining({ tags: expect.objectContaining({ route: API, list: 'core-holdings' }) }),
+      expect.objectContaining({ name: 'CommodityLatencyBudgetExceeded' }),
+      expect.objectContaining({ tags: expect.objectContaining({ route: API, sector: 'crude-oil' }) }),
     );
   }, 15000);
 
-  test('short watch lists stay within budget', async () => {
+  test('shorter watch lists stay within budget', async () => {
     const started = Date.now();
-    const res = await post(API, { list: 'payments' });
+    const res = await post(API, { sector: 'lng' });
     expect(res.status).toBe(200);
-    expect((await res.json()).quotes).toHaveLength(3);
     expect(Date.now() - started).toBeLessThan(LATENCY_BUDGET_MS);
     expect(Sentry.captureException).not.toHaveBeenCalled();
-  });
-
-  test('unknown watch list is rejected with 400', async () => {
-    const res = await post(API, { list: 'crypto' });
-    expect(res.status).toBe(400);
-    expect(await res.json()).toMatchObject({ success: false, code: 'INVALID_WATCHLIST' });
   });
 });

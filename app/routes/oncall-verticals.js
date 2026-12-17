@@ -50,7 +50,6 @@ const { createDeployment } = require('../services/oncall-verticals/privatecloud'
 const { filterPortfolio } = require('../services/oncall-verticals/portfoliofilter');
 const { answerResearchQuery } = require('../services/oncall-verticals/research');
 const { loadAssessments } = require('../services/oncall-verticals/commodityprices');
-const { refreshWatchlist } = require('../services/oncall-verticals/equityquotes');
 const { checkoutOrder: checkoutSportingGoodsOrder } = require('../services/oncall-verticals/sportinggoods');
 const { checkoutOrder: checkoutClickCollectOrder } = require('../services/oncall-verticals/clickcollect');
 const { checkoutOrder: checkoutStorePickupOrder } = require('../services/oncall-verticals/storepickup');
@@ -1665,25 +1664,6 @@ router.post('/api/oncall/commodityprices/assessments', async (req, res) => {
       success: false,
       error: status === 400 ? 'Choose an available sector.' : 'Assessments could not be loaded.',
       code: error.code || 'ASSESSMENTS_FAILED',
-      requestId: req.requestId,
-    });
-  }
-});
-
-/**
- * POST /api/oncall/equityquotes/watchlist — refresh the latest quotes for
- * every security on a watch list
- */
-router.post('/api/oncall/equityquotes/watchlist', async (req, res) => {
-  const body = req.body || {};
-  try {
-    res.json(await refreshWatchlist({ list: body.list }, { synthetic: Boolean(req.headers['x-synthetic']) }));
-  } catch (error) {
-    const status = error.code === 'INVALID_WATCHLIST' ? 400 : 500;
-    res.status(status).json({
-      success: false,
-      error: status === 400 ? 'Choose an available watch list.' : 'Quotes could not be refreshed.',
-      code: error.code || 'QUOTE_REFRESH_FAILED',
       requestId: req.requestId,
     });
   }
