@@ -276,6 +276,20 @@ const REMEDIATION_DIRECTIVE = [
   'Open a fix pull request against `main`.',
 ].join('\n');
 
+const ERROR_REMEDIATION_DIRECTIVE = [
+  '*Repository to investigate and fix:* `COG-GTM/event-driven-devin`',
+  '',
+  'The Ralph Lauren men\u2019s polo shirts checkout threw an unexpected error:',
+  '- Service: `app/services/verticals/ralphlauren.js`',
+  '- Route: `app/routes/verticals/ralphlauren.js`',
+  '- Test: `tests/ralphlauren-polo-checkout.test.js`',
+  '',
+  'Reproduce the failing checkout payload, find the exception in `placeOrder` / `buildBagLines`, and fix the root cause.',
+  'Keep the planted latency regression in `reserveAcrossNetwork` untouched.',
+  'Run `npx jest tests/ralphlauren-polo-checkout.test.js --runInBand` and `npm run lint`.',
+  'Open a fix pull request against `main`.',
+].join('\n');
+
 function round2(value) {
   return Math.round(value * 100) / 100;
 }
@@ -444,7 +458,9 @@ async function reserveAcrossNetwork(lines, shipping) {
     const priorityId = shipping.code === 'same-day' ? 'ST-0711' : 'DC-0142';
     const priorityNode = FULFILLMENT_NODES.find((node) => node.id === priorityId);
     const priority = await checkNodeInventory(priorityNode, lines);
-    return { shipFrom: priority, nodes: [priority], nodesChecked: 1 };
+    if (priority.canFulfill) return { shipFrom: priority, nodes: [priority], nodesChecked: 1 };
+    const fallback = await checkNodeInventory(FULFILLMENT_NODES[0], lines);
+    return { shipFrom: fallback, nodes: [priority, fallback], nodesChecked: 2 };
   }
 
   const nodes = [];
@@ -608,7 +624,7 @@ async function placeOrder(data) {
       devinOrgId: data.devinOrgId,
       service: SERVICE,
       verticalLabel: 'Ralph Lauren Polo Checkout',
-      promptAppendix: REMEDIATION_DIRECTIVE,
+      promptAppendix: ERROR_REMEDIATION_DIRECTIVE,
       customer: 'ralphlauren',
       level: 'error',
       platform: 'node',
@@ -688,6 +704,7 @@ async function placeOrder(data) {
 module.exports = {
   placeOrder,
   REMEDIATION_DIRECTIVE,
+  ERROR_REMEDIATION_DIRECTIVE,
   CATALOG,
   FITS,
   FIT_SIZE_RUNS,
