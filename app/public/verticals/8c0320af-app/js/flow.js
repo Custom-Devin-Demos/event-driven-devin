@@ -46,7 +46,7 @@
     fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
       if (cfg.defaultOrgId && !localStorage.getItem('devinOrgId')) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
       if (cfg.defaultUserId && !localStorage.getItem('devinUserId')) localStorage.setItem('devinUserId', cfg.defaultUserId);
-    }).catch(function () {});
+    }).catch(function () { /* config is optional; keep the stored defaults */ });
   }
 
   var catalogPromise = null;

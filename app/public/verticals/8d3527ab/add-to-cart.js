@@ -8,7 +8,7 @@
         if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
         if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
       })
-      .catch(function () {});
+      .catch(function () { /* config is optional; keep the stored defaults */ });
   }
 
   var form = document.querySelector('.cc_add_to_cart_form');

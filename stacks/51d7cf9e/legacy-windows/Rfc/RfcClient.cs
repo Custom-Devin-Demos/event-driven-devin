@@ -229,7 +229,7 @@ namespace EimRf.Rfc
         private static void Logoff(RfcDestination destination, string session)
         {
             try { Post(destination, "/rfc/logoff", new Dictionary<string, object> { { "sessionId", session } }, false); }
-            catch (RfcBaseException) { }
+            catch (RfcBaseException) { /* best-effort logoff: the session expires server-side */ }
         }
 
         internal static Dictionary<string, object> Post(RfcDestination destination, string path,
@@ -266,7 +266,7 @@ namespace EimRf.Rfc
                             if (body != null && body.ContainsKey("message")) message = Convert.ToString(body["message"], CultureInfo.InvariantCulture);
                         }
                     }
-                    catch { }
+                    catch { /* unreadable error body: keep the default message */ }
                     if (response.StatusCode == HttpStatusCode.Unauthorized) key = "RFC_INVALID_HANDLE";
                     response.Close();
                 }
@@ -322,7 +322,7 @@ namespace EimRf.Rfc
         internal static void CloseSession(RfcDestination destination, string session)
         {
             try { Post(destination, "/rfc/logoff", new Dictionary<string, object> { { "sessionId", session } }, false); }
-            catch (RfcBaseException) { }
+            catch (RfcBaseException) { /* best-effort logoff: the session expires server-side */ }
         }
     }
 
