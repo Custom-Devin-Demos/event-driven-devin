@@ -52,7 +52,7 @@ function appendSignup({ name, title, email, registeredAt }) {
         // success; treat 2xx and 3xx as delivered.
         const ok = res.statusCode >= 200 && res.statusCode < 400;
         if (ok) {
-          logger.info('sheets.append.ok', { email, status: res.statusCode });
+          logger.info('sheets.append.ok', { status: res.statusCode });
         } else {
           logger.warn('sheets.append.failed', { status: res.statusCode, body: data });
         }

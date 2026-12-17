@@ -108,7 +108,7 @@ function sendEmail({ from, to, subject, text }) {
       res.on('end', () => {
         const ok = res.statusCode >= 200 && res.statusCode < 300;
         if (ok) {
-          logger.info('email.send.ok', { to, subject });
+          logger.info('email.send.ok', { recipients: [].concat(to).length });
         } else {
           logger.warn('email.send.failed', { status: res.statusCode, body: data });
         }

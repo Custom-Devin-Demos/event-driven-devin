@@ -137,7 +137,7 @@ router.post('/api/resolve-identity', async (req, res) => {
         if (adminMatch) {
           result.userId = adminMatch.user_id;
         } else {
-          logger.warn('Email not found during identity resolution', { email, orgId: result.orgId });
+          logger.warn('Email not found during identity resolution', { orgId: result.orgId });
           return res.status(404).json({ error: 'User not found in this organization', field: 'email' });
         }
       }

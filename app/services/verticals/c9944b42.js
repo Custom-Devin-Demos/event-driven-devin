@@ -69,7 +69,6 @@ async function submitStreetlightReport(data) {
 
   logger.info('Submitting streetlight report', {
     requestId,
-    address: data.address,
     zip: data.zip,
     poleId: data.poleId,
     service: 'c9944b42-api',
@@ -108,7 +107,6 @@ async function submitStreetlightReport(data) {
       error: error.message,
       errorClass: error.name,
       durationMs: duration,
-      address: data.address,
       zip: data.zip,
       poleId: data.poleId,
       service: 'c9944b42-api',

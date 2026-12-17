@@ -797,7 +797,6 @@ function reportAppFailure(report) {
     screen,
     action,
     accountNumber,
-    clientName,
     market,
     errorClass: errorType,
     error: errorMessage,

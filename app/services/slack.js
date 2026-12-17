@@ -102,14 +102,14 @@ async function lookupSlackUserByEmail(token, email) {
     if (!response.data.ok) {
       // users_not_found is expected when the email isn't in the workspace
       if (response.data.error !== 'users_not_found') {
-        logger.warn('Slack lookupByEmail failed', { error: response.data.error, email });
+        logger.warn('Slack lookupByEmail failed', { error: response.data.error });
       }
       return null;
     }
 
     return response.data.user?.id || null;
   } catch (error) {
-    logger.warn('Slack lookupByEmail request failed', { error: error.message, email });
+    logger.warn('Slack lookupByEmail request failed', { error: error.message });
     return null;
   }
 }
@@ -339,7 +339,6 @@ async function resolveOnCallMember(alertData, token = process.env.SLACK_BOT_TOKE
       if (memberId) {
         alertData.slackMemberId = memberId;
         logger.info('Resolved demo user Slack ID from email', {
-          email: alertData.devinEmail,
           slackMemberId: memberId,
         });
       }
