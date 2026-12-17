@@ -12968,6 +12968,14 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY AN AVIS BUDGET GROUP SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Avis Budget Group, Avis, or Budget product.',
   },
+  '2a7b413e': {
+    slug: '2a7b413e',
+    company: 'Kimberly-Clark Professional',
+    vertical: 'telco',
+    paths: ['/facility-refills'],
+    page: { file: '2a7b413e.html', title: 'Dispenser Refill Finder | Kimberly-Clark Professional' },
+    disclaimer: 'NOT ACTUALLY A KIMBERLY-CLARK PROFESSIONAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kimberly-Clark Professional product.',
+  },
 };
 
 function getOncallSkin(slug) {
