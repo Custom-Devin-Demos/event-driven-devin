@@ -64,6 +64,9 @@ public class SollicitudService {
                     || !FORMAT_NIE.matcher(s.getNie().getNumero().trim().toUpperCase()).matches())) {
             throw new SollicitudInvalidaException("numeroDocument", "El NIE indicado no tiene un formato válido.");
         }
+        if (s.getTipusDocument() == TipusDocument.NIE && isBlank(s.getNie().getNumeroSuport())) {
+            throw new SollicitudInvalidaException("numeroSuport", "Debe indicar el número de soporte del documento.");
+        }
         if (isBlank(s.getNom()) || isBlank(s.getPrimerCognom())) {
             throw new SollicitudInvalidaException("nom", "Debe indicar el nombre y el primer apellido.");
         }
