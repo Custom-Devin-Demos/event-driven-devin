@@ -104,8 +104,8 @@ describe('9f9fbd68 Gencat demo OVT ayudas al alquiler on-call skin', () => {
     expect(pages[0]).toContain('var disclaimer = ""');
   });
 
-  test('page keeps the OVT three steps, Spanish copy and both document types', () => {
-    for (const text of ['lang="es"', 'Descargar el formulario', 'Rellenar, validar y guardar', 'Enviar a tramitar y recibir recibo de registro', 'value="DNI"', 'value="NIE"', 'Aviso legal', 'Política de cookies', 'Accesibilidad']) {
+  test('page is a single OVT form with Spanish copy and both document types', () => {
+    for (const text of ['lang="es"', 'Enviar a tramitar', 'Declaro responsablemente', 'value="DNI"', 'value="NIE"', 'Aviso legal', 'Política de cookies', 'Accesibilidad']) {
       expect(PAGE).toContain(text);
     }
     expect(PAGE).not.toContain('href="/gencat-demo"');
