@@ -49,7 +49,7 @@ describe('3f9a6c1e Bloomberg ticker plant on-call skin', () => {
     expect(skin.slackChannelId).toBeUndefined();
     expect(skin.disclaimer).toMatch(/^NOT ACTUALLY A BLOOMBERG SITE/);
     expect(ALERT_SCENARIOS.tickerplant).toMatchObject({
-      apiPath: `/api/${SLUG}/replay`, oncallApiPath: '/api/oncall/tickerplant/replay', oncallOnly: true, unlisted: true,
+      apiPath: `/api/${SLUG}/replay`, oncallApiPath: '/api/oncall/tickerplant/replay', oncallOnly: true, unlisted: true, alertOnStatus: [200],
     });
     // The existing /bloomberg (BlazingMQ) alias is untouched.
     expect(listAliases().bloomberg).toBe('bd631c20');
@@ -75,6 +75,7 @@ describe('3f9a6c1e Bloomberg ticker plant on-call skin', () => {
     expect(html).toContain(`<title>${TITLE}</title>`);
     expect(html).toContain("fetch('/api/3f9a6c1e/replay'");
     expect(html).toContain('const oncallApiPath = "/api/oncall/tickerplant/replay"');
+    expect(html).toContain('const alertOnStatus = [200]');
     expect(html).toContain('NOT ACTUALLY A BLOOMBERG SITE');
     expect(html).not.toMatch(/<base |<script[^>]+src="https?:/);
   });

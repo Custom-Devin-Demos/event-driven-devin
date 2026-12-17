@@ -1116,6 +1116,8 @@ const ALERT_SCENARIOS = {
     release: 'ticker-plant (no deploy in the last 30 days)',
     symptom: 'All six on-the-run Treasury quotes went stale at the 09:30 ET open. The exchange feed is connected and heartbeats are healthy, but the plant applies no quotes and counts every message as a duplicate. A restart clears it until the next session start.',
     impact: 'Clients see the previous session\'s closing prices for every on-the-run Treasury after the open (INC-4471, Sev 2).',
+    // Page only once the replay has actually played.
+    alertOnStatus: [200],
     oncallOnly: true,
     unlisted: true,
   },
