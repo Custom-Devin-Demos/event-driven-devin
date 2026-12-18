@@ -3828,23 +3828,23 @@ const ONCALL_SKINS = {
     slug: 'e3a9c4d7',
     company: 'Santander',
     brandMark: 'S',
-    vertical: 'banking',
+    vertical: 'santanderboletos',
     oncallOnly: true,
-    // Slack twin of 80565c6b: same Pix page and latency, but each alert opens
-    // a SEV-1 incident channel that Devin joins instead of posting a card.
-    paths: ['/santander-pix-incident'],
-    page: { file: '80565c6b.html', title: 'Pix | Santander' },
+    // Incident demo beside the Pix alert demo (80565c6b): a failed boleto
+    // payment opens a SEV-1 incident channel that Devin joins, with no card.
+    paths: ['/santander-boleto'],
+    page: { file: 'e3a9c4d7.html', title: 'Pagar boleto | Santander' },
     alertDestination: 'incident',
     incidentInviteUserIds: ['U0C7B08GM53'],
     incident: {
-      title: 'Santander: Pix transfer submissions slow (p95 ~9 s)',
-      service: 'banking-api',
-      summary: 'Pix transfers from Santander internet banking (POST /api/oncall/banking/transfer, service banking-api) '
-        + 'take ~9-11 s to complete since release internet-banking@1.0.3, against a 1.5 s p95 threshold and a ~280 ms baseline. '
-        + 'Transfers still succeed, but every customer waits on the spinner and the contact center is taking calls. '
-        + 'This is a real production regression, not a test or demo artifact: find the root cause in the code, '
-        + 'mitigate this incident with the per-run config override (POST https://devindemos.com/api/oncall/config with this Incident Ref as runRef), '
-        + 'open a fix PR, and post the root cause, the mitigation and the PR link in this incident channel. Do not merge or deploy.',
+      title: 'Santander: Pagar boleto failing for light bills (HTTP 500)',
+      service: 'boleto-payments-api',
+      summary: 'Paying light bills in Santander internet banking (Pagar boleto, POST /api/oncall/santander/boletos/pay, '
+        + 'service boleto-payments-api) fails immediately with HTTP 500 since release internet-banking@1.1.0. '
+        + 'The Enel light bill fails every time; Sabesp water bills and Santander bank boletos still pay. No money is debited, '
+        + 'but customers cannot pay their light bills before the due date. This is a real production incident: find the root cause in the code, '
+        + 'reproduce it locally (not on the live page), open a fix PR with a regression test, and post the root cause and the PR link in this incident channel. '
+        + 'Keep barcode check-digit validation; do not skip it or catch the error. Do not merge or deploy.',
     },
     theme: {
       '--accent': '#CC0000',

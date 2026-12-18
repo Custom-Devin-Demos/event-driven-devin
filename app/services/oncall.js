@@ -147,6 +147,18 @@ const ALERT_SCENARIOS = {
     symptom: 'Quick Transfer confirmation fails immediately following the posting profile release.',
     impact: 'Clients cannot transfer between deposit accounts.', alertOnStatus: [500], unlisted: true,
   },
+  santanderboletos: {
+    vertical: 'santanderboletos', page: 'e3a9c4d7.html',
+    apiPath: '/api/e3a9c4d7/boletos/pay', oncallApiPath: '/api/oncall/santander/boletos/pay',
+    owner: 'Santander Pagamentos de Contas On-Call', brand: 'Santander Internet Banking (Pagar boleto)',
+    service: 'boleto-payments-api', endpoint: 'POST /api/oncall/santander/boletos/pay',
+    monitor: '5xx rate \u2014 Pagar boleto',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/santander/boletos/pay,http.status_code:500}',
+    metricValue: '100% of energy-bill payments returning 500', threshold: '> 1%', baseline: '<0.1% (7-day)',
+    release: 'internet-banking@1.1.0',
+    symptom: 'Paying an Enel light bill fails immediately with HTTP 500. Water bills and bank boletos still pay.',
+    impact: 'Customers cannot pay their light bills in internet banking before the due date.', alertOnStatus: [500], unlisted: true,
+  },
   internetupgrades: {
     vertical: 'internetupgrades',
     page: 'cf420e9d.html',
@@ -2646,13 +2658,13 @@ const skinIncidents = new Map();
 /**
  * alertDestination: 'incident' skins post no alert card: each alert declares a
  * SEV-1 Datadog incident, whose sev-1-incident-* Slack channel the org's
- * incident responder joins. Concurrent alerts share one declaration; with
- * unique off, repeats inside the window reuse the open incident.
+ * incident responder joins. Concurrent alerts and repeats inside the window
+ * share one incident.
  */
 async function declareSkinIncident(scenario, skin, options) {
   const open = skinIncidents.get(skin.slug);
   if (open && open.pending) return open.pending;
-  if (open && options.unique === false && Date.now() - open.declaredAt < SKIN_INCIDENT_WINDOW_MS) {
+  if (open && Date.now() - open.declaredAt < SKIN_INCIDENT_WINDOW_MS) {
     return { ...open.result, reused: true };
   }
   const config = skin.incident || {};
@@ -2668,7 +2680,7 @@ async function declareSkinIncident(scenario, skin, options) {
   }).then((incident) => {
     if (!incident) {
       skinIncidents.delete(skin.slug);
-      return { ok: false, skipped: true, error: 'Datadog incident keys not configured' };
+      return { ok: false, skipped: true, error: 'Datadog declared no incident (keys missing or empty response)' };
     }
     queueIncidentChannelInvites({ publicId: incident.publicId, userIds: skin.incidentInviteUserIds });
     const result = { ok: true, runRef, incident: { publicId: incident.publicId, channelPrefix: 'sev-1-incident', runRef } };

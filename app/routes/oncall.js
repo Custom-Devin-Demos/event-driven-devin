@@ -558,7 +558,7 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
         };
         var postedMsg = ${JSON.stringify(r.posted)} + ${JSON.stringify((skin && skin.slackChannelName) || ALERTS_CHANNEL_LABEL)};
         var skippedMsg = skinAlertDestination === 'devin' ? ${JSON.stringify(r.sessionSkipped)}
-          : skinAlertDestination === 'incident' ? 'Incident skipped — no Datadog incident keys on this server'
+          : skinAlertDestination === 'incident' ? 'Incident skipped — Datadog declared no incident'
             : ${JSON.stringify(r.skipped)};
         var failedMsg = ${JSON.stringify(r.failed)};
         origFetch(triggerUrl, {
@@ -807,9 +807,6 @@ router.post('/api/oncall/trigger/:vertical', (req, res, next) => {
       skin: skinMatches ? skinConfig : null,
       destination: normalizeAlertDestination(alertDestination),
     });
-    // Scope the presenter's browser to the incident's run, so the responder's
-    // per-run config override (POST /api/oncall/config) mitigates their next submit.
-    if (result.ok && result.incident) setRunCookie(res, result.runRef);
     res.status(result.ok || result.skipped ? 200 : 400).json(result);
   } catch (error) {
     logger.error('On-Call trigger failed', { error: error.message });
