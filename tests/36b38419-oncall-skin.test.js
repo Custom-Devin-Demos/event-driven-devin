@@ -84,6 +84,7 @@ describe('36b38419 Halliburton Digital Well Program on-call skin', () => {
     expect(well).toMatchObject({ name: 'Ridgeback State 14-4H', revision: 'Rev 3' });
     expect(well.casing.map((s) => s.string)).toEqual(['Conductor', 'Surface', 'Intermediate', 'Production']);
     expect((await fetch(`${baseUrl}/api/oncall/wellprogram/wells/NOPE`)).status).toBe(404);
+    expect((await fetch(`${baseUrl}/api/oncall/wellprogram/wells/constructor`)).status).toBe(404);
   });
 
   test('Publish well program fails with a sanitized 500', async () => {
@@ -99,6 +100,7 @@ describe('36b38419 Halliburton Digital Well Program on-call skin', () => {
   test('unknown wells return 400', async () => {
     expect((await publish({ wellId: 'NOPE' })).status).toBe(400);
     expect((await publish({})).status).toBe(400);
+    expect((await publish({ wellId: 'constructor' })).status).toBe(400);
   });
 
   test('native page posts to the legacy path, uses only local assets and guards double submit', () => {

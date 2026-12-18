@@ -65,8 +65,8 @@ function round2(n) {
 }
 
 function getWell(wellId) {
+  if (!Object.hasOwn(WELLS, wellId)) return null;
   const well = WELLS[wellId];
-  if (!well) return null;
   return { ...well, designFactors: DESIGN_FACTORS };
 }
 
@@ -88,12 +88,13 @@ function checkCasingDesign(well) {
 async function publishWellProgram({ wellId, comments } = {}) {
   const startTime = Date.now();
   const publishId = `WP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-  const tags = { route: PUBLISH_ROUTE, service: SERVICE, well: typeof wellId === 'string' ? wellId : 'unknown' };
+  const known = typeof wellId === 'string' && Object.hasOwn(WELLS, wellId);
+  const tags = { route: PUBLISH_ROUTE, service: SERVICE, well: known ? wellId : 'unknown' };
   incrementMetric('wellprogram.publish.attempt', tags);
 
   try {
+    if (!known) throw invalidRequest('Well plan not found.');
     const well = WELLS[wellId];
-    if (!well) throw invalidRequest('Well plan not found.');
     await delay(PUBLISH_LATENCY_MS);
     const checks = checkCasingDesign(well);
     if (checks.some((c) => !c.pass)) throw invalidRequest('Casing design check failed. Review the flagged strings before publishing.');
