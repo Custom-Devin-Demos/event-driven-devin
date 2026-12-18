@@ -3800,6 +3800,10 @@ const ONCALL_SKINS = {
     vertical: 'banking',
     oncallOnly: true,
     page: { file: '80565c6b.html', title: 'Pix | Santander' },
+    // Posts to COG-GTM Teams #santander-pix-alerts (its own Workflow webhook).
+    teamsAlerts: true,
+    teamsWebhookEnv: 'ONCALL_TEAMS_WEBHOOK_URL_SANTANDER_PIX',
+    alertDestination: 'teams',
     theme: {
       '--accent': '#CC0000',
       '--ink': '#222222',
