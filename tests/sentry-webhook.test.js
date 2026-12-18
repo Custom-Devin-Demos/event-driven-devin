@@ -125,6 +125,7 @@ describe('Sentry customer identity mapping', () => {
     'reportLatencyBreach(app/services/verticals/9f10bf41)',
     'reportLatencyBreach(app/services/verticals/f308f1c7)',
     'reportLatencyBreach(app/services/verticals/24a0ff67)',
+    'reportLatencyBreach(app/services/verticals/5d5c409f)',
     'reportLatencyBreach(app/services/verticals/a987117d)',
     'loadPortfolioSummary(app/services/verticals/0166f378)',
   ])('recognizes a tagless latency-breach issue webhook by culprit %p', (culprit) => {
@@ -196,6 +197,7 @@ describe('Sentry customer identity mapping', () => {
     'LatencyBudgetExceeded: POST /api/9f10bf41/demo-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/f308f1c7/contact-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/24a0ff67/demo-requests took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/5d5c409f/partnership-inquiries took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/a987117d/business-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/4a59074c/demo-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/6568bdd6/reports took 7040ms (budget 3000ms)',
