@@ -13064,6 +13064,38 @@ const ONCALL_SKINS = {
     page: { file: '2a7b413e.html', title: 'Dispenser Refill Finder | Kimberly-Clark Professional' },
     disclaimer: 'NOT ACTUALLY A KIMBERLY-CLARK PROFESSIONAL SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Kimberly-Clark Professional product.',
   },
+  '9109f1c7': {
+    slug: '9109f1c7',
+    company: 'Endava',
+    brandMark: 'E',
+    vertical: 'banking',
+    oncallOnly: true,
+    teamsAlerts: true,
+    teamsWebhookEnv: 'ONCALL_TEAMS_WEBHOOK_URL_COGNITION_AI',
+    alertDestination: 'teams',
+    page: { file: '9109f1c7.html', title: 'Contact us | Endava' },
+    theme: {
+      '--accent': '#D63B10',
+      '--ink': '#192B37',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#192B37',
+      '--chrome-text': '#FFFFFF',
+    },
+    alertCard: {
+      title: 'p95 latency \u2014 Contact us: enquiry submission',
+      service: 'web-enquiry-api',
+      release: 'corporate-site@2026.12.1',
+      team: 'digital-web-oncall',
+      metricQuery: 'p95:trace.express.request.duration{service:checkout-api,resource:POST /api/oncall/banking/transfer}',
+      metricValue: '9.4s',
+      threshold: '> 2.0s',
+      baseline: '~320ms (7-day p95, before corporate-site@2026.12.1)',
+      symptom: 'Contact us enquiries hang for ~9 seconds after Submit before the confirmation appears. Error rate is normal and enquiries are still received.',
+      impact: 'Prospective clients wait ~9 seconds on Submit before seeing confirmation; some submit again or leave the page before it appears.',
+    },
+    supportCenter: 'Endava',
+    disclaimer: 'NOT ACTUALLY AN ENDAVA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Endava product.',
+  },
 };
 
 function getOncallSkin(slug) {
