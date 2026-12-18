@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ridgeback State 14-4H | Digital Well Program</title>
+<meta name="description" content="Digital Well Program on DecisionSpace 365: plan, review, approve and publish well programs.">
+<style>
+@font-face{font-family:Univers;font-weight:400;font-display:swap;src:url(/verticals/d4323ff8/univers.woff2) format("woff2")}
+@font-face{font-family:Univers;font-weight:300;font-display:swap;src:url(/verticals/d4323ff8/univers-light.woff2) format("woff2")}
+@font-face{font-family:Univers;font-weight:600;font-display:swap;src:url(/verticals/d4323ff8/univers-bold.woff2) format("woff2")}
+:root{--red:#c00;--red-dark:#a30000;--ink:#2b3035;--muted:#69717a;--line:#dde1e5;--bg:#eef0f2;--panel:#fff;--bar:#1f2428;--bar2:#2b3238;--ok:#1d7a46;--warn:#b26a00}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Univers,Arial,Helvetica,sans-serif;font-size:14px;line-height:1.45;color:var(--ink);background:var(--bg);overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--red);text-decoration:none}
+.top{display:flex;align-items:center;gap:16px;height:52px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+.top img{height:13px;width:auto;display:block}
+.top .prod{display:flex;align-items:baseline;gap:10px;padding-left:16px;border-left:1px solid var(--line);white-space:nowrap}
+.top .prod b{font-weight:600;font-size:15px}
+.top .prod span{color:var(--muted);font-size:12px}
+.top .sp{flex:1}
+.top .search{width:260px;max-width:30vw;border:1px solid var(--line);border-radius:3px;padding:6px 10px;color:var(--muted);font-size:13px;background:#f7f8f9}
+.top .user{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--bar2);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.appbar{display:flex;align-items:center;gap:2px;height:40px;padding:0 8px;background:var(--bar);color:#cfd5da;overflow-x:auto;white-space:nowrap}
+.appbar a{color:#cfd5da;padding:0 12px;height:40px;display:flex;align-items:center;font-size:13px;border-bottom:3px solid transparent}
+.appbar a[aria-current]{color:#fff;border-bottom-color:var(--red)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 92px)}
+.tree{background:#fff;border-right:1px solid var(--line);padding:12px 0;font-size:13px}
+.tree h2{margin:0 14px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tree ul{list-style:none;margin:0;padding:0}
+.tree li>span{display:flex;align-items:center;gap:6px;padding:5px 14px;cursor:default}
+.tree .l1>span{padding-left:22px}.tree .l2>span{padding-left:34px}.tree .l3>span{padding-left:46px}
+.tree .sel>span{background:#fbeaea;border-left:3px solid var(--red);padding-left:43px;font-weight:600}
+.tree .st{margin-left:auto;font-size:11px;color:var(--muted)}
+.tree .st.ok{color:var(--ok)}
+.tree svg{width:12px;height:12px;flex:0 0 auto;color:var(--muted)}
+.main{padding:16px 20px 80px;min-width:0}
+.crumbs{font-size:12px;color:var(--muted);margin-bottom:6px}
+.wellhd{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 24px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.wellhd h1{margin:0;font-size:22px;font-weight:600}
+.wellhd .meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--muted);font-size:12.5px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.chip.ok{background:#e3f3ea;color:var(--ok)}
+.chip.rev{background:#eef0f2;color:var(--ink)}
+.wellhd .acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:3px;padding:7px 14px;cursor:pointer;font-size:13px}
+.btn-red{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.btn-red:hover{background:var(--red-dark)}
+.btn[disabled]{opacity:.65;cursor:progress}
+.tabs{display:flex;gap:2px;margin:14px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:4px;margin-bottom:16px;min-width:0}
+.card-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.card-hd h3{margin:0;font-size:14px;font-weight:600}
+.card-hd .r{margin-left:auto;font-size:12px;color:var(--muted)}
+.card-bd{padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line)}
+.kpis div{background:#fff;padding:12px 14px}
+.kpis b{display:block;font-size:18px;font-weight:600}
+.kpis span{font-size:11.5px;color:var(--muted)}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;background:#f7f8f9}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pass{color:var(--ok);font-weight:600}
+.schem{display:flex;gap:16px;align-items:flex-start}
+.schem svg{flex:0 0 130px;width:130px}
+.schem .legend{font-size:12px;color:var(--muted)}
+.appr li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.appr ul{list-style:none;margin:0;padding:0}
+.appr .who{color:var(--muted);font-size:12px;margin-left:auto;text-align:right}
+.tick{width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-size:11px;flex:0 0 auto}
+.pub label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+.pub textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:3px;padding:8px;font-size:13px;resize:vertical}
+.pub .rcp{display:flex;flex-wrap:wrap;gap:6px}
+.pub .rcp span{background:#eef0f2;border-radius:3px;padding:3px 8px;font-size:12px}
+.pub .btn-red{width:100%;margin-top:14px;padding:11px;font-size:14px;min-height:44px}
+.err{display:flex;gap:8px;margin-top:12px;padding:10px 12px;border:1px solid #f0b6b6;background:#fdf0f0;color:#8f0000;border-radius:3px;font-size:13px}
+.done{margin-top:12px;padding:12px;border:1px solid #b5dcc5;background:#eef8f2;border-radius:3px;font-size:13px}
+.done b{display:block;color:var(--ok);margin-bottom:4px}
+.muted{color:var(--muted)}
+.pane[hidden]{display:none}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}.tree{display:none}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.top .search,.top .user span,.top .prod span{display:none}.wellhd .acts{margin-left:0}.schem{flex-direction:column;align-items:stretch}.schem svg{width:130px}.top{gap:10px;padding:0 12px}.top img{height:10px}.top .prod{padding-left:10px}.top .prod b{font-size:13px}.main{padding:12px 12px 80px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img src="/verticals/d4323ff8/halliburton-logo.svg" alt="Halliburton" width="190" height="13">
+  <div class="prod"><b>Digital Well Program</b><span>Landmark &middot; DecisionSpace&reg; 365</span></div>
+  <div class="sp"></div>
+  <div class="search">Search wells, projects, documents&hellip;</div>
+  <div class="user"><div class="avatar">KA</div><span>Karen Alvarez<br><small class="muted">Permian Ridge Operating</small></span></div>
+</header>
+<nav class="appbar" aria-label="Digital Well Program">
+  <a href="#">Portfolio</a><a href="#" aria-current="page">Well planning</a><a href="#">Offset analysis</a><a href="#">Engineering</a><a href="#">Time &amp; cost</a><a href="#">Approvals</a><a href="#">Execution</a><a href="#">Reports</a>
+</nav>
+<div class="layout">
+  <aside class="tree" aria-label="Projects">
+    <h2>Projects</h2>
+    <ul>
+      <li><span><svg viewBox="0 0 12 12"><path d="M3 4l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Permian Ridge Operating</span></li>
+      <li class="l1"><span><svg viewBox="0 0 12 12"><path d="M3 4l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Delaware Basin 2027</span></li>
+      <li class="l2"><span><svg viewBox="0 0 12 12"><path d="M3 4l3 4 3-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Ridgeback State pad</span></li>
+      <li class="l3"><span>14-1H<em class="st ok">Drilled</em></span></li>
+      <li class="l3"><span>14-2H<em class="st ok">Drilled</em></span></li>
+      <li class="l3"><span>14-3H<em class="st">Drilling</em></span></li>
+      <li class="l3 sel"><span>14-4H<em class="st ok">Approved</em></span></li>
+      <li class="l3"><span>14-5H<em class="st">Draft</em></span></li>
+      <li class="l2"><span><svg viewBox="0 0 12 12"><path d="M4 3l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Coyote Draw pad</span></li>
+      <li class="l2"><span><svg viewBox="0 0 12 12"><path d="M4 3l4 3-4 3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Toyah Flats pad</span></li>
+    </ul>
+  </aside>
+  <main class="main" id="main">
+    <div class="crumbs">Delaware Basin 2027 / Ridgeback State pad / 14-4H</div>
+    <section class="wellhd">
+      <div>
+        <h1 data-w="name">Ridgeback State 14-4H</h1>
+        <div class="meta"><span>API <b data-w="api">42-389-40231</b></span><span data-w="loc">Reeves County, TX</span><span>Rig <b data-w="rig">H&amp;P FlexRig 541</b></span><span>Spud <b data-w="spud">2027-01-11</b></span><span>Target <b data-w="target">Wolfcamp A</b></span></div>
+      </div>
+      <div class="acts"><span class="chip rev" data-w="revision">Rev 3</span><span class="chip ok" id="status-chip">Approved &middot; ready to publish</span></div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="summary">Summary</button>
+      <button role="tab" aria-selected="false" data-tab="trajectory">Trajectory</button>
+      <button role="tab" aria-selected="false" data-tab="casing">Casing design</button>
+      <button role="tab" aria-selected="false" data-tab="fluids">Fluids &amp; cementing</button>
+      <button role="tab" aria-selected="false" data-tab="cost">Time &amp; cost</button>
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="pane" data-pane="summary">
+          <div class="card">
+            <div class="kpis">
+              <div><b data-k="md">21,250 ft</b><span>Measured depth</span></div>
+              <div><b data-k="tvd">10,840 ft</b><span>True vertical depth</span></div>
+              <div><b data-k="lat">10,200 ft</b><span>Lateral length</span></div>
+              <div><b data-k="days">18.6</b><span>Planned days (spud to RR)</span></div>
+              <div><b data-k="afe">$7.42M</b><span>AFE (drill &amp; case)</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><h3>Casing program</h3><span class="r">Last design check: Rev 2 &middot; Dec 9, 2026</span></div>
+            <div class="card-bd schem">
+              <svg viewBox="0 0 170 260" role="img" aria-label="Wellbore schematic">
+                <rect x="0" y="0" width="170" height="260" fill="#f7f8f9"/>
+                <rect x="45" y="6" width="80" height="12" fill="#2b3238"/><rect x="55" y="18" width="60" height="16" fill="#8a949c"/>
+                <rect x="60" y="18" width="50" height="40" fill="none" stroke="#2b3238" stroke-width="3"/>
+                <rect x="66" y="18" width="38" height="92" fill="none" stroke="#5c6670" stroke-width="3"/>
+                <rect x="72" y="18" width="26" height="160" fill="none" stroke="#8a949c" stroke-width="3"/>
+                <path d="M80 18 V200 Q80 235 115 240 H165" fill="none" stroke="#c00" stroke-width="3"/>
+                <text x="4" y="60" font-size="9" fill="#69717a">120 ft</text><text x="4" y="112" font-size="9" fill="#69717a">1,150 ft</text><text x="4" y="180" font-size="9" fill="#69717a">5,300 ft</text><text x="110" y="232" font-size="9" fill="#c00">21,250 ft MD</text>
+              </svg>
+              <div class="tbl" style="flex:1;min-width:0">
+                <table>
+                  <thead><tr><th>String</th><th>OD / weight / grade</th><th class="n">Shoe MD</th><th class="n">SF burst</th><th class="n">SF coll.</th><th class="n">SF tens.</th></tr></thead>
+                  <tbody id="casing-rows"></tbody>
+                </table>
+                <p class="legend">Design factors: burst 1.10 &middot; collapse 1.00 &middot; tension 1.60. Safety factors from the Rev 2 check.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="trajectory" hidden>
+          <div class="card"><div class="card-hd"><h3>Directional plan</h3><span class="r">Minimum curvature &middot; Sperry Drilling</span></div>
+            <div class="tbl"><table><thead><tr><th>Section</th><th class="n">MD (ft)</th><th class="n">Inc (&deg;)</th><th class="n">Azi (&deg;)</th><th class="n">TVD (ft)</th><th class="n">DLS (&deg;/100ft)</th></tr></thead><tbody>
+              <tr><td>Vertical</td><td class="n">0</td><td class="n">0.0</td><td class="n">0.0</td><td class="n">0</td><td class="n">0.0</td></tr>
+              <tr><td>Nudge</td><td class="n">2,400</td><td class="n">3.0</td><td class="n">178.0</td><td class="n">2,399</td><td class="n">1.5</td></tr>
+              <tr><td>Kickoff point</td><td class="n">10,150</td><td class="n">0.0</td><td class="n">179.6</td><td class="n">10,124</td><td class="n">0.0</td></tr>
+              <tr><td>Landing point</td><td class="n">11,050</td><td class="n">90.2</td><td class="n">179.6</td><td class="n">10,697</td><td class="n">10.0</td></tr>
+              <tr><td>Toe (TD)</td><td class="n">21,250</td><td class="n">90.8</td><td class="n">179.6</td><td class="n">10,840</td><td class="n">0.0</td></tr>
+            </tbody></table></div></div>
+        </section>
+
+        <section class="pane" data-pane="casing" hidden>
+          <div class="card"><div class="card-hd"><h3>Load cases</h3><span class="r">Tubular design &middot; WELLCAT&trade; loads</span></div>
+            <div class="tbl"><table><thead><tr><th>String</th><th>Burst case</th><th class="n">Burst (psi)</th><th>Collapse case</th><th class="n">Collapse (psi)</th><th class="n">Axial (klb)</th></tr></thead><tbody id="load-rows"></tbody></table></div></div>
+        </section>
+
+        <section class="pane" data-pane="fluids" hidden>
+          <div class="card"><div class="card-hd"><h3>Drilling fluids &amp; cementing</h3><span class="r">Baroid &middot; Halliburton Cementing</span></div>
+            <div class="tbl"><table><thead><tr><th>Section</th><th>Fluid</th><th class="n">MW (ppg)</th><th>Cement</th><th class="n">TOC (ft)</th></tr></thead><tbody>
+              <tr><td>17-1/2 in surface</td><td>Fresh water spud mud</td><td class="n">8.9</td><td>HalCem&trade; lead / tail</td><td class="n">0</td></tr>
+              <tr><td>12-1/4 in intermediate</td><td>Saturated brine</td><td class="n">10.2</td><td>EconoCem&trade; / HalCem&trade;</td><td class="n">0</td></tr>
+              <tr><td>8-3/4 in production</td><td>BaraECD&reg; OBM</td><td class="n">12.4</td><td>NeoCem&trade; E+</td><td class="n">4,800</td></tr>
+            </tbody></table></div></div>
+        </section>
+
+        <section class="pane" data-pane="cost" hidden>
+          <div class="card"><div class="card-hd"><h3>AFE summary</h3><span class="r">AFE-27-0114 &middot; USD</span></div>
+            <div class="tbl"><table><thead><tr><th>Phase</th><th class="n">Days</th><th class="n">Cost</th></tr></thead><tbody>
+              <tr><td>Move / rig up</td><td class="n">1.2</td><td class="n">$186,000</td></tr>
+              <tr><td>Surface</td><td class="n">1.4</td><td class="n">$412,000</td></tr>
+              <tr><td>Intermediate</td><td class="n">3.6</td><td class="n">$1,148,000</td></tr>
+              <tr><td>Curve &amp; lateral</td><td class="n">10.1</td><td class="n">$4,264,000</td></tr>
+              <tr><td>Production casing &amp; cement</td><td class="n">2.3</td><td class="n">$1,410,000</td></tr>
+              <tr><th>Total</th><th class="n">18.6</th><th class="n">$7,420,000</th></tr>
+            </tbody></table></div></div>
+        </section>
+      </div>
+
+      <div>
+        <div class="card appr">
+          <div class="card-hd"><h3>Approvals</h3><span class="r">4 of 4</span></div>
+          <div class="card-bd"><ul>
+            <li><span class="tick">&#10003;</span>Drilling engineer<span class="who">Karen Alvarez<br>Dec 12</span></li>
+            <li><span class="tick">&#10003;</span>Drilling superintendent<span class="who">Wade Ellison<br>Dec 13</span></li>
+            <li><span class="tick">&#10003;</span>Geology<span class="who">Priya Raman<br>Dec 13</span></li>
+            <li><span class="tick">&#10003;</span>Drilling manager<span class="who">Tom Kessler<br>Dec 15</span></li>
+          </ul></div>
+        </div>
+        <div class="card pub">
+          <div class="card-hd"><h3>Publish well program</h3><span class="r" data-w="revision2">Rev 3</span></div>
+          <div class="card-bd">
+            <div class="muted" style="font-size:12.5px">Publishing runs the final design checks and sends the approved program to the rig and service providers.</div>
+            <label>Recipients</label>
+            <div class="rcp"><span>H&amp;P FlexRig 541</span><span>Sperry Drilling (DD)</span><span>Baroid fluids</span><span>Halliburton Cementing</span></div>
+            <label for="comments">Note to rig</label>
+            <textarea id="comments">Rev 3: intermediate shoe moved to 5,300 ft per offset 14-3H losses. Production string P110-ICY per drilling manager sign-off.</textarea>
+            <button class="btn btn-red" type="button" id="publish">Publish well program</button>
+            <div class="err" id="publish-error" role="alert" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg><span id="publish-error-text"></span></div>
+            <div class="done" id="publish-done" hidden><b>Well program published</b><span id="publish-done-text"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  var WELL_ID = 'RS-14-4H';
+  var LAST_SF = {
+    Conductor: { burst: 35.17, collapse: 9.45, tension: 134.55 },
+    Surface: { burst: 1.84, collapse: 2.09, tension: 13.54 },
+    Intermediate: { burst: 1.55, collapse: 1.54, tension: 4.32 },
+    Production: { burst: 1.43, collapse: 1.76, tension: 1.73 },
+  };
+  var BURST = { Conductor: 'Gas kick', Surface: 'Gas kick', Intermediate: 'Gas to surface', Production: 'Frac down casing' };
+  var COLLAPSE = { Conductor: 'Full evacuation', Surface: 'Lost returns', Intermediate: 'Lost returns', Production: 'Full evacuation' };
+  var state = { inFlight: false };
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function num(n) { return Number(n).toLocaleString('en-US'); }
+
+  function render(well) {
+    $('casing-rows').innerHTML = well.casing.map(function (s) {
+      var sf = LAST_SF[s.string];
+      return '<tr><td>' + esc(s.string) + '</td><td>' + esc(s.od + ' ' + s.weight + ' ' + s.grade) + '</td><td class="n">' + num(s.shoe) + '</td>' +
+        '<td class="n pass">' + sf.burst.toFixed(2) + '</td><td class="n pass">' + sf.collapse.toFixed(2) + '</td><td class="n pass">' + sf.tension.toFixed(2) + '</td></tr>';
+    }).join('');
+    $('load-rows').innerHTML = well.casing.map(function (s) {
+      return '<tr><td>' + esc(s.string) + '</td><td>' + BURST[s.string] + '</td><td class="n">' + num(s.loads.burstPsi) + '</td><td>' + COLLAPSE[s.string] + '</td><td class="n">' + num(s.loads.collapsePsi) + '</td><td class="n">' + num(s.loads.tensionKlb) + '</td></tr>';
+    }).join('');
+  }
+
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+      document.querySelectorAll('.pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== b.getAttribute('data-tab'); });
+    });
+  });
+  document.querySelectorAll('.appbar a').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+
+  $('publish').addEventListener('click', function () {
+    if (state.inFlight) return;
+    state.inFlight = true;
+    var btn = $('publish');
+    btn.disabled = true;
+    btn.textContent = 'Running design checks\u2026';
+    $('publish-error').hidden = true;
+    $('publish-done').hidden = true;
+    fetch('/api/36b38419/well-program/publish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ wellId: WELL_ID, comments: $('comments').value }),
+    })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (d) { return { ok: res.ok, d: d }; }); })
+      .then(function (r) {
+        if (!r.ok || !r.d.success) {
+          var msg = r.d.error || "We couldn't publish this well program. Please try again or contact Landmark support.";
+          if (r.d.publishId) msg += ' Reference: ' + r.d.publishId;
+          $('publish-error-text').textContent = msg;
+          $('publish-error').hidden = false;
+          return;
+        }
+        $('publish-done-text').textContent = r.d.well + ' ' + r.d.revision + ' sent to ' + r.d.rig + ' (' + r.d.publishId + ').';
+        $('publish-done').hidden = false;
+        $('status-chip').textContent = 'Published';
+      })
+      .catch(function () {
+        $('publish-error-text').textContent = "We couldn't publish this well program. Please try again or contact Landmark support.";
+        $('publish-error').hidden = false;
+      })
+      .then(function () { state.inFlight = false; btn.disabled = false; btn.textContent = 'Publish well program'; });
+  });
+
+  fetch('/api/oncall/wellprogram/wells/' + WELL_ID).then(function (r) { return r.json(); }).then(render).catch(function () {});
+})();
+</script>
+</body>
+</html>
