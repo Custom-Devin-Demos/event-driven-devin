@@ -188,6 +188,45 @@ const ONCALL_SKINS = {
     disclaimer: 'NOT ACTUALLY A WALMART SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Walmart product.',
   },
 
+  '4c82e337': {
+    slug: '4c82e337',
+    company: 'Walmart',
+    brandMark: 'Walmart',
+    vertical: 'walmartorders',
+    oncallOnly: true,
+    alertDestination: 'slack',
+    onCallSlackMemberId: 'U0BQZBHCNMA',
+    incidentInviteUserIds: ['U0BQZBHCNMA'],
+    devinSession: {
+      auto: true,
+      onCallIsTriggerer: true,
+      promptAppendix: [
+        'Customer-facing context: this alert comes from the Walmart.com item page linked above. Add to cart \u2192 Continue to checkout \u2192 Place order posts to POST /api/oncall/walmartorders/orders, so that endpoint is the backend of this incident.',
+        'Investigate only the checkout order failure in app/services/oncall-verticals/walmartorders.js (walmart-cart-order-api).',
+        'Reproduce only locally with Slack, Teams, Datadog incident, Sentry and Devin outbound credentials disabled. Do not submit the live page, and give testing agents the same restriction.',
+        'Keep order validation, promotion caps and the order confirmation fields; do not hide the issue by dropping the promotion or catching the error and returning success. Add a regression test, post findings and the PR link in this alert thread, and do not merge or deploy.',
+      ].join('\n'),
+    },
+    page: { file: '4c82e337.html', title: 'Deluxe 4.5 Quart Tilt-Head Stand Mixer with Stainless Bowl, Sage - Walmart.com' },
+    theme: {
+      '--accent': '#0071dc',
+      '--ink': '#2e2f32',
+      '--surface': '#ffffff',
+      '--chrome-bg': '#0053e2',
+      '--chrome-text': '#ffffff',
+    },
+    supportCenter: 'Walmart Global Tech support',
+    alertCard: {
+      title: '5xx rate \u2014 Walmart.com checkout Place order',
+      service: 'walmart-cart-order-api',
+      team: 'cart-checkout-oncall',
+      release: 'cart-pricing@2026.11.4',
+      symptom: 'Place order at checkout returns HTTP 500 for every order with a Rollback item; customers see "Your order wasn\'t placed" and no orders are created. Latency is normal.',
+      impact: 'Walmart.com customers cannot check out Rollback items during the holiday event.',
+    },
+    disclaimer: 'NOT ACTUALLY A WALMART SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Walmart product.',
+  },
+
   '9b95c6e1': {
     slug: '9b95c6e1',
     company: 'Logicbroker',
