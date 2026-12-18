@@ -4,6 +4,7 @@ const { ownerRotation, postMessage, postThreadReply, lookupSlackUserByEmail } = 
 const { buildTeamsAlertCard, isTeamsWebhookUrl, postTeamsCard } = require('./teams');
 const { createDevinSession, sendDevinSessionMessage } = require('./devin-api');
 const { declareDatadogIncident } = require('./datadog-incidents');
+const { queueIncidentChannelInvites } = require('./datadog-incident-slack');
 const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { scheduleVulnerablePR } = require('./sonar-pr-trigger');
 const { getScenario, getOncallRunRef, setScopedScenario, clearScopedScenario, setScopedConfig, getScopedConfig, clearScopedConfig } = require('../incidentModes');
@@ -1890,6 +1891,7 @@ async function joinSkinIncident(scenario, skin, entry, sessionArgs) {
 
 function resetSkinAlertMemory() {
   recentSkinAlerts.clear();
+  skinIncidents.clear();
 }
 
 const DD_URL = () => process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com';
@@ -2638,6 +2640,50 @@ async function startDevinOnlyIncident(scenario, skin, options) {
   return { ok: true, devin: true, sessionUrl: session.url, runRef };
 }
 
+const SKIN_INCIDENT_WINDOW_MS = 5 * 60 * 1000;
+const skinIncidents = new Map();
+
+/**
+ * alertDestination: 'incident' skins post no alert card: each alert declares a
+ * SEV-1 Datadog incident, whose sev-1-incident-* Slack channel the org's
+ * incident responder joins. Concurrent alerts share one declaration; with
+ * unique off, repeats inside the window reuse the open incident.
+ */
+async function declareSkinIncident(scenario, skin, options) {
+  const open = skinIncidents.get(skin.slug);
+  if (open && open.pending) return open.pending;
+  if (open && options.unique === false && Date.now() - open.declaredAt < SKIN_INCIDENT_WINDOW_MS) {
+    return { ...open.result, reused: true };
+  }
+  const config = skin.incident || {};
+  const runRef = options.runRef || makeRunRef();
+  const pending = declareDatadogIncident({
+    title: config.title || `${skin.company}: ${scenario.monitor}`,
+    summary: config.summary || scenario.symptom || '',
+    runRef,
+    service: config.service || scenario.service,
+    triggeredBy: validEmail(options.devinEmail) || `oncall/c/${skin.slug}`,
+    repoUrl: skinRepoUrl(skin),
+    severity: 'SEV-1',
+  }).then((incident) => {
+    if (!incident) {
+      skinIncidents.delete(skin.slug);
+      return { ok: false, skipped: true, error: 'Datadog incident keys not configured' };
+    }
+    queueIncidentChannelInvites({ publicId: incident.publicId, userIds: skin.incidentInviteUserIds });
+    const result = { ok: true, runRef, incident: { publicId: incident.publicId, channelPrefix: 'sev-1-incident', runRef } };
+    skinIncidents.set(skin.slug, { result, declaredAt: Date.now() });
+    logger.info('On-Call skin incident declared', { skin: skin.slug, publicId: incident.publicId, runRef });
+    return result;
+  }, (error) => {
+    skinIncidents.delete(skin.slug);
+    logger.warn('On-Call skin incident declaration failed', { skin: skin.slug, error: error.message });
+    return { ok: false, error: 'Incident could not be declared' };
+  });
+  skinIncidents.set(skin.slug, { pending });
+  return pending;
+}
+
 async function postOncallAlert(scenarioId, options = {}) {
   const scenario = ALERT_SCENARIOS[scenarioId];
   if (!scenario) {
@@ -2645,6 +2691,7 @@ async function postOncallAlert(scenarioId, options = {}) {
   }
   const skin = options.skin || null;
   if (skin && skin.alertDestination === 'devin') return startDevinOnlyIncident(scenario, skin, options);
+  if (skin && skin.alertDestination === 'incident') return declareSkinIncident(scenario, skin, options);
   const env = resolveOncallEnv();
   const { token } = env;
   // A skin may own its alerts channel (e.g. a customer-specific #<brand>-oncall)

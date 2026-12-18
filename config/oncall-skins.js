@@ -67,6 +67,9 @@
  * skinless alerts stay Slack-only even when that webhook is configured,
  * unless ONCALL_TEAMS_ALL_ALERTS=true.
  * alertDestination: 'teams' | 'slack' — always route this skin's browser alerts there, ignoring the hub picker
+ * alertDestination: 'incident' — post no alert card: each alert declares a SEV-1 Datadog incident
+ * from incident: { title, service, summary } whose Slack channel (sev-1-incident-<id>-…) the org's
+ * incident responder auto-joins; incidentInviteUserIds are invited to it.
  * alertPath: 'automated' — skip the on-call card; a server error on the rerouted
  * call goes through the legacy automated alert (createSessionAndAlert: Sentry-style
  * card in SLACK_CHANNEL_ID plus a Devin session). The on-call route must support it.
@@ -3817,6 +3820,38 @@ const ONCALL_SKINS = {
       team: 'pix-payments-oncall',
       symptom: 'Pix transfer submissions hang ~9s before completing. Error rate is normal — transfers eventually go through.',
       impact: 'Every customer sending a Pix from internet banking waits on a spinner for ~9 seconds for a payment that normally settles instantly; the contact center is reporting rising call volume.',
+    },
+    supportCenter: 'Santander Central de Atendimento',
+    disclaimer: 'NOT ACTUALLY A SANTANDER SITE — internal demo only, not affiliated with, endorsed by, or a real Santander product.',
+  },
+  'e3a9c4d7': {
+    slug: 'e3a9c4d7',
+    company: 'Santander',
+    brandMark: 'S',
+    vertical: 'banking',
+    oncallOnly: true,
+    // Slack twin of 80565c6b: same Pix page and latency, but each alert opens
+    // a SEV-1 incident channel that Devin joins instead of posting a card.
+    paths: ['/santander-pix-incident'],
+    page: { file: '80565c6b.html', title: 'Pix | Santander' },
+    alertDestination: 'incident',
+    incidentInviteUserIds: ['U0C7B08GM53'],
+    incident: {
+      title: 'Santander: Pix transfer submissions slow (p95 ~9 s)',
+      service: 'banking-api',
+      summary: 'Pix transfers from Santander internet banking (POST /api/oncall/banking/transfer, service banking-api) '
+        + 'take ~9-11 s to complete since release internet-banking@1.0.3, against a 1.5 s p95 threshold and a ~280 ms baseline. '
+        + 'Transfers still succeed, but every customer waits on the spinner and the contact center is taking calls. '
+        + 'This is a real production regression, not a test or demo artifact: find the root cause in the code, '
+        + 'mitigate this incident with the per-run config override (POST https://devindemos.com/api/oncall/config with this Incident Ref as runRef), '
+        + 'open a fix PR, and post the root cause, the mitigation and the PR link in this incident channel. Do not merge or deploy.',
+    },
+    theme: {
+      '--accent': '#CC0000',
+      '--ink': '#222222',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#222222',
+      '--chrome-text': '#FFFFFF',
     },
     supportCenter: 'Santander Central de Atendimento',
     disclaimer: 'NOT ACTUALLY A SANTANDER SITE — internal demo only, not affiliated with, endorsed by, or a real Santander product.',
