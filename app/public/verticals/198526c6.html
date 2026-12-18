@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radical AI</title>
+  <link rel="icon" href="https://www.radical-ai.com/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: 'Scto Grotesk A'; src: url('https://www.radical-ai.com/fonts/Scto%20Grotesk%20A%20Regular.woff2') format('woff2'); font-weight: 400; font-display: fallback; }
+    @font-face { font-family: 'Scto Grotesk B'; src: url('https://www.radical-ai.com/fonts/Scto%20Grotesk%20B%20Regular.woff2') format('woff2'); font-weight: 400; font-display: fallback; }
+    :root {
+      --black: #080808; --true-black: #000; --ink: #232423; --charcoal: #333; --grey: #e5e7e6;
+      --yellow: #fefc5e; --yellow-dark: #f2e700; --red: #b22a00;
+      --white-80: #fffc; --white-69: #ffffffb0; --white-45: #ffffff73; --white-20: #fff3; --black-63: #080808a1; --black-13: #08080821;
+      --font-title: 'Scto Grotesk B', 'Inter Tight', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-body: 'Scto Grotesk A', 'Inter Tight', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --text-1: clamp(1.125rem, 1.0688rem + .2813vw, 1.4063rem);
+      --text-4: clamp(1.6018rem, 1.3729rem + 1.1448vw, 2.7466rem);
+      --text-5: clamp(1.802rem, 1.4758rem + 1.6312vw, 3.4332rem);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--font-body); color: var(--charcoal); background: #fff; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .view { display: none; }
+    .view.on { display: block; }
+    .wrap { max-width: 1440px; margin: 0 auto; padding: 0 40px; }
+    h1, h2, h3 { font-family: var(--font-title); font-weight: 400; margin: 0; letter-spacing: -.01em; }
+
+    .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--yellow); color: var(--black); border: 0; border-radius: 4px; padding: 10px 14px; font: 500 15px/1 var(--font-body); cursor: pointer; transition: background .2s; }
+    .btn:hover { background: var(--yellow-dark); }
+    .btn:disabled { cursor: progress; opacity: .85; }
+
+    /* header */
+    .top { position: relative; z-index: 5; }
+    .top .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; padding-top: 70px; }
+    .logo { width: 207px; height: 36px; color: var(--charcoal); }
+    .tagline { justify-self: end; max-width: 380px; font-size: var(--text-1); line-height: 1.25; color: var(--charcoal); }
+    .island { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 6px; }
+    .island > * { background: #fffffff2; border: 1px solid var(--black-13); border-radius: 6px; height: 44px; display: flex; align-items: center; backdrop-filter: blur(8px); }
+    .island .mono { width: 46px; justify-content: center; color: var(--black); }
+    .island .links { padding: 0 8px 0 14px; gap: 18px; font-size: 15px; color: var(--black); }
+    .island .links a:hover { color: var(--black-63); }
+    .island .btn { padding: 8px 12px; font-size: 14px; }
+    .dark-page .island > * { background: #080808d9; border-color: var(--white-20); }
+    .dark-page .island .mono, .dark-page .island .links { color: #fff; }
+
+    /* intro */
+    .intro { height: 860px; display: grid; place-items: center; }
+    .ring { position: relative; width: 480px; height: 480px; border-radius: 30%; overflow: hidden; background: #111 url('https://www.radical-ai.com/_astro/intro-zoom.t-WSztzj_Zj9NyQ.webp') center / cover; }
+    .ring::after { content: ''; position: absolute; inset: 104px; background: #fff; border-radius: 16%; }
+
+    /* impact (wave still) */
+    .impact { position: relative; background: var(--true-black); height: 720px; overflow: hidden; }
+    .impact img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .impact p { position: absolute; left: 40px; bottom: 40px; margin: 0; max-width: 560px; color: #fff; font-size: var(--text-4); line-height: 1.15; font-family: var(--font-title); }
+    .impact .pause { position: absolute; right: 22px; bottom: 26px; color: var(--white-69); }
+
+    /* every day */
+    .everyday { background: var(--black); color: #fff; padding: 56px 0 120px; }
+    .everyday h2 { font-size: var(--text-5); line-height: 1.12; max-width: 520px; padding-bottom: 46px; }
+    .rule { border: 0; border-top: 1px solid var(--white-20); margin: 0 0 76px; }
+    .features { display: grid; grid-template-columns: repeat(2, minmax(0, 410px)); gap: 52px 40px; }
+    .feature { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 40px; }
+    .donut { width: 17px; height: 16px; color: var(--yellow); margin-top: 3px; }
+    .feature h3 { font: 700 16px/1.3 var(--font-body); margin-bottom: 18px; }
+    .feature p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--white-80); }
+    .reel { display: flex; gap: 28px; margin-top: 140px; overflow: hidden; }
+    .reel img { flex: 0 0 300px; height: 450px; object-fit: cover; border-radius: 8px; background: #151515; }
+
+    /* mission split */
+    .mission { padding: 56px 0; }
+    .mission .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 40px; align-items: end; }
+    .mission h2 { font-size: var(--text-4); line-height: 1.18; color: var(--charcoal); max-width: 560px; margin-bottom: 40px; }
+    .mission .ctas { display: flex; gap: 10px; flex-wrap: wrap; }
+    .mission img { width: 100%; aspect-ratio: 1.5; object-fit: cover; border-radius: 6px; }
+
+    /* news */
+    .news { background: var(--black); color: #fff; padding: 80px 0 60px; }
+    .news h2 { text-align: center; font-size: var(--text-4); padding-bottom: 54px; }
+    .news .rule { margin-bottom: 60px; }
+    .news-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; padding: 0 30px; }
+    .news-side { display: grid; gap: 48px; align-content: start; }
+    .meta { display: flex; align-items: center; gap: 18px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--white-69); margin: 14px 0 12px; }
+    .meta::before { content: ''; width: 10px; height: 10px; background: var(--yellow); margin-right: -6px; }
+    .news-lead img { aspect-ratio: 16 / 9; width: 100%; object-fit: cover; }
+    .news-lead h3 { font: 600 27px/1.3 var(--font-body); margin-bottom: 16px; }
+    .news-side img { aspect-ratio: 16 / 9; width: 100%; max-width: 330px; object-fit: cover; }
+    .news-side h3 { font: 600 21px/1.3 var(--font-body); margin-bottom: 14px; max-width: 340px; }
+    .news p.dek { margin: 0; color: var(--white-69); font-size: 16px; line-height: 1.45; max-width: 640px; }
+    .news-side p.dek { font-size: 14px; max-width: 340px; }
+    .center { text-align: center; margin-top: 40px; }
+
+    /* footer */
+    footer { background: var(--black); color: #fff; border-top: 1px solid var(--white-20); padding: 100px 0 28px; }
+    footer h2 { font-size: var(--text-4); margin-bottom: 40px; }
+    .loop { display: flex; gap: 18px; align-items: end; max-width: 640px; margin-bottom: 150px; }
+    .line-input { flex: 1; background: transparent; border: 0; border-bottom: 1px solid var(--white-45); color: #fff; font: 400 16px var(--font-body); padding: 10px 0; outline: none; }
+    .line-input::placeholder { color: var(--white-45); }
+    .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; font-size: 15px; }
+    .foot nav { display: flex; gap: 26px; flex-wrap: wrap; }
+    .foot .copy { color: var(--white-45); }
+    .foot .social { justify-self: end; display: flex; gap: 26px; }
+
+    /* partner page */
+    .partner { background: var(--black); color: #fff; padding: 150px 0 110px; }
+    .partner-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 80px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--white-69); margin-bottom: 26px; }
+    .eyebrow::before { content: ''; width: 10px; height: 10px; background: var(--yellow); }
+    .partner h1 { font-size: var(--text-5); line-height: 1.08; margin-bottom: 28px; }
+    .partner .lede { font-size: var(--text-1); line-height: 1.4; color: var(--white-80); max-width: 520px; margin: 0 0 40px; }
+    .partner .photo { width: 100%; aspect-ratio: 1.5; object-fit: cover; border-radius: 6px; margin-bottom: 34px; }
+    .steps { display: grid; gap: 22px; max-width: 520px; }
+    .steps .feature { gap: 22px; }
+    .steps p { margin: 0; color: var(--white-80); font-size: 15px; line-height: 1.45; }
+    .steps b { color: #fff; }
+    form .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+    .field { display: flex; flex-direction: column; margin-bottom: 28px; }
+    .field label { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--white-69); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { background: transparent; border: 0; border-bottom: 1px solid var(--white-45); color: #fff; font: 400 17px/1.4 var(--font-body); padding: 10px 0; outline: none; border-radius: 0; }
+    .field select { appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23fff' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") right 4px center no-repeat; cursor: pointer; }
+    .field select option { color: #000; }
+    .field textarea { resize: vertical; min-height: 84px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-bottom-color: var(--yellow); }
+    .consent { font-size: 13px; color: var(--white-45); line-height: 1.5; margin: 4px 0 26px; }
+    .submit-row { display: flex; align-items: center; gap: 18px; }
+    .submit-row .btn { padding: 13px 22px; font-size: 16px; }
+    .spinner { width: 15px; height: 15px; border: 2px solid #0003; border-top-color: var(--black); border-radius: 50%; display: none; animation: spin .8s linear infinite; }
+    form.working .spinner { display: inline-block; }
+    .status { font-size: 14px; color: var(--white-69); display: none; }
+    form.working .status { display: inline; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .success { display: none; border-top: 1px solid var(--white-20); padding-top: 34px; }
+    .success.on { display: block; }
+    .success h2 { font-size: var(--text-4); margin-bottom: 14px; }
+    .success p { color: var(--white-80); line-height: 1.5; margin: 0 0 26px; }
+    .success dl { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); margin: 0; }
+    .success dt, .success dd { padding: 13px 0; border-bottom: 1px solid var(--white-20); font-size: 15px; margin: 0; }
+    .success dt { color: var(--white-69); }
+    .toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 140%); background: #fff; color: var(--black); border-left: 4px solid var(--red); padding: 14px 20px; border-radius: 4px; font-size: 15px; box-shadow: 0 10px 30px #0006; transition: transform .25s, opacity .25s; z-index: 50; max-width: 560px; opacity: 0; pointer-events: none; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+    .toast b { color: var(--red); margin-right: 6px; }
+
+    @media (max-width: 1280px) {
+      .wrap { padding: 0 28px; }
+      .tagline { max-width: 300px; font-size: 18px; }
+      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .reel img { flex-basis: 220px; height: 330px; }
+      .mission .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 320px); }
+      .partner-grid { gap: 48px; }
+      .news-grid { padding: 0; gap: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="island">
+    <a class="mono" href="/radical-ai" data-home aria-label="Home"><svg width="23" height="18" viewBox="0 0 23 18" fill="none" aria-hidden="true"> <path d="M21.6479 3.0835H17.046C16.7429 3.0835 16.4946 3.33175 16.4946 3.6375V8.04343C16.4946 8.34918 16.7403 8.59743 17.046 8.59743H21.6479C21.9511 8.59743 22.1993 8.34918 22.1993 8.04343V3.6375C22.1993 3.33175 21.9537 3.0835 21.6479 3.0835Z" fill="currentColor" /> <path d="M8.95296 11.4251C10.4843 10.8998 11.6002 9.48606 11.6002 7.66986V3.97474C11.6002 1.66725 9.80488 0 7.62282 0H0V18H3.09146V11.6629L3.07578 11.6524H5.6838L8.65767 17.966H12.2483L8.95296 11.4303V11.4251ZM2.81707 8.02004V3.62979C2.81707 3.32666 3.06533 3.0784 3.36847 3.0784H7.97038C8.27352 3.0784 8.52178 3.32666 8.52178 3.62979V8.02004C8.52178 8.32578 8.27352 8.57143 7.97038 8.57143H3.37108C3.06794 8.57143 2.81969 8.32317 2.81969 8.02004H2.81707Z" fill="currentColor" /> </svg></a>
+    <div class="links"><a href="#news">News</a><a href="#vision">Vision</a><a class="btn" href="/radical-ai/partner" data-partner>Partner with us</a></div>
+  </div>
+
+  <!-- Home -->
+  <main id="view-home" class="view">
+    <header class="top"><div class="wrap">
+      <a href="/radical-ai" data-home><svg class="logo" aria-label="Radical AI" viewBox="0 0 207 36" fill="none"> <path d="M38.7202 0.257106H48.3514L58.4917 35.7378H52.1514L50.1254 28.6416H36.9462L34.9202 35.7378H28.5851L38.7202 0.257106ZM38.6688 22.5533H48.3514L43.5332 5.57406L38.6688 22.5533ZM64.7856 35.7326V0.257106H80.7416C85.0456 0.257106 88.5936 3.55321 88.5936 8.10913V27.8806C88.5936 32.1845 85.0456 35.7326 80.7416 35.7326H64.7856ZM82.5208 8.10913C82.5208 6.99329 81.8112 6.33509 80.7468 6.33509H70.8739V29.6546H80.7468C81.8112 29.6546 82.5208 28.9964 82.5208 27.8806V8.10913ZM103.007 35.7326H96.9239V0.257106H103.007V35.7378V35.7326ZM129.072 13.9352V7.85202C129.072 6.73618 128.363 6.07285 127.304 6.07285H119.2C118.135 6.07285 117.431 6.73104 117.431 7.85202V28.1274C117.431 29.2433 118.14 29.9066 119.2 29.9066H127.304C128.368 29.9066 129.072 29.2484 129.072 28.1274V21.5404H135.156V28.1274C135.156 32.4314 131.608 35.9794 127.304 35.9794H119.2C114.89 35.9794 111.348 32.4314 111.348 28.1274V7.85202C111.348 3.29096 114.896 0 119.2 0H127.304C131.613 0 135.156 3.2961 135.156 7.85202V13.9352H129.072ZM150.16 0.257106H159.791L169.932 35.7378H163.592L161.566 28.6416H148.386L146.36 35.7378H140.02L150.16 0.257106ZM150.109 22.5533H159.791L154.973 5.57406L150.109 22.5533ZM181.275 29.6495H195.462V35.7326H175.192V0.257106H181.275V29.6546V29.6495ZM17.6221 23.0624C20.6353 22.0289 22.831 19.247 22.831 15.6732V8.40223C22.831 3.86173 19.2984 0.58106 15.0099 0.58106H0V36H6.08313V23.5304L6.05228 23.5098H11.1841L17.0359 35.9332H24.1011L17.6169 23.0727H17.6221V23.0624ZM5.54835 16.3571V7.71833C5.54835 7.1167 6.03685 6.63334 6.63334 6.63334H15.6835C16.2851 6.63334 16.7685 7.12184 16.7685 7.71833V16.3571C16.7685 16.9587 16.28 17.4421 15.6835 17.4421H6.63334C6.03171 17.4421 5.54835 16.9536 5.54835 16.3571ZM205.546 0.257106H196.542C195.946 0.257106 195.462 0.740466 195.462 1.33695V9.95515C195.462 10.5516 195.946 11.035 196.542 11.035H205.546C206.143 11.035 206.626 10.5516 206.626 9.95515V1.34209C206.626 0.745608 206.143 0.262248 205.546 0.262248V0.257106Z" fill="currentColor" /> </svg></a>
+      <span></span>
+      <p class="tagline">The new materials company, powered by the most advanced instrument for invention.</p>
+    </div></header>
+
+    <section class="intro"><div class="ring" role="img" aria-label="Material texture"></div></section>
+
+    <section class="impact">
+      <img src="https://image.mux.com/xjT1e4K3ay4Jqg6A2cUuUE6yLEts5yM9qyARr00HSFV00/thumbnail.jpg?width=1920&height=1080&fit_mode=smartcrop" alt="" onerror="this.style.display='none'">
+      <p>Every year wasted in research defers a future with more powerful chips, faster flight, abundant energy.</p>
+      <span class="pause">II</span>
+    </section>
+
+    <section class="everyday" id="vision"><div class="wrap">
+      <h2>Radical discovers new materials every day.</h2>
+      <hr class="rule">
+      <div class="features">
+        <div class="feature"><svg class="donut" aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"> <path d="M10.7997 0H5.44611C2.45936 0 0 2.28459 0 5.44611V10.5539C0 13.7154 2.45936 16 5.44611 16H10.7997C13.7865 16 16.2459 13.7154 16.2459 10.5539V5.44611C16.2459 2.28459 13.7865 0 10.7997 0ZM12.0293 11.028C12.0293 11.4448 11.6907 11.7837 11.2736 11.7837H4.97197C4.5549 11.7837 4.21631 11.4451 4.21631 11.028V4.97197C4.21631 4.55516 4.5549 4.21631 4.97197 4.21631H11.2736C11.6907 4.21631 12.0293 4.5549 12.0293 4.97197V11.028Z" fill="currentColor" /> </svg><div><h3>Prompts become materials.</h3><p>Scientists input material performance goals, then AI-generated experiments go directly to the self-driving lab, which continues refining results until it meets those goals.</p></div></div>
+        <div class="feature"><svg class="donut" aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"> <path d="M10.7997 0H5.44611C2.45936 0 0 2.28459 0 5.44611V10.5539C0 13.7154 2.45936 16 5.44611 16H10.7997C13.7865 16 16.2459 13.7154 16.2459 10.5539V5.44611C16.2459 2.28459 13.7865 0 10.7997 0ZM12.0293 11.028C12.0293 11.4448 11.6907 11.7837 11.2736 11.7837H4.97197C4.5549 11.7837 4.21631 11.4451 4.21631 11.028V4.97197C4.21631 4.55516 4.5549 4.21631 4.97197 4.21631H11.2736C11.6907 4.21631 12.0293 4.5549 12.0293 4.97197V11.028Z" fill="currentColor" /> </svg><div><h3>Grounded in reality.</h3><p>Simulations only sometimes are what they seem. With software that connects directly to a self-driving lab, every idea is put to the test.</p></div></div>
+        <div class="feature"><svg class="donut" aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"> <path d="M10.7997 0H5.44611C2.45936 0 0 2.28459 0 5.44611V10.5539C0 13.7154 2.45936 16 5.44611 16H10.7997C13.7865 16 16.2459 13.7154 16.2459 10.5539V5.44611C16.2459 2.28459 13.7865 0 10.7997 0ZM12.0293 11.028C12.0293 11.4448 11.6907 11.7837 11.2736 11.7837H4.97197C4.5549 11.7837 4.21631 11.4451 4.21631 11.028V4.97197C4.21631 4.55516 4.5549 4.21631 4.97197 4.21631H11.2736C11.6907 4.21631 12.0293 4.5549 12.0293 4.97197V11.028Z" fill="currentColor" /> </svg><div><h3>Data drives discoveries.</h3><p>Gathering every dimension of data in a standardized format speeds analysis. Feeding it back into the AI gives it superpowers.</p></div></div>
+        <div class="feature"><svg class="donut" aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"> <path d="M10.7997 0H5.44611C2.45936 0 0 2.28459 0 5.44611V10.5539C0 13.7154 2.45936 16 5.44611 16H10.7997C13.7865 16 16.2459 13.7154 16.2459 10.5539V5.44611C16.2459 2.28459 13.7865 0 10.7997 0ZM12.0293 11.028C12.0293 11.4448 11.6907 11.7837 11.2736 11.7837H4.97197C4.5549 11.7837 4.21631 11.4451 4.21631 11.028V4.97197C4.21631 4.55516 4.5549 4.21631 4.97197 4.21631H11.2736C11.6907 4.21631 12.0293 4.5549 12.0293 4.97197V11.028Z" fill="currentColor" /> </svg><div><h3>Done in weeks, not years.</h3><p>The 10-year, $100 million process of discovering materials has held back too many technologies.</p></div></div>
+      </div>
+      <div class="reel">
+        <img src="https://image.mux.com/Excujxw02KLMNLbYDOkwMROJaVtCrtgWZXsWmsn26Quo/thumbnail.jpg?width=400&height=600&fit_mode=smartcrop" alt="Materials software" onerror="this.style.visibility='hidden'">
+        <img src="https://image.mux.com/LCdU1KxZ8i98Gdq3tt23neomhJA8Pbn00tLPSvq5gQtI/thumbnail.jpg?width=400&height=600&fit_mode=smartcrop" alt="Lab samples" onerror="this.style.visibility='hidden'">
+        <img src="https://image.mux.com/id1etPJWs5BfQWIWas02DLhx2w1d01B5VlX5t00gBXAZdE/thumbnail.jpg?width=400&height=600&fit_mode=smartcrop" alt="Robot arm" onerror="this.style.visibility='hidden'">
+        <img src="https://image.mux.com/tCqm3S02A6SnOqDkuZdxgkYvdMv9zMjdZ6is301u8VMIw/thumbnail.jpg?width=400&height=600&fit_mode=smartcrop" alt="Element layers" onerror="this.style.visibility='hidden'">
+        <img src="https://image.mux.com/uRoEBazE8GGMgeWO7fPN46VEoJYAyGegLpuS1fgxyFA/thumbnail.jpg?width=400&height=600&fit_mode=smartcrop" alt="Torch test" onerror="this.style.visibility='hidden'">
+      </div>
+    </div></section>
+
+    <section class="mission"><div class="wrap">
+      <div>
+        <h2>We create breakthrough materials for mission-critical industries where incremental progress is not enough.</h2>
+        <div class="ctas"><a class="btn" href="#vision">See what fuels us</a><a class="btn" href="/radical-ai/partner" data-partner>Partner with us</a></div>
+      </div>
+      <img src="https://cdn.sanity.io/images/e2ja72x8/production/7b110f8acc173b030bc75ea6f94f72343fe9f4f5-3000x2001.jpg?w=900&q=85&auto=format" alt="Roboticist in Radical's autonomous lab" onerror="this.style.visibility='hidden'">
+    </div></section>
+
+    <section class="news" id="news">
+      <h2>News from Radical.</h2>
+      <div class="wrap">
+        <hr class="rule">
+        <div class="news-grid">
+          <article class="news-lead">
+            <img src="https://cdn.sanity.io/images/e2ja72x8/production/f4390f0467b6353f408178f45c798f02019bef75-3000x2001.jpg?w=1200&q=85&auto=format" alt="" onerror="this.style.visibility='hidden'">
+            <div class="meta"><span>The Radical Team</span><span>Sep 29, 2026</span></div>
+            <h3>Sandia National Laboratories Partners With Radical AI To Research New Materials for Hydrogen Purification</h3>
+            <p class="dek">An AI-powered mission to diversify American energy sources and enable the next chapter of technological development.</p>
+          </article>
+          <div class="news-side">
+            <article>
+              <img src="https://cdn.sanity.io/images/e2ja72x8/production/dd6015822f841e2791fcb08a5150be40f7e194f3-1920x1080.png?w=700&q=85&auto=format" alt="" onerror="this.style.visibility='hidden'">
+              <div class="meta"><span>The Radical Team</span><span>Aug 7, 2026</span></div>
+              <h3>Confirming Superior Performance of Materials Discovered in Radical AI Self-Driving Labs</h3>
+              <p class="dek">In a head-to-head torch test, Purdue Applied Research Institute saw a 125x increase in environmental survivability…</p>
+            </article>
+            <article>
+              <img src="https://cdn.sanity.io/images/e2ja72x8/production/bafb9379341b4cf794600873b1eab9dbeb24471c-1920x1080.gif?w=700&q=85&auto=format&fm=jpg" alt="" onerror="this.style.visibility='hidden'">
+              <div class="meta"><span>The Radical Team</span><span>Oct 26, 2026</span></div>
+              <h3>Wiley Partners With Radical AI To Superpower Materials Scientists</h3>
+              <p class="dek">High-quality data is a foundation for rigorous experimentation in the first AI-powered self-driving lab.</p>
+            </article>
+          </div>
+        </div>
+        <div class="center"><a class="btn" href="#news">View all news</a></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Partner -->
+  <main id="view-partner" class="view">
+    <section class="partner"><div class="wrap partner-grid">
+      <div>
+        <a href="/radical-ai" data-home><svg class="logo" style="color:#fff" aria-label="Radical AI" viewBox="0 0 207 36" fill="none"> <path d="M38.7202 0.257106H48.3514L58.4917 35.7378H52.1514L50.1254 28.6416H36.9462L34.9202 35.7378H28.5851L38.7202 0.257106ZM38.6688 22.5533H48.3514L43.5332 5.57406L38.6688 22.5533ZM64.7856 35.7326V0.257106H80.7416C85.0456 0.257106 88.5936 3.55321 88.5936 8.10913V27.8806C88.5936 32.1845 85.0456 35.7326 80.7416 35.7326H64.7856ZM82.5208 8.10913C82.5208 6.99329 81.8112 6.33509 80.7468 6.33509H70.8739V29.6546H80.7468C81.8112 29.6546 82.5208 28.9964 82.5208 27.8806V8.10913ZM103.007 35.7326H96.9239V0.257106H103.007V35.7378V35.7326ZM129.072 13.9352V7.85202C129.072 6.73618 128.363 6.07285 127.304 6.07285H119.2C118.135 6.07285 117.431 6.73104 117.431 7.85202V28.1274C117.431 29.2433 118.14 29.9066 119.2 29.9066H127.304C128.368 29.9066 129.072 29.2484 129.072 28.1274V21.5404H135.156V28.1274C135.156 32.4314 131.608 35.9794 127.304 35.9794H119.2C114.89 35.9794 111.348 32.4314 111.348 28.1274V7.85202C111.348 3.29096 114.896 0 119.2 0H127.304C131.613 0 135.156 3.2961 135.156 7.85202V13.9352H129.072ZM150.16 0.257106H159.791L169.932 35.7378H163.592L161.566 28.6416H148.386L146.36 35.7378H140.02L150.16 0.257106ZM150.109 22.5533H159.791L154.973 5.57406L150.109 22.5533ZM181.275 29.6495H195.462V35.7326H175.192V0.257106H181.275V29.6546V29.6495ZM17.6221 23.0624C20.6353 22.0289 22.831 19.247 22.831 15.6732V8.40223C22.831 3.86173 19.2984 0.58106 15.0099 0.58106H0V36H6.08313V23.5304L6.05228 23.5098H11.1841L17.0359 35.9332H24.1011L17.6169 23.0727H17.6221V23.0624ZM5.54835 16.3571V7.71833C5.54835 7.1167 6.03685 6.63334 6.63334 6.63334H15.6835C16.2851 6.63334 16.7685 7.12184 16.7685 7.71833V16.3571C16.7685 16.9587 16.28 17.4421 15.6835 17.4421H6.63334C6.03171 17.4421 5.54835 16.9536 5.54835 16.3571ZM205.546 0.257106H196.542C195.946 0.257106 195.462 0.740466 195.462 1.33695V9.95515C195.462 10.5516 195.946 11.035 196.542 11.035H205.546C206.143 11.035 206.626 10.5516 206.626 9.95515V1.34209C206.626 0.745608 206.143 0.262248 205.546 0.262248V0.257106Z" fill="currentColor" /> </svg></a>
+        <div style="height:70px"></div>
+        <div class="eyebrow">Partnerships</div>
+        <h1>Partner with Radical.</h1>
+        <p class="lede">Tell us the performance goals your next material has to hit. Our team scopes a discovery campaign on the self-driving lab and gets back to you within two business days.</p>
+        <img class="photo" src="https://cdn.sanity.io/images/e2ja72x8/production/7b110f8acc173b030bc75ea6f94f72343fe9f4f5-3000x2001.jpg?w=1000&q=85&auto=format" alt="Roboticist in Radical's autonomous lab" onerror="this.style.visibility='hidden'">
+        <div class="steps">
+          <div class="feature"><svg class="donut" aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"> <path d="M10.7997 0H5.44611C2.45936 0 0 2.28459 0 5.44611V10.5539C0 13.7154 2.45936 16 5.44611 16H10.7997C13.7865 16 16.2459 13.7154 16.2459 10.5539V5.44611C16.2459 2.28459 13.7865 0 10.7997 0ZM12.0293 11.028C12.0293 11.4448 11.6907 11.7837 11.2736 11.7837H4.97197C4.5549 11.7837 4.21631 11.4451 4.21631 11.028V4.97197C4.21631 4.55516 4.5549 4.21631 4.97197 4.21631H11.2736C11.6907 4.21631 12.0293 4.5549 12.0293 4.97197V11.028Z" fill="currentColor" /> </svg><p><b>Prompts become materials.</b> Your goals turn into AI-generated experiments that run directly on the self-driving lab.</p></div>
+          <div class="feature"><svg class="donut" aria-hidden="true" width="17" height="16" viewBox="0 0 17 16" fill="none"> <path d="M10.7997 0H5.44611C2.45936 0 0 2.28459 0 5.44611V10.5539C0 13.7154 2.45936 16 5.44611 16H10.7997C13.7865 16 16.2459 13.7154 16.2459 10.5539V5.44611C16.2459 2.28459 13.7865 0 10.7997 0ZM12.0293 11.028C12.0293 11.4448 11.6907 11.7837 11.2736 11.7837H4.97197C4.5549 11.7837 4.21631 11.4451 4.21631 11.028V4.97197C4.21631 4.55516 4.5549 4.21631 4.97197 4.21631H11.2736C11.6907 4.21631 12.0293 4.5549 12.0293 4.97197V11.028Z" fill="currentColor" /> </svg><p><b>Done in weeks, not years.</b> Most discovery campaigns return validated candidates in under three months.</p></div>
+        </div>
+      </div>
+      <div>
+        <form id="partner-form" novalidate>
+          <div class="row">
+            <div class="field"><label for="firstName">First name*</label><input id="firstName" value="Jordan" autocomplete="off"></div>
+            <div class="field"><label for="lastName">Last name*</label><input id="lastName" value="Rivera" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="email">Work email*</label><input id="email" type="email" value="jordan.rivera@northwind-aero.example" autocomplete="off"></div>
+          <div class="row">
+            <div class="field"><label for="organization">Organization*</label><input id="organization" value="Northwind Aerospace" autocomplete="off"></div>
+            <div class="field"><label for="title">Title*</label><input id="title" value="Director, Materials Engineering" autocomplete="off"></div>
+          </div>
+          <div class="field"><label for="industry">Industry*</label>
+            <select id="industry">
+              <option value="aerospace-defense" selected>Aerospace &amp; defense</option>
+              <option value="semiconductors">Semiconductors &amp; electronics</option>
+              <option value="energy">Energy &amp; hydrogen</option>
+              <option value="advanced-manufacturing">Advanced manufacturing</option>
+              <option value="research">National lab / research institution</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field"><label for="performanceGoal">Material performance goal*</label><textarea id="performanceGoal">Oxidation-resistant alloy for hypersonic leading edges, stable to 1,600 °C with under 2 mg/cm² mass gain after 10 thermal cycles.</textarea></div>
+          <p class="consent">By submitting, you agree to Radical AI's Privacy Policy and Terms of Use. We'll only use your details to respond to this inquiry.</p>
+          <div class="submit-row">
+            <button class="btn" id="submit" type="submit"><span class="spinner"></span><span id="submit-label">Submit</span></button>
+            <span class="status">Scoping lab campaigns…</span>
+          </div>
+        </form>
+        <div class="success" id="success">
+          <h2 id="success-title">Thanks.</h2>
+          <p>Our partnerships team has your goals and a draft discovery campaign for the self-driving lab.</p>
+          <dl id="success-dl"></dl>
+        </div>
+      </div>
+    </div></section>
+  </main>
+
+  <footer><div class="wrap">
+    <h2>Stay in the loop.</h2>
+    <div class="loop"><input class="line-input" placeholder="Email" aria-label="Email"><button class="btn" type="button">Join</button></div>
+    <div class="foot">
+      <nav><a href="#">Careers</a><a href="#news">News</a><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="/radical-ai/partner" data-partner>Partner with us</a></nav>
+      <span class="copy">© 2026 Radical AI, Inc.</span>
+      <span class="social"><a href="#">𝕏↗</a><a href="#">LinkedIn↗</a><a href="#">YouTube↗</a></span>
+    </div>
+  </div></footer>
+
+  <div class="toast" id="toast" role="alert"><b>Error</b><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/198526c6';
+    var isForm = /\/partner\/?$/i.test(location.pathname) || location.hash === '#partner';
+    document.getElementById(isForm ? 'view-partner' : 'view-home').classList.add('on');
+    if (isForm) {
+      document.body.classList.add('dark-page');
+      document.title = 'Partner with Radical | Radical AI';
+    }
+    if (!/^\/radical-ai(\/|$)/i.test(location.pathname)) {
+      document.querySelectorAll('[data-partner]').forEach(function (a) { a.setAttribute('href', '#partner'); });
+      document.querySelectorAll('[data-home]').forEach(function (a) { a.setAttribute('href', location.pathname); });
+      window.addEventListener('hashchange', function () { location.reload(); });
+    }
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    var form = document.getElementById('partner-form');
+    var submit = document.getElementById('submit');
+
+    function value(id) { return document.getElementById(id).value; }
+
+    function renderSuccess(data) {
+      var inq = data.inquiry;
+      var brief = data.discoveryBrief;
+      document.getElementById('success-title').textContent = 'Thanks, ' + inq.firstName + '.';
+      var rows = [
+        ['Request ID', data.requestId],
+        ['Organization', inq.organization + ' · ' + inq.industryLabel],
+        ['Routed to', inq.routedTeam],
+        ['Material families scoped', String(brief.familiesScoped)],
+        ['Top candidate', brief.topCandidate.label + ' (up to ' + brief.topCandidate.maxServiceTempC.toLocaleString() + ' °C)'],
+        ['Estimated campaign', brief.estimatedWeeks + ' weeks'],
+      ];
+      var dl = document.getElementById('success-dl');
+      dl.innerHTML = '';
+      rows.forEach(function (r) {
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = r[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      form.style.display = 'none';
+      document.getElementById('success').classList.add('on');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      submit.disabled = true;
+      form.classList.add('working');
+      document.getElementById('submit-label').textContent = 'Submitting…';
+      identityReady.then(function () {
+        return fetch(API + '/partnership-inquiries', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: value('firstName'),
+            lastName: value('lastName'),
+            email: value('email'),
+            organization: value('organization'),
+            title: value('title'),
+            industry: value('industry'),
+            performanceGoal: value('performanceGoal'),
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
+          window.__radicalPartnershipInquiry = res.data;
+          renderSuccess(res.data);
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          submit.disabled = false;
+          form.classList.remove('working');
+          document.getElementById('submit-label').textContent = 'Submit';
+        });
+    });
+  </script>
+</body>
+</html>
