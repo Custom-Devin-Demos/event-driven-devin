@@ -153,6 +153,13 @@ describe('Sentry customer identity mapping', () => {
     })).toBe(false);
   });
 
+  test('does not suppress non-latency VIP errors by culprit', () => {
+    expect(isInstantPathEvent({
+      culprit: 'submitDemoRequest(app/services/verticals/53e94a18)',
+      tags: [],
+    })).toBe(false);
+  });
+
   test('does not treat an unrelated culprit with another alert path as direct-alerted', () => {
     expect(isInstantPathEvent({
       culprit: 'verifyIdentity(app.services.verticals.b25c3f24)',
@@ -201,6 +208,7 @@ describe('Sentry customer identity mapping', () => {
     'LatencyBudgetExceeded: POST /api/a987117d/business-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/4a59074c/demo-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/6568bdd6/reports took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/53e94a18/demo-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/ralphlauren/checkout took 7040ms (budget 3000ms)',
   ])('recognizes a latency-breach issue webhook by error type regardless of culprit %p', (title) => {
     const alertData = extractAlertData({

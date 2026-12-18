@@ -219,6 +219,9 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/407cccea/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/074f3a26/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/24a0ff67/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/5d5c409f/');
+// 53e94a18 is latency-only: LATENCY_DIRECT_ALERT_ROUTES covers its breach titles,
+// so it stays out of INSTANT_PATH_SLUGS to avoid suppressing non-latency errors.
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/53e94a18/');
 INSTANT_PATH_SLUGS.push('074f3a26');
 INSTANT_PATH_SLUGS.push('24a0ff67');
 INSTANT_PATH_SLUGS.push('5d5c409f');
