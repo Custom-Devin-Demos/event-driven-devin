@@ -4,6 +4,7 @@ const { ownerRotation, postMessage, postThreadReply, lookupSlackUserByEmail } = 
 const { buildTeamsAlertCard, isTeamsWebhookUrl, postTeamsCard } = require('./teams');
 const { createDevinSession, sendDevinSessionMessage } = require('./devin-api');
 const { declareDatadogIncident } = require('./datadog-incidents');
+const { queueIncidentChannelInvites } = require('./datadog-incident-slack');
 const { canCreateSession, reserveSession } = require('./session-rate-limiter');
 const { scheduleVulnerablePR } = require('./sonar-pr-trigger');
 const { getScenario, getOncallRunRef, setScopedScenario, clearScopedScenario, setScopedConfig, getScopedConfig, clearScopedConfig } = require('../incidentModes');
@@ -145,6 +146,18 @@ const ALERT_SCENARIOS = {
     release: 'cibc-transfers@2026.11.3',
     symptom: 'Quick Transfer confirmation fails immediately following the posting profile release.',
     impact: 'Clients cannot transfer between deposit accounts.', alertOnStatus: [500], unlisted: true,
+  },
+  santanderboletos: {
+    vertical: 'santanderboletos', page: 'e3a9c4d7.html',
+    apiPath: '/api/e3a9c4d7/boletos/pay', oncallApiPath: '/api/oncall/santander/boletos/pay',
+    owner: 'Santander Pagamentos de Contas On-Call', brand: 'Santander Internet Banking (Pagar boleto)',
+    service: 'boleto-payments-api', endpoint: 'POST /api/oncall/santander/boletos/pay',
+    monitor: '5xx rate \u2014 Pagar boleto',
+    metricQuery: 'sum:trace.express.request.errors{resource:POST /api/oncall/santander/boletos/pay,http.status_code:500}',
+    metricValue: '100% of energy-bill payments returning 500', threshold: '> 1%', baseline: '<0.1% (7-day)',
+    release: 'internet-banking@1.1.0',
+    symptom: 'Paying an Enel light bill fails immediately with HTTP 500. Water bills and bank boletos still pay.',
+    impact: 'Customers cannot pay their light bills in internet banking before the due date.', alertOnStatus: [500], unlisted: true,
   },
   internetupgrades: {
     vertical: 'internetupgrades',
@@ -1890,6 +1903,7 @@ async function joinSkinIncident(scenario, skin, entry, sessionArgs) {
 
 function resetSkinAlertMemory() {
   recentSkinAlerts.clear();
+  skinIncidents.clear();
 }
 
 const DD_URL = () => process.env.DD_DASHBOARD_URL || 'https://app.datadoghq.com';
@@ -2638,6 +2652,50 @@ async function startDevinOnlyIncident(scenario, skin, options) {
   return { ok: true, devin: true, sessionUrl: session.url, runRef };
 }
 
+const SKIN_INCIDENT_WINDOW_MS = 5 * 60 * 1000;
+const skinIncidents = new Map();
+
+/**
+ * alertDestination: 'incident' skins post no alert card: each alert declares a
+ * SEV-1 Datadog incident, whose sev-1-incident-* Slack channel the org's
+ * incident responder joins. Concurrent alerts and repeats inside the window
+ * share one incident.
+ */
+async function declareSkinIncident(scenario, skin, options) {
+  const open = skinIncidents.get(skin.slug);
+  if (open && open.pending) return open.pending;
+  if (open && Date.now() - open.declaredAt < SKIN_INCIDENT_WINDOW_MS) {
+    return { ...open.result, reused: true };
+  }
+  const config = skin.incident || {};
+  const runRef = options.runRef || makeRunRef();
+  const pending = declareDatadogIncident({
+    title: config.title || `${skin.company}: ${scenario.monitor}`,
+    summary: config.summary || scenario.symptom || '',
+    runRef,
+    service: config.service || scenario.service,
+    triggeredBy: validEmail(options.devinEmail) || `oncall/c/${skin.slug}`,
+    repoUrl: skinRepoUrl(skin),
+    severity: 'SEV-1',
+  }).then((incident) => {
+    if (!incident) {
+      skinIncidents.delete(skin.slug);
+      return { ok: false, skipped: true, error: 'Datadog declared no incident (keys missing or empty response)' };
+    }
+    queueIncidentChannelInvites({ publicId: incident.publicId, userIds: skin.incidentInviteUserIds });
+    const result = { ok: true, runRef, incident: { publicId: incident.publicId, channelPrefix: 'sev-1-incident', runRef } };
+    skinIncidents.set(skin.slug, { result, declaredAt: Date.now() });
+    logger.info('On-Call skin incident declared', { skin: skin.slug, publicId: incident.publicId, runRef });
+    return result;
+  }, (error) => {
+    skinIncidents.delete(skin.slug);
+    logger.warn('On-Call skin incident declaration failed', { skin: skin.slug, error: error.message });
+    return { ok: false, error: 'Incident could not be declared' };
+  });
+  skinIncidents.set(skin.slug, { pending });
+  return pending;
+}
+
 async function postOncallAlert(scenarioId, options = {}) {
   const scenario = ALERT_SCENARIOS[scenarioId];
   if (!scenario) {
@@ -2645,6 +2703,7 @@ async function postOncallAlert(scenarioId, options = {}) {
   }
   const skin = options.skin || null;
   if (skin && skin.alertDestination === 'devin') return startDevinOnlyIncident(scenario, skin, options);
+  if (skin && skin.alertDestination === 'incident') return declareSkinIncident(scenario, skin, options);
   const env = resolveOncallEnv();
   const { token } = env;
   // A skin may own its alerts channel (e.g. a customer-specific #<brand>-oncall)

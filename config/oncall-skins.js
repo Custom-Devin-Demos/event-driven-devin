@@ -67,6 +67,9 @@
  * skinless alerts stay Slack-only even when that webhook is configured,
  * unless ONCALL_TEAMS_ALL_ALERTS=true.
  * alertDestination: 'teams' | 'slack' — always route this skin's browser alerts there, ignoring the hub picker
+ * alertDestination: 'incident' — post no alert card: each alert declares a SEV-1 Datadog incident
+ * from incident: { title, service, summary } whose Slack channel (sev-1-incident-<id>-…) the org's
+ * incident responder auto-joins; incidentInviteUserIds are invited to it.
  * alertPath: 'automated' — skip the on-call card; a server error on the rerouted
  * call goes through the legacy automated alert (createSessionAndAlert: Sentry-style
  * card in SLACK_CHANNEL_ID plus a Devin session). The on-call route must support it.
@@ -3817,6 +3820,38 @@ const ONCALL_SKINS = {
       team: 'pix-payments-oncall',
       symptom: 'Pix transfer submissions hang ~9s before completing. Error rate is normal — transfers eventually go through.',
       impact: 'Every customer sending a Pix from internet banking waits on a spinner for ~9 seconds for a payment that normally settles instantly; the contact center is reporting rising call volume.',
+    },
+    supportCenter: 'Santander Central de Atendimento',
+    disclaimer: 'NOT ACTUALLY A SANTANDER SITE — internal demo only, not affiliated with, endorsed by, or a real Santander product.',
+  },
+  'e3a9c4d7': {
+    slug: 'e3a9c4d7',
+    company: 'Santander',
+    brandMark: 'S',
+    vertical: 'santanderboletos',
+    oncallOnly: true,
+    // Incident demo beside the Pix alert demo (80565c6b): a failed boleto
+    // payment opens a SEV-1 incident channel that Devin joins, with no card.
+    paths: ['/santander-boleto'],
+    page: { file: 'e3a9c4d7.html', title: 'Pagar boleto | Santander' },
+    alertDestination: 'incident',
+    incidentInviteUserIds: ['U0C7B08GM53'],
+    incident: {
+      title: 'Santander: Pagar boleto failing for light bills (HTTP 500)',
+      service: 'boleto-payments-api',
+      summary: 'Paying light bills in Santander internet banking (Pagar boleto, POST /api/oncall/santander/boletos/pay, '
+        + 'service boleto-payments-api) fails immediately with HTTP 500 since release internet-banking@1.1.0. '
+        + 'The Enel light bill fails every time; Sabesp water bills and Santander bank boletos still pay. No money is debited, '
+        + 'but customers cannot pay their light bills before the due date. This is a real production incident: find the root cause in the code, '
+        + 'reproduce it locally (not on the live page), open a fix PR with a regression test, and post the root cause and the PR link in this incident channel. '
+        + 'Keep barcode check-digit validation; do not skip it or catch the error. Do not merge or deploy.',
+    },
+    theme: {
+      '--accent': '#CC0000',
+      '--ink': '#222222',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#222222',
+      '--chrome-text': '#FFFFFF',
     },
     supportCenter: 'Santander Central de Atendimento',
     disclaimer: 'NOT ACTUALLY A SANTANDER SITE — internal demo only, not affiliated with, endorsed by, or a real Santander product.',

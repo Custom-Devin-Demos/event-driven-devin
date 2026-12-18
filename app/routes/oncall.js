@@ -457,7 +457,7 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
       const skinSlug = ${JSON.stringify(skinSlug || null)};
       const automatedAlertPath = ${JSON.stringify(Boolean(skin && skin.alertPath === 'automated'))};
       const failAfterHang = ${JSON.stringify(Boolean(skin && skin.failAfterHang))};
-      var skinAlertDestination = ${JSON.stringify(skin && ['teams', 'slack', 'devin'].includes(skin.alertDestination) ? skin.alertDestination : null)};
+      var skinAlertDestination = ${JSON.stringify(skin && ['teams', 'slack', 'devin', 'incident'].includes(skin.alertDestination) ? skin.alertDestination : null)};
       var scenarioAlertDestination = ${JSON.stringify(
     scenario.defaultAlertDestination === 'teams' || scenario.defaultAlertDestination === 'slack'
       ? scenario.defaultAlertDestination
@@ -557,7 +557,9 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
             alertDestination: alertDestination,
         };
         var postedMsg = ${JSON.stringify(r.posted)} + ${JSON.stringify((skin && skin.slackChannelName) || ALERTS_CHANNEL_LABEL)};
-        var skippedMsg = skinAlertDestination === 'devin' ? ${JSON.stringify(r.sessionSkipped)} : ${JSON.stringify(r.skipped)};
+        var skippedMsg = skinAlertDestination === 'devin' ? ${JSON.stringify(r.sessionSkipped)}
+          : skinAlertDestination === 'incident' ? 'Incident skipped — Datadog declared no incident'
+            : ${JSON.stringify(r.skipped)};
         var failedMsg = ${JSON.stringify(r.failed)};
         origFetch(triggerUrl, {
           method: 'POST',
@@ -578,7 +580,9 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
           el.style.color = d.ok ? '#3fb950' : '#f85149';
           var deliveredMsg = !d.teams ? postedMsg : (d.channel ? postedMsg + ' and Teams' : 'Alert posted to Teams');
           if (d.teamsFailed) deliveredMsg += ' (Teams is not set up on this server, so it went to Slack)';
-          if (d.ok && d.devin && d.sessionUrl) {
+          if (d.ok && d.incident) {
+            el.textContent = 'Incident ' + d.incident.publicId + (d.reused ? ' already open' : ' declared') + ' — Devin joins #' + d.incident.channelPrefix + '-' + d.incident.publicId + '-…';
+          } else if (d.ok && d.devin && d.sessionUrl) {
             el.textContent = ${JSON.stringify(r.sessionStarted)};
             var link = document.createElement('a');
             link.href = d.sessionUrl;

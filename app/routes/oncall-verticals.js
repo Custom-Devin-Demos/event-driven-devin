@@ -78,6 +78,7 @@ const { getCatalog: getB2bCatalog, submitOrder: submitB2bOrder } = require('../s
 const { checkoutOrder, defaultPickupSlot: defaultGroceryPickupSlot, CART_ITEMS: GROCERY_CART_ITEMS } = require('../services/oncall-verticals/grocery');
 
 const { processTransfer: processCibcTransfer } = require('../services/oncall-verticals/cibc-transfers');
+const { payBoleto } = require('../services/oncall-verticals/santander-boletos');
 const { evaluateRouting, releaseSupplierPOs } = require('../services/oncall-verticals/logicbroker-routing');
 const { placeOrder: placeWalmartOrder } = require('../services/oncall-verticals/walmartorders');
 const { reserveVehicle } = require('../services/oncall-verticals/vehiclereserve');
@@ -120,6 +121,21 @@ router.post('/api/oncall/cibc/transfers', async (req, res) => {
   } catch (error) {
     const invalid = error.code === 'INVALID_TRANSFER';
     res.status(invalid ? 400 : 500).json({ success: false, code: error.code || 'TRANSFER_POSTING_FAILED', error: invalid ? error.message : 'Your transfer could not be completed. No money was moved.' });
+  }
+});
+
+router.post('/api/oncall/santander/boletos/pay', async (req, res) => {
+  try {
+    res.json(await payBoleto(req.body || {}));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_BOLETO';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: error.code || 'BOLETO_PAYMENT_FAILED',
+      error: invalid ? error.message : 'N\u00e3o foi poss\u00edvel pagar este boleto agora. Nenhum valor foi debitado.',
+      errorClass: error.name,
+      requestId: req.requestId,
+    });
   }
 });
 
