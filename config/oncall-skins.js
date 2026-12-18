@@ -12660,6 +12660,13 @@ const ONCALL_SKINS = {
     page: { file: 'd1075db1.html', title: 'Urban Outfitters: Men’s & Women’s Clothing, Homeware & Decor' },
     disclaimer: 'NOT ACTUALLY AN URBAN OUTFITTERS SITE — internal demo only, not affiliated with, endorsed by, or a real Urban Outfitters product.',
   },
+  '6aafaec5': {
+    slug: '6aafaec5',
+    company: 'Stavtar',
+    vertical: 'banking',
+    page: { file: '6aafaec5.html', title: 'StavPay Software for Complex Businesses | Stavtar Solutions' },
+    disclaimer: 'NOT ACTUALLY A STAVTAR SITE — internal demo only, not affiliated with, endorsed by, or a real Stavtar product.',
+  },
   '8ec31d7a': {
     slug: '8ec31d7a',
     company: 'Royal Caribbean',
