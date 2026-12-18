@@ -230,6 +230,8 @@ INSTANT_PATH_SLUGS.push('f308f1c7');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/f308f1c7/');
 INSTANT_PATH_SLUGS.push('a987117d');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/a987117d/');
+INSTANT_PATH_SLUGS.push('72c7e203');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/72c7e203/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/ralphlauren/');
 
 function isInstantPathEvent(alertData) {
