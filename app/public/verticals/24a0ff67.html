@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medical Device Sales Software | AcuityMD</title>
+  <link rel="icon" href="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/69863fb0e8b5dc760a49863d_acuitymd-favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dark: #042830; --tan: #f1ecdb; --orange: #ff6c2d; --orange-dark: #bd3c26; --teal: #2cdcf4;
+      --teal-dark: #09a0b4; --blue-800: #0b6b88; --blue-900: #084c60; --grey-text: #616161; --bluesmoke: #f5fbff;
+      --border: #325d6b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif; color: var(--dark); background: #fff; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+    .view { display: none; }
+    .view.on { display: block; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    /* nav */
+    .nav { position: sticky; top: 0; z-index: 20; background: #fff; box-shadow: 0 1px 6px rgba(4, 40, 48, .12); }
+    .nav .wrap { display: flex; align-items: center; height: 60px; gap: 32px; }
+    .logo-svg { height: 40px; width: auto; display: block; color: var(--dark); }
+    .nav-links { margin-left: auto; display: flex; align-items: center; gap: 30px; font-size: 16px; font-weight: 500; }
+    .nav-links .dd::after { content: ''; display: inline-block; width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-3px); margin-left: 7px; }
+    .nav-links .sep { width: 1.5px; height: 26px; background: var(--orange); }
+    .pill { display: inline-flex; align-items: center; gap: 10px; border: 2px solid var(--orange); border-radius: 999px; padding: 9px 24px; font-weight: 600; font-size: 16px; background: #fff; color: var(--dark); cursor: pointer; transition: background .2s, color .2s; font-family: inherit; }
+    .pill:hover { background: var(--orange); color: #fff; }
+    .pill.dark { background: transparent; color: #fff; }
+    .pill.dark:hover { background: var(--orange); }
+    .arrow::after { content: '\2192'; font-size: 18px; line-height: 1; }
+
+    /* hero */
+    .hero { background: var(--dark); color: #fff; padding: 72px 0 40px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+    .hero h1 { font-weight: 300; font-size: 54px; line-height: 1.02; margin: 0 0 22px; letter-spacing: -.5px; }
+    .hero h1 em { font-style: normal; color: var(--orange); display: block; }
+    .hero p { font-size: 20px; font-weight: 300; line-height: 1.55; margin: 0 0 34px; max-width: 520px; }
+    .hero p b { color: var(--orange); font-weight: 600; }
+    .hero .ctas { display: flex; gap: 20px; flex-wrap: wrap; }
+    .hero .ctas .pill { padding: 12px 26px; }
+    .hero-shot { background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+    .hero-shot img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; }
+    .trusted { text-align: center; padding: 80px 0 10px; }
+    .trusted h2 { margin: 0; font-weight: 300; font-size: 38px; line-height: 1.25; }
+    .trusted h2 span { color: var(--teal); display: block; }
+    .logos { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 50px 0 30px; }
+    .logos img { height: 34px; width: auto; max-width: 160px; object-fit: contain; filter: brightness(0) invert(1); opacity: .95; }
+    .dots { display: flex; justify-content: center; gap: 8px; padding-bottom: 20px; }
+    .dots i { width: 12px; height: 12px; border-radius: 50%; background: #6b7f84; }
+    .dots i.on { background: #fff; }
+
+    /* tan platform */
+    .tan { background: var(--tan); background-image: radial-gradient(rgba(201, 197, 185, .7) 1px, transparent 1px); background-size: 9px 9px; padding: 56px 0 50px; border-bottom: 1px solid var(--brand-tan-accent, #c9c5b9); }
+    .tan h2 { font-weight: 300; font-size: 40px; margin: 0 0 18px; }
+    .tan .lede { font-size: 22px; font-weight: 300; margin: 0 0 46px; }
+    .persona-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .persona { background: #fff; border-radius: 14px; padding: 26px 24px 40px; }
+    .bar { width: 62px; height: 6px; transform: skewX(-35deg); margin: 0 0 18px 4px; }
+    .persona h3 { font-weight: 400; font-size: 23px; margin: 0 0 38px; }
+    .persona p { margin: 0; font-size: 16px; line-height: 1.6; color: #2f3e42; }
+
+    .impact { background: var(--tan); padding: 70px 0; }
+    .impact-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: 40px; align-items: center; }
+    .impact h2 { font-weight: 300; font-size: 40px; line-height: 1.15; margin: 0 0 26px; }
+    .impact p { font-size: 17px; line-height: 1.6; margin: 0 0 18px; color: #2f3e42; }
+    .story { background: #f4f4f4; border-radius: 10px; box-shadow: 0 4px 16px rgba(4, 40, 48, .12); padding: 16px 18px 16px 18px; display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 24px; }
+    .story q { display: block; font-size: 16px; line-height: 1.55; color: #3c4a4e; quotes: '\201C' '\201D'; }
+    .story q b { color: var(--orange); font-weight: 600; }
+    .story .who { margin: 34px 0 0 34%; color: var(--blue-800); font-size: 15px; line-height: 1.5; }
+    .story .who::before { content: ''; display: block; width: 46px; height: 5px; background: var(--orange); transform: skewX(-35deg); margin-bottom: 8px; }
+    .story .who small { display: block; color: var(--dark); font-style: italic; margin-top: 14px; font-size: 13px; }
+    .story aside img { height: 34px; display: block; margin: 0 0 16px; }
+    .story aside div { background: var(--blue-900); color: #fff; border-radius: 6px; padding: 10px 12px; font-size: 15px; margin-bottom: 10px; line-height: 1.3; }
+
+    .quote-band { background: var(--dark); color: #fff; text-align: center; padding: 74px 0; }
+    .quote-band h2 { font-weight: 300; font-size: 40px; margin: 0 0 22px; }
+    .quote-band p { max-width: 820px; margin: 0 auto; font-size: 18px; line-height: 1.6; font-weight: 300; }
+
+    .solutions { background: var(--tan); padding: 72px 0 80px; }
+    .solutions .eyebrow { color: var(--teal-dark); font-weight: 600; font-size: 16px; }
+    .solutions h2 { font-weight: 300; font-size: 40px; margin: 6px 0 22px; }
+    .pill.teal { border-color: var(--teal-dark); }
+    .pill.teal:hover { background: var(--teal-dark); }
+    .sol-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 40px; }
+    .sol { background: #fff; border-radius: 16px; padding: 24px 24px 0; overflow: hidden; display: flex; flex-direction: column; min-height: 330px; }
+    .sol .lab { display: flex; justify-content: space-between; color: var(--orange); font-weight: 600; font-size: 16px; }
+    .sol .lab::after { content: '\27F6'; font-size: 24px; line-height: .8; }
+    .sol h3 { font-weight: 400; font-size: 23px; margin: 8px 0 26px; }
+    .sol .shot { margin-top: auto; border: 1px solid #e4e4e4; border-bottom: 0; border-radius: 12px 0 0 0; margin-right: -24px; height: 180px; overflow: hidden; background: #fafafa; }
+    .sol .shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
+
+    .about { background: var(--dark); background-image: radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px); background-size: 9px 9px; color: #fff; padding: 64px 0 60px; }
+    .about h2 { font-weight: 400; font-size: 40px; line-height: 1.2; margin: 0 0 18px; }
+    .about h3 { font-weight: 300; font-size: 26px; margin: 0 0 22px; }
+    .about p { font-size: 18px; line-height: 1.6; margin: 0 0 18px; font-weight: 300; }
+    .cta-band { background: var(--dark); padding: 60px 0 76px; }
+    .cta-band .box { max-width: 1040px; margin: 0 auto; background: var(--teal-dark); border-radius: 8px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 30px; padding: 30px 48px; }
+    .cta-band h2 { font-weight: 300; font-size: 32px; line-height: 1.2; margin: 0; max-width: 560px; }
+    .pill.ghost { background: transparent; color: #fff; border: 1.5px solid #fff; font-weight: 400; }
+    .pill.ghost:hover { background: #fff; color: var(--teal-dark); }
+
+    footer { border-top: 3px solid var(--orange); padding: 48px 0 40px; background: #fff; }
+    .foot-grid { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, 1fr)); gap: 28px; }
+    .foot-grid .brand { display: flex; flex-direction: column; justify-content: space-between; font-size: 13px; color: #333; }
+    .foot-grid .brand .logo-svg { height: 36px; }
+    .foot-grid h4 { font-weight: 300; font-size: 22px; margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
+    .foot-grid h4::after { content: ''; flex: 1; height: 1px; background: var(--orange); }
+    .foot-grid h5 { font-size: 14px; color: var(--blue-900); margin: 0 0 8px; }
+    .foot-grid a { display: block; font-size: 14px; color: #333; margin: 0 0 10px; }
+    .foot-grid a.hot { color: var(--orange); font-weight: 600; }
+
+    /* form page */
+    .demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .demo-left { background: #f4f4f4; padding: 44px 32px 60px max(24px, calc((100vw - 1280px) / 2 + 24px)); }
+    .demo-left h1 { font-weight: 300; font-size: 52px; line-height: 1.05; margin: 0 0 14px; }
+    .demo-left .sub { color: var(--orange); font-size: 27px; font-weight: 500; margin: 0 0 36px; }
+    .demo-left .steps-h { font-size: 18px; font-weight: 300; margin: 0 0 16px; }
+    .steps { list-style: none; padding: 0; margin: 0 0 54px; }
+    .steps li { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; font-size: 18px; font-weight: 300; }
+    .steps li span { width: 26px; height: 26px; flex: none; border-radius: 50%; background: var(--orange-dark); color: #fff; font-size: 14px; display: grid; place-items: center; font-weight: 600; }
+    .steps b { font-weight: 600; }
+    .proof { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); border-radius: 12px; overflow: hidden; background: var(--dark); max-width: 700px; }
+    .proof img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 240px; }
+    .proof div { color: #fff; padding: 26px 22px; font-size: 15px; font-weight: 300; line-height: 1.45; }
+    .proof div b { display: block; color: var(--teal); font-weight: 500; margin-top: 14px; }
+    .proof div img { min-height: 0; height: 34px; width: auto; margin-top: 18px; filter: brightness(0) invert(1); }
+    .demo-right { background: var(--dark); padding: 44px max(24px, calc((100vw - 1280px) / 2 + 24px)) 40px 32px; }
+    .demo-right h2 { margin: 0; color: var(--teal); font-weight: 600; font-size: 34px; }
+    .demo-right .talk { color: #fff; font-weight: 300; font-size: 34px; margin: 0 0 26px; }
+    .card { background: #fff; border-radius: 14px; padding: 34px 40px 26px; }
+    .fld { margin-bottom: 18px; }
+    .fld label { display: block; font-family: 'Source Sans 3', sans-serif; font-size: 16px; margin-bottom: 7px; color: #33475b; }
+    .fld label i { color: #f2545b; font-style: normal; }
+    .fld input, .fld select, .fld textarea { width: 100%; font: 16px 'Source Sans 3', sans-serif; color: #33475b; background: var(--bluesmoke); border: 1px solid var(--border); border-radius: 3px; padding: 9px 12px; height: 38px; }
+    .fld textarea { height: 54px; resize: vertical; }
+    .fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--teal-dark); outline-offset: 0; }
+    .phone { display: grid; grid-template-columns: 44px minmax(0, 1fr); }
+    .phone .flag { border: 1px solid var(--border); border-right: 0; border-radius: 3px 0 0 3px; background: var(--bluesmoke); display: grid; place-items: center; font-size: 15px; }
+    .phone input { border-radius: 0 3px 3px 0; }
+    .submit { width: 100%; background: var(--orange); color: #fff; border: 0; border-radius: 999px; padding: 12px; font: 600 17px 'Source Sans 3', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+    .submit:hover { background: #f05a1b; }
+    .submit:disabled { opacity: .75; cursor: progress; }
+    .spin { width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff; border-radius: 50%; animation: s 0.8s linear infinite; display: none; }
+    .working .spin { display: inline-block; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    .working-note { display: none; font-family: 'Source Sans 3', sans-serif; text-align: center; color: var(--blue-800); font-size: 14px; margin-top: 10px; }
+    .working .working-note { display: block; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 28px; border-top: 1px solid #e6e6e6; padding-top: 22px; }
+    .stats div { padding: 0 16px; border-left: 1px solid #ddd; }
+    .stats div:first-child { border-left: 0; padding-left: 0; }
+    .stats strong { display: block; font-size: 30px; font-weight: 600; color: var(--blue-900); }
+    .stats strong small { font-size: 20px; }
+    .stats span { display: block; font-size: 14px; font-weight: 600; color: var(--dark); line-height: 1.3; min-height: 36px; }
+    .stats img { height: 22px; width: auto; max-width: 100px; object-fit: contain; margin-top: 14px; }
+    .value { margin-top: 22px; font-size: 18px; line-height: 1.5; color: var(--dark); }
+    .value a { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; }
+    .success { display: none; font-family: 'Source Sans 3', sans-serif; color: #33475b; }
+    .success.on { display: block; }
+    .success h3 { font-family: 'Hanken Grotesk', sans-serif; font-weight: 400; font-size: 28px; color: var(--dark); margin: 0 0 10px; }
+    .success .ok { width: 44px; height: 44px; border-radius: 50%; background: var(--orange); color: #fff; display: grid; place-items: center; font-size: 24px; margin-bottom: 16px; }
+    .success dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 20px 0 0; font-size: 15px; }
+    .success dt { color: var(--grey-text); }
+    .success dd { margin: 0; font-weight: 600; color: var(--dark); }
+    .why { background: linear-gradient(180deg, var(--dark), #031a20); color: #fff; padding: 56px 0 70px; text-align: center; }
+    .why h2 { font-weight: 300; font-size: 30px; margin: 0 0 40px; }
+    .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; text-align: left; }
+    .why-card { background: #f4f4f4; color: var(--dark); border-radius: 10px; padding: 22px 22px 18px; display: flex; flex-direction: column; }
+    .why-card .tag { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .why-card .tag::before { content: ''; width: 22px; height: 18px; border: 2px solid var(--orange); border-radius: 4px 4px 4px 0; }
+    .why-card q { font-size: 17px; line-height: 1.55; quotes: '\201C' '\201D'; flex: 1; }
+    .why-card .person { display: grid; grid-template-columns: 48px minmax(0, 1fr) 70px; gap: 12px; align-items: center; border-top: 1px solid #bbb; margin-top: 18px; padding-top: 14px; font-size: 12px; }
+    .why-card .person img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+    .why-card .person b { display: block; font-size: 13px; }
+    .why-card .person img.co { width: 70px; height: 34px; border-radius: 0; object-fit: contain; }
+    .why .logos { justify-content: center; gap: 30px; flex-wrap: wrap; max-width: 760px; margin: 0 auto; padding-top: 70px; }
+
+    .toast { position: fixed; right: 24px; bottom: 24px; max-width: 380px; background: #fff; border-left: 5px solid #d64545; border-radius: 6px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); padding: 14px 18px; font-family: 'Source Sans 3', sans-serif; font-size: 15px; color: #33475b; transform: translateY(20px); opacity: 0; visibility: hidden; transition: transform .3s, opacity .3s, visibility .3s; z-index: 50; }
+    .toast.show { transform: none; opacity: 1; visibility: visible; }
+    .toast b { display: block; color: #d64545; margin-bottom: 2px; }
+
+    @media (max-width: 1280px) {
+      .hero h1 { font-size: 46px; }
+      .nav-links { gap: 20px; font-size: 15px; }
+      .demo-left h1 { font-size: 44px; }
+      .card { padding: 28px 26px 22px; }
+      .why-grid { gap: 22px; }
+      .logos { gap: 18px; }
+      .logos img { max-width: 120px; height: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a href="/acuitymd" data-home aria-label="AcuityMD home"><svg class="logo-svg" aria-hidden="true" viewBox="0 0 779.5 220.2" xmlns="http://www.w3.org/2000/svg"> <title>AcuityMD</title> <g class="logo-orange" fill="#ff6c2d"> <path d="M739.7,159.1c-4.4-3-10.3-3.8-17.2-3.8h-3.7v38.2h3.8c8.8,0,14.5-1.6,18.4-4.9c3.7-3.1,6-8.2,6-14.3C746.8,167.8,744.3,162.4,739.7,159.1z"/> <path d="M732.5,126.5H621.4L574,220.2h158.6c25.9,0.3,47.1-20.3,47.5-46.2s-20.3-47.1-46.2-47.5C733.4,126.5,733,126.5,732.5,126.5z M693.7,205.4h-13.6v-24.8c0-5.1,0.1-11,0.2-15.4l-0.2-0.1c-2.9,4.4-6,8.9-9.1,13.3l-9,12.8l-9-12.8c-3-4.4-6.2-8.9-9.1-13.3l-0.2,0.1c0.1,4.4,0.2,10.3,0.2,15.4v24.9h-13.2v-62.1h13.1l18.5,26.3l18.5-26.3h12.9L693.7,205.4z M750.2,197.8c-6.3,5.1-15.2,7.7-28.2,7.7h-16.8v-62.1h17.4c11,0,19.6,1.8,26,6.3c7.7,5.4,11.9,14.1,11.9,24.7C760.5,184.1,756.8,192.4,750.2,197.8L750.2,197.8z"/> </g> <g class="logo-dark" fill="currentColor"> <path d="M242.7,146.1c-5.5,5.5-20.1,17.2-47,17.2c-28,0-61.7-23.6-61.7-63c0-36.1,29.7-63,64.5-63c20.3,0,36.5,9.9,40.6,14l-10.6,21c-3.2-3-14.2-11.5-28.8-11.5c-19.1-0.1-36.8,14.1-36.8,39.9c0,23.4,16.3,39.9,36.9,39.9c18.7,0,29.9-9.2,34-13.7L242.7,146.1z"/> <path d="M339.8,40.6h27.8v106.3c-13.6,11.8-30.9,16.5-52.9,16.5c-31.4,0-53.6-15.3-53.6-46.3V40.6h27.8v69.6c0,23.6,13.4,29.9,28.6,29.9c11.4,0,18.7-3.8,22.2-6.4V40.6H339.8z"/> <path d="M392.5,159.8V40.6h27.8v119.2H392.5z"/> <polygon points="510.2,40.8 491.6,40.8 491.6,0 463.8,0 463.8,40.8 441.3,40.8 441.3,63.5 463.8,63.5 463.8,159.8 491.6,159.8 491.6,63.5 521.3,63.5 560.4,144.4 518.4,220.2 549.8,220.2 643.4,40.8 611.3,40.8 576.1,115.8 541.2,40.8"/> <path d="M65,38.2C30.9,38.2,0,60,0,100.7c0,38.9,27.4,62.5,55.3,62.5c6.8-0.2,13.4-1.8,19.5-4.8v-21.5c-4.5,2.1-9.3,3.1-14.2,3.1c-22,0-31.6-22.5-31.6-39.3c0-28.3,17.7-39.8,37-39.8c7.4,0.1,14.8,1.8,21.5,4.9v59.9l4.4,34.4h23.2V50.4C104.1,44.3,89.4,38.2,65,38.2z"/> <rect x="87.5" y="115" width="27.6" height="45.1"/> </g> </svg></a>
+      <nav class="nav-links">
+        <a class="dd" href="#">Platform + Solutions</a>
+        <a class="dd" href="#">Resources</a>
+        <a class="dd" href="#">Company</a>
+        <span class="sep"></span>
+        <a href="#">Login</a>
+        <a class="pill" href="/acuitymd/talk-to-an-expert" data-demo>Request a demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="view-home" class="view">
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <h1>Grow market share.<br>Hit sales goals.<em>Lead your team to success.</em></h1>
+            <p>AcuityMD is the AI platform built for MedTech, helping commercial teams find and close their best opportunities <b>faster</b></p>
+            <div class="ctas">
+              <a class="pill arrow" href="/acuitymd/talk-to-an-expert" data-demo>Request a demo</a>
+              <a class="pill dark arrow" href="#">Explore AcuityAI</a>
+            </div>
+          </div>
+          <div class="hero-shot">
+            <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc%2F69e7762945e7f3c844135e13_homepagehero_poster.0000000.jpg" alt="AcuityMD trending sites dashboard" onerror="this.src='https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699e4cd1c9487c01d16cac36_size-your-market.avif'">
+          </div>
+        </div>
+        <div class="trusted">
+          <h2><span>Built for MedTech.</span>Trusted by 500+ medical device companies.</h2>
+        </div>
+        <div class="logos">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a0487cc48327a58dfd39aea_route-92-medical-logo-p-500.avif" alt="Route 92 Medical" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/69889745ffb005991c0f433f_profound-logo-new.png" alt="Profound" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6985ebc753426ded8a63e2f2_livsmed.svg" alt="LivsMed" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/698895bbc2d98286a8d7b047_spinal-simpliicity-logo-cropped.svg" alt="Spinal Simplicity" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/698892d7d862c49455909c78_femselect-logo.svg" alt="FemSelect" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6985ebc753426ded8a63e2f9_intellijoint.svg" alt="Intellijoint Surgical" onerror="this.style.display='none'">
+        </div>
+        <div class="dots"><i></i><i></i><i class="on"></i></div>
+      </div>
+    </section>
+
+    <section class="tan">
+      <div class="wrap">
+        <h2>The MedTech AI platform</h2>
+        <p class="lede">Move faster on your best opportunities with every team aligned.</p>
+        <div class="persona-grid">
+          <div class="persona"><div class="bar" style="background:#2cdcf4"></div><h3>For sales leaders</h3><p>Improve pipeline visibility, boost forecast accuracy, and drive consistent revenue growth. AcuityMD helps sales leaders surface whitespace, prioritize rep activity, and accelerate time-to-close.</p></div>
+          <div class="persona"><div class="bar" style="background:#bd3c26"></div><h3>For sales reps</h3><p>Prioritize high-value accounts, uncover your best opportunities, and save time by having the insights you need in one place – so you can spend more time selling and less time searching.</p></div>
+          <div class="persona"><div class="bar" style="background:#f8991d"></div><h3>For commercial ops</h3><p>Map territories to the highest-value opportunities, spot underperformance early, and support strategic growth planning with accurate market data.</p></div>
+          <div class="persona"><div class="bar" style="background:#66d49c"></div><h3>For marketers</h3><p>Align marketing efforts with sales strategy, focus campaigns where the opportunity is greatest, and demonstrate impact on product adoption and growth.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="impact">
+      <div class="wrap impact-grid">
+        <div>
+          <h2>Real impact.<br>Faster growth.</h2>
+          <p>Commercial teams across MedTech - from startups to global leaders - use AcuityMD to accelerate product adoption, grow revenue, and scale more efficiently.</p>
+          <p>Whether you're launching new innovations, expanding into new territories, or building stronger relationships with physicians, AcuityMD helps your team execute with confidence.</p>
+          <p>The result? Smarter outreach, faster sales, and more life-changing technology to patients who need it.</p>
+        </div>
+        <div>
+          <div class="story">
+            <div>
+              <q>We've <b>increased revenue dramatically every year since launching in the U.S.</b> AcuityMD gives us the grounding in data we need to justify every decision and the confidence to expand intelligently.</q>
+              <div class="who">Carly Dummer<br>Senior Director of Marketing<br>Kuros Biosciences<small>See case study &rarr;</small></div>
+            </div>
+            <aside>
+              <img src="https://cdn.prod.website-files.com/6986187fe9659e1eeb385c61/69eef839822fbad4f5f0d551_kuros-logo-black-text.svg" alt="Kuros Biosciences" onerror="this.style.display='none'">
+              <div>Kuros Biosciences is on a mission to discover, develop and deliver innovative biologic technologies.</div>
+              <div>The team most active in AcuityMD is Kuros's highest-selling team.</div>
+            </aside>
+          </div>
+          <div class="dots" style="padding:20px 0 0"><i></i><i class="on" style="background:#222"></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="quote-band">
+      <div class="wrap">
+        <h2>"I wish I had this when I was a rep."</h2>
+        <p>At AcuityMD, we know you want the right insights that will help you sell faster. The problem is, you don't have accurate, usable data, which leaves you feeling frustrated, and your sales goals at risk.</p>
+      </div>
+    </section>
+
+    <section class="solutions">
+      <div class="wrap">
+        <div class="eyebrow">Our solutions</div>
+        <h2>Everything you need to win in MedTech — from strategy to close.</h2>
+        <a class="pill teal arrow" href="#">See the platform</a>
+        <div class="sol-grid">
+          <div class="sol"><div class="lab">Rep AI Next Best Actions</div><h3>Hit quota faster</h3><div class="shot"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699e4513b912401c5261148a_hit-quota-faster-rep-ai-next-best-actions-p-1000.avif" alt="" onerror="this.remove()"></div></div>
+          <div class="sol"><div class="lab">Markets</div><h3>Size your market</h3><div class="shot"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699e4cd1c9487c01d16cac36_size-your-market.avif" alt="" onerror="this.remove()"></div></div>
+          <div class="sol"><div class="lab">Territories</div><h3>Align your sales team</h3><div class="shot"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699e40c784c8974880403043_align-your-sales-territory-image.avif" alt="" onerror="this.remove()"></div></div>
+          <div class="sol"><div class="lab">Targeting</div><h3>Identify high-value prospects</h3><div class="shot"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699e3e12e9ec4d7b8c30f7d9_identify-high-value-prospects-targeting-hp.avif" alt="" onerror="this.remove()"></div></div>
+          <div class="sol"><div class="lab">Care Journeys</div><h3>Uncover referral pathways</h3><div class="shot"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/698657f0bbbdfb7f0ea738d2_uncover-referral-pathways-care-journey.avif" alt="" onerror="this.remove()"></div></div>
+          <div class="sol"><div class="lab">Pipeline</div><h3>Turn targets into revenue</h3><div class="shot"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699e3e120a23f51e3d5243cc_turn-targets-into-revenue-pipeline.avif" alt="" onerror="this.remove()"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about">
+      <div class="wrap">
+        <h2>MedTech companies create life-saving technology every day. Getting it in the hands of the right physicians is critical.</h2>
+        <h3>That's where we come in.</h3>
+        <p>AcuityMD was built by former MedTech professionals to accelerate how commercial teams identify opportunities, engage the right customers, and drive adoption.</p>
+        <p>Our intelligence platform is purpose-built for the MedTech industry's unique commercialization process. We're transforming how they bring products to market so they can deliver better outcomes for patients.</p>
+        <a class="pill arrow" href="#" style="margin-top:22px">About us</a>
+      </div>
+    </section>
+    <section class="cta-band">
+      <div class="wrap">
+        <div class="box">
+          <h2>Lead your teams to success with an AI platform designed for MedTech</h2>
+          <a class="pill ghost arrow" href="/acuitymd/talk-to-an-expert" data-demo>Request a demo</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="view-form" class="view">
+    <section class="demo">
+      <div class="demo-left">
+        <h1>Every business is different.</h1>
+        <p class="sub">This call is about understanding yours.</p>
+        <p class="steps-h">What happens on the call:</p>
+        <ol class="steps">
+          <li><span>1</span><div>Share your market, goals, and what <b>matters most</b> to you</div></li>
+          <li><span>2</span><div>We listen first, show you what's <b>relevant to your business</b></div></li>
+          <li><span>3</span><div>Walk away knowing exactly where you're <b>leaving pipeline</b> on the table</div></li>
+        </ol>
+        <div class="proof">
+          <img src="https://cdn.prod.website-files.com/6986187fe9659e1eeb385c61/69f250c8b2c74e3c93f4a4c7_sarah-keenan-route-92.avif" alt="Sarah Keenan, Route 92 Medical" onerror="this.style.background='#c9c5b9';this.removeAttribute('src')">
+          <div>"[AcuityMD] really is the primary tool of our business rigor principles."<b>Sarah Keenan,<br>VP of Commercial Excellence</b><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a0487cc48327a58dfd39aea_route-92-medical-logo-p-500.avif" alt="Route 92 Medical" onerror="this.style.display='none'"></div>
+        </div>
+      </div>
+      <div class="demo-right">
+        <h2>Request a demo</h2>
+        <p class="talk">Talk with our team</p>
+        <div class="card">
+          <form id="demo-form" novalidate>
+            <div class="fld"><label for="email">Work Email<i>*</i></label><input id="email" type="email" value="jordan.rivera@northwind-medical.example"></div>
+            <div class="fld"><label for="firstName">First Name<i>*</i></label><input id="firstName" value="Jordan"></div>
+            <div class="fld"><label for="lastName">Last Name<i>*</i></label><input id="lastName" value="Rivera"></div>
+            <div class="fld"><label for="jobTitle">Job Title<i>*</i></label><input id="jobTitle" value="VP of Commercial Operations"></div>
+            <div class="fld"><label for="companyName">Company name<i>*</i></label><input id="companyName" value="Northwind Medical (demo)"></div>
+            <div class="fld"><label for="companyType">Company type<i>*</i></label><select id="companyType"><option value="device-manufacturer" selected>Medical device manufacturer</option></select></div>
+            <div class="fld"><label for="phone">Phone Number<i>*</i></label><div class="phone"><span class="flag">&#127482;&#127480;</span><input id="phone" type="tel" value="+1 (555) 010-2047"></div></div>
+            <div class="fld"><label for="message">What are you trying to solve?</label><textarea id="message">We're launching a new spine implant and want to size the market and align territories before Q1.</textarea></div>
+            <button class="submit" id="submit" type="submit"><span class="spin"></span><span id="submit-label">Request a demo</span></button>
+            <div class="working-note">Preparing your MedTech market brief&hellip;</div>
+          </form>
+          <div class="success" id="success">
+            <div class="ok">&#10003;</div>
+            <h3 id="success-title">Thanks — we'll be in touch shortly.</h3>
+            <p>An AcuityMD expert will reach out to schedule your call. Here's a preview of the market brief we'll walk through.</p>
+            <dl id="success-dl"></dl>
+          </div>
+          <div class="stats">
+            <div><strong>25<small>hrs</small></strong><span>Saved per month on admin</span><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a4ea94c7c08010060c596da_anx-robotics-logo.avif" alt="AnX Robotica" onerror="this.style.display='none'"></div>
+            <div><strong>10<small>x</small></strong><span>Faster ramp time for new reps</span><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a4ac02ebef554b822feff94_route92logo.png" alt="Route 92 Medical" onerror="this.style.display='none'"></div>
+            <div><strong>$20<small>m</small></strong><span>In new pipeline generated</span><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a4ea9d3f30901e74c5ff03a_anika-logo-black_2026-07-08.svg" alt="Anika" onerror="this.style.display='none'"></div>
+          </div>
+          <p class="value"><b>Want to see the value first?</b> See 3 surgeons in your territory in under a minute: <a href="#">Try the Territory Snapshot</a></p>
+        </div>
+      </div>
+    </section>
+    <section class="why">
+      <div class="wrap">
+        <h2>Why 16 of the top 20 MedTech companies choose AcuityMD</h2>
+        <div class="why-grid">
+          <div class="why-card"><div class="tag">Customer story</div><q>With AcuityMD, we found new business that we never knew existed, and it allowed us to convert a significant amount of pipeline over a short period of time. Every time we're launching a product or buying an asset, we now use AcuityMD to identify the market opportunity.</q><div class="person"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/69860184ae7cdc4b40202f98_todd.avif" alt="" onerror="this.style.visibility='hidden'"><div><b>Todd Dieckhoner</b>VP &amp; Gen. Manager, US Region<br>Becton, Dickinson &amp; Company</div><img class="co" src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6985f66c187f856d82dfc08b_bd-logo.png" alt="BD" onerror="this.style.display='none'"></div></div>
+          <div class="why-card"><div class="tag">Customer story</div><q>Pipeline visibility has become our central nervous system," Edwards explained. "We use it to connect commercial, finance, and manufacturing. Three areas that usually tell three different stories, but now everyone sees the same data, the same growth signals, and the same risks.</q><div class="person"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a58f21c90e39ac05f05022f_mark-edwards-kuros-biosciences.avif" alt="" onerror="this.style.visibility='hidden'"><div><b>Mark Edwards</b>Sr. Dir. of Sales Operations<br>Kuros Biosciences</div><img class="co" src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a4e7da2738b531761240de4_kuros-biosciences-logo-element.avif" alt="Kuros" onerror="this.style.display='none'"></div></div>
+          <div class="why-card"><div class="tag">Customer story</div><q>This is far and away the best directional procedural data set I've ever seen in my 15 years in this space.</q><div class="person"><img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a58f227f2bf952b3b4c031f_anthony-parillo-teleflex-p-500.avif" alt="" onerror="this.style.visibility='hidden'"><div><b>Anthony Parrillo</b>Global VP of Marketing<br>Teleflex Interventional Urology</div><img class="co" src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a4abf6a077e14e0027426ed_Teleflex_logo.svg" alt="Teleflex" onerror="this.style.display='none'"></div></div>
+        </div>
+        <div class="logos">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/699ee779866cf58c87297df3_olympus.svg" alt="Olympus" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/698892f160829c4f0db64122_teleflex.svg" alt="Teleflex" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6985ebc753426ded8a63e2f8_providence.svg" alt="Providence Medical Technology" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6985ebc753426ded8a63e2f9_intellijoint.svg" alt="Intellijoint Surgical" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6a0487cc48327a58dfd39aea_route-92-medical-logo-p-500.avif" alt="Route 92 Medical" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/6985dd9e41b26a29ef1c43dc/6aff25d9e2595ee1177ed7b6_singulus-surgical-innovations-logo.svg" alt="Singulus Surgical Innovations" onerror="this.style.display='none'">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-grid">
+      <div class="brand"><svg class="logo-svg" aria-hidden="true" viewBox="0 0 779.5 220.2" xmlns="http://www.w3.org/2000/svg"> <title>AcuityMD</title> <g class="logo-orange" fill="#ff6c2d"> <path d="M739.7,159.1c-4.4-3-10.3-3.8-17.2-3.8h-3.7v38.2h3.8c8.8,0,14.5-1.6,18.4-4.9c3.7-3.1,6-8.2,6-14.3C746.8,167.8,744.3,162.4,739.7,159.1z"/> <path d="M732.5,126.5H621.4L574,220.2h158.6c25.9,0.3,47.1-20.3,47.5-46.2s-20.3-47.1-46.2-47.5C733.4,126.5,733,126.5,732.5,126.5z M693.7,205.4h-13.6v-24.8c0-5.1,0.1-11,0.2-15.4l-0.2-0.1c-2.9,4.4-6,8.9-9.1,13.3l-9,12.8l-9-12.8c-3-4.4-6.2-8.9-9.1-13.3l-0.2,0.1c0.1,4.4,0.2,10.3,0.2,15.4v24.9h-13.2v-62.1h13.1l18.5,26.3l18.5-26.3h12.9L693.7,205.4z M750.2,197.8c-6.3,5.1-15.2,7.7-28.2,7.7h-16.8v-62.1h17.4c11,0,19.6,1.8,26,6.3c7.7,5.4,11.9,14.1,11.9,24.7C760.5,184.1,756.8,192.4,750.2,197.8L750.2,197.8z"/> </g> <g class="logo-dark" fill="currentColor"> <path d="M242.7,146.1c-5.5,5.5-20.1,17.2-47,17.2c-28,0-61.7-23.6-61.7-63c0-36.1,29.7-63,64.5-63c20.3,0,36.5,9.9,40.6,14l-10.6,21c-3.2-3-14.2-11.5-28.8-11.5c-19.1-0.1-36.8,14.1-36.8,39.9c0,23.4,16.3,39.9,36.9,39.9c18.7,0,29.9-9.2,34-13.7L242.7,146.1z"/> <path d="M339.8,40.6h27.8v106.3c-13.6,11.8-30.9,16.5-52.9,16.5c-31.4,0-53.6-15.3-53.6-46.3V40.6h27.8v69.6c0,23.6,13.4,29.9,28.6,29.9c11.4,0,18.7-3.8,22.2-6.4V40.6H339.8z"/> <path d="M392.5,159.8V40.6h27.8v119.2H392.5z"/> <polygon points="510.2,40.8 491.6,40.8 491.6,0 463.8,0 463.8,40.8 441.3,40.8 441.3,63.5 463.8,63.5 463.8,159.8 491.6,159.8 491.6,63.5 521.3,63.5 560.4,144.4 518.4,220.2 549.8,220.2 643.4,40.8 611.3,40.8 576.1,115.8 541.2,40.8"/> <path d="M65,38.2C30.9,38.2,0,60,0,100.7c0,38.9,27.4,62.5,55.3,62.5c6.8-0.2,13.4-1.8,19.5-4.8v-21.5c-4.5,2.1-9.3,3.1-14.2,3.1c-22,0-31.6-22.5-31.6-39.3c0-28.3,17.7-39.8,37-39.8c7.4,0.1,14.8,1.8,21.5,4.9v59.9l4.4,34.4h23.2V50.4C104.1,44.3,89.4,38.2,65,38.2z"/> <rect x="87.5" y="115" width="27.6" height="45.1"/> </g> </svg><div>Do not sell or share my<br>personal information<br><br>&copy;2026 AcuityMD, Inc.<br>All rights reserved.</div></div>
+      <div><h4>Platform</h4><a href="#">AcuityAI</a><a href="#">AcuityMD Platform</a><a href="#">AcuityAI Security Overview</a><a href="#">Integrations</a><a href="#">Compare AcuityMD with Other Platforms</a></div>
+      <div><h4>Solutions</h4><h5>Our Products</h5><a href="#">Targeting</a><a href="#">Territories</a><a href="#">Market Intelligence</a><a href="#">Care Journeys</a><a href="#">Pipeline</a><a href="#">Contracts</a><a href="#">Forecasting</a></div>
+      <div><h4>Resources</h4><h5>Learn</h5><a href="#">Blog</a><a href="#">Webinars</a><a href="#">Reports</a><a href="#">Podcast Appearances</a><h5>Case Studies</h5><a href="#">Customer Stories</a></div>
+      <div><h4>Company</h4><h5>About AcuityMD</h5><a href="#">About Us</a><a href="#">Press Releases</a><a href="#">Careers</a><h5>Get in Touch</h5><a href="#">Contact Us</a><a class="hot" href="/acuitymd/talk-to-an-expert" data-demo>Request a Demo</a></div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="alert"><b>We couldn't submit your request</b><span id="toast-copy"></span></div>
+
+  <script>
+    var API = '/api/24a0ff67';
+    var isForm = /\/talk-to-an-expert\/?$/i.test(location.pathname) || location.hash === '#talk-to-an-expert';
+    document.getElementById(isForm ? 'view-form' : 'view-home').classList.add('on');
+    if (isForm) document.title = 'Talk to an AcuityMD Expert | Request a Demo Today';
+    if (!/^\/acuitymd(\/|$)/i.test(location.pathname)) {
+      document.querySelectorAll('[data-demo]').forEach(function (a) { a.setAttribute('href', '#talk-to-an-expert'); });
+      document.querySelectorAll('[data-home]').forEach(function (a) { a.setAttribute('href', location.pathname); });
+      window.addEventListener('hashchange', function () { location.reload(); });
+    }
+
+    var identityReady = fetch('/api/config')
+      .then(function (response) { return response.json(); })
+      .then(function (config) {
+        if (config.lockOrg && config.defaultOrgId) localStorage.setItem('devinOrgId', config.defaultOrgId);
+        if (config.lockUser && config.defaultUserId) localStorage.setItem('devinUserId', config.defaultUserId);
+      })
+      .catch(function () {});
+
+    function showToast(msg) {
+      document.getElementById('toast-copy').textContent = msg;
+      var t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(function () { t.classList.remove('show'); }, 6000);
+    }
+
+    var form = document.getElementById('demo-form');
+    var submit = document.getElementById('submit');
+    var cfg = null;
+
+    function value(id) { return document.getElementById(id).value; }
+
+    function renderSuccess(data) {
+      var req = data.demoRequest;
+      var brief = data.marketBrief;
+      document.getElementById('success-title').textContent = 'Thanks, ' + req.firstName + ' — we\'ll be in touch shortly.';
+      var rows = [
+        ['Request ID', data.requestId],
+        ['Company', req.companyName + ' · ' + req.companyTypeLabel],
+        ['Routed to', req.routedTeam],
+        ['Specialty markets', String(brief.specialtiesChecked)],
+        ['Top opportunity', brief.topSpecialty.label + ' (' + brief.topSpecialty.annualProcedures.toLocaleString() + ' procedures / yr)'],
+        ['Surgeons mapped', brief.totalSurgeons.toLocaleString()],
+      ];
+      var dl = document.getElementById('success-dl');
+      dl.innerHTML = '';
+      rows.forEach(function (r) {
+        var dt = document.createElement('dt'); dt.textContent = r[0];
+        var dd = document.createElement('dd'); dd.textContent = r[1];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      form.style.display = 'none';
+      document.getElementById('success').classList.add('on');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!cfg) {
+        showToast('The form is still loading. Please try again in a moment.');
+        return;
+      }
+      submit.disabled = true;
+      form.classList.add('working');
+      document.getElementById('submit-label').textContent = 'Submitting…';
+      identityReady.then(function () {
+        return fetch(API + '/demo-requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: value('email'),
+            firstName: value('firstName'),
+            lastName: value('lastName'),
+            jobTitle: value('jobTitle'),
+            companyName: value('companyName'),
+            companyType: value('companyType'),
+            phone: value('phone'),
+            message: value('message'),
+            devinUserId: localStorage.getItem('devinUserId') || '',
+            devinOrgId: localStorage.getItem('devinOrgId') || '',
+            devinEmail: localStorage.getItem('devinEmail') || '',
+          }),
+        });
+      })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, data: j }; }); })
+        .then(function (res) {
+          if (!res.ok || !res.data.success) throw new Error((res.data && res.data.error) || 'Something went wrong. Please try again.');
+          window.__acuitymdDemoRequest = res.data;
+          renderSuccess(res.data);
+        })
+        .catch(function (err) { showToast(err.message || 'Network error. Please try again.'); })
+        .then(function () {
+          submit.disabled = false;
+          form.classList.remove('working');
+          document.getElementById('submit-label').textContent = 'Request a demo';
+        });
+    });
+
+    if (isForm) {
+      fetch(API + '/config')
+        .then(function (r) { return r.json(); })
+        .then(function (c) {
+          cfg = c;
+          var select = document.getElementById('companyType');
+          select.innerHTML = '';
+          c.companyTypes.forEach(function (o) {
+            var opt = document.createElement('option');
+            opt.value = o.id;
+            opt.textContent = o.label;
+            opt.selected = o.id === c.defaultCompanyType;
+            select.appendChild(opt);
+          });
+        })
+        .catch(function () { showToast('Network error. Please try again.'); });
+    }
+  </script>
+</body>
+</html>
