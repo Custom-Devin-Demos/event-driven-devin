@@ -5211,6 +5211,45 @@ const ONCALL_SKINS = {
     supportCenterSub: 'Online ordering & invoices',
     disclaimer: 'NOT ACTUALLY A PEPSICO PARTNERS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real PepsiCo product. Outlet, account, prices, promotions and orders are fictional; no orders are placed.',
   },
+  '36b38419': {
+    slug: '36b38419',
+    company: 'Halliburton Landmark',
+    brandMark: 'H',
+    vertical: 'wellprogram',
+    oncallOnly: true,
+    paths: ['/oncall/c/halliburton-dwp', '/halliburton-dwp', '/dwp-oncall'],
+    // Teams-routed: the card lands in the On-Call Teams channel
+    // (ONCALL_TEAMS_WEBHOOK_URL, Slack fallback without it) and the Teams
+    // responder triages, so no devinSession.auto (it would double-trigger).
+    teamsAlerts: true,
+    alertDestination: 'teams',
+    page: { file: '36b38419.html', title: 'Ridgeback State 14-4H | Digital Well Program' },
+    devinSession: {
+      promptAppendix: [
+        '*Triage notes (Digital Well Program publish):*',
+        '- The well program page (`app/public/verticals/36b38419.html`) posts *Publish well program* to `POST /api/oncall/wellprogram/publish`; the well plan, casing program and design checks live in `app/services/oncall-verticals/wellprogram.js`, so the fix belongs in COG-GTM/event-driven-devin.',
+        '- Add a failing-then-passing Jest regression in `tests/36b38419-oncall-skin.test.js` (publishing RS-14-4H returns a publish ID and four passing casing checks) and run `npx jest tests/36b38419-oncall-skin.test.js`.',
+        '- Browser before/after is required: run the app isolated on `main` (`env -i PATH="$PATH" HOME="$HOME" NODE_ENV=development PORT=3100 DD_TRACE_ENABLED=false node app/server.js`) and on the fix branch (same, `PORT=3101`), open `/oncall/c/36b38419` and click *Publish well program*: main shows the publish error, the fix branch shows the published confirmation. Record both with the testing agent.',
+        '- Open the fix PR against COG-GTM/event-driven-devin `main` with the before/after screenshots, then reply in this thread with root cause, PR link, and the browser recording + before/after screenshots attached.',
+      ].join('\n'),
+    },
+    alertCard: {
+      title: '5xx spike — Publish well program on POST /api/oncall/wellprogram/publish',
+      service: 'dwp-program-api',
+      release: 'dwp-program-api@2026.12.2 (tubular catalog)',
+      team: 'dwp-oncall',
+    },
+    theme: {
+      '--accent': '#CC0000',
+      '--ink': '#2B3035',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#1F2428',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'Landmark Support',
+    supportCenterSub: 'Digital Well Program',
+    disclaimer: 'NOT ACTUALLY A HALLIBURTON SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Halliburton, Landmark or Digital Well Program product. Operator, wells, plans and costs are fictional.',
+  },
   '6ec8f942': {
     slug: '6ec8f942',
     company: 'OpenSea',

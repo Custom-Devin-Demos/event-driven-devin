@@ -75,6 +75,7 @@ const { dispatchResponsePlan } = require('../services/oncall-verticals/emergency
 const { createSession: createMemberSession } = require('../services/oncall-verticals/memberlogin');
 const { prepareFulfillment, listCollection } = require('../services/oncall-verticals/nftcheckout');
 const { getCatalog: getB2bCatalog, submitOrder: submitB2bOrder } = require('../services/oncall-verticals/b2bordering');
+const { getWell: getDwpWell, publishWellProgram } = require('../services/oncall-verticals/wellprogram');
 const { checkoutOrder, defaultPickupSlot: defaultGroceryPickupSlot, CART_ITEMS: GROCERY_CART_ITEMS } = require('../services/oncall-verticals/grocery');
 
 const { processTransfer: processCibcTransfer } = require('../services/oncall-verticals/cibc-transfers');
@@ -1971,6 +1972,32 @@ router.post('/api/oncall/b2bordering/orders', async (req, res) => {
       code: invalid ? error.code : 'ORDER_SUBMIT_FAILED',
       error: invalid ? error.message : 'We couldn\'t place your order right now. Please try again or contact your PepsiCo representative.',
       orderId: error.orderId,
+      requestId: req.requestId,
+    });
+  }
+});
+
+router.get('/api/oncall/wellprogram/wells/:wellId', (req, res) => {
+  const well = getDwpWell(req.params.wellId);
+  if (!well) return res.status(404).json({ success: false, error: 'Well plan not found.' });
+  return res.json(well);
+});
+
+/**
+ * POST /api/oncall/wellprogram/publish — run the design checks and publish
+ * the approved well program to the rig
+ */
+router.post('/api/oncall/wellprogram/publish', async (req, res) => {
+  const body = req.body || {};
+  try {
+    res.json(await publishWellProgram({ wellId: body.wellId, comments: body.comments }));
+  } catch (error) {
+    const invalid = error.code === 'INVALID_REQUEST';
+    res.status(invalid ? 400 : 500).json({
+      success: false,
+      code: invalid ? error.code : 'PROGRAM_PUBLISH_FAILED',
+      error: invalid ? error.message : 'We couldn\'t publish this well program. Please try again or contact Landmark support.',
+      publishId: error.publishId,
       requestId: req.requestId,
     });
   }
