@@ -223,6 +223,7 @@ describe('VIP contact/demo requests', () => {
     [{ ...PREFILL, email: 'not-an-email' }, 'INVALID_EMAIL'],
     [{ ...PREFILL, firstName: '' }, 'CONTACT_DETAILS_REQUIRED'],
     [{ ...PREFILL, company: '' }, 'CONTACT_DETAILS_REQUIRED'],
+    [{ ...PREFILL, phone: '' }, 'PHONE_REQUIRED'],
   ])('rejects invalid input with a structured 400 (%#)', async (body, code) => {
     const { status, body: response } = await request('POST', '/api/53e94a18/demo-requests', body);
     expect(status).toBe(400);

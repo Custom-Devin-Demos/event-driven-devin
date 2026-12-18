@@ -110,6 +110,10 @@ function validateDemoRequest(data, requestId) {
       requestId,
     );
   }
+
+  if (!data.phone) {
+    throw createValidationError('Enter your phone number.', 'PHONE_REQUIRED', requestId);
+  }
 }
 
 async function lookupDistributorDivision(division) {
