@@ -303,13 +303,13 @@
         <div>
           <h1>A revolutionary software for managing procurement to payments built for the complex.</h1>
           <div>
-            <form id="transferForm" class="payform" novalidate>
+            <form id="transferForm" class="payform">
               <div class="row">
                 <div><label for="fromAccount">Pay from</label><select id="fromAccount"><option value="ACCT-1001">Operating &mdash; ACCT-1001</option><option value="ACCT-1002">Management Co. &mdash; ACCT-1002</option></select></div>
                 <div><label for="toAccount">Payee</label><select id="toAccount"><option value="ACCT-EXT-001">Vendor &mdash; Chase ****4921</option><option value="ACCT-1002">Management Co. &mdash; ACCT-1002</option><option value="ACCT-1001">Operating &mdash; ACCT-1001</option></select></div>
               </div>
               <div class="row">
-                <div><label for="amount">Invoice amount (USD)</label><input type="number" id="amount" value="500" min="1" step="0.01" placeholder="Enter amount"></div>
+                <div><label for="amount">Invoice amount (USD)</label><input type="number" id="amount" value="500" min="1" step="0.01" required placeholder="Enter amount"></div>
                 <div><label for="accountTier">Payment method</label><select id="accountTier"><option value="premium">Wire (same day)</option><option value="standard" selected>ACH (next business day)</option><option value="basic">Check</option></select></div>
               </div>
               <button type="submit" id="submitBtn" class="btn btn-blue">Release Payment</button>
@@ -434,7 +434,7 @@
             <source src="https://stavtar.com/wp-content/uploads/2026/03/TESTIMONIAL-John.mp4" type="video/mp4">
           </video>
           <div class="tags"><div class="tag">Video</div></div>
-          <button type="button" class="playbtn" data-video="fiVideo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="11.25" stroke-width="1.5"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg><span class="sr">Play with sound</span></button>
+          <button type="button" class="playbtn" data-video="fiVideo" data-sound><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="11.25" stroke-width="1.5"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg><span class="sr">Play with sound</span></button>
         </div>
         <div class="fi-quote">
           <div>
@@ -522,6 +522,7 @@
     document.querySelectorAll('.playbtn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var v = document.getElementById(btn.dataset.video);
+        if (btn.hasAttribute('data-sound') && v.muted) { v.muted = false; v.currentTime = 0; v.play(); return; }
         if (v.paused) v.play(); else v.pause();
       });
     });
