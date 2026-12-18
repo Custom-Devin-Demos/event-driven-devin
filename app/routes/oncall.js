@@ -581,7 +581,7 @@ function buildOncallShim(scenario, skinSlug, hideRibbon, skin) {
           var deliveredMsg = !d.teams ? postedMsg : (d.channel ? postedMsg + ' and Teams' : 'Alert posted to Teams');
           if (d.teamsFailed) deliveredMsg += ' (Teams is not set up on this server, so it went to Slack)';
           if (d.ok && d.incident) {
-            el.textContent = 'Incident ' + d.incident.publicId + ' declared — Devin joins #' + d.incident.channelPrefix + '-' + d.incident.publicId + '-…';
+            el.textContent = 'Incident ' + d.incident.publicId + (d.reused ? ' already open' : ' declared') + ' — Devin joins #' + d.incident.channelPrefix + '-' + d.incident.publicId + '-…';
           } else if (d.ok && d.devin && d.sessionUrl) {
             el.textContent = ${JSON.stringify(r.sessionStarted)};
             var link = document.createElement('a');
