@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Black Friday Checkout | Ralph Lauren</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Libre+Caslon+Text:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+  <style>
+    @font-face { font-family: "Founders Grotesk Text"; src: url(/api/ralphlauren/fonts/FoundersGroteskTextWeb-Regular.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Founders Grotesk Text"; src: url(/api/ralphlauren/fonts/FoundersGroteskTextWeb-Medium.woff2) format("woff2"); font-weight: 500 600; font-display: swap; }
+    @font-face { font-family: "Founders Grotesk Mono"; src: url(/api/ralphlauren/fonts/FoundersGroteskMonoWeb-Regular.woff2) format("woff2"); font-weight: 400 500; font-display: swap; }
+    @font-face { font-family: "LeJeune Deck"; src: url(/api/ralphlauren/fonts/LeJeuneDeck-Regular-Web.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "LeJeune Deck"; src: url(/api/ralphlauren/fonts/LeJeuneDeck-Light-Web.woff2) format("woff2"); font-weight: 300; font-display: swap; }
+
+    :root {
+      --accent: #041E3A;
+      --ink: #041E3A;
+      --surface: #FFFFFF;
+      --chrome-bg: #041E3A;
+      --chrome-text: #FFFFFF;
+      --text: #4A4A4A;
+      --text-muted: #6B6B6B;
+      --border: #CBCBCB;
+      --border-light: #E3E1E2;
+      --off-white: #F4F2F3;
+      --noir: #0B0B0C;
+      --gold: #B8935A;
+      --sale: #8A5A2B;
+      --error: #A6192E;
+      --error-bg: #FDF3F4;
+      --success: #1F5C3A;
+      --success-bg: #F1F8F4;
+      --f-serif: "LeJeune Deck", "Libre Caslon Text", Georgia, serif;
+      --f-sans: "Founders Grotesk Text", "Hanken Grotesk", Helvetica, Arial, sans-serif;
+      --f-mono: "Founders Grotesk Mono", "IBM Plex Mono", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--surface); color: var(--ink); }
+    body { font-family: var(--f-sans); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+    h1, h2, h3, p, dl, dd, ul { margin: 0; }
+    ul { list-style: none; padding: 0; }
+    img { display: block; max-width: 100%; }
+    .eyebrow { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* Promo bar */
+    .promo-bar { background: var(--noir); color: #fff; text-align: center; padding: 11px 16px; display: flex; gap: 10px 22px; justify-content: center; flex-wrap: wrap; align-items: baseline; }
+    .promo-bar strong { font-weight: 500; color: var(--gold); }
+    .promo-bar .clock { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .site-header { background: var(--surface); border-bottom: 1px solid var(--border-light); }
+    .site-header__inner { max-width: 1320px; margin: 0 auto; padding: 0 32px; height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; }
+    .site-nav { display: flex; gap: 26px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .site-nav a { padding: 12px 0; border-bottom: 1px solid transparent; }
+    .site-nav a:hover { border-bottom-color: var(--ink); }
+    .site-nav .is-sale { color: var(--sale); }
+    .wordmark { font-family: var(--f-serif); font-size: 25px; letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; padding-left: 0.2em; }
+    .site-tools { display: flex; justify-content: flex-end; gap: 24px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; align-items: center; }
+    .site-tools svg { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
+
+    /* Hero */
+    .hero { background: var(--chrome-bg); color: var(--chrome-text); }
+    .hero__inner { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .hero__copy { padding: 56px 48px 56px 32px; display: flex; flex-direction: column; justify-content: center; }
+    .hero__copy .eyebrow { color: var(--gold); }
+    .hero h1 { font-family: var(--f-serif); font-weight: 300; font-size: clamp(38px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -0.01em; margin: 18px 0 18px; }
+    .hero h1 em { font-style: italic; }
+    .hero p { max-width: 40ch; color: rgba(255,255,255,0.78); font-size: 16px; }
+    .hero__timer { margin-top: 32px; display: flex; gap: 28px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.18); }
+    .hero__timer div { display: flex; flex-direction: column; gap: 4px; }
+    .hero__timer b { font-family: var(--f-serif); font-weight: 300; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .hero__timer span { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+    .hero__gallery { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 380px; }
+    .hero__gallery figure { margin: 0; position: relative; overflow: hidden; background: #1b2f48; }
+    .hero__gallery img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .hero__gallery figcaption { position: absolute; left: 14px; bottom: 12px; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,0.45); }
+    .hero__gallery figure.img-error img { display: none; }
+
+    /* Steps */
+    .steps { max-width: 1320px; margin: 0 auto; padding: 28px 32px 0; display: flex; gap: 14px; align-items: center; color: var(--text-muted); flex-wrap: wrap; }
+    .steps li { display: flex; gap: 14px; align-items: center; }
+    .steps li + li::before { content: ""; width: 36px; height: 1px; background: var(--border); }
+    .steps .is-done { color: var(--ink); }
+    .steps .is-current { color: var(--ink); font-weight: 500; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+
+    /* Layout */
+    .checkout { max-width: 1320px; margin: 0 auto; padding: 28px 32px 88px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 64px; align-items: start; }
+    .section-title { font-family: var(--f-serif); font-weight: 400; font-size: 30px; line-height: 1.15; }
+    .section-sub { color: var(--text); margin-top: 6px; }
+
+    .hold { margin-top: 20px; background: var(--off-white); padding: 14px 18px; display: flex; gap: 12px; align-items: center; color: var(--ink); font-size: 14px; }
+    .hold svg { width: 18px; height: 18px; flex: none; }
+    .hold b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+    /* Bag */
+    .bag-lines { margin-top: 12px; }
+    .bag-line { display: grid; grid-template-columns: 148px 1fr; gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--border-light); }
+    .bag-thumb { position: relative; aspect-ratio: 4 / 5; background: var(--off-white); overflow: hidden; }
+    .bag-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .bag-thumb__fallback { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-family: var(--f-serif); font-size: 26px; letter-spacing: 0.1em; color: var(--text-muted); }
+    .bag-thumb.img-error img { display: none; }
+    .bag-thumb.img-error .bag-thumb__fallback { display: flex; }
+    .bag-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .bag-meta__top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .bag-brand { color: var(--text-muted); }
+    .bag-name { font-family: var(--f-serif); font-size: 20px; line-height: 1.25; margin-top: 4px; }
+    .bag-price { text-align: right; white-space: nowrap; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .bag-price .was { display: block; color: var(--text-muted); text-decoration: line-through; font-size: 13px; }
+    .bag-price .sale { color: var(--sale); font-weight: 500; }
+    .bag-attrs { color: var(--text); font-size: 14px; }
+    .bag-flag { align-self: flex-start; margin-top: 6px; border: 1px solid var(--ink); padding: 4px 9px 3px; font-size: 10px; }
+    .bag-flag.is-gold { border-color: var(--sale); color: var(--sale); }
+    .bag-stock { margin-top: auto; padding-top: 10px; color: var(--sale); font-size: 13px; }
+
+    .assure { margin-top: 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border-light); border: 1px solid var(--border-light); }
+    .assure div { background: var(--surface); padding: 18px 18px 16px; }
+    .assure h3 { font-family: var(--f-sans); font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+    .assure p { color: var(--text); font-size: 13px; }
+
+    /* Sign-in / summary */
+    .panel { border: 1px solid var(--border); position: sticky; top: 20px; background: var(--surface); }
+    .panel__head { background: var(--noir); color: #fff; padding: 14px 28px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .panel__head .eyebrow:first-child { color: var(--gold); }
+    .panel__body { padding: 28px; }
+    .panel h2 { font-family: var(--f-serif); font-weight: 400; font-size: 26px; line-height: 1.2; }
+    .panel .lede { color: var(--text); margin: 6px 0 22px; font-size: 14px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 11px; margin-bottom: 7px; color: var(--ink); }
+    .field input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--border); border-radius: 0; background: var(--surface); font-size: 16px; }
+    .field input:focus-visible, .btn-primary:focus-visible, .btn-outline:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .field-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; color: var(--text); margin-bottom: 20px; }
+    .field-row a { text-decoration: underline; text-underline-offset: 3px; padding: 14px 0; }
+    .field-row label { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+    .field-row input { width: 16px; height: 16px; accent-color: var(--ink); }
+
+    .summary { border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); padding: 16px 0; margin-bottom: 20px; display: grid; gap: 9px; }
+    .summary div { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+    .summary dt { color: var(--text); }
+    .summary .is-saving dd, .summary .is-saving dt { color: var(--sale); }
+    .summary .is-total { padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--border-light); font-size: 19px; }
+    .summary .is-total dt { color: var(--ink); font-family: var(--f-serif); }
+    .summary .is-total dd { font-weight: 500; }
+    .saved { display: grid; gap: 4px; font-size: 13px; color: var(--text); margin-bottom: 20px; }
+    .saved b { font-weight: 500; color: var(--ink); }
+
+    .btn-primary { width: 100%; min-height: 56px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 20px; transition: background 0.2s; }
+    .btn-primary:hover:not(:disabled) { background: #0b2c52; }
+    .btn-primary:disabled { cursor: default; opacity: 0.82; }
+    .btn-primary .spinner { display: none; width: 16px; height: 16px; border: 1.5px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .btn-primary.busy .spinner { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-outline { min-height: 46px; padding: 0 22px; border: 1px solid var(--ink); background: transparent; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+
+    .status-line { min-height: 22px; margin-top: 12px; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .progress { height: 2px; background: var(--border-light); margin-top: 10px; overflow: hidden; visibility: hidden; }
+    .progress.on { visibility: visible; }
+    .progress i { display: block; height: 100%; width: 35%; background: var(--ink); animation: slide 1.4s ease-in-out infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+
+    .result-box { display: none; margin-top: 18px; padding: 18px 20px; border: 1px solid; font-size: 14px; line-height: 1.55; }
+    .result-box.error { display: block; border-color: var(--error); background: var(--error-bg); color: #5d0f1b; }
+    .result-box.success { display: block; border-color: var(--success); background: var(--success-bg); color: #143d27; }
+    .result-title { font-family: var(--f-serif); font-size: 20px; line-height: 1.25; margin-bottom: 6px; color: inherit; }
+    .result-meta { margin-top: 10px; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .result-actions { margin-top: 14px; }
+    .guest { margin-top: 20px; text-align: center; font-size: 13px; color: var(--text); }
+    .guest a { text-decoration: underline; text-underline-offset: 3px; color: var(--ink); display: inline-block; padding: 12px 4px; }
+
+    /* Footer */
+    .site-footer { background: var(--chrome-bg); color: var(--chrome-text); }
+    .site-footer__inner { max-width: 1320px; margin: 0 auto; padding: 52px 32px 36px; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
+    .site-footer h3 { font-family: var(--f-mono); font-weight: 400; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); margin-bottom: 14px; }
+    .site-footer li { margin-bottom: 9px; font-size: 14px; color: rgba(255,255,255,0.88); }
+    .site-footer .wordmark { font-size: 20px; }
+    .site-footer p { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 14px; max-width: 34ch; }
+    .site-footer__legal { border-top: 1px solid rgba(255,255,255,0.16); max-width: 1320px; margin: 0 auto; padding: 18px 32px 28px; font-size: 12px; color: rgba(255,255,255,0.6); }
+
+    @media (max-width: 1080px) {
+      .checkout { grid-template-columns: 1fr; gap: 40px; }
+      .panel { position: static; }
+      .hero__inner { grid-template-columns: 1fr; }
+      .hero__gallery { min-height: 0; aspect-ratio: 12 / 5; order: -1; }
+      .site-nav { display: none; }
+      .site-header__inner { grid-template-columns: auto 1fr; }
+    }
+    @media (max-width: 640px) {
+      .site-header__inner { padding: 0 16px; height: 64px; }
+      .wordmark { font-size: 18px; letter-spacing: 0.16em; }
+      .site-tools { gap: 14px; font-size: 12px; }
+      .site-tools .tool-label { display: none; }
+      .hero__copy { padding: 36px 20px 40px; }
+      .hero__gallery { aspect-ratio: 12 / 6; }
+      .hero__gallery figcaption { display: none; }
+      .hero__timer { gap: 20px; }
+      .hero__timer b { font-size: 28px; }
+      .steps { padding: 20px 16px 0; gap: 10px; }
+      .steps li { gap: 10px; }
+      .steps li + li::before { width: 14px; }
+      .checkout { padding: 24px 16px 64px; }
+      .section-title { font-size: 26px; }
+      .bag-line { grid-template-columns: 104px 1fr; gap: 16px; }
+      .bag-meta__top { flex-direction: column; gap: 6px; }
+      .bag-price { text-align: left; }
+      .bag-price .was { display: inline; margin-right: 8px; }
+      .bag-name { font-size: 18px; }
+      .assure { grid-template-columns: 1fr; }
+      .panel__body { padding: 22px 18px; }
+      .panel__head { padding: 12px 18px 10px; }
+      .site-footer__inner { grid-template-columns: 1fr 1fr; padding: 40px 16px 28px; gap: 28px; }
+      .site-footer__inner > div:first-child { grid-column: 1 / -1; }
+      .site-footer__legal { padding: 16px 16px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-primary .spinner, .progress i { animation-duration: 3s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-bar eyebrow">
+    <span><strong>The Black Friday Event</strong></span>
+    <span>30% off select styles &middot; Complimentary express shipping</span>
+    <span>Ends in <span class="clock" id="promoClock">--:--:--</span></span>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#">Men</a><a href="#">Women</a><a href="#">Kids</a><a href="#">Home</a><a href="#">Gifts</a><a href="#" class="is-sale">Black Friday</a>
+      </nav>
+      <a href="#" class="wordmark" aria-label="Ralph Lauren home">Ralph Lauren</a>
+      <div class="site-tools">
+        <a href="#signin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="tool-label" id="headerAccount">Sign In</span></a>
+        <a href="#bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="headerBagCount">Bag (3)</span></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <span class="eyebrow">Black Friday &middot; Final hours</span>
+        <h1>Your bag is ready.<br><em>Sign in to complete it.</em></h1>
+        <p>Member pricing, saved delivery details and complimentary express shipping are applied when you sign in to your Ralph Lauren account.</p>
+        <div class="hero__timer" aria-label="Time left in the Black Friday Event">
+          <div><b id="tH">--</b><span>Hours</span></div>
+          <div><b id="tM">--</b><span>Minutes</span></div>
+          <div><b id="tS">--</b><span>Seconds</span></div>
+        </div>
+      </div>
+      <div class="hero__gallery" aria-hidden="true">
+        <figure><img src="https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1396676_alternate10?$rl_4x5_pdp$" alt="" onerror="this.parentNode.classList.add('img-error')"><figcaption class="eyebrow">Cable-knit cashmere</figcaption></figure>
+        <figure><img src="https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-AI710946137001_alternate10?$rl_4x5_pdp$" alt="" onerror="this.parentNode.classList.add('img-error')"><figcaption class="eyebrow">The Polo Bear</figcaption></figure>
+        <figure><img src="https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-1277790_alternate10?$rl_4x5_pdp$" alt="" onerror="this.parentNode.classList.add('img-error')"><figcaption class="eyebrow">Tailored classics</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <ol class="steps eyebrow" aria-label="Checkout progress">
+    <li class="is-done">Shopping Bag</li>
+    <li class="is-current" aria-current="step">Sign In</li>
+    <li>Shipping</li>
+    <li>Payment</li>
+    <li>Confirmation</li>
+  </ol>
+
+  <main class="checkout">
+    <section id="bag" aria-labelledby="bagTitle">
+      <h2 class="section-title" id="bagTitle">Shopping Bag</h2>
+      <p class="section-sub" id="bagItemMeta">3 items</p>
+      <div class="hold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>Items in your bag are reserved for <b id="holdClock">15:00</b>. Black Friday pricing applies to orders placed before the event ends.</span>
+      </div>
+      <ul class="bag-lines" id="bagLines"></ul>
+      <div class="assure">
+        <div><h3>Complimentary Express Shipping</h3><p>Delivered in two business days on every Black Friday order.</p></div>
+        <div><h3>Signature Gift Packaging</h3><p>Navy gift box and ribbon, added at no charge.</p></div>
+        <div><h3>Extended Holiday Returns</h3><p>Return or exchange through January 31.</p></div>
+      </div>
+    </section>
+
+    <aside class="panel" id="signin" aria-labelledby="signinTitle">
+      <div class="panel__head"><span class="eyebrow">Black Friday pricing held</span><span class="eyebrow" id="panelTotal"></span></div>
+      <div class="panel__body">
+        <h2 id="signinTitle">Sign In to Check Out</h2>
+        <p class="lede">Sign in to place this order with your saved delivery address and payment method.</p>
+
+        <form id="transferForm" novalidate>
+          <div class="field">
+            <label class="eyebrow" for="signinEmail">Email Address</label>
+            <input type="email" id="signinEmail" autocomplete="username" value="claire.mallory@example.com" required>
+          </div>
+          <div class="field">
+            <label class="eyebrow" for="signinPassword">Password</label>
+            <input type="password" id="signinPassword" autocomplete="off" value="blackfriday" required>
+          </div>
+          <div class="field-row">
+            <label><input type="checkbox" checked> Keep me signed in</label>
+            <a href="#signin">Forgot password?</a>
+          </div>
+
+          <dl class="summary">
+            <div><dt>Subtotal</dt><dd id="summarySubtotal"></dd></div>
+            <div class="is-saving"><dt>Black Friday savings</dt><dd id="summarySavings"></dd></div>
+            <div><dt>Express shipping</dt><dd>Complimentary</dd></div>
+            <div><dt>Estimated tax</dt><dd id="summaryTax"></dd></div>
+            <div class="is-total"><dt>Order total</dt><dd id="summaryTotal"></dd></div>
+          </dl>
+
+          <div class="saved">
+            <span><b>Deliver to</b> &middot; <span id="savedDelivery"></span></span>
+            <span><b>Pay with</b> &middot; <span id="savedPayment"></span></span>
+          </div>
+
+          <div class="visually-hidden" aria-hidden="true">
+            <select id="fromAccount" tabindex="-1">
+              <option value="ACCT-1001" selected>Visa ending in 4417</option>
+              <option value="ACCT-1004">American Express ending in 1004</option>
+            </select>
+            <select id="toAccount" tabindex="-1">
+              <option value="ACCT-1002" selected>Complimentary Express Shipping, 2 business days</option>
+              <option value="ACCT-1003">Pick up at 888 Madison Avenue</option>
+            </select>
+            <select id="accountTier" tabindex="-1">
+              <option value="standard" selected>Account checkout</option>
+              <option value="premium">Private client checkout</option>
+            </select>
+            <input type="number" id="amount" tabindex="-1" min="1" step="0.01" readonly>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitLabel">Sign In &amp; Place Order</span>
+          </button>
+          <div class="progress" id="progress" aria-hidden="true"><i></i></div>
+          <div class="status-line"><span id="checkoutStatus"></span><span id="checkoutElapsed"></span></div>
+          <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        </form>
+        <p class="guest">New to Ralph Lauren? <a href="#signin">Create an account</a></p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <span class="wordmark">Ralph Lauren</span>
+        <p>Timeless style for the holiday season, delivered with complimentary express shipping during the Black Friday Event.</p>
+      </div>
+      <div><h3>Customer Assistance</h3><ul><li>Contact Us</li><li>Shipping</li><li>Returns &amp; Exchanges</li><li>Order Status</li></ul></div>
+      <div><h3>My Account</h3><ul><li>Sign In</li><li>Order History</li><li>Wish List</li><li>Gift Cards</li></ul></div>
+      <div><h3>Our Company</h3><ul><li>About Ralph Lauren</li><li>Find a Store</li><li>Careers</li><li>Accessibility</li></ul></div>
+    </div>
+    <div class="site-footer__legal">Demonstration checkout page. Products, prices and the customer shown are illustrative.</div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var IMG = 'https://dtcralphlauren.scene7.com/is/image/PoloGSI/s7-';
+      var PRESET = '?$rl_4x5_pdp$';
+      var TAX_RATE_NUM = 8875;
+      var TAX_RATE_DEN = 100000;
+      var HOLD_SECONDS = 15 * 60;
+
+      var ITEMS = [
+        { brand: 'Purple Label', name: 'Cable-Knit Cashmere Sweater', color: 'Cream', size: 'M', listPrice: 1495.00, price: 1495.00, qty: 1, image: IMG + '1396676_alternate10' + PRESET, flag: 'Only 2 left', stock: 'Low stock in your size' },
+        { brand: 'Polo Ralph Lauren', name: 'Polo Bear Sweater', color: 'Navy', size: 'M', listPrice: 398.00, price: 278.60, qty: 1, image: IMG + 'AI710946137001_lifestyle' + PRESET, flag: 'Black Friday price' },
+        { brand: 'Polo Ralph Lauren', name: 'Stretch Straight Fit Chino Pant', color: 'Classic Khaki', size: '32 x 32', listPrice: 98.00, price: 68.60, qty: 1, image: IMG + '1277790_lifestyle' + PRESET, flag: 'Black Friday price' }
+      ];
+
+      function $(id) { return document.getElementById(id); }
+      var form = $('transferForm');
+      var submitBtn = $('submitBtn');
+      var submitLabel = $('submitLabel');
+      var checkoutStatus = $('checkoutStatus');
+      var checkoutElapsed = $('checkoutElapsed');
+      var resultBox = $('result');
+      var progress = $('progress');
+      var amountInput = $('amount');
+      var isSubmitting = false;
+      var orderCompleted = false;
+
+      function fmt(n) {
+        return '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      function pad(n) { return (n < 10 ? '0' : '') + n; }
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function computeTotals() {
+        var listCents = 0;
+        var subtotalCents = 0;
+        var count = 0;
+        ITEMS.forEach(function (it) {
+          listCents += Math.round(it.listPrice * 100) * it.qty;
+          subtotalCents += Math.round(it.price * 100) * it.qty;
+          count += it.qty;
+        });
+        var taxCents = Math.round((subtotalCents * TAX_RATE_NUM) / TAX_RATE_DEN);
+        return {
+          list: listCents / 100,
+          savings: (listCents - subtotalCents) / 100,
+          subtotal: subtotalCents / 100,
+          tax: taxCents / 100,
+          total: (subtotalCents + taxCents) / 100,
+          count: count
+        };
+      }
+
+      function renderBag() {
+        var lines = $('bagLines');
+        lines.innerHTML = '';
+        ITEMS.forEach(function (it) {
+          var li = document.createElement('li');
+          li.className = 'bag-line';
+          var priceHtml = it.price < it.listPrice
+            ? '<span class="was">' + fmt(it.listPrice * it.qty) + '</span><span class="sale">' + fmt(it.price * it.qty) + '</span>'
+            : fmt(it.price * it.qty);
+          li.innerHTML =
+            '<div class="bag-thumb"><img alt="' + escapeHtml(it.name + ' in ' + it.color) + '"><div class="bag-thumb__fallback" aria-hidden="true">RL</div></div>' +
+            '<div class="bag-meta">' +
+              '<div class="bag-meta__top"><div><div class="bag-brand eyebrow">' + escapeHtml(it.brand) + '</div><div class="bag-name">' + escapeHtml(it.name) + '</div></div>' +
+              '<div class="bag-price">' + priceHtml + '</div></div>' +
+              '<div class="bag-attrs">' + escapeHtml(it.color) + ' &middot; Size ' + escapeHtml(it.size) + ' &middot; Qty ' + it.qty + '</div>' +
+              '<span class="bag-flag eyebrow' + (it.price < it.listPrice ? ' is-gold' : '') + '">' + escapeHtml(it.flag) + '</span>' +
+              (it.stock ? '<div class="bag-stock">' + escapeHtml(it.stock) + '</div>' : '') +
+            '</div>';
+          var img = li.querySelector('img');
+          img.addEventListener('error', function () { img.parentNode.classList.add('img-error'); });
+          img.src = it.image;
+          lines.appendChild(li);
+        });
+
+        var t = computeTotals();
+        $('headerBagCount').textContent = 'Bag (' + t.count + ')';
+        $('bagItemMeta').textContent = t.count + ' items \u00b7 ' + fmt(t.total) + ' order total';
+        $('summarySubtotal').textContent = fmt(t.list);
+        $('summarySavings').textContent = '\u2212' + fmt(t.savings);
+        $('summaryTax').textContent = fmt(t.tax);
+        $('summaryTotal').textContent = fmt(t.total);
+        $('panelTotal').textContent = fmt(t.total);
+        amountInput.value = t.total.toFixed(2);
+        syncSaved();
+      }
+
+      function syncSaved() {
+        $('savedDelivery').textContent = $('toAccount').selectedOptions[0].textContent;
+        $('savedPayment').textContent = $('fromAccount').selectedOptions[0].textContent;
+      }
+
+      /* Event countdown: ends at local midnight. */
+      function tickEvent() {
+        var now = new Date();
+        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        var s = Math.max(0, Math.floor((end - now) / 1000));
+        var h = pad(Math.floor(s / 3600));
+        var m = pad(Math.floor((s % 3600) / 60));
+        var sec = pad(s % 60);
+        $('promoClock').textContent = h + ':' + m + ':' + sec;
+        $('tH').textContent = h; $('tM').textContent = m; $('tS').textContent = sec;
+      }
+      var holdLeft = HOLD_SECONDS;
+      function tickHold() {
+        if (orderCompleted) return;
+        if (holdLeft > 0) holdLeft -= 1;
+        $('holdClock').textContent = pad(Math.floor(holdLeft / 60)) + ':' + pad(holdLeft % 60);
+      }
+      tickEvent();
+      setInterval(function () { tickEvent(); tickHold(); }, 1000);
+
+      var ticker = null;
+      function startTicker() {
+        var started = Date.now();
+        checkoutElapsed.textContent = '0.0s';
+        ticker = setInterval(function () {
+          checkoutElapsed.textContent = ((Date.now() - started) / 1000).toFixed(1) + 's';
+        }, 100);
+      }
+      function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } }
+
+      function resetCheckout() {
+        orderCompleted = false;
+        holdLeft = HOLD_SECONDS;
+        $('holdClock').textContent = '15:00';
+        $('headerAccount').textContent = 'Sign In';
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        checkoutStatus.textContent = '';
+        checkoutElapsed.textContent = '';
+        submitLabel.textContent = 'Sign In & Place Order';
+        submitBtn.disabled = false;
+        renderBag();
+      }
+
+      function showError(title, body) {
+        resultBox.className = 'result-box error';
+        resultBox.innerHTML = '<div class="result-title">' + title + '</div><div>' + body + '</div>';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isSubmitting || orderCompleted) return;
+        var email = $('signinEmail').value.trim();
+        if (!email || !$('signinPassword').value) {
+          showError('Enter Your Sign-In Details', 'Please enter the email address and password for your Ralph Lauren account.');
+          return;
+        }
+
+        isSubmitting = true;
+        var totals = computeTotals();
+        var deliveryLabel = $('toAccount').selectedOptions[0].textContent;
+        submitBtn.disabled = true;
+        submitBtn.classList.add('busy');
+        submitLabel.textContent = 'Signing In\u2026';
+        checkoutStatus.textContent = 'Signing in and placing your order\u2026';
+        progress.classList.add('on');
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        startTicker();
+
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: $('fromAccount').value,
+              toAccount: $('toAccount').value,
+              amount: parseFloat(amountInput.value),
+              accountTier: $('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok || !data.receipt) {
+            showError(
+              'We\u2019re Unable to Sign You In',
+              'We couldn\u2019t sign you in to complete your order right now. Your shopping bag has been saved and your card has not been charged. Please try again in a few minutes, or contact Customer Assistance at 888-475-7674.'
+            );
+            checkoutStatus.textContent = 'Sign-in did not complete.';
+          } else {
+            var orderRef = 'RL-' + String(data.transferId || data.receipt.receiptId).replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
+            var charged = fmt(data.receipt.amount != null ? data.receipt.amount : totals.total);
+            resultBox.className = 'result-box success';
+            resultBox.innerHTML =
+              '<div class="result-title">Thank You for Your Order</div>' +
+              '<div>You are signed in and your Black Friday order is confirmed. A confirmation has been sent to ' + escapeHtml(email) + '.</div>' +
+              '<div class="result-meta">Order ' + escapeHtml(orderRef) + ' &middot; ' + charged + ' &middot; ' + escapeHtml(deliveryLabel) + '</div>';
+            var actions = document.createElement('div');
+            actions.className = 'result-actions';
+            var again = document.createElement('button');
+            again.type = 'button';
+            again.className = 'btn-outline';
+            again.textContent = 'Start New Order';
+            again.addEventListener('click', resetCheckout);
+            actions.appendChild(again);
+            resultBox.appendChild(actions);
+            orderCompleted = true;
+            $('headerAccount').textContent = 'My Account';
+            checkoutStatus.textContent = 'Order confirmed.';
+          }
+        } catch (_err) {
+          showError('Connection Interrupted', 'Please check your connection and try signing in again. Your shopping bag has been saved.');
+          checkoutStatus.textContent = 'Request did not complete.';
+        } finally {
+          isSubmitting = false;
+          stopTicker();
+          progress.classList.remove('on');
+          submitBtn.classList.remove('busy');
+          submitBtn.disabled = orderCompleted;
+          submitLabel.textContent = orderCompleted ? 'Order Confirmed' : 'Sign In & Place Order';
+          if (resultBox.scrollIntoView) resultBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      });
+
+      renderBag();
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>

@@ -13184,6 +13184,36 @@ const ONCALL_SKINS = {
     },
     disclaimer: 'NOT ACTUALLY A VIALIA INFRAESTRUCTURAS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Vialia Infraestructuras product.',
   },
+  'f75ddfc0': {
+    slug: 'f75ddfc0',
+    company: 'Ralph Lauren',
+    brandMark: 'RL',
+    vertical: 'banking',
+    oncallOnly: true,
+    failAfterHang: true,
+    page: { file: 'f75ddfc0.html', title: 'Black Friday Checkout | Ralph Lauren' },
+    theme: {
+      '--accent': '#041E3A',
+      '--ink': '#041E3A',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#041E3A',
+      '--chrome-text': '#FFFFFF',
+    },
+    devinSession: { auto: true, onCallIsTriggerer: true },
+    alertCard: {
+      title: '5xx rate \u2014 Checkout: account sign-in and order placement',
+      service: 'storefront-checkout-api',
+      release: 'checkout-web@2026.11.4',
+      team: 'digital-commerce-oncall',
+      metricValue: '504 on ~100% of signed-in checkout submits',
+      threshold: '> 2% error rate',
+      baseline: '<0.1% (7-day, before checkout-web@2026.11.4)',
+      symptom: 'Sign In & Place Order hangs ~9s on the checkout sign-in step, then fails with a gateway timeout. No order is created and no card is charged.',
+      impact: 'Signed-in shoppers cannot complete checkout during the Black Friday Event; every attempt waits about 9 seconds and then fails. Bags in flight include high-value orders (sample: $2,005.70 across 3 items) whose 15-minute reservations are expiring.',
+    },
+    supportCenter: 'Ralph Lauren Customer Assistance',
+    disclaimer: 'NOT ACTUALLY A RALPH LAUREN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Ralph Lauren product.',
+  },
 };
 
 function getOncallSkin(slug) {
