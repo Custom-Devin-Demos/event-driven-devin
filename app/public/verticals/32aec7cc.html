@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Auction System - UK DMO - Bidding</title>
+<script src="/verticals/32aec7cc-assets/theme.js"></script>
+<link rel="stylesheet" href="/verticals/32aec7cc-assets/theme.css">
+<link rel="stylesheet" href="/verticals/32aec7cc-assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="logo">Bloomberg</div>
+  <div class="app">Auction System</div>
+  <nav class="menu" aria-label="Primary"><a class="on" href="#" aria-current="page">Auctions</a><a href="#">My Bids</a><a href="#">Results</a><a href="#">Allocations</a><a href="#">Reports</a><a href="#" id="support-open" role="button" aria-haspopup="dialog">Contact Support</a></nav>
+  <div class="sess"><span class="env">PROD</span><span><b id="firm">&nbsp;</b></span><span id="user" class="wide">&nbsp;</span><span><b id="london">--:--:--</b> London</span></div>
+</header>
+<div class="crumbs">
+  <span>Issuers</span><span>&rsaquo;</span><span>UK Debt Management Office</span><span>&rsaquo;</span><b id="crumb">&nbsp;</b>
+  <div class="tools"><button class="tb" id="refresh" type="button">Refresh</button><button class="tb" type="button">Export</button><button class="tb" type="button">Print</button></div>
+</div>
+<div class="alert" id="impact" role="alert">
+  <strong>Bid submission unavailable.</strong>
+  <span>Bids from this session are not reaching the auction. Bloomberg support has been notified.</span>
+  <span>Rejected <b id="i-rej">0</b></span><span>Nominal not placed <b id="i-nom">-</b></span><span>On offer <b id="i-risk">-</b></span>
+</div>
+<div class="work">
+  <aside class="pane">
+    <div class="ph">Auction calendar<small id="cal-count"></small></div>
+    <div class="scroll"><table id="cal">
+      <thead><tr><th>Security</th><th class="num">Size mn</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody id="auctions"></tbody>
+    </table></div>
+  </aside>
+  <main class="pane">
+    <div class="hdr">
+      <div><h1 id="a-name">&nbsp;</h1><div class="sub" id="a-sub">&nbsp;</div></div>
+      <div class="clock"><div class="t" id="countdown">--:--</div><div class="dim" id="closes">&nbsp;</div></div>
+    </div>
+    <dl class="terms" id="terms"></dl>
+    <div class="split">
+      <section>
+        <div class="ph">My bids<small id="bid-count">0 bids</small></div>
+        <div class="scroll"><table>
+          <thead><tr><th>Time</th><th>Reference</th><th>Type</th><th class="num">Nominal (mn)</th><th class="num">Yield</th><th class="num">Price</th><th>User</th><th>Status</th></tr></thead>
+          <tbody id="bids"></tbody>
+        </table><div class="none" id="no-bids">No bids entered for this auction.</div></div>
+      </section>
+      <section>
+        <div class="ph">Activity</div>
+        <div class="scroll"><table class="log"><tbody id="log"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+  <aside class="pane">
+    <div class="ph">Bid entry</div>
+    <form id="ticket" novalidate>
+      <div class="f"><span class="k">Auction</span><span class="v" id="t-sec">-</span></div>
+      <div class="f"><span class="k">ISIN</span><span class="v" id="t-isin">-</span></div>
+      <div class="f"><span class="k">Settlement</span><span class="v" id="t-settle">-</span></div>
+      <hr>
+      <div class="f"><label for="type">Bid type</label><select id="type"><option>Competitive</option></select></div>
+      <div class="f"><label for="nominal">Nominal (GBP mn)</label><input id="nominal" inputmode="decimal" value="250" autocomplete="off"></div>
+      <div class="f"><label for="yield">Yield (%)</label><input id="yield" inputmode="decimal" autocomplete="off"></div>
+      <hr>
+      <div class="f"><span class="k">Clean price</span><span class="v" id="t-price">-</span></div>
+      <div class="f"><span class="k">Consideration</span><span class="v" id="t-cash">-</span></div>
+      <div class="f"><span class="k">Firm limit</span><span class="v" id="t-limit">-</span></div>
+      <div class="f"><span class="k">Limit used</span><span class="v" id="t-used">-</span></div>
+      <div class="acts"><button class="go" id="submit" type="submit">Submit bid</button><button class="clr" id="clear" type="button">Clear</button></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <p class="note" id="t-note">Bids are firm once accepted and may be amended or withdrawn until the close of bidding.</p>
+    </form>
+  </aside>
+</div>
+<footer class="foot">
+  <span><i class="dot" id="gw-dot"></i>Bid gateway: <b id="k-gw">Accepting bids</b></span>
+  <span>Session <b id="sid">-</b></span>
+  <span>Last update <b id="upd">-</b></span>
+  <span class="r" id="disclaimer"></span>
+</footer>
+<div class="veil" id="support">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="sup-h">
+    <h2><span id="sup-h">Contact Support &ndash; Auction System</span><button type="button" id="sup-x" aria-label="Close">&times;</button></h2>
+    <form id="sup-form" novalidate>
+      <label>Category<select id="sup-cat"></select></label>
+      <label>Summary<input id="sup-title" maxlength="120" autocomplete="off"></label>
+      <label>Details<textarea id="sup-desc" maxlength="2000" placeholder="What were you doing, and what happened?"></textarea></label>
+      <div class="ctx">Sent with this ticket: <b id="sup-ctx">-</b></div>
+      <div class="row"><span class="fb" id="sup-fb" role="status" aria-live="polite"></span><button type="button" id="sup-cancel">Cancel</button><button type="submit" class="send" id="sup-send">Send to support</button></div>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+  fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+    if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+    if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+  }).catch(function () {});
+})();
+</script>
+<script src="/verticals/32aec7cc-assets/app.js"></script>
+</body>
+</html>
