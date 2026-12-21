@@ -13191,6 +13191,7 @@ const ONCALL_SKINS = {
     vertical: 'banking',
     oncallOnly: true,
     failAfterHang: true,
+    alertDestination: 'slack',
     page: { file: 'f75ddfc0.html', title: 'Black Friday Checkout | Ralph Lauren' },
     theme: {
       '--accent': '#041E3A',

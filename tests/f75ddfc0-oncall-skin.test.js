@@ -18,6 +18,7 @@ describe('f75ddfc0 payment confirmation on-call skin', () => {
       vertical: 'banking',
       failAfterHang: true,
       oncallOnly: true,
+      alertDestination: 'slack',
       page: { file: 'f75ddfc0.html' },
     });
     expect(Object.keys(skin.theme)).toEqual(['--accent', '--ink', '--surface', '--chrome-bg', '--chrome-text']);
