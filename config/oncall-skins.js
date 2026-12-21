@@ -13180,7 +13180,7 @@ const ONCALL_SKINS = {
     vertical: 'industrials',
     page: {
       file: '8f0b38bb.html',
-      title: 'Contacto \u2014 Solicita presupuesto en Barcelona | Obres i Contractes Vialia | Obresvialia',
+      title: 'Vialia Infraestructuras \u2014 Ingenier\u00eda civil y construcci\u00f3n | Solicitar estudio de obra',
     },
     disclaimer: 'NOT ACTUALLY A VIALIA INFRAESTRUCTURAS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Vialia Infraestructuras product.',
   },
