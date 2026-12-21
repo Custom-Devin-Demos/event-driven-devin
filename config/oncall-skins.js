@@ -13174,6 +13174,16 @@ const ONCALL_SKINS = {
     supportCenter: 'Endava',
     disclaimer: 'NOT ACTUALLY AN ENDAVA SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Endava product.',
   },
+  '8f0b38bb': {
+    slug: '8f0b38bb',
+    company: 'Vialia Infraestructuras',
+    vertical: 'industrials',
+    page: {
+      file: '8f0b38bb.html',
+      title: 'Vialia Infraestructuras \u2014 Ingenier\u00eda civil y construcci\u00f3n | Solicitar estudio de obra',
+    },
+    disclaimer: 'NOT ACTUALLY A VIALIA INFRAESTRUCTURAS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Vialia Infraestructuras product.',
+  },
 };
 
 function getOncallSkin(slug) {
