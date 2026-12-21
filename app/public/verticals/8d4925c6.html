@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Supplier Portal login | Aramco</title>
+  <link rel="icon" href="/verticals/8d4925c6-assets/aramco-logo.webp">
+  <style>
+    @font-face { font-family: Ghawar; font-weight: 300; src: url('/verticals/8d4925c6-assets/ghawar-300.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: Ghawar; font-weight: 400; src: url('/verticals/8d4925c6-assets/ghawar-400.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: Ghawar; font-weight: 600; src: url('/verticals/8d4925c6-assets/ghawar-600.woff2') format('woff2'); font-display: swap; }
+    @font-face { font-family: ManifaPro3; font-weight: 300; src: url('/verticals/8d4925c6-assets/manifapro3-300.woff2') format('woff2'); font-display: swap; }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Ghawar, sans-serif; font-size: 16px; line-height: 24px; color: #1f1f1f; background: #fff; }
+    a { color: #007fad; }
+    .wrap { max-width: 1312px; margin: 0 auto; padding: 0 64px; }
+
+    .demo-note { background: #1f1f1f; color: #fff; font-size: 12px; letter-spacing: 0.6px; text-align: center; padding: 6px 16px; }
+
+    header .top { display: flex; justify-content: space-between; align-items: center; padding-top: 18px; font-size: 14px; letter-spacing: 0.28px; }
+    header .top span b { font-weight: 400; color: #007fad; }
+    header .bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 22px; }
+    header .bar img { height: 44px; display: block; }
+    header nav { display: flex; gap: 36px; }
+    header nav a { color: #1f1f1f; text-decoration: none; font-size: 16px; letter-spacing: 0.32px; }
+    header nav a.on { box-shadow: 0 2px 0 #007fad; padding-bottom: 6px; }
+
+    .hero { background: #2f3234; border-radius: 16px; color: #fff; padding: 88px 64px 72px; }
+    .hero .crumb { font-size: 14px; letter-spacing: 0.28px; opacity: 0.8; margin-bottom: 28px; }
+    .hero h1 { font-family: ManifaPro3, sans-serif; font-weight: 300; font-size: 69px; line-height: 69px; letter-spacing: 1.38px; margin: 0 0 24px; }
+    .hero p { font-weight: 300; font-size: 24px; line-height: 32px; letter-spacing: 0.24px; max-width: 560px; margin: 0; }
+
+    main .cols { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 120px; padding: 72px 64px 96px; }
+    h2 { font-weight: 300; font-size: 24px; line-height: 32.4px; letter-spacing: 0.24px; margin: 0 0 8px; }
+    .lede { font-weight: 300; font-size: 18px; line-height: 28px; letter-spacing: 0.18px; margin: 0 0 32px; }
+    .info p, .info li { font-weight: 300; font-size: 18px; line-height: 28px; letter-spacing: 0.18px; }
+    .info ul { padding-left: 30px; margin: 16px 0 28px; }
+
+    label { display: block; font-size: 14px; letter-spacing: 0.28px; margin-bottom: 6px; }
+    input[type=text], input[type=password] { width: 100%; height: 52px; border: 0; border-bottom: 1px solid #1f1f1f; background: #f2f2f2; font: inherit; font-size: 18px; padding: 0 16px; margin-bottom: 24px; color: #1f1f1f; }
+    input:focus { outline: 2px solid #007fad; outline-offset: 0; }
+    #sp-code { letter-spacing: 8px; font-size: 22px; }
+
+    .cta { display: inline-flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; font: inherit; font-size: 14px; letter-spacing: 0.28px; color: #007fad; cursor: pointer; }
+    .cta i { width: 45px; height: 45px; border: 2px solid #007fad; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .cta svg { stroke: #007fad; }
+    .cta:hover i { background: #007fad; }
+    .cta:hover svg { stroke: #fff; }
+    .cta:disabled { opacity: 0.55; cursor: default; }
+    .row { display: flex; align-items: center; justify-content: space-between; }
+    .row a, .back { font-size: 14px; letter-spacing: 0.28px; }
+    .back { background: none; border: 0; padding: 0; font-family: inherit; color: #007fad; text-decoration: underline; cursor: pointer; }
+
+    .result { display: none; margin-top: 32px; padding: 20px 24px; border-left: 4px solid; font-size: 16px; }
+    .result.show { display: block; }
+    .result strong { display: block; font-weight: 600; font-size: 18px; margin-bottom: 4px; }
+    .result.error { border-color: #c8102e; background: #fbeef0; }
+    .result.error strong { color: #a50d26; }
+    .result.success { border-color: #00843d; background: #edf6f0; }
+    .result .ref { margin-top: 10px; font-size: 14px; letter-spacing: 0.28px; color: #555; }
+
+    .demo-users { margin-top: 48px; padding-top: 20px; border-top: 1px solid #d9d9d9; font-size: 14px; letter-spacing: 0.28px; }
+    .demo-users button { display: block; background: none; border: 0; padding: 4px 0; font: inherit; color: #007fad; text-decoration: underline; cursor: pointer; text-align: left; }
+
+    footer { border-top: 1px solid #e6e6e6; padding: 80px 0 56px; font-size: 14px; letter-spacing: 0.28px; }
+    footer .grid { display: grid; grid-template-columns: repeat(3, 237px); }
+    footer h4 { font-weight: 600; font-size: 14px; letter-spacing: 0.7px; text-transform: uppercase; margin: 0 0 32px; }
+    footer a { display: block; color: #1f1f1f; text-decoration: none; margin-bottom: 11px; }
+    footer .end { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 64px; font-size: 12px; }
+    footer .end img { height: 40px; }
+
+    @media (max-width: 900px) {
+      .wrap { padding: 0 20px; }
+      header nav { display: none; }
+      .hero { padding: 48px 24px; }
+      .hero h1 { font-size: 44px; line-height: 46px; }
+      main .cols { grid-template-columns: 1fr; gap: 56px; padding: 48px 4px 64px; }
+      footer .grid { grid-template-columns: 1fr; gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-note">NOT A REAL ARAMCO SITE · DEMONSTRATION WITH SYNTHETIC DATA</div>
+
+  <header>
+    <div class="wrap">
+      <div class="top"><span>You are in <b>Aramco Global</b></span><span>English</span></div>
+      <div class="bar">
+        <img src="/verticals/8d4925c6-assets/aramco-logo.webp" alt="Aramco">
+        <nav>
+          <a>Who we are</a><a class="on">What we do</a><a>Sustainability</a><a>Investors</a><a>News &amp; media</a><a>Careers</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="crumb">What we do / Suppliers / Existing suppliers</div>
+      <h1>Supplier Portal login</h1>
+      <p>Sign in to manage purchase orders, shipping notices and your supplier profile.</p>
+    </section>
+
+    <div class="cols">
+      <section>
+        <form id="sp-signin" autocomplete="off">
+          <h2>Sign in</h2>
+          <p class="lede">Use your Supplier Portal user ID and password.</p>
+          <label for="sp-user">User ID</label>
+          <input type="text" id="sp-user" value="vendor.10071946" spellcheck="false">
+          <label for="sp-pass">Password</label>
+          <input type="password" id="sp-pass" value="Demo@1234">
+          <div class="row">
+            <button class="cta" id="sp-continue" type="submit"><span>Continue</span><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i></button>
+            <a href="#">Forgot your password?</a>
+          </div>
+        </form>
+
+        <form id="sp-verify" autocomplete="off" hidden>
+          <h2>Verify your identity</h2>
+          <p class="lede">We sent a 6-digit verification code to <span id="sp-delivered"></span>.</p>
+          <label for="sp-code">Verification code</label>
+          <input type="text" id="sp-code" inputmode="numeric" maxlength="6" value="482913">
+          <div class="row">
+            <button class="cta" id="sp-submit" type="submit"><span>Verify and sign in</span><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="1.8"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i></button>
+            <button class="back" id="sp-back" type="button">Use a different user ID</button>
+          </div>
+        </form>
+
+        <div class="result" id="sp-result" role="alert"></div>
+
+        <div class="demo-users" id="sp-demo-users" hidden>Demo users (password Demo@1234, any 6-digit code)</div>
+      </section>
+
+      <section class="info">
+        <h2>Supplier Portal</h2>
+        <p>Aramco uses a portal through which registered suppliers and approved users interact to receive and maintain supply chain information.</p>
+        <ul>
+          <li>PO confirmation and update</li>
+          <li>Inventory and forecast collaboration</li>
+          <li>Advanced Shipping Notice (ASN) creation</li>
+          <li>Goods collection confirmation</li>
+          <li>Supplier self-service</li>
+          <li>Supplier performance</li>
+        </ul>
+        <p>If you forget your password, please contact the Supplier Portal team. For registration, visit the <a href="#">e-Marketplace Platform</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="grid">
+        <div><h4>Quick links</h4><a>Careers</a><a>Investors</a><a>Suppliers</a><a>Supplier Portal login</a><a>Customers</a><a>Latest news</a><a>Global contacts</a></div>
+        <div><h4>Site information</h4><a>Cookie notices</a><a>Scam and fraud alert</a><a>Terms and conditions</a><a>Privacy notice</a><a>Accessibility</a><a>Sitemap</a></div>
+        <div><h4>Other websites</h4><a>Aramco Trading Company</a><a>Aramco Ventures</a><a>LAB7</a><a>Taleed</a><a>Ithra</a></div>
+      </div>
+      <div class="end"><span>Demonstration page. Not affiliated with Saudi Arabian Oil Co.</span><img src="/verticals/8d4925c6-assets/aramco-logo.webp" alt="Aramco"></div>
+    </div>
+  </footer>
+
+  <script>
+    var identityReady = fetch('/api/config')
+      .then(function (res) { return res.json(); })
+      .then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      })
+      .catch(function () {});
+  </script>
+  <script>
+    var DEVIN_ORG_ID_FALLBACK = 'org_69IXJFLrljx8zSAw';
+
+    // The page is only served at /8d4925c6/<slug>, so the tenant is its URL.
+    var TENANT_SLUG = (window.location.pathname.match(/^\/8d4925c6\/([^/]+)/) || [])[1] || '';
+    var API = '/api/8d4925c6/' + encodeURIComponent(TENANT_SLUG);
+    var signInToken = '';
+
+    var signinForm = document.getElementById('sp-signin');
+    var verifyForm = document.getElementById('sp-verify');
+    var resultBox = document.getElementById('sp-result');
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, function (ch) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+      });
+    }
+
+    function render(kind, title, detail) {
+      resultBox.className = 'result show ' + kind;
+      resultBox.innerHTML = '<strong>' + escapeHtml(title) + '</strong>' + detail;
+    }
+
+    function showStep(verify) {
+      signinForm.hidden = verify;
+      verifyForm.hidden = !verify;
+    }
+
+    function post(path, body) {
+      return fetch(API + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then(function (res) {
+        return res.json().then(function (data) { return { status: res.status, ok: res.ok, body: data }; });
+      });
+    }
+
+    function busy(button, label) {
+      button.disabled = !!label;
+      button.querySelector('span').textContent = label || button.dataset.label;
+    }
+
+    document.querySelectorAll('.cta').forEach(function (button) {
+      button.dataset.label = button.querySelector('span').textContent;
+    });
+
+    if (TENANT_SLUG) {
+      fetch(API + '/users')
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          var box = document.getElementById('sp-demo-users');
+          (data.users || []).forEach(function (user) {
+            var pick = document.createElement('button');
+            pick.type = 'button';
+            pick.textContent = user.userId + ' · ' + user.company;
+            pick.addEventListener('click', function () {
+              document.getElementById('sp-user').value = user.userId;
+              resultBox.className = 'result';
+              showStep(false);
+            });
+            box.appendChild(pick);
+          });
+          box.hidden = !(data.users || []).length;
+        })
+        .catch(function () {});
+    }
+
+    signinForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (!TENANT_SLUG) {
+        render('error', 'This link is incomplete', '<div>Open your own sign-in URL, which ends in your name.</div>');
+        return;
+      }
+      var button = document.getElementById('sp-continue');
+      busy(button, 'Checking…');
+      resultBox.className = 'result';
+
+      post('/signin', {
+        userId: document.getElementById('sp-user').value.trim(),
+        password: document.getElementById('sp-pass').value,
+      })
+        .then(function (result) {
+          if (result.ok && result.body.success) {
+            signInToken = result.body.challenge.token;
+            document.getElementById('sp-delivered').textContent = result.body.challenge.deliveredTo;
+            showStep(true);
+          } else {
+            render('error', 'We couldn\u2019t sign you in', '<div>' + escapeHtml(result.body.error || 'Unexpected error') + '</div>');
+          }
+        })
+        .catch(function (error) { render('error', 'We couldn\u2019t sign you in', '<div>' + escapeHtml(error.message) + '</div>'); })
+        .then(function () { busy(button); });
+    });
+
+    verifyForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var button = document.getElementById('sp-submit');
+      busy(button, 'Verifying…');
+      resultBox.className = 'result';
+
+      identityReady.then(function () {
+        return post('/verify', {
+          token: signInToken,
+          code: document.getElementById('sp-code').value.trim(),
+          devinUserId: localStorage.getItem('devinUserId') || '',
+          devinOrgId: localStorage.getItem('devinOrgId') || DEVIN_ORG_ID_FALLBACK,
+          devinEmail: localStorage.getItem('devinEmail') || '',
+        });
+      })
+        .then(function (result) {
+          if (result.ok && result.body.success) {
+            var session = result.body.session;
+            verifyForm.hidden = true;
+            render('success', 'Welcome back, ' + session.fullName,
+              '<div>' + escapeHtml(session.company) + ' · Vendor ID ' + escapeHtml(session.vendorId) + '</div>'
+              + '<div class="ref">Session ' + escapeHtml(session.sessionId) + '</div>');
+          } else if (result.status >= 500) {
+            render('error', 'We couldn\u2019t verify your identity',
+              '<div>Access denied. Your sign-in could not be verified and no session was opened. Please try again later or contact the Supplier Portal team.</div>'
+              + '<div class="ref">Reference ' + escapeHtml(result.body.reference || result.body.requestId || '') + '</div>');
+          } else {
+            render('error', 'We couldn\u2019t verify your identity', '<div>' + escapeHtml(result.body.error || 'Unexpected error') + '</div>');
+          }
+        })
+        .catch(function (error) { render('error', 'We couldn\u2019t verify your identity', '<div>' + escapeHtml(error.message) + '</div>'); })
+        .then(function () { busy(button); });
+    });
+
+    document.getElementById('sp-back').addEventListener('click', function () {
+      resultBox.className = 'result';
+      showStep(false);
+    });
+  </script>
+</body>
+</html>
