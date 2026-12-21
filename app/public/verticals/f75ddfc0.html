@@ -236,7 +236,7 @@
       </nav>
       <a href="#" class="wordmark" aria-label="Ralph Lauren home">Ralph Lauren</a>
       <div class="site-tools">
-        <a href="#signin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="tool-label" id="headerAccount">Sign In</span></a>
+        <a href="#payment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="tool-label" id="headerAccount">Claire</span></a>
         <a href="#bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="headerBagCount">Bag (3)</span></a>
       </div>
     </div>
@@ -246,8 +246,8 @@
     <div class="hero__inner">
       <div class="hero__copy">
         <span class="eyebrow">Black Friday &middot; Final hours</span>
-        <h1>Your bag is ready.<br><em>Sign in to complete it.</em></h1>
-        <p>Member pricing, saved delivery details and complimentary express shipping are applied when you sign in to your Ralph Lauren account.</p>
+        <h1>Your bag is ready.<br><em>Confirm payment to complete it.</em></h1>
+        <p>Welcome back, Claire. Your Black Friday pricing, saved delivery details and complimentary express shipping are applied. Review your bag and confirm payment to place your order.</p>
         <div class="hero__timer" aria-label="Time left in the Black Friday Event">
           <div><b id="tH">--</b><span>Hours</span></div>
           <div><b id="tM">--</b><span>Minutes</span></div>
@@ -264,9 +264,9 @@
 
   <ol class="steps eyebrow" aria-label="Checkout progress">
     <li class="is-done">Shopping Bag</li>
-    <li class="is-current" aria-current="step">Sign In</li>
-    <li>Shipping</li>
-    <li>Payment</li>
+    <li class="is-done">Sign In</li>
+    <li class="is-done">Shipping</li>
+    <li class="is-current" aria-current="step">Payment</li>
     <li>Confirmation</li>
   </ol>
 
@@ -286,24 +286,20 @@
       </div>
     </section>
 
-    <aside class="panel" id="signin" aria-labelledby="signinTitle">
+    <aside class="panel" id="payment" aria-labelledby="paymentTitle">
       <div class="panel__head"><span class="eyebrow">Black Friday pricing held</span><span class="eyebrow" id="panelTotal"></span></div>
       <div class="panel__body">
-        <h2 id="signinTitle">Sign In to Check Out</h2>
-        <p class="lede">Sign in to place this order with your saved delivery address and payment method.</p>
+        <h2 id="paymentTitle">Review &amp; Confirm Payment</h2>
+        <p class="lede">Here is your bag. Confirm payment to place this order with your saved delivery address and card.</p>
 
         <form id="transferForm" novalidate>
-          <div class="field">
-            <label class="eyebrow" for="signinEmail">Email Address</label>
-            <input type="email" id="signinEmail" autocomplete="username" value="claire.mallory@example.com" required>
-          </div>
-          <div class="field">
-            <label class="eyebrow" for="signinPassword">Password</label>
-            <input type="password" id="signinPassword" autocomplete="off" value="blackfriday" required>
-          </div>
           <div class="field-row">
-            <label><input type="checkbox" checked> Keep me signed in</label>
-            <a href="#signin">Forgot password?</a>
+            <span>Signed in as <b id="accountEmail">claire.mallory@example.com</b></span>
+            <a href="#payment">Not you?</a>
+          </div>
+          <div class="field">
+            <label class="eyebrow" for="cardCode">Security Code for <span id="cardLabel"></span></label>
+            <input type="password" id="cardCode" inputmode="numeric" autocomplete="off" maxlength="4" value="417" required>
           </div>
 
           <dl class="summary">
@@ -315,7 +311,8 @@
           </dl>
 
           <div class="saved">
-            <span><b>Deliver to</b> &middot; <span id="savedDelivery"></span></span>
+            <span><b>Ship to</b> &middot; Claire Mallory, 214 West 11th Street, New York, NY 10014</span>
+            <span><b>Delivery</b> &middot; <span id="savedDelivery"></span></span>
             <span><b>Pay with</b> &middot; <span id="savedPayment"></span></span>
           </div>
 
@@ -337,13 +334,13 @@
 
           <button type="submit" class="btn-primary" id="submitBtn">
             <span class="spinner" aria-hidden="true"></span>
-            <span id="submitLabel">Sign In &amp; Place Order</span>
+            <span id="submitLabel">Confirm Payment</span>
           </button>
           <div class="progress" id="progress" aria-hidden="true"><i></i></div>
           <div class="status-line"><span id="checkoutStatus"></span><span id="checkoutElapsed"></span></div>
           <div id="result" class="result-box" role="status" aria-live="polite"></div>
         </form>
-        <p class="guest">New to Ralph Lauren? <a href="#signin">Create an account</a></p>
+        <p class="guest">Your card is charged only when your order is confirmed.</p>
       </div>
     </aside>
   </main>
@@ -463,9 +460,13 @@
         syncSaved();
       }
 
+      function payLabel() { return 'Confirm Payment \u00b7 ' + fmt(computeTotals().total); }
+
       function syncSaved() {
         $('savedDelivery').textContent = $('toAccount').selectedOptions[0].textContent;
         $('savedPayment').textContent = $('fromAccount').selectedOptions[0].textContent;
+        $('cardLabel').textContent = $('fromAccount').selectedOptions[0].textContent;
+        if (!isSubmitting && !orderCompleted) submitLabel.textContent = payLabel();
       }
 
       /* Event countdown: ends at local midnight. */
@@ -502,12 +503,11 @@
         orderCompleted = false;
         holdLeft = HOLD_SECONDS;
         $('holdClock').textContent = '15:00';
-        $('headerAccount').textContent = 'Sign In';
-        resultBox.className = 'result-box';
+                resultBox.className = 'result-box';
         resultBox.innerHTML = '';
         checkoutStatus.textContent = '';
         checkoutElapsed.textContent = '';
-        submitLabel.textContent = 'Sign In & Place Order';
+        submitLabel.textContent = payLabel();
         submitBtn.disabled = false;
         renderBag();
       }
@@ -520,9 +520,9 @@
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         if (isSubmitting || orderCompleted) return;
-        var email = $('signinEmail').value.trim();
-        if (!email || !$('signinPassword').value) {
-          showError('Enter Your Sign-In Details', 'Please enter the email address and password for your Ralph Lauren account.');
+        var email = $('accountEmail').textContent;
+        if (!/^\d{3,4}$/.test($('cardCode').value)) {
+          showError('Enter Your Security Code', 'Please enter the 3 or 4 digit security code for your card.');
           return;
         }
 
@@ -531,8 +531,8 @@
         var deliveryLabel = $('toAccount').selectedOptions[0].textContent;
         submitBtn.disabled = true;
         submitBtn.classList.add('busy');
-        submitLabel.textContent = 'Signing In\u2026';
-        checkoutStatus.textContent = 'Signing in and placing your order\u2026';
+        submitLabel.textContent = 'Processing Payment\u2026';
+        checkoutStatus.textContent = 'Confirming payment and placing your order\u2026';
         progress.classList.add('on');
         resultBox.className = 'result-box';
         resultBox.innerHTML = '';
@@ -555,17 +555,17 @@
           var data = await res.json().catch(function () { return {}; });
           if (!res.ok || !data.receipt) {
             showError(
-              'We\u2019re Unable to Sign You In',
-              'We couldn\u2019t sign you in to complete your order right now. Your shopping bag has been saved and your card has not been charged. Please try again in a few minutes, or contact Customer Assistance at 888-475-7674.'
+              'We\u2019re Unable to Process Your Payment',
+              'We couldn\u2019t confirm your payment right now, so your order has not been placed. Your shopping bag has been saved and your card has not been charged. Please try again in a few minutes, or contact Customer Assistance at 888-475-7674.'
             );
-            checkoutStatus.textContent = 'Sign-in did not complete.';
+            checkoutStatus.textContent = 'Payment was not confirmed.';
           } else {
             var orderRef = 'RL-' + String(data.transferId || data.receipt.receiptId).replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase();
             var charged = fmt(data.receipt.amount != null ? data.receipt.amount : totals.total);
             resultBox.className = 'result-box success';
             resultBox.innerHTML =
               '<div class="result-title">Thank You for Your Order</div>' +
-              '<div>You are signed in and your Black Friday order is confirmed. A confirmation has been sent to ' + escapeHtml(email) + '.</div>' +
+              '<div>Your payment is confirmed and your Black Friday order is placed. A confirmation has been sent to ' + escapeHtml(email) + '.</div>' +
               '<div class="result-meta">Order ' + escapeHtml(orderRef) + ' &middot; ' + charged + ' &middot; ' + escapeHtml(deliveryLabel) + '</div>';
             var actions = document.createElement('div');
             actions.className = 'result-actions';
@@ -577,11 +577,10 @@
             actions.appendChild(again);
             resultBox.appendChild(actions);
             orderCompleted = true;
-            $('headerAccount').textContent = 'My Account';
             checkoutStatus.textContent = 'Order confirmed.';
           }
         } catch (_err) {
-          showError('Connection Interrupted', 'Please check your connection and try signing in again. Your shopping bag has been saved.');
+          showError('Connection Interrupted', 'Please check your connection and try confirming payment again. Your shopping bag has been saved.');
           checkoutStatus.textContent = 'Request did not complete.';
         } finally {
           isSubmitting = false;
@@ -589,7 +588,7 @@
           progress.classList.remove('on');
           submitBtn.classList.remove('busy');
           submitBtn.disabled = orderCompleted;
-          submitLabel.textContent = orderCompleted ? 'Order Confirmed' : 'Sign In & Place Order';
+          submitLabel.textContent = orderCompleted ? 'Order Confirmed' : payLabel();
           if (resultBox.scrollIntoView) resultBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }
       });

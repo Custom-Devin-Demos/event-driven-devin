@@ -11,7 +11,7 @@ const { getOncallSkin } = require('../config/oncall-skins');
 
 const PAGE = fs.readFileSync(path.join(__dirname, '../app/public/verticals/f75ddfc0.html'), 'utf8');
 
-describe('f75ddfc0 sign-in checkout on-call skin', () => {
+describe('f75ddfc0 payment confirmation on-call skin', () => {
   test('is a native banking skin that fails after the hang', () => {
     const skin = getOncallSkin('f75ddfc0');
     expect(skin).toMatchObject({
@@ -27,13 +27,14 @@ describe('f75ddfc0 sign-in checkout on-call skin', () => {
     expect(skin.incident).toBeUndefined();
   });
 
-  test('Sign In & Place Order posts the banking transfer the on-call shim reroutes', () => {
+  test('Confirm Payment posts the banking transfer the on-call shim reroutes', () => {
     expect(ALERT_SCENARIOS.banking.apiPath).toBe('/api/banking/transfer');
     expect(PAGE).toContain("fetch('/api/banking/transfer'");
     for (const id of ['transferForm', 'fromAccount', 'toAccount', 'amount', 'accountTier', 'submitBtn', 'result']) {
       expect(PAGE).toContain(`id="${id}"`);
     }
     expect(PAGE).toContain('/session-cap-banner.js');
+    expect(PAGE).not.toContain('type="email"');
     expect(PAGE).not.toMatch(/All Demos|compliance|screening|HOLD_EXPIRED/i);
   });
 });
