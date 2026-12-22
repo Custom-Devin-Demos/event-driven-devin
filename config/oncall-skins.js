@@ -13246,6 +13246,37 @@ const ONCALL_SKINS = {
     supportCenter: 'Norvela Customer Care',
     disclaimer: 'Norvela Mobile is a fictional operator \u2014 internal demo only, not affiliated with any real telecommunications company.',
   },
+  '85729b03': {
+    slug: '85729b03',
+    company: 'Publicis Media',
+    brandMark: 'P',
+    vertical: 'banking',
+    oncallOnly: true,
+    failAfterHang: true,
+    alertDestination: 'slack',
+    page: { file: '85729b03.html', title: 'New Google Ads buy | Publicis Media Buying Desk' },
+    theme: {
+      '--accent': '#8D732E',
+      '--ink': '#212129',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#FFFFFF',
+      '--chrome-text': '#212129',
+    },
+    devinSession: { auto: true, onCallIsTriggerer: true },
+    alertCard: {
+      title: '5xx rate \u2014 Buying Desk: confirm Google Ads buy',
+      service: 'buying-desk-booking-api',
+      release: 'buying-desk-web@2026.12.3',
+      team: 'media-activation-oncall',
+      metricValue: '504 on ~100% of Confirm and book submits',
+      threshold: '> 2% error rate',
+      baseline: '<0.1% (7-day, before buying-desk-web@2026.12.3)',
+      symptom: 'Confirm and book on Google Ads hangs for several seconds on the final step of the buy form, then fails with a gateway timeout. No campaign is created and no budget is committed.',
+      impact: 'Media buyers cannot book Google Ads buys from the Buying Desk; every confirmation waits and then fails. Approved plans with fixed flight dates are not going live (sample: $48,000 January Sale search buy due to start 2 January).',
+    },
+    supportCenter: 'Buying Desk Support',
+    disclaimer: 'NOT ACTUALLY A PUBLICIS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Publicis Groupe or Google product. Clients, campaigns and budgets are synthetic.',
+  },
 };
 
 function getOncallSkin(slug) {
