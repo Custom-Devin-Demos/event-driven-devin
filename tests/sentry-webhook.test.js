@@ -138,6 +138,7 @@ describe('Sentry customer identity mapping', () => {
     'reportLatencyBreach(app/services/verticals/198526c6)',
     'reportLatencyBreach(app/services/verticals/a987117d)',
     'reportLatencyBreach(app/services/verticals/72c7e203)',
+    'reportLatencyBreach(app/services/verticals/e42aa844)',
     'loadPortfolioSummary(app/services/verticals/0166f378)',
   ])('recognizes a tagless latency-breach issue webhook by culprit %p', (culprit) => {
     expect(isInstantPathEvent({ culprit, tags: [] })).toBe(true);
@@ -223,6 +224,7 @@ describe('Sentry customer identity mapping', () => {
     'LatencyBudgetExceeded: POST /api/6568bdd6/reports took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/53e94a18/demo-requests took 7040ms (budget 3000ms)',
     'LatencyBudgetExceeded: POST /api/ralphlauren/checkout took 7040ms (budget 3000ms)',
+    'LatencyBudgetExceeded: POST /api/e42aa844/checkout took 7040ms (budget 3000ms)',
   ])('recognizes a latency-breach issue webhook by error type regardless of culprit %p', (title) => {
     const alertData = extractAlertData({
       action: 'created',
