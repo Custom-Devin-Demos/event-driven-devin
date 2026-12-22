@@ -365,11 +365,19 @@
     return /^\/e42aa844/.test(location.pathname) ? '/e42aa844' : '/bluenile';
   }
 
+  function selectedRingSize() {
+    return localStorage.getItem('bnRingSize') || document.getElementById('pd-size').value;
+  }
+
   function render() {
     var checkout = isCheckoutPath();
     homeView.style.display = checkout ? 'none' : 'block';
     checkoutView.style.display = checkout ? 'block' : 'none';
-    if (!checkout) document.getElementById('hero-cta').setAttribute('href', checkoutHref());
+    if (!checkout) {
+      document.getElementById('hero-cta').setAttribute('href', checkoutHref());
+    } else {
+      document.getElementById('li-meta').textContent = 'Ring size ' + selectedRingSize() + ' \u00b7 Qty 1';
+    }
   }
   window.addEventListener('hashchange', render);
 
@@ -382,6 +390,7 @@
         location.href = homeHref();
         return;
       }
+      localStorage.setItem('bnRingSize', document.getElementById('pd-size').value);
       var href = checkoutHref();
       if (href.charAt(0) === '#') {
         location.hash = CHECKOUT_SLUG;
@@ -403,16 +412,25 @@
   var SHIP_FEE = { standard: 0, express: 20, overnight: 35 };
   var SUBTOTAL = 872;
 
+  var OVERNIGHT_STATES = ['WA', 'OR', 'CA'];
+
   function refreshTotals() {
-    var ship = document.querySelector('input[name=ship]:checked').value;
-    var gift = document.getElementById('f-giftwrap').checked ? 8 : 0;
     var state = document.getElementById('f-state').value;
+    var overnightRadio = document.querySelector('input[name=ship][value=overnight]');
+    overnightRadio.disabled = OVERNIGHT_STATES.indexOf(state) === -1;
+    var shipInput = document.querySelector('input[name=ship]:checked');
+    if (shipInput.disabled) {
+      document.querySelector('input[name=ship][value=standard]').checked = true;
+      shipInput = document.querySelector('input[name=ship]:checked');
+    }
+    var ship = shipInput.value;
+    var gift = document.getElementById('f-giftwrap').checked ? 8 : 0;
     var fee = SHIP_FEE[ship];
     document.getElementById('t-ship').textContent = fee === 0 ? 'FREE' : money(fee);
     document.getElementById('t-gift-row').style.display = gift ? 'flex' : 'none';
-    var tax = Math.round((SUBTOTAL + fee + gift) * (TAX[state] || 0) * 100) / 100;
+    var tax = Math.round(((SUBTOTAL + fee + gift) * (TAX[state] || 0) + 1e-9) * 100) / 100;
     document.getElementById('t-tax').textContent = money(tax);
-    document.getElementById('t-total').textContent = money(Math.round(((SUBTOTAL + fee + gift) + tax) * 100) / 100);
+    document.getElementById('t-total').textContent = money(Math.round(((SUBTOTAL + fee + gift) + tax + 1e-9) * 100) / 100);
   }
   ['change'].forEach(function (evt) {
     document.getElementById('f-giftwrap').addEventListener(evt, refreshTotals);
@@ -432,7 +450,7 @@
       items: [{
         sku: 'BN-56413',
         qty: 1,
-        ringSize: document.getElementById('pd-size').value
+        ringSize: selectedRingSize()
       }],
       shippingMethod: document.querySelector('input[name=ship]:checked').value,
       state: document.getElementById('f-state').value,
