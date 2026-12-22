@@ -241,6 +241,8 @@ LATENCY_DIRECT_ALERT_ROUTES.push('/api/a987117d/');
 INSTANT_PATH_SLUGS.push('72c7e203');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/72c7e203/');
 LATENCY_DIRECT_ALERT_ROUTES.push('/api/ralphlauren/');
+LATENCY_DIRECT_ALERT_ROUTES.push('/api/e42aa844/');
+INSTANT_PATH_SLUGS.push('e42aa844');
 
 function isInstantPathEvent(alertData) {
   const isDirectAlertError = typeof alertData.issueTitle === 'string'
