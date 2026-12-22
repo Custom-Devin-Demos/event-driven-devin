@@ -79,6 +79,13 @@ describe('Blue Nile order totals', () => {
     expect(order.giftWrap.fee).toBe(GIFT_WRAP_FEE);
   });
 
+  test('rounds half-cent tax up for NY express shipping', () => {
+    const order = summary([{ sku: PETITE_SOLITAIRE, ringSize: '6', qty: 1 }], { shipping: SHIPPING_METHODS.express, taxRule: STATE_TAX.NY });
+    expect(order.shipping.fee).toBe(20);
+    expect(order.tax.amount).toBe(79.17);
+    expect(order.total).toBe(971.17);
+  });
+
   test('express shipping charges a fee and Oregon has no tax', () => {
     const order = summary([{ sku: STUD_EARRINGS, qty: 1 }], { shipping: SHIPPING_METHODS.express, taxRule: STATE_TAX.OR });
     expect(order.shipping.fee).toBe(20);

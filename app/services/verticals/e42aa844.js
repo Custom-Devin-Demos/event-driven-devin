@@ -133,6 +133,20 @@ const STATE_TAX = {
   OR: { label: 'No sales tax', rate: 0 },
 };
 
+const ERROR_REMEDIATION_DIRECTIVE = [
+  '*Repository to investigate and fix:* `COG-GTM/event-driven-devin`',
+  '',
+  'The Blue Nile secure checkout threw an unexpected error:',
+  '- Service: `app/services/verticals/e42aa844.js`',
+  '- Route: `app/routes/verticals/e42aa844.js`',
+  '- Test: `tests/e42aa844-checkout.test.js`',
+  '',
+  'Reproduce the failing checkout payload, find the exception in `placeOrder` / `buildBagLines`, and fix the root cause.',
+  'Keep the planted latency regression in `reserveAcrossVaults` untouched.',
+  'Run `npx jest tests/e42aa844-checkout.test.js --runInBand` and `npm run lint`.',
+  'Open a fix pull request against `main`.',
+].join('\n');
+
 const REMEDIATION_DIRECTIVE = [
   '*Repository to investigate and fix:* `COG-GTM/event-driven-devin`',
   '',
@@ -151,7 +165,7 @@ const REMEDIATION_DIRECTIVE = [
 ].join('\n');
 
 function round2(value) {
-  return Math.round(value * 100) / 100;
+  return Math.round((value + 1e-9) * 100) / 100;
 }
 
 function findProduct(sku) {
@@ -405,14 +419,87 @@ async function placeOrder(data) {
     route: ROUTE,
   });
 
-  const lines = buildBagLines(data.items || []);
-  if (lines.length === 0) {
-    throw validationError('Your bag is empty', 'EMPTY_BAG');
+  let lines;
+  let sourcing;
+  try {
+    lines = buildBagLines(data.items || []);
+    if (lines.length === 0) {
+      throw validationError('Your bag is empty', 'EMPTY_BAG');
+    }
+
+    sourcing = await reserveAcrossVaults(lines, shipping);
+
+    await new Promise((resolve) => setTimeout(resolve, 90 + Math.random() * 140));
+  } catch (error) {
+    if (error.status === 400) throw error;
+
+    const duration = Date.now() - startTime;
+
+    incrementMetric('bn_checkout.failure', {
+      route: ROUTE,
+      errorClass: error.name,
+      shipping: shipping.code,
+    });
+    recordTiming('bn_checkout.latency', duration, { route: ROUTE, error: 'true' });
+
+    logger.error('Blue Nile checkout failed', {
+      orderId,
+      error: error.message,
+      errorClass: error.name,
+      durationMs: duration,
+      shipping: shipping.code,
+      state: taxRule.label,
+      service: SERVICE,
+    });
+
+    Sentry.captureException(error, {
+      tags: {
+        route: ROUTE,
+        service: SERVICE,
+        shipping: shipping.code,
+        alert_path: 'instant',
+      },
+      extra: {
+        orderId,
+        giftWrap,
+      },
+    });
+
+    createSessionAndAlert({
+      issueTitle: `${error.name}: ${error.message}`,
+      issueUrl: `https://${process.env.SENTRY_ORG_SLUG || 'sentry-org'}.sentry.io/issues/?project=${process.env.SENTRY_PROJECT_ID || ''}&query=is%3Aunresolved`,
+      culprit: 'app/services/verticals/e42aa844.js — placeOrder',
+      errorType: error.name || 'Error',
+      errorValue: error.message,
+      devinUserId: data.devinUserId,
+      devinEmail: data.devinEmail,
+      devinOrgId: data.devinOrgId,
+      service: SERVICE,
+      verticalLabel: 'Blue Nile Holiday Checkout',
+      promptAppendix: ERROR_REMEDIATION_DIRECTIVE,
+      customer: 'e42aa844',
+      level: 'error',
+      platform: 'node',
+      tags: [
+        { key: 'route', value: ROUTE },
+        { key: 'service', value: SERVICE },
+        { key: 'shipping', value: shipping.code },
+      ],
+      extra: {
+        orderId,
+        giftWrap,
+        shipping: shipping.code,
+      },
+      skipVulnerablePr: true,
+    }).catch((err) => {
+      logger.error('Failed to create Devin session for Blue Nile checkout error', {
+        error: err.message,
+        orderId,
+      });
+    });
+
+    throw error;
   }
-
-  const sourcing = await reserveAcrossVaults(lines, shipping);
-
-  await new Promise((resolve) => setTimeout(resolve, 90 + Math.random() * 140));
 
   const summary = buildOrderSummary({
     orderId, lines, shipping, taxRule, giftWrap,
@@ -470,6 +557,7 @@ async function placeOrder(data) {
 module.exports = {
   placeOrder,
   REMEDIATION_DIRECTIVE,
+  ERROR_REMEDIATION_DIRECTIVE,
   CATALOG,
   RING_SIZES,
   SHIPPING_METHODS,
