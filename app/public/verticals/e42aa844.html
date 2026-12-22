@@ -377,6 +377,9 @@
       document.getElementById('hero-cta').setAttribute('href', checkoutHref());
     } else {
       document.getElementById('li-meta').textContent = 'Ring size ' + selectedRingSize() + ' \u00b7 Qty 1';
+      document.getElementById('confirmation').style.display = 'none';
+      document.querySelector('.checkout').style.display = '';
+      document.getElementById('place-order').disabled = false;
     }
   }
   window.addEventListener('hashchange', render);
@@ -390,7 +393,9 @@
         location.href = homeHref();
         return;
       }
-      localStorage.setItem('bnRingSize', document.getElementById('pd-size').value);
+      if (id !== 'cart-link') {
+        localStorage.setItem('bnRingSize', document.getElementById('pd-size').value);
+      }
       var href = checkoutHref();
       if (href.charAt(0) === '#') {
         location.hash = CHECKOUT_SLUG;
@@ -475,6 +480,7 @@
         var order = res.body;
         document.querySelector('.checkout').style.display = 'none';
         document.getElementById('conf-number').textContent = 'Order ' + order.orderNumber;
+        document.getElementById('conf-copy').textContent = 'A confirmation email is on its way to jordan.rivera@everline.example. Your ring ships ' + (order.shipping.fee === 0 ? 'free and insured.' : 'fully insured.');
         var rows = '';
         order.lines.forEach(function (line) {
           rows += '<tr><td>' + line.name + (line.ringSize ? ' · size ' + line.ringSize : '') + ' × ' + line.qty + '</td><td>' + money(line.lineTotal) + '</td></tr>';
