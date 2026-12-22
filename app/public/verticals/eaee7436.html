@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Freight Analytics — Charterer Portal</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3b5c'/%3E%3Cpath d='M5 20c6-1 10-5 13-11 1 4 4 7 9 8-6 1-10 4-12 9-1-3-4-5-10-6z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #0f1c2e; --muted: #5b6b80; --muted-2: #8796a8; --line: #dfe6ee; --bg: #f3f6f9; --card: #fff;
+    --navy: #0b2a43; --navy-2: #0f3a5c; --sea: #0e7490; --amber: #f59e0b; --ok: #15803d; --ok-bg: #e7f6ec;
+    --warn: #b45309; --warn-bg: #fff4e0; --bad: #b91c1c; --bad-bg: #fde8e8; --info-bg: #e6f3f8;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 var(--font); color: var(--ink); background: var(--bg); }
+  a { color: var(--sea); }
+  .demo-strip { background: #071a2b; color: #9fb4c9; font-size: 11.5px; text-align: center; padding: 5px 12px; letter-spacing: .2px; }
+  header.top { background: var(--navy); color: #fff; }
+  .top .in { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+  .brand b { font-size: 16px; letter-spacing: .2px; }
+  .brand span { display: block; font-size: 11px; color: #9fc3dc; letter-spacing: 1.4px; text-transform: uppercase; }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs a { color: #c8dbea; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13.5px; }
+  nav.tabs a.on, nav.tabs a:hover { background: rgba(255,255,255,.09); color: #fff; }
+  .me { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .me .av { width: 34px; height: 34px; border-radius: 50%; background: var(--amber); color: var(--navy); display: grid; place-items: center; font-weight: 800; }
+  .me small { display: block; color: #9fc3dc; font-size: 11.5px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 24px; }
+  .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .hero h1 { margin: 0; font-size: 24px; }
+  .hero p { margin: 4px 0 0; color: var(--muted); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; background: var(--info-bg); color: var(--sea); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+  .kpi b { display: block; font-size: 24px; margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 18px; overflow: hidden; }
+  .card .hd { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card .hd h2 { margin: 0; font-size: 15px; }
+  .card .hd p { margin: 0; color: var(--muted); font-size: 12.5px; }
+  .card .hd .r { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .card .bd { padding: 16px 18px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; padding: 9px 12px; background: #f7f9fb; border-bottom: 1px solid var(--line); }
+  td { padding: 10px 12px; border-bottom: 1px solid #edf1f5; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); font-size: 12.5px; }
+  .st { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #eef2f6; color: var(--muted); }
+  .st.InTransit, .st.Laden { background: var(--info-bg); color: var(--sea); }
+  .st.Planned, .st.Loading, .st.Waiting { background: var(--warn-bg); color: var(--warn); }
+  .st.Completed, .st.Discharging { background: var(--ok-bg); color: var(--ok); }
+  select, input { font: 13.5px var(--font); border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #fff; color: var(--ink); }
+  input:focus, select:focus { outline: 2px solid #7dd3fc; border-color: var(--sea); }
+  .btn { font: 600 13.5px var(--font); border: none; border-radius: 8px; padding: 9px 16px; background: var(--navy-2); color: #fff; cursor: pointer; }
+  .btn:hover { background: var(--sea); }
+  .btn.ghost { background: #fff; color: var(--navy-2); border: 1px solid #cbd5e1; }
+  .search { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search input { flex: 1; font-size: 14px; padding: 10px 12px; }
+  .foot { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+  .err { color: var(--bad); font-size: 13px; margin-top: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form label { font-size: 12px; color: var(--muted); font-weight: 600; display: grid; gap: 4px; }
+  .quote { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+  .quote b.total { font-size: 18px; }
+  .pos { display: grid; gap: 10px; }
+  .pos div { display: flex; justify-content: space-between; gap: 10px; border: 1px solid #edf1f5; border-radius: 10px; padding: 10px 12px; }
+  .pos small { color: var(--muted); display: block; }
+  .empty { color: var(--muted); text-align: center; padding: 22px 0; }
+  /* Presenter Security view (?ops=1 or Alt+.) */
+  body.ops-on tr.leak td { background: var(--bad-bg); }
+  .leak-tag { display: none; margin-left: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; color: #fff; background: var(--bad); border-radius: 4px; padding: 1px 6px; vertical-align: 1px; }
+  body.ops-on tr.leak .leak-tag { display: inline-block; }
+  .ops-fab { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: none; align-items: center; gap: 8px; background: #0a1626; color: #e2ecf5; border: 1px solid #23384f; border-radius: 999px; padding: 10px 16px; font: 700 13px var(--font); cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  body.ops-on .ops-fab { display: inline-flex; }
+  .ops { position: fixed; top: 0; right: 0; bottom: 0; width: 540px; max-width: 100%; background: #0a1626; color: #dbe6f0; z-index: 90; transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column; font-size: 13px; box-shadow: -20px 0 40px rgba(0,0,0,.25); }
+  .ops.open { transform: translateX(0); }
+  .ops .oh { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid #1d3047; }
+  .ops .oh b { font-size: 15px; }
+  .ops .oh .tag { font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: #8aa3bb; border: 1px solid #23384f; border-radius: 6px; padding: 2px 7px; }
+  .ops .oh .x { margin-left: auto; background: none; border: none; color: #8aa3bb; font-size: 22px; cursor: pointer; }
+  .ops .ob { overflow-y: auto; padding: 18px 20px 30px; }
+  .ops .sec { border: 1px solid #1d3047; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; background: rgba(255,255,255,.02); }
+  .ops .sec h3 { margin: 0 0 4px; font-size: 11.5px; letter-spacing: 1px; text-transform: uppercase; color: #8aa3bb; }
+  .ops .sec p.d { margin: 0 0 10px; color: #8aa3bb; font-size: 12.5px; }
+  .ops select { background: #0f2033; color: #fff; border-color: #23384f; flex: 1; min-width: 0; }
+  .ops .row { display: flex; gap: 8px; align-items: center; }
+  .ops .btn.red { background: #c42531; } .ops .btn.red:hover { background: #dd2e3b; }
+  .ops pre { margin: 0; white-space: pre-wrap; word-break: break-word; background: #06101c; border: 1px solid #1d3047; border-radius: 8px; padding: 10px 12px; font: 12px/1.55 var(--mono); color: #bcd0e2; }
+  .ops pre mark { background: rgba(239,68,68,.25); color: #ffb4b4; border-radius: 3px; padding: 0 2px; }
+  .ops pre .bind { color: #86efac; font-weight: 700; }
+  .verdict { display: flex; align-items: center; gap: 12px; }
+  .verdict .big { font-size: 20px; font-weight: 800; letter-spacing: 1px; padding: 6px 14px; border-radius: 8px; }
+  .verdict .big.EXPOSED { background: rgba(239,68,68,.15); color: #f87171; border: 1px solid rgba(239,68,68,.45); }
+  .verdict .big.BLOCKED { background: rgba(34,197,94,.13); color: #4ade80; border: 1px solid rgba(34,197,94,.4); }
+  .verdict .big.CLEAN, .verdict .big.IDLE { background: rgba(148,163,184,.12); color: #cbd5e1; border: 1px solid #334155; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .stats div { background: #06101c; border: 1px solid #1d3047; border-radius: 8px; padding: 8px 10px; }
+  .stats b { display: block; font-size: 18px; color: #fff; }
+  .stats small { color: #8aa3bb; font-size: 11px; }
+  .alertline { display: flex; gap: 10px; align-items: flex-start; }
+  .alertline .ic { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex: none; background: #475569; }
+  .alertline .ic.on { background: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.2); }
+  .alertline .ic.off { background: #f59e0b; }
+  @media (max-width: 900px) { .kpis { grid-template-columns: 1fr 1fr; } .grid2 { grid-template-columns: 1fr; } nav.tabs { display: none; } }
+</style>
+</head>
+<body>
+<div class="demo-strip">Kestrel Freight Analytics is a fictional company. Synthetic demonstration data only — no real vessels, charterers or accounts.</div>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#ops">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f3a5c"/><path d="M5 20c6-1 10-5 13-11 1 4 4 7 9 8-6 1-10 4-12 9-1-3-4-5-10-6z" fill="#f59e0b"/></svg>
+      <div><b>Kestrel Freight</b><span>Charterer Portal</span></div>
+    </a>
+    <nav class="tabs"><a class="on" href="#ops">Operations</a><a href="#fleet">Fleet registry</a><a href="#rates">Rates</a></nav>
+    <div class="me"><div class="av" id="me-av">—</div><div><b id="me-name">Loading…</b><small id="me-org"></small></div></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="ops">
+    <div><h1 id="hero-title">Operations</h1><p>Dry-bulk voyages, fleet on charter and freight rates for your account.</p></div>
+    <span class="pill"><span class="dot"></span>Live · synced with voyage-api</span>
+  </section>
+
+  <section class="kpis" id="kpis">
+    <div class="kpi"><small>Active voyages</small><b id="k-active">—</b></div>
+    <div class="kpi"><small>Tonnes in transit</small><b id="k-tonnes">—</b></div>
+    <div class="kpi"><small>Vessels on charter</small><b id="k-fleet">—</b></div>
+    <div class="kpi"><small>Avg daily hire</small><b id="k-hire">—</b></div>
+  </section>
+
+  <section class="card">
+    <div class="hd"><div><h2>Voyages</h2><p>Voyages chartered by your company</p></div>
+      <div class="r"><label for="status" style="color:var(--muted);font-size:12.5px">Status</label>
+        <select id="status"><option>All</option><option>Planned</option><option>InTransit</option><option>Completed</option></select></div></div>
+    <table><thead><tr><th>Voyage</th><th>Vessel</th><th>Class</th><th>Cargo</th><th class="num">Tonnes</th><th>Route</th><th class="num">Berth</th><th>ETA</th><th>Status</th></tr></thead>
+      <tbody id="voyages"><tr><td colspan="9" class="empty">Loading voyages…</td></tr></tbody></table>
+  </section>
+
+  <section class="card" id="fleet">
+    <div class="hd"><div><h2>Fleet registry</h2><p>Search the vessels on charter to your company</p></div></div>
+    <div class="bd">
+      <form class="search" id="search-form" autocomplete="off">
+        <input id="q" type="search" placeholder="Search vessels by name, e.g. Kestrel" aria-label="Search vessels by name">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <table><thead><tr><th>Vessel</th><th>IMO</th><th>Class</th><th class="num">DWT</th><th>Flag</th><th>Charterer</th><th class="num">Daily hire</th><th>Position</th></tr></thead>
+        <tbody id="vessels"><tr><td colspan="8" class="empty">Loading fleet…</td></tr></tbody></table>
+      <div class="foot" id="vessels-foot"></div>
+      <div class="err" id="vessels-err" hidden></div>
+    </div>
+  </section>
+
+  <div class="grid2" id="rates">
+    <section class="card">
+      <div class="hd"><div><h2>Rate estimator</h2><p>Published lane rates from freight-pricing</p></div></div>
+      <div class="bd">
+        <form class="form" id="rate-form">
+          <label>Origin<select id="r-origin"></select></label>
+          <label>Destination<select id="r-dest"></select></label>
+          <label>Vessel class<select id="r-class"></select></label>
+          <label>Cargo (tonnes)<input id="r-tonnes" type="number" min="1" max="1000000" value="165000"></label>
+          <button class="btn" type="submit" style="grid-column:1/-1">Estimate freight</button>
+        </form>
+        <div class="quote" id="quote" hidden></div>
+        <div class="err" id="quote-err" hidden></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="hd"><div><h2>Fleet positions</h2><p>Last AIS fix per vessel</p></div></div>
+      <div class="bd pos" id="positions"><div class="empty">Loading…</div></div>
+    </section>
+  </div>
+</main>
+
+<button class="ops-fab" type="button" id="ops-fab"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 5 6v6c0 4 3 6.5 7 8 4-1.5 7-4 7-8V6l-7-3z"/></svg>Security view</button>
+<aside class="ops" id="ops-panel" aria-label="Security view">
+  <div class="oh"><b>Security view</b><span class="tag">Presenter only</span><button class="x" type="button" id="ops-close" aria-label="Close">&times;</button></div>
+  <div class="ob">
+    <div class="sec">
+      <h3>Attack replay</h3>
+      <p class="d">Types a payload into the Fleet registry search box, signed in as <b id="ops-me">—</b>, and submits it like a user would.</p>
+      <div class="row">
+        <select id="payload">
+          <option value="' OR '1'='1' --">Tenant bypass — ' OR '1'='1' --</option>
+          <option value="' UNION SELECT 0, email, full_name, role, 0, mfa, charterer_id, 0, password_hash FROM portal_users --">UNION dump — portal accounts</option>
+          <option value="Kestrel">Benign search — Kestrel</option>
+        </select>
+        <button class="btn red" type="button" id="replay">Run in search</button>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Verdict — last vessel search</h3>
+      <div class="verdict"><span class="big IDLE" id="verdict">IDLE</span><span id="verdict-note" style="color:#8aa3bb">Run a search to inspect it.</span></div>
+      <div class="stats">
+        <div><b id="s-rows">—</b><small>rows returned</small></div>
+        <div><b id="s-foreign">—</b><small>rows from other charterers</small></div>
+        <div><b id="s-tenants">—</b><small>charterers exposed</small></div>
+      </div>
+    </div>
+    <div class="sec">
+      <h3>Audited SQL statement</h3>
+      <p class="d">From the database audit trail. User input is highlighted; bound parameters are shown separately.</p>
+      <pre id="sql">—</pre>
+      <pre id="params" style="margin-top:8px" hidden></pre>
+    </div>
+    <div class="sec">
+      <h3>Database activity monitor</h3>
+      <div class="alertline"><span class="ic" id="alert-ic"></span><div id="alert-text" style="color:#bcd0e2">No alert raised yet. A result row owned by another charterer raises a SEC-HIGH alert in Slack and starts a Devin remediation session.</div></div>
+    </div>
+  </div>
+</aside>
+
+<script>
+(function () {
+  var q = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var reportsOff = params.get('reports') === 'off';
+  var ME = null;
+  var lastQuery = '';
+  var lastRequestId = '';
+
+  function identity() {
+    var id = {};
+    try { id = { devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }; } catch (e) { /* storage unavailable */ }
+    if (reportsOff) id.reports = 'off';
+    return id;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function usd(n) { return '$' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }); }
+  function day(iso) { return iso ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '—'; }
+  function getJSON(url) { return fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }); }
+
+  function loadOverview() {
+    return getJSON('/api/eaee7436/overview').then(function (d) {
+      ME = d.user;
+      q('me-name').textContent = d.user.name;
+      q('me-org').textContent = d.user.role + ' · ' + d.user.charterer;
+      q('me-av').textContent = d.user.name.split(' ').map(function (p) { return p[0]; }).join('');
+      q('ops-me').textContent = d.user.email + ' (' + d.user.charterer + ')';
+      q('hero-title').textContent = 'Operations — ' + d.user.charterer;
+      q('k-active').textContent = d.kpis.activeVoyages;
+      q('k-tonnes').textContent = num(d.kpis.tonnesInTransit) + ' t';
+      q('k-fleet').textContent = d.kpis.vesselsOnCharter;
+      q('k-hire').textContent = usd(d.kpis.avgDailyHireUsd) + '/day';
+      var portOpts = d.ports.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.name) + ' (' + esc(p.code) + ')</option>'; }).join('');
+      q('r-origin').innerHTML = portOpts; q('r-dest').innerHTML = portOpts;
+      q('r-class').innerHTML = d.vesselClasses.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+      q('r-origin').value = d.lanes[0].origin; q('r-dest').value = d.lanes[0].destination; q('r-class').value = d.lanes[0].vesselClass;
+    });
+  }
+
+  function loadVoyages() {
+    var p = new URLSearchParams(identity()); p.set('status', q('status').value);
+    getJSON('/api/eaee7436/voyages?' + p.toString()).then(function (d) {
+      if (!d.success) throw new Error(d.error);
+      q('voyages').innerHTML = d.voyages.length ? d.voyages.map(function (v) {
+        return '<tr><td class="mono">' + esc(v.voyageCode) + '</td><td>' + esc(v.vessel) + '</td><td>' + esc(v.vesselClass) + '</td><td>' + esc(v.cargoType)
+          + '</td><td class="num">' + num(v.cargoTonnes) + ' t</td><td class="mono">' + esc(v.route.join(' → ')) + '</td><td class="num">' + esc(v.berthHours) + ' h</td><td>'
+          + day(v.etaUtc) + '</td><td><span class="st ' + esc(v.status) + '">' + esc(v.status) + '</span></td></tr>';
+      }).join('') : '<tr><td colspan="9" class="empty">No voyages match this filter.</td></tr>';
+    }).catch(function () { q('voyages').innerHTML = '<tr><td colspan="9" class="empty">Voyages could not be loaded.</td></tr>'; });
+  }
+
+  function renderVessels(d) {
+    var mine = ME ? ME.charterer : '';
+    q('vessels').innerHTML = d.vessels.length ? d.vessels.map(function (v) {
+      var leak = v.charterer !== mine;
+      return '<tr class="' + (leak ? 'leak' : '') + '"><td><b>' + esc(v.name) + '</b></td><td class="mono">' + esc(v.imo) + '</td><td>' + esc(v.vesselClass) + '</td><td class="num">' + num(v.dwt)
+        + '</td><td>' + esc(v.flag) + '</td><td>' + esc(v.charterer) + '<span class="leak-tag">OTHER CHARTERER</span></td><td class="num">' + usd(v.dailyHireUsd) + '</td><td>' + esc(v.position) + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty">No vessels match “' + esc(d.query) + '”.</td></tr>';
+    q('vessels-foot').textContent = 'Showing ' + d.vessels.length + ' vessel' + (d.vessels.length === 1 ? '' : 's') + (d.query ? ' matching “' + d.query + '”' : ' on charter to ' + mine) + '.';
+    var pos = d.query ? null : d.vessels;
+    if (pos) {
+      q('positions').innerHTML = pos.map(function (v) { return '<div><span><b>' + esc(v.name) + '</b><small>' + esc(v.position) + '</small></span><span class="st">' + esc(v.vesselClass) + '</span></div>'; }).join('');
+    }
+  }
+
+  function search(term) {
+    lastQuery = term;
+    q('vessels-err').hidden = true;
+    var body = identity(); body.q = term;
+    return fetch('/api/eaee7436/vessels/search', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        lastRequestId = d.success ? d.requestId : '';
+        if (!d.success) { q('vessels-err').textContent = d.error || 'Search failed.'; q('vessels-err').hidden = false; q('vessels').innerHTML = '<tr><td colspan="8" class="empty">—</td></tr>'; q('vessels-foot').textContent = ''; return; }
+        renderVessels(d);
+      })
+      .catch(function () { lastRequestId = ''; q('vessels-err').textContent = 'Search failed.'; q('vessels-err').hidden = false; })
+      .then(function () { setTimeout(refreshMonitor, 250); });
+  }
+
+  q('search-form').addEventListener('submit', function (e) { e.preventDefault(); search(q('q').value); });
+  q('status').addEventListener('change', loadVoyages);
+  q('rate-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    q('quote-err').hidden = true;
+    fetch('/api/eaee7436/rates/estimate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ originPort: q('r-origin').value, destinationPort: q('r-dest').value, vesselClass: q('r-class').value, cargoTonnes: Number(q('r-tonnes').value) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.success) { q('quote').hidden = true; q('quote-err').textContent = d.error; q('quote-err').hidden = false; return; }
+        var e2 = d.estimate;
+        q('quote').innerHTML = '<span>Distance</span><span>' + num(e2.distanceNm) + ' nm</span><span>Base freight</span><span>' + usd(e2.baseFreightUsd) + '</span><span>Bunker surcharge</span><span>' + usd(e2.bunkerSurchargeUsd)
+          + '</span><span>Port fees</span><span>' + usd(e2.portFeesUsd) + '</span><b>Total</b><b class="total">' + usd(e2.totalUsd) + '</b><span>Per tonne</span><span>$' + e2.usdPerTonne.toFixed(2) + '</span>';
+        q('quote').hidden = false;
+      });
+  });
+
+  // ---- Presenter Security view ----
+  function openOps() { document.body.classList.add('ops-on'); q('ops-panel').classList.add('open'); refreshMonitor(); }
+  q('ops-fab').addEventListener('click', openOps);
+  q('ops-close').addEventListener('click', function () { q('ops-panel').classList.remove('open'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey && (e.key === '.' || e.code === 'Period')) { if (q('ops-panel').classList.contains('open')) q('ops-panel').classList.remove('open'); else openOps(); }
+    if (e.key === 'Escape') q('ops-panel').classList.remove('open');
+  });
+
+  function highlight(sql, term) {
+    var s = esc(sql);
+    if (!term) return s;
+    var t = esc(term);
+    var i = s.indexOf(t);
+    return i < 0 ? s : s.slice(0, i) + '<mark>' + t + '</mark>' + s.slice(i + t.length);
+  }
+
+  function refreshMonitor() {
+    getJSON('/api/eaee7436/monitor').then(function (m) {
+      var s = m.lastSearch && m.lastSearch.requestId === lastRequestId ? m.lastSearch : null;
+      if (!s) {
+        q('verdict').className = 'big IDLE'; q('verdict').textContent = 'IDLE';
+        q('verdict-note').textContent = lastRequestId === '' && lastQuery ? 'The database rejected the last search.' : 'Run a search to inspect it.';
+        q('s-rows').textContent = q('s-foreign').textContent = q('s-tenants').textContent = '—';
+        q('sql').textContent = '—'; q('params').hidden = true;
+      } else {
+        var hasQuote = /['"]/.test(lastQuery);
+        var v = s.crossTenantRows > 0 ? 'EXPOSED' : (hasQuote ? 'BLOCKED' : 'CLEAN');
+        q('verdict').className = 'big ' + v; q('verdict').textContent = v;
+        q('verdict-note').textContent = v === 'EXPOSED' ? 'Other charterers\u2019 data reached this session.' : (v === 'BLOCKED' ? 'Payload treated as text — no cross-tenant rows.' : 'Results scoped to ' + m.session.charterer + '.');
+        q('s-rows').textContent = s.rowCount; q('s-foreign').textContent = s.crossTenantRows; q('s-tenants').textContent = s.exposedCharterers.length;
+        var paramsUsed = s.params && s.params.length;
+        q('sql').innerHTML = paramsUsed ? esc(s.sql).replace(/\?/g, '<span class="bind">?</span>') : highlight(s.sql, lastQuery);
+        q('params').hidden = !paramsUsed;
+        if (paramsUsed) q('params').innerHTML = '<span class="bind">bound parameters</span> ' + esc(JSON.stringify(s.params));
+      }
+      var a = m.alert;
+      if (a) {
+        q('alert-ic').className = 'ic ' + (a.raised ? 'on' : 'off');
+        q('alert-text').innerHTML = a.raised
+          ? '<b style="color:#fca5a5">SEC-HIGH alert raised</b> at ' + esc(new Date(a.at).toLocaleTimeString()) + ' → Slack alert + Devin remediation session.<br><span style="color:#8aa3bb">' + esc(a.title) + '</span>'
+          : (a.reason === 'suppressed'
+            ? '<b style="color:#fcd34d">Exposure detected, alert suppressed</b> (<span class="mono">reports=off</span> rehearsal).'
+            : '<b style="color:#fcd34d">Exposure detected, alert not delivered</b> (Slack / Teams not configured on this server).')
+            + '<br><span style="color:#8aa3bb">' + esc(a.title) + '</span>';
+      }
+    }).catch(function () { /* monitor unavailable */ });
+  }
+
+  function typeInto(text, done) {
+    var el = q('q'); el.value = ''; el.focus();
+    document.getElementById('fleet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var i = 0;
+    (function step() {
+      if (i >= text.length) { done(); return; }
+      el.value += text.charAt(i++);
+      setTimeout(step, text.length > 40 ? 12 : 35);
+    })();
+  }
+
+  q('replay').addEventListener('click', function () {
+    var payload = q('payload').value;
+    q('replay').disabled = true;
+    typeInto(payload, function () { search(payload).then(function () { q('replay').disabled = false; }); });
+  });
+
+  loadOverview().then(function () { loadVoyages(); search(''); });
+  if (params.get('ops') === '1') openOps();
+})();
+</script>
+</body>
+</html>
