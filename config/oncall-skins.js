@@ -13215,6 +13215,37 @@ const ONCALL_SKINS = {
     supportCenter: 'Ralph Lauren Customer Assistance',
     disclaimer: 'NOT ACTUALLY A RALPH LAUREN SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Ralph Lauren product.',
   },
+  '23141997': {
+    slug: '23141997',
+    company: 'Norvela Mobile',
+    brandMark: 'N',
+    vertical: 'telco',
+    oncallOnly: true,
+    failAfterHang: true,
+    alertDestination: 'slack',
+    page: { file: '23141997.html', title: 'Change your plan | My Norvela' },
+    theme: {
+      '--accent': '#FF5A3C',
+      '--ink': '#14123A',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#1B1464',
+      '--chrome-text': '#FFFFFF',
+    },
+    devinSession: { auto: true, onCallIsTriggerer: true },
+    alertCard: {
+      title: '5xx rate \u2014 My Norvela: change your plan',
+      service: 'selfcare-orders-api',
+      release: 'my-norvela-web@2026.12.2',
+      team: 'digital-selfcare-oncall',
+      metricValue: '504 on ~100% of plan changes',
+      threshold: '> 2% error rate',
+      baseline: '<0.1% (7-day, before my-norvela-web@2026.12.2)',
+      symptom: 'Plan changes in My Norvela hang ~7s after the customer selects Confirm plan change, then fail with a gateway timeout. The plan is not changed and nothing is charged.',
+      impact: 'Customers cannot change plan online; every attempt waits about 7 seconds and then fails. Overnight orders are being lost and customers are queuing for the contact centre when it opens.',
+    },
+    supportCenter: 'Norvela Customer Care',
+    disclaimer: 'Norvela Mobile is a fictional operator \u2014 internal demo only, not affiliated with any real telecommunications company.',
+  },
 };
 
 function getOncallSkin(slug) {

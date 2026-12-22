@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Change your plan | My Norvela</title>
+  <style>
+    :root { --accent: #FF5A3C; --ink: #14123A; --surface: #FFFFFF; --chrome-bg: #1B1464; --chrome-text: #FFFFFF; --line: #DCDCE6; --muted: #5E5D78; --wash: #F5F4FA; --ok: #0B7A53; --bad: #B3261E; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--wash); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .util { background: #100C45; color: #C9C7E6; font-size: 12px; }
+    .util .wrap { display: flex; gap: 20px; justify-content: flex-end; padding: 6px 24px; }
+    .util a { text-decoration: none; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    header.top { background: var(--chrome-bg); color: var(--chrome-text); }
+    header.top .wrap { display: flex; align-items: center; gap: 32px; min-height: 64px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.01em; text-decoration: none; }
+    .logo svg { display: block; }
+    nav.main { display: flex; gap: 24px; font-size: 15px; flex: 1; }
+    nav.main a { text-decoration: none; opacity: .86; padding: 22px 0 19px; border-bottom: 3px solid transparent; }
+    nav.main a.on { opacity: 1; border-bottom-color: var(--accent); }
+    .who { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #3A32A0; display: grid; place-items: center; font-weight: 600; font-size: 13px; }
+    .crumbs { font-size: 13px; color: var(--muted); padding: 18px 0 6px; }
+    .crumbs a { text-decoration: none; }
+    h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 4px; }
+    .lede { color: var(--muted); margin: 0 0 22px; }
+    .line-bar { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 20px; }
+    .line-bar .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .line-bar .v { font-weight: 600; }
+    .meter { flex: 1; min-width: 180px; }
+    .meter .track { height: 8px; border-radius: 8px; background: #E7E6F2; overflow: hidden; margin-top: 6px; }
+    .meter .fill { height: 100%; width: 92%; background: var(--accent); }
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; padding-bottom: 48px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+    .card h2 { font-size: 19px; margin: 0 0 4px; }
+    .field label, .step-title { display: block; font-size: 13px; font-weight: 600; margin: 18px 0 8px; }
+    .field select { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; color: inherit; }
+    fieldset { border: 0; padding: 0; margin: 0; }
+    legend { padding: 0; }
+    .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .plan { position: relative; display: block; cursor: pointer; }
+    .plan input { position: absolute; opacity: 0; }
+    .plan-body { display: block; border: 1.5px solid var(--line); border-radius: 10px; padding: 16px 14px 14px; height: 100%; background: #fff; transition: border-color .12s, box-shadow .12s; }
+    .plan input:checked + .plan-body { border-color: var(--chrome-bg); box-shadow: 0 0 0 2px var(--chrome-bg) inset; }
+    .plan input:focus-visible + .plan-body { outline: 3px solid #8E88E8; outline-offset: 2px; }
+    .flag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--chrome-bg); border-radius: 4px; padding: 2px 7px; margin-bottom: 8px; }
+    .flag.hot { background: var(--accent); }
+    .flag.none { visibility: hidden; }
+    .plan-name { display: block; font-weight: 700; font-size: 17px; }
+    .plan-data { display: block; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 6px 0 2px; }
+    .plan-meta { display: block; font-size: 13px; color: var(--muted); }
+    .plan-price { display: block; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+    .plan-price b { font-size: 19px; color: var(--ink); }
+    .extras { display: grid; gap: 8px; }
+    .extra { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+    .extra span { flex: 1; }
+    .extra small { color: var(--muted); }
+    .summary h3 { font-size: 16px; margin: 0 0 12px; }
+    .sum-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 7px 0; border-bottom: 1px solid #EEEDF5; }
+    .sum-row span:first-child { color: var(--muted); }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 4px; font-size: 14px; }
+    .sum-total b { font-size: 26px; letter-spacing: -0.02em; }
+    .sum-note { font-size: 12px; color: var(--muted); margin: 0 0 16px; }
+    .btn { display: block; width: 100%; min-height: 50px; border: 0; border-radius: 26px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+    .btn:disabled { opacity: .7; cursor: progress; }
+    .result-box { display: none; margin-top: 14px; border-radius: 8px; padding: 12px 14px; font-size: 14px; }
+    .result-box.error { display: block; background: #FDECEA; border: 1px solid #F3B8B3; color: var(--bad); }
+    .result-box.success { display: block; background: #E7F6EF; border: 1px solid #A9DCC6; color: var(--ok); }
+    .result-title { font-weight: 700; margin-bottom: 2px; }
+    .help { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+    footer { background: #100C45; color: #C9C7E6; font-size: 13px; padding: 26px 0; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 22px; justify-content: space-between; }
+    footer a { text-decoration: none; margin-right: 18px; }
+    @media (max-width: 860px) {
+      nav.main, .who span { display: none; }
+      .panel { grid-template-columns: minmax(0, 1fr); }
+      .plans { grid-template-columns: minmax(0, 1fr); }
+      h1 { font-size: 25px; }
+      .util { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="util"><div class="wrap"><a href="#">Personal</a><a href="#">Business</a><a href="#">Coverage checker</a><a href="#">Store finder</a></div></div>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#" aria-label="Norvela Mobile">
+        <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#FF5A3C"/><path d="M9 21V9l12 12V9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        norvela
+      </a>
+      <nav class="main" aria-label="My Norvela">
+        <a href="#">Overview</a><a href="#">Bills &amp; payments</a><a href="#" class="on">My plan</a><a href="#">Roaming</a><a href="#">Devices</a><a href="#">Help</a>
+      </nav>
+      <div class="who"><span>Elena Marsh</span><div class="avatar" aria-hidden="true">EM</div></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="crumbs"><a href="#">My Norvela</a> &rsaquo; <a href="#">My plan</a> &rsaquo; Change your plan</div>
+    <h1>Change your plan</h1>
+    <p class="lede">Move to a bigger plan in a couple of taps. Your number, SIM and bill date stay the same.</p>
+
+    <div class="line-bar">
+      <div><div class="k">Line</div><div class="v">07700 900 418</div></div>
+      <div><div class="k">Current plan</div><div class="v">Essential 5GB</div></div>
+      <div class="meter"><div class="k">Data used this month &middot; 4.6 of 5 GB</div><div class="track"><div class="fill"></div></div></div>
+      <div><div class="k">Next bill</div><div class="v">15th</div></div>
+    </div>
+
+    <form id="upgradeForm" class="panel" novalidate>
+      <section class="card" aria-labelledby="planTitle">
+        <h2 id="planTitle">Choose your new plan</h2>
+        <div class="field sr-only">
+          <label for="currentPlan">Your current plan</label>
+          <select id="currentPlan" tabindex="-1"><option value="BASIC-12" selected>Essential 5GB</option></select>
+        </div>
+        <fieldset>
+          <legend class="step-title">Plans available on your line today</legend>
+          <select id="newPlan" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="PLUS-24">Plus</option>
+            <option value="ULTRA-36" selected>Max</option>
+            <option value="UNLIMITED-24">Unlimited</option>
+          </select>
+          <div class="plans">
+            <label class="plan">
+              <input type="radio" name="planCard" value="PLUS-24" data-name="Plus 15GB" data-data="15 GB" data-price="18" data-roam="EU roaming included">
+              <span class="plan-body"><span class="flag none">&nbsp;</span><span class="plan-name">Plus</span><span class="plan-data">15 GB</span><span class="plan-meta">5G &middot; Unlimited calls &amp; texts</span><span class="plan-meta">EU roaming included</span><span class="plan-price"><b>&pound;18</b> a month</span></span>
+            </label>
+            <label class="plan">
+              <input type="radio" name="planCard" value="ULTRA-36" data-name="Max 50GB" data-data="50 GB" data-price="24" data-roam="Roaming in 48 destinations" checked>
+              <span class="plan-body"><span class="flag hot">Most popular</span><span class="plan-name">Max</span><span class="plan-data">50 GB</span><span class="plan-meta">5G &middot; Unlimited calls &amp; texts</span><span class="plan-meta">Roaming in 48 destinations</span><span class="plan-price"><b>&pound;24</b> a month</span></span>
+            </label>
+            <label class="plan">
+              <input type="radio" name="planCard" value="UNLIMITED-24" data-name="Unlimited" data-data="Unlimited" data-price="32" data-roam="Roaming in 83 destinations">
+              <span class="plan-body"><span class="flag">Best for streaming</span><span class="plan-name">Unlimited</span><span class="plan-data">Unlimited</span><span class="plan-meta">5G at full speed &middot; Unlimited calls &amp; texts</span><span class="plan-meta">Roaming in 83 destinations</span><span class="plan-price"><b>&pound;32</b> a month</span></span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="step-title">Included with every plan</div>
+        <div class="extras">
+          <div class="extra"><span>Spend cap<br><small>Set at &pound;0 on your line. Change it any time.</small></span></div>
+          <div class="extra"><span>Scam call protection<br><small>Suspicious calls are flagged before you answer.</small></span></div>
+        </div>
+      </section>
+
+      <aside class="card summary" aria-labelledby="sumTitle">
+        <h3 id="sumTitle">Your new plan</h3>
+        <div class="sum-row"><span>Plan</span><span id="sumPlan">Max 50GB</span></div>
+        <div class="sum-row"><span>Data</span><span id="sumData">50 GB</span></div>
+        <div class="sum-row"><span>Roaming</span><span id="sumRoam">Roaming in 48 destinations</span></div>
+        <div class="sum-row"><span>Starts</span><span>Straight away</span></div>
+        <div class="sum-total"><span>Monthly</span><b id="sumPrice">&pound;24</b></div>
+        <p class="sum-note">We&rsquo;ll adjust your next bill for the days left this month.</p>
+        <button type="submit" class="btn" id="submitBtn">Confirm plan change</button>
+        <div id="result" class="result-box" role="status" aria-live="polite"></div>
+        <p class="help">Need a hand? <a href="#">Chat with us</a> or call 150 free from your Norvela phone.</p>
+      </aside>
+    </form>
+  </main>
+
+  <footer><div class="wrap"><div><a href="#">Terms</a><a href="#">Privacy</a><a href="#">Cookies</a><a href="#">Accessibility</a><a href="#">Network status</a></div><div>&copy; 2026 Norvela Mobile Ltd</div></div></footer>
+
+  <script>
+    (function () {
+      var select = document.getElementById('newPlan');
+      var cards = document.querySelectorAll('input[name="planCard"]');
+      function sync() {
+        var picked = document.querySelector('input[name="planCard"]:checked');
+        if (!picked) return;
+        select.value = picked.value;
+        document.getElementById('sumPlan').textContent = picked.getAttribute('data-name');
+        document.getElementById('sumData').textContent = picked.getAttribute('data-data');
+        document.getElementById('sumRoam').textContent = picked.getAttribute('data-roam');
+        document.getElementById('sumPrice').textContent = '\u00a3' + picked.getAttribute('data-price');
+      }
+      Array.prototype.forEach.call(cards, function (c) { c.addEventListener('change', sync); });
+      sync();
+    })();
+  </script>
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    function escapeHtml(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    document.getElementById('upgradeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      const result = document.getElementById('result');
+      const currentPlan = document.getElementById('currentPlan');
+      const newPlan = document.getElementById('newPlan');
+      const picked = document.querySelector('input[name="planCard"]:checked');
+      const planLabel = picked ? picked.getAttribute('data-name') : newPlan.options[newPlan.selectedIndex].text;
+      result.className = 'result-box';
+      result.innerHTML = '';
+      btn.disabled = true; btn.textContent = 'Changing your plan\u2026';
+      try {
+        const res = await fetch('/api/telco/upgrade', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId: 'CUST-3001', currentPlanCode: currentPlan.value, targetPlanCode: newPlan.value, billingDay: 15, devinUserId: localStorage.getItem('devinUserId') || '', devinOrgId: localStorage.getItem('devinOrgId') || '', devinEmail: localStorage.getItem('devinEmail') || '' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          result.className = 'result-box error';
+          result.innerHTML = '<div class="result-title">We couldn&rsquo;t change your plan right now</div><div>Please try again in a few minutes. Your current plan hasn&rsquo;t changed and you haven&rsquo;t been charged.</div>';
+        } else {
+          result.className = 'result-box success';
+          result.innerHTML = `<div class="result-title">You&rsquo;re now on ${escapeHtml(planLabel)}</div><div>Reference ${escapeHtml(String(data.upgradeId || '').slice(0, 8).toUpperCase())}. Your new allowance is ready to use, and we&rsquo;ll text you to confirm.</div>`;
+        }
+      } catch (err) {
+        result.className = 'result-box error';
+        result.innerHTML = '<div class="result-title">We couldn&rsquo;t change your plan right now</div><div>Please check your connection and try again.</div>';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Confirm plan change';
+      }
+    });
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
