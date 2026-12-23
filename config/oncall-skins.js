@@ -13277,6 +13277,23 @@ const ONCALL_SKINS = {
     supportCenter: 'Buying Desk Support',
     disclaimer: 'NOT ACTUALLY A PUBLICIS SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real Publicis Groupe or Google product. Clients, campaigns and budgets are synthetic.',
   },
+  '2bce4444': {
+    slug: '2bce4444',
+    company: 'PayJoy',
+    brandMark: 'P',
+    vertical: 'banking',
+    alertDestination: 'slack',
+    page: { file: '2bce4444.html', title: 'PayJoy Card Payments | PayJoy' },
+    theme: {
+      '--accent': '#007C3B',
+      '--ink': '#002C15',
+      '--surface': '#FFFFFF',
+      '--chrome-bg': '#002C15',
+      '--chrome-text': '#FFFFFF',
+    },
+    supportCenter: 'PayJoy Support',
+    disclaimer: 'NOT ACTUALLY A PAYJOY SITE \u2014 internal demo only, not affiliated with, endorsed by, or a real PayJoy product.',
+  },
 };
 
 function getOncallSkin(slug) {
