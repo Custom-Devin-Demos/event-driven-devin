@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayJoy Card Payments | PayJoy</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --evergreen: #002c15;
+      --forest: #00471d;
+      --green: #007c3b;
+      --lime: #c7fd17;
+      --leaf: #8ac440;
+      --offwhite: #f9f9f9;
+      --white: #ffffff;
+      --border: #d8e2dc;
+      --muted: #3b5a47;
+      --error: #a6192e;
+      --error-bg: #fdf3f4;
+      --success: #005c2b;
+      --success-bg: #eef9f2;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--evergreen);
+      background: var(--offwhite);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; height: auto; }
+    button, input, select { font: inherit; }
+    h1, h2, h3, h4, p, ul, dl, dd { margin: 0; }
+    ul { list-style: none; padding: 0; }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    /* Header */
+    .site-header {
+      background: var(--evergreen);
+      color: var(--offwhite);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 76px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--white);
+    }
+    .brand-link .word-joy { color: var(--lime); }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(249, 249, 249, 0.88);
+      transition: color 0.15s ease;
+    }
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--lime);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .region-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--offwhite);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .region-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--evergreen);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .nav-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: 20px 4px;
+      border: 1px solid transparent;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { cursor: progress; opacity: 0.72; }
+    .btn-primary {
+      background: var(--green);
+      border-color: var(--forest);
+      color: var(--white);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--forest); }
+    .btn-lime {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: var(--evergreen);
+    }
+    .btn-lime:hover:not(:disabled) { background: #b9ee10; }
+    .btn-white {
+      background: var(--white);
+      border-color: var(--white);
+      color: var(--evergreen);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.35);
+      color: var(--white);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, #003d1c 0%, #006b32 58%, #0c8a41 100%);
+      color: var(--offwhite);
+      padding: 56px 0 68px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 480px);
+      gap: 48px;
+      align-items: start;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--lime);
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 4.8vw, 60px);
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--white);
+      max-width: 620px;
+    }
+    .hero-sub {
+      margin-top: 20px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: rgba(249, 249, 249, 0.92);
+      max-width: 560px;
+    }
+    .hero-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(0, 44, 21, 0.42);
+      border: 1px solid rgba(199, 253, 23, 0.3);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--offwhite);
+    }
+    .hero-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    .hero-visual {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+      align-items: center;
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(0, 44, 21, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      max-width: 560px;
+    }
+    .hero-visual img {
+      width: 160px;
+      height: 112px;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 12px;
+      background: var(--forest);
+    }
+    .hero-visual-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .hero-visual-copy {
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(249, 249, 249, 0.86);
+    }
+
+    /* Payment Card Form */
+    .payment-card {
+      background: var(--white);
+      color: var(--evergreen);
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 26, 12, 0.34);
+    }
+    .payment-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .payment-card-head h2 {
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .payment-card-head p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .card-badge {
+      flex: none;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #edf8f1;
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--evergreen);
+      margin-bottom: 6px;
+    }
+    .field select,
+    .field input {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1px solid #b9cdc1;
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--evergreen);
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    .field select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='m1 1.5 5 5 5-5' stroke='%23002c15' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+    }
+    .field select:focus,
+    .field input:focus {
+      outline: 2px solid var(--green);
+      outline-offset: 1px;
+      border-color: var(--green);
+    }
+    .summary-strip {
+      background: #f4f8f5;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .summary-row dt { color: var(--muted); }
+    .summary-row dd { font-weight: 600; text-align: right; color: var(--evergreen); }
+    .summary-row.total {
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .summary-row.total dd { font-weight: 800; color: var(--green); }
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .form-actions .btn-primary { flex: 1; }
+    .btn-reset {
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 20px 4px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--evergreen);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: #f4f8f5; }
+
+    /* Result box */
+    .result-box {
+      display: none;
+      margin-top: 4px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .result-box.show { display: block; }
+    .result-box.pending {
+      display: block;
+      background: #f4f8f5;
+      border-color: #b9cdc1;
+      color: var(--evergreen);
+    }
+    .result-box.success {
+      background: var(--success-bg);
+      border-color: var(--green);
+      color: var(--success);
+    }
+    .result-box.error {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .result-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .result-detail {
+      display: block;
+      font-size: 13px;
+      color: var(--evergreen);
+    }
+
+    /* Sections */
+    .section { padding: 72px 0; }
+    .bg-white { background: var(--white); }
+    .bg-evergreen { background: var(--evergreen); color: var(--offwhite); }
+    .eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--green);
+      border-bottom: 2px solid var(--lime);
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .bg-evergreen .eyebrow { color: var(--lime); }
+    .section-title {
+      font-size: clamp(28px, 3.6vw, 44px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .section-sub {
+      margin-top: 12px;
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 620px;
+    }
+    .bg-evergreen .section-sub { color: rgba(249, 249, 249, 0.8); }
+
+    /* Benefits 4-col */
+    .benefits-grid {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .benefit-card {
+      background: var(--offwhite);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .benefit-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px 4px;
+      background: var(--lime);
+      color: var(--evergreen);
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .benefit-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .benefit-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Lime feature banner */
+    .lime-feature {
+      background: var(--lime);
+      color: var(--evergreen);
+      border-radius: 120px 20px 20px 20px;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .lime-feature img {
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      border-radius: 20px;
+      background: var(--forest);
+    }
+    .usecase-grid {
+      margin-top: 24px;
+      display: grid;
+      gap: 14px;
+    }
+    .usecase-item {
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .usecase-item h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .usecase-item p {
+      font-size: 14px;
+      color: var(--forest);
+    }
+
+    /* Guarantee section */
+    .guarantee-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+      align-items: center;
+    }
+    .guarantee-cards {
+      display: grid;
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .guarantee-card {
+      padding: 20px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .guarantee-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--lime);
+      margin-bottom: 6px;
+    }
+    .guarantee-card p {
+      font-size: 14px;
+      color: rgba(249, 249, 249, 0.86);
+    }
+    .guarantee-media {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .guarantee-media img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: var(--forest);
+    }
+
+    /* FAQ */
+    .faq-list {
+      margin-top: 32px;
+      display: grid;
+      gap: 12px;
+      max-width: 860px;
+    }
+    .faq-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: '+';
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--green);
+      flex: none;
+    }
+    .faq-item[open] summary::after { content: '−'; }
+    .faq-item p {
+      padding: 0 20px 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--evergreen);
+      color: var(--offwhite);
+      padding: 56px 0 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      padding-bottom: 36px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .footer-tagline {
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 800;
+      margin-top: 14px;
+      max-width: 300px;
+    }
+    .footer-col h4 {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--lime);
+      margin-bottom: 12px;
+    }
+    .footer-col a {
+      display: block;
+      padding: 6px 0;
+      font-size: 14px;
+      color: rgba(249, 249, 249, 0.82);
+    }
+    .footer-col a:hover { color: var(--white); }
+    .footer-bottom {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: rgba(249, 249, 249, 0.68);
+    }
+    .footer-legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lime-feature { grid-template-columns: 1fr; border-radius: 48px 20px 20px 20px; padding: 32px; }
+      .guarantee-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .container { padding: 0 18px; }
+      .site-nav {
+        display: none;
+        position: absolute;
+        top: 76px;
+        left: 0;
+        right: 0;
+        background: var(--evergreen);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 12px 18px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        z-index: 30;
+        gap: 4px;
+      }
+      .site-header { position: relative; }
+      .site-header.nav-open .site-nav { display: flex; }
+      .nav-toggle { display: inline-flex; }
+      .region-pill { display: none; }
+      .hero { padding: 36px 0 48px; }
+      .hero-visual { grid-template-columns: 1fr; }
+      .hero-visual img { width: 100%; height: 180px; }
+      .payment-card { padding: 20px; border-radius: 18px; }
+      .form-row-2 { grid-template-columns: 1fr; }
+      .benefits-grid { grid-template-columns: 1fr; }
+      .guarantee-media { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr; }
+      .section { padding: 48px 0; }
+      .lime-feature { padding: 24px; border-radius: 28px 16px 16px 16px; }
+      .lime-feature img { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="#top" class="brand-link" aria-label="PayJoy home">
+          <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+            <path d="M4 20C4 10.5 10.5 4 22 4c0 11.5-6.5 18-18 18z" fill="#c7fd17"/>
+            <path d="M8 18c2-4 5.5-7.5 10-9.5" stroke="#002c15" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span>PAY<span class="word-joy">JOY</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="#payment-panel" class="active">PayJoy Card</a>
+          <a href="#benefits">How Credit Works</a>
+          <a href="#uses">Everyday Uses</a>
+          <a href="#guarantee">Phone Guarantee</a>
+          <a href="#faq">Common Questions</a>
+        </nav>
+      </div>
+      <div class="header-right">
+        <span class="region-pill"><span class="region-dot">G</span> Global</span>
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-label="Toggle navigation">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 5h14M3 10h14M3 15h14" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <img class="hero-bg" src="https://cdn.prod.website-files.com/69d349480a3b1139cda9df7c/6a282674ce17d88ba7b68605_6b6c75c020ce037021856b85e043d416_2.webp" alt="" onerror="this.remove()">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-kicker">Your PayJoy Card</span>
+          <h1>The bank said no. Your PayJoy Card says yes.</h1>
+          <p class="hero-sub">From groceries to growing your business, use your PayJoy Card for anything. Make a weekly payment or pay down your credit line online with no late fees and no surprises.</p>
+          <div class="hero-pills">
+            <span class="hero-pill"><span class="hero-pill-dot"></span>Backed by Mastercard</span>
+            <span class="hero-pill"><span class="hero-pill-dot"></span>No late fees</span>
+            <span class="hero-pill"><span class="hero-pill-dot"></span>Instant balance update</span>
+          </div>
+          <div class="hero-visual">
+            <img src="https://cdn.prod.website-files.com/69d349480a3b1139cda9df7c/6a15a183c4f595b9d2d1d4e2_Frame%20102400.webp" alt="Customer holding a PayJoy Mastercard" onerror="this.style.display='none'">
+            <div>
+              <div class="hero-visual-title">Renew your available credit with each payment</div>
+              <p class="hero-visual-copy">Pay weekly by bank transfer, debit card, or partner reference. On-time payments keep your phone unlocked and grow your PayJoy Card limit.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-card" id="payment-panel">
+          <div class="payment-card-head">
+            <div>
+              <h2>PayJoy Card Payment</h2>
+              <p>Submit a weekly installment or credit line repayment</p>
+            </div>
+            <span class="card-badge">Mastercard</span>
+          </div>
+
+          <form id="transferForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="fromAccount">Payment source</label>
+              <select id="fromAccount" name="fromAccount">
+                <option value="ACCT-1001" selected>Bank Transfer — Checking (ACCT-1001)</option>
+                <option value="ACCT-1002">Cash Partner Reference — OXXO / 7-Eleven (ACCT-1002)</option>
+                <option value="ACCT-1003">Debit Card on File (ACCT-1003)</option>
+                <option value="ACCT-1004">Business Checking Account (ACCT-1004)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="toAccount">Apply payment to</label>
+              <select id="toAccount" name="toAccount">
+                <option value="ACCT-1002" selected>PayJoy Card — Weekly Payment (ACCT-1002)</option>
+                <option value="ACCT-1001">PayJoy Card — Full Statement Balance (ACCT-1001)</option>
+                <option value="ACCT-1003">PayJoy Credit Line — Cash Draw Repayment (ACCT-1003)</option>
+                <option value="ACCT-1004">PayJoy Business Credit Line (ACCT-1004)</option>
+              </select>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field">
+                <label for="amount">Payment amount (USD)</label>
+                <input type="number" id="amount" name="amount" value="45.00" min="1" step="0.01" required>
+              </div>
+              <div class="field">
+                <label for="accountTier">Card plan</label>
+                <select id="accountTier" name="accountTier">
+                  <option value="standard" selected>PayJoy Card — Weekly</option>
+                  <option value="basic">PayJoy Starter Line</option>
+                  <option value="premium">PayJoy Plus — Auto-Pay</option>
+                </select>
+              </div>
+            </div>
+
+            <dl class="summary-strip" aria-label="Payment summary">
+              <div class="summary-row">
+                <dt>From</dt>
+                <dd id="summaryFrom">Bank Transfer — Checking</dd>
+              </div>
+              <div class="summary-row">
+                <dt>To</dt>
+                <dd id="summaryTo">PayJoy Card — Weekly Payment</dd>
+              </div>
+              <div class="summary-row total">
+                <dt>Scheduled payment</dt>
+                <dd id="summaryAmount">$45.00</dd>
+              </div>
+            </dl>
+
+            <div class="form-actions">
+              <button type="submit" id="submitBtn" class="btn btn-primary">Submit Card Payment</button>
+              <button type="reset" id="resetBtn" class="btn-reset">Reset</button>
+            </div>
+
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bg-white" id="benefits">
+      <div class="container">
+        <span class="eyebrow">Built for you</span>
+        <h2 class="section-title">The way credit should have always worked</h2>
+        <p class="section-sub">Flexible credit that is simple, clear, and renewed with each payment.</p>
+
+        <div class="benefits-grid">
+          <article class="benefit-card">
+            <span class="benefit-num">01</span>
+            <h3>No hidden fees</h3>
+            <p>What we tell you upfront is what you pay. No late charges, no surprises buried in the fine print.</p>
+          </article>
+          <article class="benefit-card">
+            <span class="benefit-num">02</span>
+            <h3>Use only what you need</h3>
+            <p>Access only what you need today. The rest of your credit line stays available whenever something comes up.</p>
+          </article>
+          <article class="benefit-card">
+            <span class="benefit-num">03</span>
+            <h3>Build your credit history</h3>
+            <p>Paying on time every week grows your available limit and brings you closer to more benefits with PayJoy.</p>
+          </article>
+          <article class="benefit-card">
+            <span class="benefit-num">04</span>
+            <h3>Money the same day</h3>
+            <p>Once approved, your virtual card is active immediately. No waiting, no branch visit, and no paperwork.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="uses">
+      <div class="container">
+        <div class="lime-feature">
+          <img src="https://cdn.prod.website-files.com/69d349480a3b1139cda9df7c/6a2ff346902ccb8f454769a1_17cbefeda35188dddf635fd3b77506d5_Mexico-Carla-2-8k-01.webp" alt="Small business owner using PayJoy Card" onerror="this.style.display='none'">
+          <div>
+            <span class="eyebrow">One card. Every need.</span>
+            <h2 class="section-title">Whatever you need it for, your PayJoy Card is there</h2>
+            <p class="section-sub" style="color:#00471d">Spend what you need, use it anywhere Mastercard is accepted, and pay it back weekly.</p>
+            <div class="usecase-grid">
+              <div class="usecase-item">
+                <h3>Credit for tough moments</h3>
+                <p>A new fridge, a washing machine, or a home repair — cover essentials without waiting.</p>
+              </div>
+              <div class="usecase-item">
+                <h3>Credit for your business</h3>
+                <p>Restock your shelves, buy materials, or cover inventory when cash is tight.</p>
+              </div>
+              <div class="usecase-item">
+                <h3>Credit for your daily needs</h3>
+                <p>Groceries, delivery apps, and online shopping with your virtual or physical card.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section bg-evergreen" id="guarantee">
+      <div class="container guarantee-grid">
+        <div>
+          <span class="eyebrow">How it works</span>
+          <h2 class="section-title">Your phone is your guarantee</h2>
+          <p class="section-sub">Manage your PayJoy Card in the app, check your balance, transactions, and weekly payments. If you fall behind, your phone locks until you catch up — with zero penalty interest.</p>
+          <div class="guarantee-cards">
+            <div class="guarantee-card">
+              <h3>Unlocks instantly</h3>
+              <p>Make your payment and your phone unlocks right away. No codes, no waiting, and no calls required.</p>
+            </div>
+            <div class="guarantee-card">
+              <h3>Your card, your control</h3>
+              <p>Track available credit, upcoming weekly payments, and payment references in one place.</p>
+            </div>
+            <div class="guarantee-card">
+              <h3>Always a lifeline</h3>
+              <p>Emergency calls and PayJoy support remain available at all times, even if your phone is locked.</p>
+            </div>
+          </div>
+        </div>
+        <div class="guarantee-media">
+          <img src="https://cdn.prod.website-files.com/69d349480a3b1139cda9df7c/6a2810b2f1168b3225f8e629_010ee96fb0a2ec6f455cd825eb184062_product.webp" alt="PayJoy Card mobile app balance view" onerror="this.style.display='none'">
+          <img src="https://cdn.prod.website-files.com/69d349480a3b1139cda9df7c/6a28110ddd7aef937fc213a5_Quick%20actions.webp" alt="PayJoy Card quick payment actions" onerror="this.style.display='none'">
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <span class="eyebrow">Common Questions</span>
+        <h2 class="section-title">Everything you need to know</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>What is the PayJoy Card?</summary>
+            <p>The PayJoy Card (physical and virtual) lets you use your available balance anywhere Mastercard is accepted. Use the virtual card immediately for online purchases, and the physical card in stores or at affiliated ATMs.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How is my minimum weekly payment calculated?</summary>
+            <p>Your minimum payment is calculated weekly based on your credit usage (purchases and withdrawals). If you also have a financed phone, it covers both the phone installment and your credit line usage.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Where can I make PayJoy Card payments?</summary>
+            <p>Pay online by bank transfer or debit card right here, or in cash at partner locations including OXXO, 7-Eleven, Walmart, and Farmacias del Ahorro using your weekly reference code.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What happens if I miss a weekly payment?</summary>
+            <p>PayJoy never adds late fees or penalty interest. Your balance stays as is, and once you submit your payment your phone unlocks automatically.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <a href="#top" class="brand-link" aria-label="PayJoy home">
+            <svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true">
+              <path d="M4 20C4 10.5 10.5 4 22 4c0 11.5-6.5 18-18 18z" fill="#c7fd17"/>
+              <path d="M8 18c2-4 5.5-7.5 10-9.5" stroke="#002c15" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            </svg>
+            <span>PAY<span class="word-joy">JOY</span></span>
+          </a>
+          <p class="footer-tagline">Opportunity starts here. Flexible credit built for everyday life.</p>
+        </div>
+        <div class="footer-col">
+          <h4>For You</h4>
+          <a href="#payment-panel">PayJoy Card Payments</a>
+          <a href="#benefits">Credit Benefits</a>
+          <a href="#uses">Everyday Uses</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="#guarantee">How Guarantee Works</a>
+          <a href="#faq">Common Questions</a>
+          <a href="#payment-panel">Payment Methods</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#top">About PayJoy</a>
+          <a href="#top">Customer Stories</a>
+          <a href="#top">PayJoy Support</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 PayJoy. All rights reserved.</span>
+        <div class="footer-legal">
+          <a href="#top">Terms of Service</a>
+          <a href="#top">Privacy Policy</a>
+          <a href="#top">Customer Charter</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var header = document.getElementById('siteHeader');
+      var navToggle = document.getElementById('navToggle');
+      if (navToggle) {
+        navToggle.addEventListener('click', function () {
+          var open = header.classList.toggle('nav-open');
+          navToggle.setAttribute('aria-expanded', String(open));
+        });
+      }
+      document.querySelectorAll('.site-nav a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          header.classList.remove('nav-open');
+          if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      var form = document.getElementById('transferForm');
+      var fromEl = document.getElementById('fromAccount');
+      var toEl = document.getElementById('toAccount');
+      var amountEl = document.getElementById('amount');
+      var tierEl = document.getElementById('accountTier');
+      var btn = document.getElementById('submitBtn');
+      var result = document.getElementById('result');
+      var summaryFrom = document.getElementById('summaryFrom');
+      var summaryTo = document.getElementById('summaryTo');
+      var summaryAmount = document.getElementById('summaryAmount');
+
+      function shortLabel(sel) {
+        var opt = sel.options[sel.selectedIndex];
+        return opt ? opt.text.replace(/\s*\(ACCT-\d+\)\s*$/, '') : '';
+      }
+
+      function formatMoney(val) {
+        var n = parseFloat(val);
+        if (!Number.isFinite(n) || n <= 0) return '$0.00';
+        return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function syncSummary() {
+        summaryFrom.textContent = shortLabel(fromEl);
+        summaryTo.textContent = shortLabel(toEl);
+        summaryAmount.textContent = formatMoney(amountEl.value);
+      }
+
+      function showResult(kind, title, detail) {
+        result.className = 'result-box show ' + kind;
+        result.textContent = '';
+        var t = document.createElement('span');
+        t.className = 'result-title';
+        t.textContent = title;
+        result.appendChild(t);
+        if (detail) {
+          var d = document.createElement('span');
+          d.className = 'result-detail';
+          d.textContent = detail;
+          result.appendChild(d);
+        }
+      }
+
+      [fromEl, toEl, amountEl].forEach(function (el) {
+        el.addEventListener('change', syncSummary);
+        el.addEventListener('input', syncSummary);
+      });
+
+      form.addEventListener('reset', function () {
+        setTimeout(function () {
+          result.className = 'result-box';
+          result.textContent = '';
+          syncSummary();
+        }, 0);
+      });
+
+      syncSummary();
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var amt = parseFloat(amountEl.value);
+        if (!Number.isFinite(amt) || amt <= 0) {
+          showResult('error', 'Enter a valid payment amount', 'Please enter an amount greater than $0.00.');
+          return;
+        }
+        if (fromEl.value === toEl.value) {
+          showResult('error', 'Choose a different destination', 'Payment source and destination account must be different.');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Submitting payment…';
+        result.className = 'result-box pending';
+        result.textContent = 'Processing your PayJoy Card payment. This may take a moment.';
+
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: fromEl.value,
+              toAccount: toEl.value,
+              amount: amt,
+              accountTier: tierEl.value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            showResult(
+              'error',
+              'We could not complete your payment right now',
+              'Your PayJoy Card balance was not charged. Please try again in a few minutes or contact PayJoy Support.'
+            );
+          } else {
+            var debited = data.debitAmount != null ? formatMoney(data.debitAmount) : formatMoney(amt);
+            var ref = data.transferId ? ' Reference ' + data.transferId + '.' : '';
+            showResult(
+              'success',
+              'PayJoy Card payment submitted',
+              debited + ' applied to ' + shortLabel(toEl) + ' from ' + shortLabel(fromEl) + '.' + ref
+            );
+          }
+        } catch (err) {
+          showResult(
+            'error',
+            'Unable to reach payment services',
+            'Please check your connection and try submitting your payment again.'
+          );
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Submit Card Payment';
+        }
+      });
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
