@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book an Airport Transfer | Changi Airport</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #7A35B0;
+      --ink: #222222;
+      --surface: #FFFFFF;
+      --chrome-bg: #121212;
+      --chrome-text: #FFFFFF;
+      --header: #222222;
+      --page: #F3EFE9;
+      --text: #454545;
+      --muted: #757575;
+      --line: #E5E5E5;
+      --field: #CCCCCC;
+      --danger: #B3261E;
+      --ok: #1E7A4F;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: Lato, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; line-height: 22px; color: var(--ink); background: var(--surface); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1340px; margin: 0 auto; padding: 0 50px; }
+    .caps { text-transform: uppercase; letter-spacing: 0.16em; }
+
+    .utility { background: var(--chrome-bg); color: var(--chrome-text); font-size: 12px; }
+    .utility .wrap { display: flex; justify-content: flex-end; gap: 28px; height: 36px; align-items: center; }
+    .utility b { font-weight: 700; }
+    .utility span { color: #ABABAB; }
+
+    .site-header { background: var(--header); color: #fff; position: sticky; top: 0; z-index: 20; }
+    .site-header .wrap { display: flex; align-items: center; height: 68px; gap: 40px; }
+    .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .brand svg { width: 34px; height: 34px; }
+    .brand .word { display: flex; flex-direction: column; line-height: 1; }
+    .brand .word b { font-size: 20px; font-weight: 900; letter-spacing: 0.06em; }
+    .brand .word small { font-size: 9px; letter-spacing: 0.04em; color: #DADADA; margin-top: 3px; }
+    .nav { display: flex; gap: 32px; font-size: 14px; flex: 1; justify-content: center; }
+    .nav a { padding: 23px 0; border-bottom: 2px solid transparent; }
+    .nav a.on { border-bottom-color: #fff; }
+    .tools { display: flex; align-items: center; gap: 22px; font-size: 14px; flex-shrink: 0; }
+    .tools .who { display: flex; align-items: center; gap: 8px; }
+    .tools .who i { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; }
+    .menu-btn { display: none; background: none; border: 0; color: #fff; width: 44px; height: 44px; padding: 10px; cursor: pointer; }
+
+    .hero { position: relative; height: 340px; color: #fff; background: #3a3a3a; overflow: hidden; }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.1) 100%); }
+    .hero .wrap { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+    .hero h1 { margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: 5.12px; text-transform: uppercase; }
+    .hero p { margin: 12px 0 0; font-size: 16px; max-width: 560px; }
+
+    .crumbs { font-size: 12px; color: var(--muted); padding: 16px 0; }
+    .crumbs a { color: var(--ink); }
+    .tabs { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 18px 0 34px; border-bottom: 1px solid var(--line); }
+    .tabs a { border: 1px solid var(--ink); border-radius: 22px; min-height: 44px; padding: 0 22px; display: inline-flex; align-items: center; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .tabs a.on { background: var(--ink); color: #fff; }
+
+    .intro { padding: 44px 0 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+    .intro h2, .section-title { margin: 0 0 14px; font-size: 24px; font-weight: 400; letter-spacing: 0.16em; text-transform: uppercase; }
+    .intro p { margin: 0 0 12px; color: var(--text); font-size: 15px; line-height: 24px; }
+    .intro img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; border-radius: 4px; background: #ddd; display: block; }
+    .counters { margin: 8px 0 0; padding-left: 18px; color: var(--text); }
+    .counters li { margin-bottom: 4px; }
+    .counters b { color: var(--accent); font-weight: 700; }
+
+    .booking { background: var(--page); padding: 48px 0 64px; margin-top: 40px; }
+    .booking-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+    .card { background: var(--surface); border-radius: 8px; padding: 30px; box-shadow: 0 1px 2px rgba(18,18,18,0.06); }
+    .card + .card { margin-top: 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; }
+    .card h3 .n { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 13px; letter-spacing: 0; }
+    .card .hint { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .row.one { grid-template-columns: 1fr; }
+    .field label, .field .lbl { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .field input, .field select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--field); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+    .field select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23222' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; }
+    .field input:focus, .field select:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+    .field input[readonly] { background: #F7F7F7; font-weight: 700; }
+    .field small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+
+    .vehicles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .veh { border: 1px solid var(--field); border-radius: 6px; padding: 16px; cursor: pointer; display: flex; gap: 14px; align-items: center; min-height: 88px; background: var(--surface); text-align: left; font: inherit; color: inherit; }
+    .veh[aria-pressed="true"] { border: 2px solid var(--accent); padding: 15px; background: #FAF6FD; }
+    .veh svg { width: 52px; height: 32px; flex-shrink: 0; color: var(--ink); }
+    .veh b { display: block; font-size: 15px; }
+    .veh span { display: block; color: var(--muted); font-size: 13px; }
+    .veh em { display: block; font-style: normal; font-weight: 700; color: var(--accent); margin-top: 2px; }
+
+    .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--text); margin: 6px 0 20px; }
+    .check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+    .check a { color: var(--accent); text-decoration: underline; }
+
+    .btn-primary { width: 100%; min-height: 52px; border: 0; border-radius: 26px; background: var(--ink); color: #fff; font: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent); }
+    .btn-primary:disabled { background: #9E9E9E; cursor: not-allowed; }
+    .btn-primary.busy { background: var(--accent); cursor: progress; }
+    .spinner { display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; animation: spin 0.8s linear infinite; }
+    .btn-primary.busy .spinner { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .status { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); min-height: 22px; margin-top: 10px; }
+
+    .result-box { display: none; margin-top: 14px; padding: 16px 18px; font-size: 14px; line-height: 22px; border-radius: 6px; }
+    .result-box.success { display: block; background: #F1F8F4; border: 1px solid var(--ok); }
+    .result-box.error { display: block; background: #FDF3F2; border: 1px solid var(--danger); border-left-width: 4px; }
+    .result-title { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+    .result-meta { margin-top: 8px; font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+
+    .summary { position: sticky; top: 88px; }
+    .summary h3 { margin-bottom: 16px; }
+    .sum-row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .sum-row span { color: var(--muted); }
+    .sum-row b { text-align: right; font-weight: 700; }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 16px; }
+    .sum-total span { font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .sum-total b { font-size: 26px; font-weight: 900; }
+    .note { margin-top: 16px; padding: 12px 14px; background: #F7F7F7; border-radius: 4px; font-size: 12px; color: var(--text); line-height: 18px; }
+
+    .helpful { padding: 56px 0; }
+    .helpful .section-title { text-align: center; margin-bottom: 28px; }
+    .links4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .links4 a { border: 1px solid var(--line); min-height: 110px; display: grid; place-items: center; text-align: center; padding: 16px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .links4 a:hover { border-color: var(--accent); color: var(--accent); }
+
+    footer { background: var(--header); color: #fff; }
+    .foot-top { padding: 40px 0 48px; }
+    .foot-top small { display: block; font-size: 11px; margin-bottom: 26px; }
+    .foot-cols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 24px; }
+    .foot-cols h4 { margin: 0 0 10px; font-size: 14px; font-weight: 400; }
+    .foot-cols a { display: block; color: #ABABAB; font-size: 13px; line-height: 28px; }
+    .foot-cols .signup { display: inline-flex; margin-top: 14px; border: 1px solid #fff; border-radius: 22px; min-height: 40px; padding: 0 22px; align-items: center; color: #fff; font-weight: 700; }
+    .foot-bot { background: var(--chrome-bg); }
+    .foot-bot .wrap { display: flex; align-items: center; gap: 28px; min-height: 64px; font-size: 12px; flex-wrap: wrap; }
+    .foot-bot .legal { margin-left: auto; display: flex; gap: 20px; flex-wrap: wrap; }
+
+    @media (max-width: 1100px) {
+      .nav { display: none; }
+      .menu-btn { display: inline-block; }
+      .site-header .wrap { justify-content: space-between; }
+      .booking-grid { grid-template-columns: 1fr; }
+      .summary { position: static; }
+      .foot-cols { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 18px; }
+      .utility .wrap { gap: 16px; justify-content: space-between; }
+      .tools .lang, .tools .who span { display: none; }
+      .hero { height: 260px; }
+      .hero h1 { font-size: 24px; line-height: 30px; letter-spacing: 3.5px; }
+      .hero p { font-size: 14px; }
+      .tabs { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 24px; }
+      .tabs a { white-space: nowrap; flex-shrink: 0; }
+      .intro { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
+      .intro h2, .section-title { font-size: 20px; }
+      .card { padding: 20px 16px; }
+      .row, .vehicles { grid-template-columns: 1fr; }
+      .links4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .foot-cols { grid-template-columns: 1fr 1fr; }
+      .foot-bot .legal { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility">
+    <div class="wrap"><b>Airport</b><span>Corporate</span><span>Jewel</span><span>Changi Sites</span></div>
+  </div>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#" aria-label="Changi Airport home">
+        <svg viewBox="0 0 34 34" aria-hidden="true">
+          <defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2A33A"/><stop offset="0.5" stop-color="#E5404B"/><stop offset="1" stop-color="#7A35B0"/></linearGradient></defs>
+          <circle cx="17" cy="17" r="15" fill="none" stroke="url(#cg)" stroke-width="4"/>
+          <text x="17" y="22.5" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="15" font-weight="900" fill="#fff">C</text>
+        </svg>
+        <span class="word"><b>CHANGI</b><small>airport</small></span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#">Fly</a><a href="#" class="on">At Changi</a><a href="#">Dine &amp; Shop</a><a href="#">Experience</a><a href="#">Happenings</a><a href="#">Changi Rewards</a><a href="#">App &amp; Help</a>
+      </nav>
+      <div class="tools">
+        <span class="who"><i>WL</i><span>Hi, Wei Ling</span></span>
+        <span class="lang">EN</span>
+        <button class="menu-btn" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M3 6h18M3 12h18M3 18h18" stroke="#fff" stroke-width="2"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <img src="https://www.changiairport.com/content/dam/changiairport/sg/airport/evergreen/changi-terminals/transport-and-directions/leaving-the-airport/leaving-the-airport.jpg" alt="" onerror="this.remove()">
+    <div class="wrap">
+      <h1>Airport Transfer</h1>
+      <p>Book a ride in advance with our 24-hour Ground Transport Concierge, from any terminal to anywhere in Singapore.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="crumbs"><a href="#">Changi Airport</a> / <a href="#">At Changi</a> / <a href="#">Transport &amp; Directions</a> / Leaving Changi Airport</div>
+    <nav class="tabs" aria-label="Transport options">
+      <a href="#">Bus</a><a href="#">Train</a><a href="#">Taxi and Private Hire Car</a><a href="#" class="on">Airport Transfer</a>
+    </nav>
+
+    <section class="intro">
+      <div>
+        <h2>Ground Transport Concierge</h2>
+        <p>Our 24-hour Ground Transport Concierges (GTC) offer convenient transfers from Changi Airport to your destination. Book online before you land and your driver will meet you at the GTC counter of your arrival terminal.</p>
+        <p>Fares are fixed per trip to any destination in Singapore with one drop-off location.</p>
+        <ul class="counters">
+          <li><b>T1:</b> Arrival Pick-up, Basement</li>
+          <li><b>T2:</b> Arrival hall, level 1, door 6</li>
+          <li><b>T3:</b> Arrival hall, level 1 (next to information counter)</li>
+          <li><b>T4:</b> Arrival hall, level 1 (next to information counter)</li>
+        </ul>
+      </div>
+      <img src="https://changiairport.scene7.com/is/image/changiairport/private-hire-area:8by5?wid=630&amp;hei=394&amp;qlt=85,0&amp;resMode=sharp2" alt="Transfer pick-up area at Changi Airport" onerror="this.style.visibility='hidden'">
+    </section>
+  </div>
+
+  <section class="booking">
+    <div class="wrap">
+      <h2 class="section-title">Book an Airport Transfer</h2>
+      <div class="booking-grid">
+        <form id="transferForm" novalidate>
+          <div class="card">
+            <h3><span class="n">1</span>Your arrival</h3>
+            <p class="hint">We track your flight and adjust the pick-up time if it lands early or late.</p>
+            <div class="row">
+              <div class="field">
+                <label for="flight">Flight number</label>
+                <input id="flight" type="text" value="SQ 317" maxlength="8" required autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="arrDate">Arrival date</label>
+                <input id="arrDate" type="date" value="2027-01-02" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="terminal">Pick-up terminal</label>
+                <select id="terminal">
+                  <option value="T1">Terminal 1 &middot; Arrival Pick-up, Basement</option>
+                  <option value="T2">Terminal 2 &middot; Arrival hall, door 6</option>
+                  <option value="T3" selected>Terminal 3 &middot; Arrival hall, level 1</option>
+                  <option value="T4">Terminal 4 &middot; Arrival hall, level 1</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="arrTime">Scheduled arrival</label>
+                <input id="arrTime" type="time" value="06:35" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3><span class="n">2</span>Vehicle and destination</h3>
+            <p class="hint">One drop-off location per trip. Fares include waiting time for flight delays.</p>
+            <div class="vehicles" role="group" aria-label="Vehicle">
+              <button type="button" class="veh" data-veh="ACCT-1001" aria-pressed="true">
+                <svg viewBox="0 0 52 32" aria-hidden="true"><path d="M6 22v-6l5-8h22l9 8h4a3 3 0 0 1 3 3v3H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="23" r="4" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="38" cy="23" r="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M13 9l-3 6h12V9zM25 9v6h13l-6-6z" fill="currentColor" opacity=".18"/></svg>
+                <div><b>4-seater vehicle</b><span>Up to 4 passengers, 2 large bags</span><em>S$70.00</em></div>
+              </button>
+              <button type="button" class="veh" data-veh="ACCT-1002" aria-pressed="false">
+                <svg viewBox="0 0 52 32" aria-hidden="true"><path d="M4 22V9a3 3 0 0 1 3-3h28l10 9h3a2 2 0 0 1 2 2v5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="23" r="4" fill="#fff" stroke="currentColor" stroke-width="2"/><circle cx="39" cy="23" r="4" fill="#fff" stroke="currentColor" stroke-width="2"/><path d="M8 9h9v6H8zM20 9h12l6 6H20z" fill="currentColor" opacity=".18"/></svg>
+                <div><b>6-seater vehicle</b><span>Up to 6 passengers, 4 large bags</span><em>S$75.00</em></div>
+              </button>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="toAccount">Vehicle</label>
+                <select id="toAccount">
+                  <option value="ACCT-1001" selected>4-seater vehicle &middot; S$70.00</option>
+                  <option value="ACCT-1002">6-seater vehicle &middot; S$75.00</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pax">Passengers</label>
+                <select id="pax"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+              </div>
+            </div>
+            <div class="row one">
+              <div class="field">
+                <label for="dest">Drop-off address</label>
+                <input id="dest" type="text" value="10 Bayfront Avenue, Singapore 018956" maxlength="120" required autocomplete="off">
+              </div>
+            </div>
+            <div class="row one">
+              <div class="field">
+                <label for="zone">Destination surcharge</label>
+                <select id="zone">
+                  <option value="0" selected>None &middot; standard destination</option>
+                  <option value="30">Sembawang Shipyard, Jurong Island or Changi Airfreight Centre &middot; +S$30.00</option>
+                  <option value="75">Tuas Mega shipyard / PSA Tuas port &middot; +S$75.00</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3><span class="n">3</span>Passenger and payment</h3>
+            <p class="hint">Your driver will contact this number when you clear Customs.</p>
+            <div class="row">
+              <div class="field">
+                <label for="pname">Lead passenger</label>
+                <input id="pname" type="text" value="Tan Wei Ling" maxlength="60" required autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="mobile">Mobile number</label>
+                <input id="mobile" type="tel" value="+65 9123 4567" maxlength="20" required autocomplete="off">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="fromAccount">Pay with</label>
+                <select id="fromAccount">
+                  <option value="ACCT-1004" selected>Visa ending 4417</option>
+                  <option value="ACCT-1003">Mastercard ending 2086</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="accountTier">Changi Account</label>
+                <select id="accountTier">
+                  <option value="standard" selected>Changi Rewards member</option>
+                  <option value="basic">Guest checkout</option>
+                </select>
+              </div>
+            </div>
+            <div class="row one">
+              <div class="field">
+                <label for="amount">Total fare (S$)</label>
+                <input type="number" id="amount" value="70" min="70" max="200" step="0.01" readonly>
+                <small>Fixed fare including any destination surcharge. Charged when you confirm.</small>
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="terms" checked> <span>I agree to the <a href="#">GTC transfer terms</a>, including the cancellation policy (free up to 24 hours before arrival).</span></label>
+            <button type="submit" class="btn-primary" id="submitBtn"><span class="spinner" aria-hidden="true"></span><span id="submitLabel">Confirm and pay S$70.00</span></button>
+            <div class="status"><span id="bookStatus"></span><span id="bookElapsed"></span></div>
+            <div id="result" class="result-box" role="status" aria-live="polite"></div>
+          </div>
+        </form>
+
+        <aside class="card summary" aria-label="Booking summary">
+          <h3>Booking summary</h3>
+          <div class="sum-row"><span>Flight</span><b id="sFlight"></b></div>
+          <div class="sum-row"><span>Arrival</span><b id="sArrival"></b></div>
+          <div class="sum-row"><span>Pick-up</span><b id="sPickup"></b></div>
+          <div class="sum-row"><span>Vehicle</span><b id="sVehicle"></b></div>
+          <div class="sum-row"><span>Drop-off</span><b id="sDest"></b></div>
+          <div class="sum-row"><span>Surcharge</span><b id="sZone"></b></div>
+          <div class="sum-total"><span>Total</span><b id="sTotal"></b></div>
+          <div class="note">Earn Changi Rewards points on every transfer booked with your Changi Account. Need help? Visit any GTC counter or contact Changi Airport Customer Service.</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="helpful wrap">
+    <h2 class="section-title">Helpful Links</h2>
+    <div class="links4">
+      <a href="#">Getting to the Airport</a><a href="#">Transfer between Terminals &amp; Jewel</a><a href="#">Shuttle Services</a><a href="#">Coach to Johor Bahru</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-top wrap">
+      <small>Changi Airport</small>
+      <div class="foot-cols">
+        <div><h4>Fly</h4><a href="#">Flight Information</a><a href="#">Airline Information</a><a href="#">Arrival Guide</a><a href="#">Departure Guide</a><a href="#">Lounges</a></div>
+        <div><h4>At Changi</h4><a href="#">Map</a><a href="#">Terminal Guides</a><a href="#">Transport &amp; Directions</a><a href="#">Special Assistance</a><a href="#">Hotels</a></div>
+        <div><h4>Dine &amp; Shop</h4><a href="#">Dining</a><a href="#">Shopping</a><a href="#">Changi Pay</a><a href="#">Shop Online</a></div>
+        <div><h4>Experience</h4><a href="#">Attractions</a><a href="#">Experiences for Kids</a><a href="#">Free Tours</a></div>
+        <div><h4>Changi Rewards</h4><a href="#">Benefits &amp; Privileges</a><a href="#">Rewards Catalogue</a><a href="#">Help</a></div>
+        <div><h4>Download Changi App</h4><a href="#">Sign up for a Changi Account to receive the latest updates</a><a href="#" class="signup">Sign Up</a></div>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <div class="wrap">
+        <span>Airport</span><span>Corporate</span><span>Careers</span><span>Jewel</span>
+        <div class="legal"><span>By-laws &amp; Conditions of Use</span><span>Privacy Policy</span><span>&copy; 2026 Changi Airport</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* Ensure locked-mode config is in localStorage for direct navigation */
+    (function () {
+      if (localStorage.getItem('devinOrgId') && localStorage.getItem('devinUserId')) return;
+      fetch('/api/config').then(function (r) { return r.json(); }).then(function (cfg) {
+        if (cfg.lockOrg && cfg.defaultOrgId) localStorage.setItem('devinOrgId', cfg.defaultOrgId);
+        if (cfg.lockUser && cfg.defaultUserId) localStorage.setItem('devinUserId', cfg.defaultUserId);
+      }).catch(function () {});
+    })();
+  </script>
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var form = $('transferForm');
+      var submitBtn = $('submitBtn'), submitLabel = $('submitLabel'), resultBox = $('result');
+      var bookStatus = $('bookStatus'), bookElapsed = $('bookElapsed');
+      var BASE = { 'ACCT-1001': 70, 'ACCT-1002': 75 };
+      var isSubmitting = false, booked = false, ticker = null;
+      var vehBtns = Array.prototype.slice.call(document.querySelectorAll('.veh'));
+
+      function sgd(n) { return 'S$' + Number(n).toLocaleString('en-SG', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function text(id) { var el = $(id); return el.selectedOptions ? el.selectedOptions[0].textContent.split(' \u00b7 ')[0] : el.value.trim(); }
+      function fare() { return (BASE[$('toAccount').value] || 0) + Number($('zone').value || 0); }
+      function valid() {
+        var fields = form.querySelectorAll('input[required]');
+        for (var i = 0; i < fields.length; i++) if (!fields[i].checkValidity()) return false;
+        return $('terms').checked;
+      }
+
+      function render() {
+        var total = fare();
+        $('amount').value = total.toFixed(2);
+        vehBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-veh') === $('toAccount').value)); });
+        var d = new Date($('arrDate').value + 'T00:00:00');
+        $('sFlight').textContent = $('flight').value.trim().toUpperCase() || '\u2014';
+        $('sArrival').textContent = (isNaN(d) ? '' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ', ') + $('arrTime').value;
+        $('sPickup').textContent = $('terminal').value + ' GTC counter';
+        $('sVehicle').textContent = text('toAccount') + ' \u00b7 ' + $('pax').value + ' pax';
+        $('sDest').textContent = $('dest').value.trim() || '\u2014';
+        $('sZone').textContent = Number($('zone').value) ? sgd($('zone').value) : 'None';
+        $('sTotal').textContent = sgd(total);
+        if (!isSubmitting && !booked) submitLabel.textContent = 'Confirm and pay ' + sgd(total);
+        submitBtn.disabled = isSubmitting || booked || !valid();
+      }
+
+      vehBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (isSubmitting || booked) return;
+          $('toAccount').value = b.getAttribute('data-veh');
+          if ($('toAccount').value === 'ACCT-1001' && Number($('pax').value) > 4) $('pax').value = '4';
+          render();
+        });
+      });
+      form.addEventListener('input', render);
+      form.addEventListener('change', render);
+
+      function show(kind, title, body, meta) {
+        resultBox.className = 'result-box ' + kind;
+        resultBox.innerHTML = '<div class="result-title"></div><div class="result-body"></div><div class="result-meta"></div>';
+        resultBox.querySelector('.result-title').textContent = title;
+        resultBox.querySelector('.result-body').textContent = body;
+        resultBox.querySelector('.result-meta').textContent = meta || '';
+      }
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isSubmitting || booked || submitBtn.disabled) return;
+        isSubmitting = true;
+        var total = fare();
+        submitBtn.classList.add('busy');
+        submitLabel.textContent = 'Confirming your transfer\u2026';
+        bookStatus.textContent = 'Reserving a vehicle at ' + $('terminal').value + ' and authorising your card\u2026';
+        resultBox.className = 'result-box';
+        resultBox.innerHTML = '';
+        var started = Date.now();
+        bookElapsed.textContent = '0.0s';
+        ticker = setInterval(function () { bookElapsed.textContent = ((Date.now() - started) / 1000).toFixed(1) + 's'; }, 100);
+        render();
+
+        try {
+          var res = await fetch('/api/banking/transfer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              fromAccount: $('fromAccount').value,
+              toAccount: $('toAccount').value,
+              amount: parseFloat($('amount').value),
+              accountTier: $('accountTier').value,
+              devinUserId: localStorage.getItem('devinUserId') || '',
+              devinOrgId: localStorage.getItem('devinOrgId') || '',
+              devinEmail: localStorage.getItem('devinEmail') || ''
+            })
+          });
+          var data = await res.json();
+          if (!res.ok || !data.receipt) {
+            var ref = data && data.requestId ? 'Reference ' + String(data.requestId).slice(0, 13).toUpperCase() : '';
+            show('error', 'We could not confirm your transfer',
+              'Your booking was not completed and your card has not been charged. Please try again in a few minutes, or book at the GTC counter in the arrival hall when you land.',
+              ref);
+            bookStatus.textContent = 'Booking failed after ' + bookElapsed.textContent + '.';
+          } else {
+            var id = 'GTC-' + String(data.transferId || data.receipt.receiptId).replace(/[^a-z0-9]/gi, '').slice(-8).toUpperCase();
+            show('success', 'Your airport transfer is confirmed',
+              'Your driver will meet you at the ' + $('terminal').value + ' GTC counter. We have sent the booking details to ' + $('mobile').value.trim() + '.',
+              id + ' \u00b7 ' + $('flight').value.trim().toUpperCase() + ' \u00b7 ' + sgd(data.receipt.amount != null ? data.receipt.amount : total));
+            booked = true;
+            bookStatus.textContent = 'Confirmed in ' + bookElapsed.textContent + '.';
+          }
+        } catch (_err) {
+          show('error', 'Connection interrupted', 'Please check your connection and try again, or contact Changi Airport Customer Service.');
+          bookStatus.textContent = 'Request did not complete.';
+        } finally {
+          isSubmitting = false;
+          clearInterval(ticker);
+          submitBtn.classList.remove('busy');
+          if (booked) submitLabel.textContent = 'Transfer confirmed';
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+  <script src="/session-cap-banner.js"></script>
+</body>
+</html>
